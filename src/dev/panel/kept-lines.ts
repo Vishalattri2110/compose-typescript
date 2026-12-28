@@ -30,7 +30,7 @@ const stackHere = (): (() => string) => {
   return () => error.stack ?? "";
 };
 
-const NAMES = { compose: "Compose", effect: "Effect", event: "Event", load: "load()", action: "Action" } as const;
+const NAMES = { compose: "Compose", effect: "Effect", event: "Event", load: "load()", action: "Action", request: "Request" } as const;
 
 /** Keeps the last lines of `Log` and the last errors from the start of the page, so they are there when the panel opens. */
 export const keepLines = (): KeptLines => {

@@ -1,0 +1,158 @@
+import type { ComposeApp } from "../app/create-app.ts";
+import { setCaching } from "../app/caching.ts";
+import { RequestCookies } from "../app/cookies.ts";
+import { isFromThisSite } from "../app/incoming.ts";
+import type { BuiltFiles } from "../app/template.ts";
+import { NotFoundError, RedirectError, type Params } from "../router/page.ts";
+import { RequestValues } from "../router/request-values.ts";
+import { matchSegments, normalizePath } from "../router/routes.ts";
+import { stripBase } from "../router/urls.ts";
+import { tell, type ErrorHandler } from "../runtime/failures.ts";
+import { covers, mayCover } from "./addresses.ts";
+import { answerApi, jsonAnswer, type ApiRoute } from "./api-route.ts";
+import type { Middleware, MiddlewareContext } from "./middleware.ts";
+
+export interface ServerOptions {
+  /** `import.meta.glob("./api/**\/*.ts")`: every file has an apiRoute() as its default export. */
+  api?: Record<string, unknown>;
+  /** Runs in this order, before every page and API route of the server. */
+  middleware?: readonly Middleware[];
+}
+/** For the plugin and the request handler. */
+export interface ComposeServer {
+  hasApi: boolean;
+  handle(app: ComposeApp, request: Request, files: BuiltFiles, onError?: ErrorHandler): Promise<Response>;
+  /** Fails when middleware looks as if it protects a page that never reaches the server. */
+  check(app: ComposeApp): Promise<void>;
+}
+
+interface Route {
+  file: string;
+  segments: string[];
+  load: () => Promise<ApiRoute>;
+}
+const TIMEOUT_MS = 30_000;
+const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+const routesOf = (api: Record<string, unknown>): Route[] => {
+  const routes = Object.entries(api).map(([file, module]): Route => {
+    const segments = file.replace(/^.*?\/api\//, "").replace(/\.tsx?$/, "").split("/");
+    if (segments.at(-1) === "index") segments.pop();
+    return {
+      file, segments,
+      load: async () => {
+        const { default: route } = (await (typeof module === "function" ? module() : module)) as { default?: ApiRoute };
+        if (!route?.methods) throw new Error(`${file} needs "export default apiRoute({ ... })".`);
+        return route;
+      },
+    };
+  });
+  // Fixed names come before those in brackets.
+  const rank = ({ segments }: Route) => segments.map((s) => (s.startsWith("[") ? "1" : "0")).join("");
+  return routes.sort((a, b) => rank(a).localeCompare(rank(b)));
+};
+
+const withoutCookies = (request: Request): Request => {
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  headers.delete("authorization");
+  return new Request(request, { headers });
+};
+/** One that middleware can change. Those from fetch() cannot be. */
+const own = (answer: Response): Response => new Response(answer.body, { status: answer.status, statusText: answer.statusText, headers: answer.headers });
+
+/**
+ * The part of an app that only runs on the server, as the default export of src/server.ts. Nothing of it gets into the browser.
+ *
+ *   export default createServer({ api: import.meta.glob("./api/**\/*.ts"), middleware: [session] });
+ */
+export const createServer = ({ api = {}, middleware = [] }: ServerOptions): ComposeServer => {
+  const routes = routesOf(api);
+  const hasApi = routes.length > 0;
+
+  const findRoute = (path: string): { route: Route; params: Params } | null => {
+    const parts = path.split("/").filter(Boolean).slice(1);
+    for (const route of routes) {
+      const params = matchSegments(route, parts);
+      if (params) return { route, params };
+    }
+    return null;
+  };
+
+  return {
+    hasApi,
+
+    async handle(app, given, files, onError) {
+      const url = new URL(given.url);
+      const bare = normalizePath(stripBase(url.pathname));
+      const isApi = hasApi && (bare === "/api" || bare.startsWith("/api/"));
+      const fail = (error: unknown): Response => {
+        tell(null, error, "request", false, onError);
+        if (!onError) console.error(`${given.method} ${url.pathname} failed:`, error);
+        return isApi ? jsonAnswer({ error: "Internal server error" }, 500, { "Cache-Control": "no-store" }) : new Response("Internal server error", { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+      };
+
+      try {
+        const found = isApi ? findRoute(bare) : null;
+        const route = found && (await found.route.load());
+        const isForeign = isApi && !isFromThisSite(given, url);
+        if (isForeign && !route?.options.crossSite && UNSAFE.has(given.method)) return jsonAnswer({ error: "This came from another website." }, 403);
+        // Before anybody asks who that is.
+        const request = isForeign ? withoutCookies(given) : given;
+
+        const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TIMEOUT_MS)]);
+        const cookies = new RequestCookies(request);
+        const { get, set } = new RequestValues();
+        const context: MiddlewareContext = { request, cookies, signal, get, set, path: isApi ? bare : app.pathOf(url.pathname), kind: isApi ? "api" : "page" };
+
+        const answer = async (): Promise<Response> => {
+          if (!isApi) return app.handle(request, files, onError, { cookies, get });
+          if (!route) return jsonAnswer({ error: "Not found" }, 404);
+          return answerApi(route, { request, cookies, signal, get, params: found!.params }).catch(fail);
+        };
+        /** What redirect(), notFound(), and errors in middleware mean. */
+        const leave = async (error: unknown): Promise<Response> => {
+          if (!isApi) return app.handle(request, files, onError, { cookies, get, thrown: { error } });
+          // Whoever asks an API cannot do anything with a page.
+          if (error instanceof RedirectError) return jsonAnswer({ redirect: error.href }, 401);
+          return error instanceof NotFoundError ? jsonAnswer({ error: "Not found" }, 404) : fail(error);
+        };
+        const wanted = middleware.filter(({ on }) => !on || on.some((pattern) => covers(pattern, context.path)));
+        const run = async (i: number): Promise<Response> => {
+          if (i === wanted.length) return answer();
+          let isNext = false;
+          try {
+            const result = await wanted[i].run(context, async () => {
+              if (isNext) throw new Error("Middleware called next() twice.");
+              isNext = true;
+              return own(await run(i + 1));
+            });
+            if (!(result instanceof Response)) throw new Error('Middleware has to give back the answer: "return next();".');
+            return result;
+          } catch (error) {
+            return leave(error);
+          }
+        };
+        const last = own(await run(0));
+        // Nobody else was asked, so nobody else has written them.
+        if (!cookies.isWritten) setCaching(last, undefined, cookies);
+        return last;
+      } catch (error) {
+        return fail(error);
+      }
+    },
+
+    async check(app) {
+      const patterns = middleware.flatMap(({ on }) => on ?? []);
+      if (!patterns.length) return;
+      const complain = (pattern: string, page: string, how: string) => {
+        throw new Error(`Middleware is on "${pattern}", which includes ${page}. That page is ${how}, so it never reaches the server and is not protected. Add to it: export const rendering = "server"; or leave it out of "on".`);
+      };
+      const { urls } = await app.listPages();
+      for (const pattern of patterns) {
+        for (const { pattern: page, rendering } of await app.listRoutes()) if (rendering === "browser" && page !== "/404" && mayCover(pattern, page)) complain(pattern, page, "made in the browser");
+        for (const url of urls) if (covers(pattern, app.pathOf(url))) complain(pattern, url, "exported to a file");
+      }
+    },
+  };
+};

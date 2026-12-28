@@ -56,7 +56,7 @@ export const fillPattern = (route: Route, params: Params): string =>
 export const normalizePath = (path: string): string =>
   path.replace(/\/{2,}/g, "/").replace(/\/index\.html$/, "/").replace(/\/$/, "") || "/";
 
-const matchSegments = (route: Route, parts: string[]): Params | null => {
+export const matchSegments = (route: Pick<Route, "segments">, parts: string[]): Params | null => {
   if (route.segments.length !== parts.length) return null;
   const params: Params = {};
   for (const [i, segment] of route.segments.entries()) {

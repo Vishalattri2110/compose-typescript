@@ -1,4 +1,4 @@
-import { relative, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createBundleReport } from "./bundle-report.js";
 import { checkSources } from "./check-sources.js";
@@ -13,9 +13,11 @@ import { isPageFile } from "./page-exports.js";
 import { servePreviewPages } from "./preview-pages.js";
 import { createPwa } from "./pwa/index.js";
 import { createKeyTracker, createLambdaKeys, hash } from "./stable-keys.js";
+import { keepOnServer } from "./server-only.js";
 import { stripLogs } from "./strip-logs.js";
 import { stripServerExports } from "./strip-server-exports.js";
 import { transformComposables } from "./transform-composables.js";
+import { SERVER_BUNDLE, serverFileOf } from "./server-file.js";
 import { writeSite } from "./write-site.js";
 
 export { transformComposables };
@@ -23,7 +25,7 @@ export { transformComposables };
 /** Where the framework lives: linked next to the app, or installed in node_modules. */
 const FRAMEWORK = fileURLToPath(new URL("..", import.meta.url)).replaceAll("\\", "/");
 
-const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true, bundleReport = false } = {}) => {
+const composeTs = ({ entry = "/src/main.ts", server: serverEntry = "/src/server.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true, bundleReport = false } = {}) => {
   let config;
   let pwa = null;
   /** The browser bundle is on the disk. Nothing else tells reliably that a build has not failed. */
@@ -78,6 +80,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
         return stripServerExports(code, this.parse(code), hotReload ? (original) => ` /* ${hash(original)} */` : undefined);
       },
     },
+    keepOnServer(serverEntry),
     {
       name: "compose-typescript:lazy-code",
       enforce: "post",
@@ -125,6 +128,14 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
           },
         };
       },
+      // One file for the server, so everything in it knows the same modules: a value of src/server.ts is the one that load() asks for.
+      resolveId: (id) => (id === SERVER_BUNDLE ? `\0${id}` : undefined),
+      load(id) {
+        if (id !== `\0${SERVER_BUNDLE}`) return;
+        const file = serverFileOf(config.root, serverEntry);
+        const from = (path) => JSON.stringify(path.replaceAll("\\", "/"));
+        return `export { default } from ${from(join(config.root, entry))};\n${file ? `export { default as server } from ${from(file)};` : "export const server = null;"}`;
+      },
       configResolved(resolved) {
         config = resolved;
         if (pwaOptions && !config.build.ssr) pwa = createPwa(pwaOptions, config, { debugLogs });
@@ -136,7 +147,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
       },
       configureServer(server) {
         pwa?.serveDev(server, entry);
-        serveDevPages(server, entry, errorOverlay.addFailure);
+        serveDevPages(server, entry, serverEntry, errorOverlay.addFailure);
       },
       configurePreviewServer(server) {
         servePreviewPages(server);
@@ -175,7 +186,7 @@ const composeTs = ({ entry = "/src/main.ts", prerender = true, pwa: pwaOptions, 
       async closeBundle(error) {
         // After a failed build there is nothing to export, and a second error would hide the first.
         if (config.command !== "build" || config.build.ssr || !prerender || !isWritten || error) return;
-        await writeSite(config, { entry, lazyCode, pwa, report, plugins: () => composeTs({ entry, prerender: false, debugLogs }) });
+        await writeSite(config, { lazyCode, pwa, report, entry, plugins: () => composeTs({ entry, server: serverEntry, prerender: false, debugLogs }) });
       },
     },
   ];

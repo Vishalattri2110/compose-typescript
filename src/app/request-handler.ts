@@ -1,19 +1,21 @@
 import { downloadPage } from "../router/page-code.ts";
 import type { PagePayload } from "../router/page.ts";
 import { renderingOf, type RouteMatch } from "../router/routes.ts";
+import { RequestValues } from "../router/request-values.ts";
 import { stripBase, withBase } from "../router/urls.ts";
 import type { ErrorMoment } from "../runtime/error-report.ts";
 import { tell, type ErrorHandler } from "../runtime/failures.ts";
 import { STYLE_ID } from "../style/css-registry.ts";
+import { setCaching } from "./caching.ts";
 import { RequestCookies } from "./cookies.ts";
-import { answerOf, readForm, Refusal, wantsAnswer } from "./page-actions.ts";
-import { DATA_FILE } from "./payload.ts";
+import type { AroundRequest } from "./create-app.ts";
+import { Refusal } from "./incoming.ts";
+import { answerOf, readForm, wantsAnswer } from "./page-actions.ts";
+import { DATA_FILE, pageAddress } from "./payload.ts";
 import type { RequestContext, ServerParts } from "./server-app.ts";
 import { fillTemplate, type BuiltFiles } from "./template.ts";
 
 const LOAD_TIMEOUT_MS = 30_000;
-/** Nobody but the browser of this visitor may keep it, and only after asking again. Unlike no-store it allows the back/forward cache. */
-const PERSONAL = "private, no-cache";
 const HTML = "text/html; charset=utf-8";
 
 const STREAM_MARK = "<!--compose-typescript-page-->";
@@ -25,14 +27,7 @@ type Answer = { status: number; headers: Headers };
 /** `isHandled`: the error screen of the app is the answer. */
 type Report = (error: unknown, during: ErrorMoment, isHandled: boolean) => void;
 
-/** Shared caches would hand a page with someone's cookie to everyone. */
-const setCaching = ({ headers }: Answer, cacheControl: string | undefined, cookies: RequestCookies): void => {
-  if (cookies.hasChanges || !(headers.has("Cache-Control") || cacheControl)) headers.set("Cache-Control", PERSONAL);
-  else if (!headers.has("Cache-Control")) headers.set("Cache-Control", cacheControl!);
-  cookies.writeTo(headers);
-};
-
-export const createRequestHandler = ({ resolve, loadLayout, loadData, runAction, render }: ServerParts) => {
+export const createRequestHandler = ({ resolve, loadLayout, loadData, leaving, runAction, render }: ServerParts) => {
   /** load() of the page next to that of the layout. A failure becomes a payload with status 500. */
   const loadAll = async (
     match: RouteMatch, shared: Promise<Pick<PagePayload, "layout">>, signal: AbortSignal, context: RequestContext | undefined, onError: Report,
@@ -103,7 +98,7 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, runAction,
    * One request in, one answer out, without anything kept in between. Composing never waits, so what it keeps in
    * module variables, such as the style rules, cannot mix with another request.
    */
-  return async (request: Request, files: BuiltFiles, report?: ErrorHandler): Promise<Response> => {
+  return async (request: Request, files: BuiltFiles, report?: ErrorHandler, around?: AroundRequest): Promise<Response> => {
     const isPost = request.method === "POST";
     if (!isPost && request.method !== "GET" && request.method !== "HEAD") return notAllowed();
     const url = new URL(request.url);
@@ -122,20 +117,33 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, runAction,
     };
 
     try {
-      const match = resolve(isData ? path.slice(0, -DATA_FILE.length) || "/" : path);
+      const match = resolve(pageAddress(path));
       const module = match.route && (await downloadPage(match.route));
       const isPerRequest = match.route !== null && renderingOf(match.route) === "server";
       // load() sees the address of the page, also when only its data is asked for.
       const pageUrl = new URL((isData ? withBase(path.slice(0, -DATA_FILE.length)) || "/" : url.pathname) + url.search, url);
-      const cookies = new RequestCookies(request);
+      const cookies = around?.cookies ?? new RequestCookies(request);
       const context: RequestContext = {
-        request: isData ? new Request(pageUrl, { headers: request.headers, signal: request.signal }) : request, cookies, response: answer,
+        request: isData ? new Request(pageUrl, { headers: request.headers, signal: request.signal }) : request, cookies, response: answer, get: around?.get ?? new RequestValues().get,
       };
       const cacheControl = isPerRequest && !isPost ? module?.cacheControl : undefined;
       const signal = AbortSignal.any([request.signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]);
 
+      /** Known without load() of the page. */
       let posted: PagePayload | null = null;
-      if (isPost) {
+      if (around?.thrown) {
+        try {
+          posted = leaving(around.thrown.error, match);
+        } catch (error) {
+          onError(error, "request", true);
+          posted = { status: 500 };
+        }
+        if (isPost && wantsAnswer(request)) {
+          answer.status = posted.status;
+          setCaching(answer, undefined, cookies);
+          return respond(JSON.stringify(answerOf(posted)), "application/json");
+        }
+      } else if (isPost) {
         const actions = isPerRequest && !isData ? module?.actions : undefined;
         if (typeof actions !== "object") return notAllowed();
         const { name, data } = await readForm(request, url, actions, (action) => action.maxBytes(match));
@@ -153,7 +161,7 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, runAction,
         if (posted.status === 200 && !posted.form) posted.redirect ??= url.pathname + url.search;
       }
 
-      if (isPerRequest && module?.streaming && !isData && request.method === "GET") {
+      if (!posted && isPerRequest && module?.streaming && !isData && request.method === "GET") {
         const controller = new AbortController();
         request.signal.addEventListener("abort", () => controller.abort(), { once: true });
         const body = await stream(match, files, context, controller, onError);

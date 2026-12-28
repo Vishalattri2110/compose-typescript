@@ -1,4 +1,6 @@
 /** Contract between files in the pages folder and the framework. */
+import type { RequestValue } from "./request-values.ts";
+
 export type Params = Record<string, string>;
 
 export interface LoadContext {
@@ -33,6 +35,8 @@ export interface ServerLoadContext extends LoadContext {
   cookies: Cookies;
   /** Status and headers of the answer. Fixed once a page with `streaming` has started to send. */
   response: { status: number; headers: Headers };
+  /** What middleware of src/server.ts found out: `get(CurrentUser)`. See requestValueOf(). */
+  get: <T>(value: RequestValue<T>) => T;
 }
 /** What came back with a form that was not taken. */
 export interface PostedForm {

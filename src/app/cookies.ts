@@ -48,7 +48,7 @@ export class RequestCookies implements Cookies {
     return this.values.get(name) ?? null;
   }
   set(name: string, value: string, options: CookieOptions = {}): void {
-    if (this.isSent) throw new Error(`The cookie ${name} is too late: a page with streaming has already sent its headers.`);
+    if (this.isSent) throw new Error(`The cookie ${name} is too late, because the headers of the answer are written. Middleware sets cookies before next(), and a page with streaming cannot set any after load() has waited for something.`);
     this.changes.set(`${name};${options.path ?? "/"};${options.domain ?? ""}`, serialize(name, value, this.isHttps, options));
     this.values.set(name, value);
   }
@@ -57,6 +57,8 @@ export class RequestCookies implements Cookies {
     this.values.delete(name);
   }
 
+  /** They are part of an answer already. */
+  get isWritten(): boolean { return this.isSent; }
   get hasChanges(): boolean {
     return this.changes.size > 0;
   }

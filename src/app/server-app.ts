@@ -6,14 +6,14 @@ import { NotFoundError, RedirectError, type PageAction, type PagePayload, type P
 import { RouterHost } from "../router/router-host.ts";
 import { Router } from "../router/router.ts";
 import { fillPattern, isDynamic, matchRoute, renderingOf, type RouteMatch } from "../router/routes.ts";
-import { withBase } from "../router/urls.ts";
+import { stripBase, withBase } from "../router/urls.ts";
 import { COLOR_MODE_SCRIPT } from "../style/color-mode.ts";
 import { LAYER_ORDER, STYLE_ID } from "../style/css-registry.ts";
 import { addDesignSystems, buildPageCss, createRegistry } from "../style/page-css.ts";
 import { barColorsOf } from "./bar-colors.ts";
 import type { AppParts, ComposeApp } from "./create-app.ts";
 import { buildHead, metaOf, renderHead } from "./head.ts";
-import { embedPayload } from "./payload.ts";
+import { embedPayload, pageAddress } from "./payload.ts";
 import { renderWhenReady } from "./render.ts";
 import { createRequestHandler } from "./request-handler.ts";
 import { renderRobots, renderSitemap, type SitemapEntry } from "./sitemap.ts";
@@ -22,7 +22,7 @@ import { fillTemplate, patternSource, preloadFonts, preloadScript, preloadTags, 
 const LOAD_TIMEOUT_MS = 30_000;
 
 /** Extra for load() on pages made per request. */
-export type RequestContext = Pick<ServerLoadContext, "request" | "cookies" | "response">;
+export type RequestContext = Pick<ServerLoadContext, "request" | "cookies" | "response" | "get">;
 
 export interface ServerPage extends RenderedPage {
   hasData: boolean;
@@ -34,6 +34,8 @@ export interface ServerPage extends RenderedPage {
 export interface ServerParts {
   resolve(path: string): RouteMatch;
   loadLayout(locale: string, signal: AbortSignal): Promise<Pick<PagePayload, "layout">>;
+  /** What notFound() and redirect() mean. Throws anything else again. */
+  leaving(error: unknown, match: RouteMatch): PagePayload;
   /** load() of the page only. Throws what load() throws, except for notFound() and redirect(). */
   loadData(match: RouteMatch, signal: AbortSignal, context?: RequestContext): Promise<PagePayload>;
   /** An action of the page. Throws what it throws, except for notFound() and redirect(). */
@@ -63,6 +65,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
 
   const parts: ServerParts = {
     resolve,
+    leaving: (error, match) => leaving(error, match),
 
     async loadLayout(locale, signal) {
       return loadLayout ? { layout: await loadLayout({ locale, signal }) } : {};
@@ -132,6 +135,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     // Asked for after the pages were read, because only then every theme is known.
     get colors() { return barColorsOf(addDesignSystems(createRegistry(style))); },
     locales: i18n.locales,
+    pathOf: (pathname) => resolve(pageAddress(stripBase(pathname))).path,
 
     async listRoutes() {
       await downloadAll();

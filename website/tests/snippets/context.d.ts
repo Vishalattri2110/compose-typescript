@@ -7,6 +7,18 @@ declare module "*/data/projects.ts" {
   export const listProjects: () => Promise<Project[]>;
   export const findProject: (slug: string, signal: AbortSignal) => Promise<Project | null>;
 }
+declare module "*/server/notes.ts" {
+  interface Note { text: string }
+  export const notes: { find: (id: string) => Promise<Note | null>; save: (id: string, note: Note) => Promise<Note>; remove: (id: string) => Promise<void> };
+}
+declare module "*/sessions.ts" {
+  export interface User { name: string }
+  export const sessions: { find: (id: string | null) => Promise<User | null> };
+}
+declare module "*/server/session.ts" {
+  export const CurrentUser: import("compose-typescript/server").RequestValue<{ name: string } | null>;
+  export const session: import("compose-typescript/server").Middleware;
+}
 declare module "*/server/mail.ts" {
   export const isBlocked: (email: string) => Promise<boolean>;
   export const sendMail: (mail: { email: string; message: string }) => Promise<void>;

@@ -55,7 +55,7 @@ export default GuestsPage;
 | `compose-typescript/ui` | Compose UI: `Text`, `Button`, `TextField`, ..., `Colors`, `Typography` |
 | `compose-typescript/material` | Compose Material: like Material UI in names and variants |
 | `compose-typescript/ui/charts`, `/material/charts`, `/charts` | charts, with the look of one or without |
-| `/ui/date`, `/ui/files`, `/ui/video`, `/date`, `/network`, `/testing`, ... | one entry per topic |
+| `/ui/date`, `/ui/files`, `/ui/video`, `/date`, `/network`, `/testing`, `/server`, ... | one entry per topic |
 
 Use the design system that the project already imports, and do not mix two. Both have a `Button`, with other options.
 

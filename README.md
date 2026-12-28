@@ -194,7 +194,7 @@ export const load = ({ request, cookies, response }: ServerLoadContext) => {
 };
 ```
 
-`createApp({ rendering: "server" })` makes this the default. Such a page can also take forms, with `formAction()` and `rememberPageForm()`, and they work without JavaScript. With `export const streaming = true` the layout and `Placeholder()` are sent first and the page follows; its status is then always 200. Variables at the top level of a module are shared by all visitors, so keep personal data in `load()` and `remember`.
+`createApp({ rendering: "server" })` makes this the default. Such a page can also take forms, with `formAction()` and `rememberPageForm()`, and they work without JavaScript. API routes and middleware begin in `src/server.ts`, see [API routes and middleware](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/server). With `export const streaming = true` the layout and `Placeholder()` are sent first and the page follows; its status is then always 200. Variables at the top level of a module are shared by all visitors, so keep personal data in `load()` and `remember`.
 
 `vite build` writes the public files to `dist` and the server part to `dist-server`. Ignore both in git, and never make `dist-server` public. `composeTs({ bundleReport: true })` also says what each page downloads, and writes `dist-report.json`.
 

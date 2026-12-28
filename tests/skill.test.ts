@@ -71,9 +71,9 @@ describe("the skill for people who build apps", () => {
 
   test("every name in the text exists", () => {
     /** From the language, the browser, and tools, and names that stand for any other. */
-    const KNOWN = new Set(["Date", "Intl", "HTMLInputElement", "T", "X", "XProps", "LocalX", "ThemeScope", "PATH", "Item", "RowState", "Header", "ArticlesViewModel", "rememberSomething"]);
+    const KNOWN = new Set(["Date", "Intl", "HTMLInputElement", "T", "X", "XProps", "LocalX", "ThemeScope", "PATH", "Item", "RowState", "Header", "ArticlesViewModel", "rememberSomething", "User", "GET"]);
     /** Called in the text, but not by an app: parts of a page, functions of the project itself, and what a scope brings. */
-    const FUNCTIONS = new Set(["load", "staticPaths", "stringResource", "getString", "launch", "items", "page", "async", "useMyCss", "composeTs", "toLocaleString"]);
+    const FUNCTIONS = new Set(["load", "staticPaths", "stringResource", "getString", "launch", "items", "page", "async", "useMyCss", "composeTs", "toLocaleString", "readBody", "next", "set", "get"]);
     const wrong: string[] = [];
     const made = new Set<string>();
     for (const { file, text } of TEXTS) {

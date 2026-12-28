@@ -80,6 +80,8 @@ export interface PwaOptions {
 export interface ComposeTsOptions {
   /** Module that calls createApp(). Defaults to "/src/main.ts". */
   entry?: string;
+  /** Module that calls createServer(), with API routes and middleware. Used when the file is there. Defaults to "/src/server.ts". */
+  server?: string;
   /** Write the HTML of the site, and the request handler, on `vite build`. Defaults to true. */
   prerender?: boolean;
   pwa?: PwaOptions;

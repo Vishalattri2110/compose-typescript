@@ -1,5 +1,5 @@
 /** What was going on when something failed. */
-export type ErrorMoment = "compose" | "effect" | "event" | "load" | "action";
+export type ErrorMoment = "compose" | "effect" | "event" | "load" | "action" | "request";
 
 export interface ErrorReport {
   error: unknown;
@@ -13,7 +13,7 @@ export type ErrorListener = (report: ErrorReport) => void;
 
 const listeners = new Set<ErrorListener>();
 
-/** Hears about every error in composables, effects, event handlers, load(), and actions. Returns a function that stops it. */
+/** Hears about every error in composables, effects, event handlers, load(), actions, middleware, and API routes. Returns a function that stops it. */
 export const onErrorReport = (listener: ErrorListener): (() => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);

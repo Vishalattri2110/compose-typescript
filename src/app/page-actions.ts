@@ -1,41 +1,6 @@
 import { ACTION_FIELD } from "../forms/sent-values.ts";
+import { isFromThisSite, readBody, Refusal } from "./incoming.ts";
 import type { ActionAnswer, PageAction, PagePayload } from "../router/page.ts";
-
-/** Why a request is not even looked at. */
-export class Refusal extends Error {
-  constructor(readonly status: 400 | 403 | 413 | 415, message: string) { super(message); }
-}
-
-/**
- * Another website can make the browser of a visitor send a form here, along with the cookies of that visitor. Browsers say where a request
- * comes from, and a page cannot change that. Older ones only send Origin. What says neither is no browser, and has nobody's cookies.
- */
-export const isFromThisSite = ({ headers }: Request, url: URL): boolean => {
-  const from = headers.get("sec-fetch-site");
-  if (from) return from === "same-origin" || from === "none";
-  const origin = headers.get("origin");
-  return origin === null || origin === url.origin;
-};
-
-/** Reads no more than it may, also when the sender does not say how much there is. */
-const readBody = async (request: Request, maxBytes: number): Promise<Blob> => {
-  const tooLarge = () => new Refusal(413, "This form is too large.");
-  if (Number(request.headers.get("content-length") ?? 0) > maxBytes) throw tooLarge();
-  const parts: Uint8Array<ArrayBuffer>[] = [];
-  let size = 0;
-  const reader = request.body?.getReader();
-  for (;;) {
-    const { done, value } = (await reader?.read()) ?? { done: true, value: undefined };
-    if (done) return new Blob(parts);
-    size += value.byteLength;
-    if (size > maxBytes) {
-      // Not cancelled: Node would close the connection before the answer.
-      reader!.releaseLock();
-      throw tooLarge();
-    }
-    parts.push(value as Uint8Array<ArrayBuffer>);
-  }
-};
 
 /** The form that was sent, and the action it is for. Throws a Refusal. */
 export const readForm = async (

@@ -37,7 +37,7 @@ Write the value as a plain text. The plugin reads it from the source, without ru
 
 On a `"server"` page, `load()` also gets the `request`, its `cookies`, and the `response`, whose status and headers you can set.
 
-It can also take [forms](/docs/forms#sent-to-the-page-itself), which then work without JavaScript.
+Code that runs before every request, and answers in JSON, are in [API routes and middleware](/docs/server). A page can also take [forms](/docs/forms#sent-to-the-page-itself), which then work without JavaScript.
 
 The answer is not stored by shared caches unless you say so: `export const cacheControl = "public, s-maxage=60"`. A page that sets a cookie is never stored by them.
 

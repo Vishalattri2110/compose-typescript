@@ -109,6 +109,10 @@
       "types": "./types/audio/index.d.ts",
       "default": "./src/audio/index.ts"
     },
+    "./server": {
+      "types": "./types/server/index.d.ts",
+      "default": "./src/server/index.ts"
+    },
     "./permissions": {
       "types": "./types/permissions/index.d.ts",
       "default": "./src/permissions/index.ts"

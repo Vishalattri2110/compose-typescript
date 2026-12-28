@@ -370,7 +370,7 @@ Composition.afterCommit(effect: () => void)
 Composition.flush()
 Composition.attempt(g: Group, work?: () => void)
 Composition.cleanupFailed(g: Group, error: unknown)
-Composition.failedLater(g: Group, error: unknown, during: "action" | "compose" | "effect" | "event" | "load"): boolean
+Composition.failedLater(g: Group, error: unknown, during: "action" | "compose" | "effect" | "event" | "load" | "request"): boolean
 Composition.dispose()
 CompositionLocal = class (fallback: () => T, isStatic?: boolean)
 CompositionLocal: madeAt, isStatic, current
@@ -1089,8 +1089,8 @@ type ElementAnimationSpec = AnimationSpec | ((element: HTMLElement) => Animation
 type ElementRef: current: E | null
 type EmbedProps: src: string; title: string; allow?: string; sandbox?: string; modifier?
 type ErrorListener = (report: ErrorReport) => void
-type ErrorMoment = "compose" | "effect" | "event" | "load" | "action"
-type ErrorReport: error: unknown; during: "action" | "compose" | "effect" | "event" | "load"; composables: readonly string[]; isHandled: boolean
+type ErrorMoment = "compose" | "effect" | "event" | "load" | "action" | "request"
+type ErrorReport: error: unknown; during: "action" | "compose" | "effect" | "event" | "load" | "request"; composables: readonly string[]; isHandled: boolean
 type Expansion: isPresent: boolean; modifier: ModifierChain
 type ExponentialDecayOptions: frictionMultiplier?: number; absVelocityThreshold?: number
 type ExtendedModifier = ModifierChain & { [K in keyof M]: (...args: Rest<M[K]>) => ExtendedModifier<M> }
@@ -1249,7 +1249,7 @@ type SelectOptionGroup: label: string; options: readonly SelectOption[]; enabled
 type SelectState: label: string; isEnabled: boolean; selected?: SelectOption
 type SemanticsProps: label?: string; description?: string; stateDescription?: string; role?: string; heading?: boolean | 1 | 2 | 3 | 4 | 5 | 6; liveRegion?: "polite" | "assertive"; selected?: boolean; checked?: boolean | "mixed"; disabled?: boolean; expanded?: boolean; hidden?: boolean
 type SemanticsProps: invalid?: boolean; progress?: { value?: number; min?: number; max?: number }; actions?: string[]
-type ServerLoadContext: request: Request; cookies: Cookies; response: { status: number; headers: Headers }; params: Params; locale: string; signal: AbortSignal
+type ServerLoadContext: request: Request; cookies: Cookies; response: { status: number; headers: Headers }; get: <T>(value: RequestValue<T>) => T; params: Params; locale: string; signal: AbortSignal
 type ServerPaging: page: number; pageSize: number; totalItems: number; labels: PaginationLabels; hrefFor?: (page: number) => string; onPageChange?: (page: number) => void; pageSizes?: readonly number[]; onPageSizeChange?: (pageSize: number) => void; siblings?: number; sort?: SortOrder | null
 type ServerPaging: onSortChange?: (sort: SortOrder | null) => void
 type SeveralChoices: value: readonly Id[]; onValueChange: (ids: Id[], options: T[]) => void; maxChosen?: number

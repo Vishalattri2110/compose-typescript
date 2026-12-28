@@ -9,6 +9,8 @@ const ELEMENT_ID = "compose-typescript-data";
 /** Served by the Vite plugin in dev; in the build output every page has its own data.json. */
 const DEV_ENDPOINT = "/__compose-typescript/data";
 export const DATA_FILE = "/data.json";
+/** The page that data is asked for, or the page itself. */
+export const pageAddress = (path: string): string => (path.endsWith(DATA_FILE) ? path.slice(0, -DATA_FILE.length) || "/" : path);
 
 export interface EmbeddedPayload extends PagePayload {
   /** Which page the data belongs to, because some hosts answer unknown addresses with another page. */

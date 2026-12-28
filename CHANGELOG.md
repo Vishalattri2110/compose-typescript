@@ -6,6 +6,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- `src/server.ts` with `createServer()` from `compose-typescript/server`: API routes in `src/api` with `apiRoute()`, and `middleware()` before pages and routes, with values for `load()` through `requestValueOf()`. Changes from other websites are refused. The build fails when middleware is on a page that never reaches the server, and when code of the server is used in the browser.
 - A page with `rendering = "server"` can take its forms: `export const actions = { send: formAction(contact, async (values) => { ... }) }`, and `rememberPageForm("send", contact)` in the page. They work without JavaScript, both sides check the same rules, and forms from other websites are refused.
 - `composeTs({ bundleReport: true })` says after a build what each page downloads, which part brings the most, and what changed since the report before.
 - Two skills for AI assistants, `convert-from-jetpack-compose` and `convert-from-react`, convert a project one screen at a time.

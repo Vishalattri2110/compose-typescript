@@ -84,6 +84,13 @@ export const articles: ArticleRepository = createArticleApi(http);
 
 A page with `rendering = "server"` can take a form itself, without an API: `export const actions = { send: formAction(contact, async (values, { cookies }) => { ... }) }` next to `const form = rememberPageForm("send", contact)` in the page, where `contact` has `initial` and `rules`. It works without JavaScript too. Give back `{ errors: { email: "..." } }`, or call `redirect()`. `actions` never gets into the browser, so secrets may be used in there. An app with `rendering: "app"` cannot do this.
 
+API routes and middleware begin in `src/server.ts`: `export default createServer({ api: import.meta.glob("./api/**/*.ts"), middleware: [session] })`, all from `compose-typescript/server`. This works with every `rendering`.
+
+- `src/api/notes/[id].ts` has `export default apiRoute({ get: ({ params }) => ..., post: async ({ readBody }) => ... })`. A value becomes JSON, nothing becomes 204, `notFound()` 404. Always give `readBody()` a schema or a function that checks. The names are small: `get`, not `GET`.
+- `middleware({ on: "/account/**" }, async ({ cookies, set }, next) => { ...; return next(); })` runs before pages with `rendering = "server"` and before routes. It cannot protect exported pages, and the build fails when it should.
+- `const CurrentUser = requestValueOf<User | null>(() => null)` is set in middleware with `set(CurrentUser, user)` and read with `get(CurrentUser)` in `load()`, actions, and routes.
+- Code for the server goes into `src/server/`, `src/api/`, and `src/server.ts`. It never gets into the browser, and the build fails when a composable uses it.
+
 No server yet? Vite can answer in its place: `plugins: [composeTs(), { name: "api", configureServer: (server) => { server.middlewares.use("/api/orders", (request, response) => { ... }) } }]` in `vite.config.ts`. It is gone in the build.
 
 Lists that come page by page: a `Pager` in the ViewModel, with `InfiniteList({ pager, labels }, (item) => ...)` from the design system. Rows and page numbers: `Pagination`.

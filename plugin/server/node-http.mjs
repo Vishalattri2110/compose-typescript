@@ -21,7 +21,7 @@ export const toRequest = (req, { origin, url = req.url } = {}) => {
   const closed = new AbortController();
   return {
     request: new Request(new URL(new URL(base).origin + pathOf(url)), {
-      method: req.method, headers, signal: closed.signal, ...(req.method === "POST" && { body: Readable.toWeb(req), duplex: "half" }),
+      method: req.method, headers, signal: closed.signal, ...(!["GET", "HEAD"].includes(req.method) && { body: Readable.toWeb(req), duplex: "half" }),
     }),
     abort: () => closed.abort(),
   };

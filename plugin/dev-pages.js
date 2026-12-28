@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isPageFile } from "./page-exports.js";
+import { serverFileOf } from "./server-file.js";
 import { sendResponse, toRequest } from "./server/node-http.mjs";
 
 /** Names composables and where they were, for errors on the server. */
@@ -22,8 +23,17 @@ const mayRenderOnServer = async (root, entry) => {
 const EMPTY_PAGE = '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width"><title>Error</title></head><body>' +
   '<script id="compose-typescript-data" type="application/json">{"status":500}</script></body></html>';
 
-export const serveDevPages = (server, entry, addFailure) => {
+export const serveDevPages = (server, entry, serverEntry, addFailure) => {
   const { root, base } = server.config;
+
+  /** src/server.ts, or null. */
+  const loadServer = async () => {
+    if (!serverFileOf(root, serverEntry)) return null;
+    const { default: own } = await server.ssrLoadModule(serverEntry);
+    if (!own?.handle) throw new Error(`${serverEntry} needs "export default createServer({ ... })".`);
+    return own;
+  };
+  const isApiAddress = (pathname) => (pathname.startsWith(base) ? pathname.slice(base.length - 1) : pathname).match(/^\/+api(\/|$)/) !== null;
 
   /** `page` is the address people see, also when only its data is asked for. */
   const answer = async (req, res, url, page, during) => {
@@ -36,7 +46,8 @@ export const serveDevPages = (server, entry, addFailure) => {
     try {
       const template = await server.transformIndexHtml(url, await readFile(join(root, "index.html"), "utf8"));
       const { request, abort } = toRequest(req, { url });
-      let response = await app.handle(request, { template, pages: {}, texts: {}, lazy: {} }, onError);
+      const [files, own] = [{ template, pages: {}, texts: {}, lazy: {} }, await loadServer()];
+      let response = await (own ? own.handle(app, request, files, onError) : app.handle(request, files, onError));
       // The page asks for the reason as soon as it has the answer.
       await Promise.all(failing);
       if (during === "page" && response.status === 500 && response.headers.get("content-type")?.startsWith("text/plain")) {
@@ -61,6 +72,8 @@ export const serveDevPages = (server, entry, addFailure) => {
       if (url.pathname.endsWith(ENDPOINT)) {
         const page = new URL(url.searchParams.get("path") ?? "/", "http://localhost");
         await answer(req, res, `${base}${page.pathname.slice(1).replace(/\/$/, "")}/data.json${page.search}`.replace(/^\/\/+/, "/"), page.pathname + page.search, "load");
+      } else if (isApiAddress(url.pathname) && (await loadServer())?.hasApi) {
+        await answer(req, res, req.url, url.pathname + url.search, "api");
       } else if ((req.method === "POST" || (req.method === "GET" && req.headers.accept?.includes("text/html"))) && (await isServerPage(url.pathname))) {
         await answer(req, res, req.url, url.pathname + url.search, "page");
       } else next();
