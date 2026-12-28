@@ -6,6 +6,7 @@ import type { ErrorMoment } from "../runtime/error-report.ts";
 import { tell, type ErrorHandler } from "../runtime/failures.ts";
 import { STYLE_ID } from "../style/css-registry.ts";
 import { RequestCookies } from "./cookies.ts";
+import { answerOf, readForm, Refusal, wantsAnswer } from "./page-actions.ts";
 import { DATA_FILE } from "./payload.ts";
 import type { RequestContext, ServerParts } from "./server-app.ts";
 import { fillTemplate, type BuiltFiles } from "./template.ts";
@@ -31,7 +32,7 @@ const setCaching = ({ headers }: Answer, cacheControl: string | undefined, cooki
   cookies.writeTo(headers);
 };
 
-export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: ServerParts) => {
+export const createRequestHandler = ({ resolve, loadLayout, loadData, runAction, render }: ServerParts) => {
   /** load() of the page next to that of the layout. A failure becomes a payload with status 500. */
   const loadAll = async (
     match: RouteMatch, shared: Promise<Pick<PagePayload, "layout">>, signal: AbortSignal, context: RequestContext | undefined, onError: Report,
@@ -43,6 +44,8 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: 
     // Without its data the layout cannot be shown, so that failure is not caught here.
     return { ...(await shared), ...(await page) };
   };
+
+  const notAllowed = () => new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
 
   const document = async (match: RouteMatch, payload: PagePayload, files: BuiltFiles, onError: Report) => {
     try {
@@ -101,9 +104,8 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: 
    * module variables, such as the style rules, cannot mix with another request.
    */
   return async (request: Request, files: BuiltFiles, report?: ErrorHandler): Promise<Response> => {
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
-    }
+    const isPost = request.method === "POST";
+    if (!isPost && request.method !== "GET" && request.method !== "HEAD") return notAllowed();
     const url = new URL(request.url);
     const path = stripBase(url.pathname);
     const isData = path.endsWith(DATA_FILE);
@@ -129,7 +131,27 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: 
       const context: RequestContext = {
         request: isData ? new Request(pageUrl, { headers: request.headers, signal: request.signal }) : request, cookies, response: answer,
       };
-      const cacheControl = isPerRequest ? module?.cacheControl : undefined;
+      const cacheControl = isPerRequest && !isPost ? module?.cacheControl : undefined;
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]);
+
+      let posted: PagePayload | null = null;
+      if (isPost) {
+        const actions = isPerRequest && !isData ? module?.actions : undefined;
+        if (typeof actions !== "object") return notAllowed();
+        const { name, data } = await readForm(request, url, actions, (action) => action.maxBytes(match));
+        posted = await runAction(match, name, data, signal, context).catch((error): PagePayload => {
+          onError(error, "action", true);
+          return { status: 500 };
+        });
+        if (posted.form && answer.status === 200) answer.status = 422;
+        if (wantsAnswer(request)) {
+          if (posted.status !== 200) answer.status = posted.status;
+          setCaching(answer, undefined, cookies);
+          return respond(JSON.stringify(answerOf(posted)), "application/json");
+        }
+        // The same page, asked for anew: loading it again must not send the form again.
+        if (posted.status === 200 && !posted.form) posted.redirect ??= url.pathname + url.search;
+      }
 
       if (isPerRequest && module?.streaming && !isData && request.method === "GET") {
         const controller = new AbortController();
@@ -139,30 +161,33 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, render }: 
         return respond(body, HTML);
       }
 
-      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]);
-      const loaded = await loadAll(match, loadLayout(match.locale, signal), signal, isPerRequest ? context : undefined, onError);
+      const isLeft = posted !== null && (posted.redirect !== undefined || posted.status !== 200);
+      const loaded: PagePayload = isLeft ? { ...(await loadLayout(match.locale, signal)), ...posted! } : await loadAll(match, loadLayout(match.locale, signal), signal, isPerRequest ? context : undefined, onError);
       if (isData) {
         answer.status = loaded.status;
         setCaching(answer, loaded.status === 200 ? cacheControl : undefined, cookies);
         return respond(JSON.stringify(loaded), "application/json");
       }
       if (loaded.redirect) {
-        answer.status = loaded.redirectStatus ?? 302;
+        const { redirectStatus = 302 } = loaded;
+        // The next page is asked for, and the form is not sent again.
+        answer.status = isPost && redirectStatus < 307 ? 303 : redirectStatus;
         answer.headers.set("Location", loaded.redirect);
         setCaching(answer, undefined, cookies);
         return new Response(null, answer);
       }
       during = "compose";
-      const { page, payload } = await document(match, loaded, files, onError);
+      const { page, payload } = await document(match, { ...loaded, ...(posted?.form && { form: posted.form }) }, files, onError);
       // What load() chose, e.g. 410 or 403, unless the page did not come about.
       if (payload.status !== 200) answer.status = payload.status;
       setCaching(answer, payload.status === 200 ? cacheControl : undefined, cookies);
       return respond(fillTemplate(files.template, page), HTML);
     } catch (error) {
+      if (error instanceof Refusal) return new Response(error.message, { status: error.status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
       onError(error, during, false);
       // Not even the error screen could be made, so this has to do without the app.
-      return new Response(isData ? '{"status":500}' : "Internal server error", {
-        status: 500, headers: { "Content-Type": isData ? "application/json" : "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      return new Response(isData || (isPost && wantsAnswer(request)) ? '{"status":500}' : "Internal server error", {
+        status: 500, headers: { "Content-Type": isData || (isPost && wantsAnswer(request)) ? "application/json" : "text/plain; charset=utf-8", "Cache-Control": "no-store" },
       });
     }
   };

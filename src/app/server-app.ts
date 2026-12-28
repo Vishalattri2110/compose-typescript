@@ -2,7 +2,7 @@ import { escapeHtml } from "../host/server.ts";
 import { joinLocale } from "../i18n/locale.ts";
 import { downloadPageAndTexts, type ActivePage } from "../router/load-page.ts";
 import { downloadPage } from "../router/page-code.ts";
-import { NotFoundError, RedirectError, type PagePayload, type Params, type ServerLoadContext } from "../router/page.ts";
+import { NotFoundError, RedirectError, type PageAction, type PagePayload, type Params, type ServerLoadContext } from "../router/page.ts";
 import { RouterHost } from "../router/router-host.ts";
 import { Router } from "../router/router.ts";
 import { fillPattern, isDynamic, matchRoute, renderingOf, type RouteMatch } from "../router/routes.ts";
@@ -36,6 +36,8 @@ export interface ServerParts {
   loadLayout(locale: string, signal: AbortSignal): Promise<Pick<PagePayload, "layout">>;
   /** load() of the page only. Throws what load() throws, except for notFound() and redirect(). */
   loadData(match: RouteMatch, signal: AbortSignal, context?: RequestContext): Promise<PagePayload>;
+  /** An action of the page. Throws what it throws, except for notFound() and redirect(). */
+  runAction(match: RouteMatch, name: string, data: FormData, signal: AbortSignal, context: RequestContext): Promise<PagePayload>;
   render(match: RouteMatch, payload: PagePayload, files?: BuiltFiles, state?: Pick<ActivePage, "isWaiting">): Promise<ServerPage>;
 }
 
@@ -77,9 +79,17 @@ export const createServerApp = (app: AppParts): ComposeApp => {
       try {
         return { status: 200, data: await load({ params: match.params, locale: match.locale, signal, ...context }) };
       } catch (e) {
-        if (e instanceof NotFoundError) return { status: 404 };
-        if (!(e instanceof RedirectError)) throw e;
-        return { status: 200, redirect: e.href.startsWith("/") ? inSite(e.href, match.locale) : e.href, redirectStatus: e.status };
+        return leaving(e, match);
+      }
+    },
+
+    async runAction(match, name, data, signal, context) {
+      const action = (match.route!.module!.actions as Record<string, PageAction>)[name];
+      try {
+        const posted = await action.run(data, { params: match.params, locale: match.locale, signal, ...context });
+        return { status: 200, ...(posted && { form: { action: name, ...posted } }) };
+      } catch (e) {
+        return leaving(e, match);
       }
     },
 
@@ -104,6 +114,12 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     },
   };
 
+  /** What notFound() and redirect() mean. Anything else is an error. */
+  const leaving = (e: unknown, match: RouteMatch): PagePayload => {
+    if (e instanceof NotFoundError) return { status: 404 };
+    if (!(e instanceof RedirectError)) throw e;
+    return { status: 200, redirect: e.href.startsWith("/") ? inSite(e.href, match.locale) : e.href, redirectStatus: e.status };
+  };
   const inSite = (href: string, locale: string): string => {
     const [, path, rest] = /^([^?#]*)(.*)$/.exec(href)!;
     return withBase(joinLocale(path, locale, i18n)) + rest;
@@ -119,6 +135,11 @@ export const createServerApp = (app: AppParts): ComposeApp => {
 
     async listRoutes() {
       await downloadAll();
+      for (const route of routes) {
+        if (route.module?.actions && renderingOf(route) !== "server") {
+          throw new Error(`${route.file} has actions, but is not made per request. Hosts do not take a form for a finished file. Add: export const rendering = "server";`);
+        }
+      }
       return routes.map((route) => ({
         pattern: route.pattern, file: route.file, rendering: renderingOf(route), addresses: patternSource(route, i18n),
       }));

@@ -147,6 +147,69 @@ const LeaveQuestion = (form: FormState<{ name: string }>) => {
 };
 ```
 
+## Sent to the page itself
+
+A page that is [made for every request](/docs/rendering#pages-per-request) can take its form itself. There is no API to write, and the form works without JavaScript too, for example while the script is still on its way.
+
+```ts src/pages/contact.ts
+import { Form, Rules, formAction, redirect, rememberPageForm } from "compose-typescript";
+import { Button, Text, TextArea, TextField } from "compose-typescript/ui";
+import { isBlocked, sendMail } from "../server/mail.ts";
+
+export const rendering = "server";
+
+const contact = {
+  initial: { email: "", message: "" },
+  rules: {
+    email: [Rules.required("We need this to answer you."), Rules.email("This is not an email address.")],
+    message: Rules.required("What is it about?"),
+  },
+};
+
+export const actions = {
+  send: formAction(contact, async (values) => {
+    if (await isBlocked(values.email)) return { errors: { email: "We cannot write to this address." } };
+    await sendMail(values);
+    redirect("/contact/thanks");
+  }),
+};
+
+const ContactPage = () => {
+  const form = rememberPageForm("send", contact, { failed: "That did not work. Please try again." });
+  Form({ state: form, label: "Contact" }, () => {
+    TextField({ label: "Email", type: "email", ...form.field("email") });
+    TextArea({ label: "Message", ...form.field("message") });
+    if (form.error) Text(form.error, { as: "p" });
+    Button({ type: "submit", loading: form.isSubmitting }, () => Text("Send"));
+  });
+};
+export default ContactPage;
+```
+
+- `contact` is used on both sides. The browser checks it while people type, and the server checks it again, because anyone can send anything.
+- `actions` never gets into the browser, and neither does what only it imports. A page can have several forms, each with a name of its own.
+- The action gives back `{ errors }`, like `onSubmit`. It also gets what `load()` gets: `cookies`, `request`, `params`, and `locale`.
+- `redirect()` leads to another page. Without it, `load()` runs again, and the form begins anew.
+- `rememberPageForm` gives a form like the one above, so everything on this page works with it, except `saveable`.
+
+| | Without JavaScript | With JavaScript |
+|---|---|---|
+| Something is wrong | The page comes back with the errors, and with what was typed | The errors appear at the fields |
+| All is well | A new page | The page stays, or the router goes on |
+| The server fails | The error screen of the app | The text of `failed` |
+
+**Values.** A browser only sends names and texts. What they become depends on `initial`: begin with a number for a number, with `false` for a checkbox, and with a list for several. A number that is left empty is `NaN`, so ask for it with `Rules.required`. What `initial` does not have is dropped. For lists that begin empty, check the items with a `schema`.
+
+**Secrets.** Fields with "password" in their name never come back in the HTML. Name others in `except: ["pin"]`. Files do not come back either.
+
+**Size.** A form may have 1 MB with its files. `maxBytes` allows more. For large files, use an [upload](/docs/files).
+
+**Other websites** cannot send this form for a visitor. The server refuses what a browser sends from elsewhere. Behind a proxy it has to know its own address, so set `ORIGIN`.
+
+**Messages in several languages:** `formAction(({ locale }) => contactIn(locale), ...)`, and the same function in the page.
+
+> Without JavaScript, `SearchableSelect`, `MultiSelect`, `NumberStepper`, and calendars keep the value that they begin with. Text fields, `Checkbox`, `Switch`, `RadioGroup`, `Select`, `Slider`, `Rating`, and the date and time fields can be changed. Do not switch off the button while something is missing, because nothing would switch it on again.
+
 ## Good to know
 
 - Return `{ errors }` from `onSubmit` for what the server found. Any other answer counts as saved.

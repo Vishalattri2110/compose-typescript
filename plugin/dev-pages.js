@@ -61,7 +61,7 @@ export const serveDevPages = (server, entry, addFailure) => {
       if (url.pathname.endsWith(ENDPOINT)) {
         const page = new URL(url.searchParams.get("path") ?? "/", "http://localhost");
         await answer(req, res, `${base}${page.pathname.slice(1).replace(/\/$/, "")}/data.json${page.search}`.replace(/^\/\/+/, "/"), page.pathname + page.search, "load");
-      } else if (req.method === "GET" && req.headers.accept?.includes("text/html") && (await isServerPage(url.pathname))) {
+      } else if ((req.method === "POST" || (req.method === "GET" && req.headers.accept?.includes("text/html"))) && (await isServerPage(url.pathname))) {
         await answer(req, res, req.url, url.pathname + url.search, "page");
       } else next();
     } catch (error) {

@@ -214,8 +214,17 @@ export class Router {
     void this.sync(true);
   }
 
-  /** Match the page to the browser URL. */
-  async sync(force = false): Promise<void> {
+  /** After a form was sent: goes where the action says, or shows this page with its new data. Nothing scrolls then, and all else on it stays. */
+  async showResult(redirect?: string): Promise<void> {
+    // It may have changed what was fetched ahead.
+    this.prefetched.clear();
+    const isHere = !redirect || new URL(redirect, location.href).href === location.href;
+    if (isHere) await this.sync(false, true);
+    else this.navigate(redirect);
+  }
+
+  /** Match the page to the browser URL. `isStale`: the data of the page on screen is old. */
+  async sync(force = false, isStale = false): Promise<void> {
     this.request?.abort();
     this.request = null;
     this.pendingSwap = null;
@@ -224,7 +233,7 @@ export class Router {
     const now = this.match;
     const isSamePage = !force && this.isSamePage(next);
     // Another query is still the same page, but on the server load() may have used it.
-    const isRefresh = isSamePage && location.search !== this.search.value && loadsPerRequest(next.route);
+    const isRefresh = isSamePage && (isStale || location.search !== this.search.value) && loadsPerRequest(next.route);
     if (isSamePage) {
       this.entries.stay();
       this.readQuery();
@@ -257,7 +266,7 @@ export class Router {
       this.page.value = page;
       flushSync();
       this.config.onPageShown?.(page);
-      this.restoreScrollOfQuery();
+      if (!isStale) this.restoreScrollOfQuery();
     } else this.show(page);
   }
 

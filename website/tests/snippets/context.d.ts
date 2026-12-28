@@ -7,6 +7,10 @@ declare module "*/data/projects.ts" {
   export const listProjects: () => Promise<Project[]>;
   export const findProject: (slug: string, signal: AbortSignal) => Promise<Project | null>;
 }
+declare module "*/server/mail.ts" {
+  export const isBlocked: (email: string) => Promise<boolean>;
+  export const sendMail: (mail: { email: string; message: string }) => Promise<void>;
+}
 declare module "*/data/dashboard.ts" {
   export const dashboardOf: (session: string, signal: AbortSignal) => Promise<{ name: string }>;
 }

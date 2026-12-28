@@ -82,6 +82,8 @@ export const articles: ArticleRepository = createArticleApi(http);
 
 `http.get<T>(path, { query, signal })` and `http.post<T>(path, body, { signal })` give the JSON, or throw an `HttpError` with `kind` (`"network"`, `"timeout"`, `"status"`, `"parse"`), `status`, and `body`. A GET is tried again by itself. Tokens: `interceptors: [bearerToken({ token, refresh })]`. WebSocket: `createRealtimeClient`.
 
+A page with `rendering = "server"` can take a form itself, without an API: `export const actions = { send: formAction(contact, async (values, { cookies }) => { ... }) }` next to `const form = rememberPageForm("send", contact)` in the page, where `contact` has `initial` and `rules`. It works without JavaScript too. Give back `{ errors: { email: "..." } }`, or call `redirect()`. `actions` never gets into the browser, so secrets may be used in there. An app with `rendering: "app"` cannot do this.
+
 No server yet? Vite can answer in its place: `plugins: [composeTs(), { name: "api", configureServer: (server) => { server.middlewares.use("/api/orders", (request, response) => { ... }) } }]` in `vite.config.ts`. It is gone in the build.
 
 Lists that come page by page: a `Pager` in the ViewModel, with `InfiniteList({ pager, labels }, (item) => ...)` from the design system. Rows and page numbers: `Pagination`.

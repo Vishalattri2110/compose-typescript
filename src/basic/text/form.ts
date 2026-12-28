@@ -2,6 +2,7 @@ import type { Content } from "../../runtime/composer.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
 import { remember } from "../../runtime/remember.ts";
 import { Element, type WithModifier } from "../../foundation/element.ts";
+import { ACTION_FIELD } from "../../forms/sent-values.ts";
 import { fieldLeft } from "./field-left.ts";
 import { focusFirstError, sendForm } from "./focus-first-error.ts";
 
@@ -16,6 +17,8 @@ export interface FormConnection {
   readonly wrongPaths: readonly string[];
   /** Read aloud after sending with mistakes. */
   readonly errorSummary: string | null;
+  /** The action of the page that gets this form when there is no script. See rememberPageForm(). */
+  readonly action?: string;
 }
 export interface FormProps extends WithModifier {
   /** Leave it out when there is a `state`, which has its own. */
@@ -35,7 +38,7 @@ export const Form = (p: FormProps, content: Content): void => {
   const { state } = p;
   Element("form", {
     modifier: p.modifier,
-    attrs: { novalidate: true, "aria-label": p.label },
+    attrs: { novalidate: true, "aria-label": p.label, ...(state?.action && { method: "post", enctype: "multipart/form-data" }) },
     on: {
       submit: (e) => {
         e.preventDefault();
@@ -55,6 +58,9 @@ export const Form = (p: FormProps, content: Content): void => {
         },
       }),
     },
-  }, content);
+  }, () => {
+    if (state?.action) Element("input", { attrs: { type: "hidden", name: ACTION_FIELD, value: state.action } });
+    content();
+  });
   DisposableEffect(waiting, () => () => waiting.stop());
 };

@@ -32,7 +32,7 @@ export const isRequiredRule = (rule: object): boolean => REQUIRED in rule;
 
 /** Whether nothing was given: no text, nothing chosen, not agreed, or an empty list. */
 export const isNothing = (value: unknown): boolean =>
-  value === null || value === undefined || value === false || (typeof value === "string" && !value.trim()) || (Array.isArray(value) && !value.length);
+  value === null || value === undefined || value === false || (typeof value === "string" && !value.trim()) || Number.isNaN(value) || (Array.isArray(value) && !value.length);
 
 interface Limits {
   min?: number;

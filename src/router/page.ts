@@ -34,6 +34,25 @@ export interface ServerLoadContext extends LoadContext {
   /** Status and headers of the answer. Fixed once a page with `streaming` has started to send. */
   response: { status: number; headers: Headers };
 }
+/** What came back with a form that was not taken. */
+export interface PostedForm {
+  /** Its name in `actions`. */
+  action: string;
+  values: unknown;
+  /** By path. "" is for the form as a whole. */
+  errors: Record<string, string>;
+}
+/** Made with formAction(). */
+export interface PageAction {
+  maxBytes(context: Pick<LoadContext, "locale" | "params">): number;
+  /** null when everything went well. */
+  run(data: FormData, context: ServerLoadContext): Promise<Omit<PostedForm, "action"> | null>;
+}
+/** What rememberPageForm() gets back. Neither of them: it was taken. */
+export interface ActionAnswer {
+  errors?: Record<string, string>;
+  redirect?: string;
+}
 type Loader = (context: any) => unknown;
 type LoadedData<L> = L extends (...args: any[]) => infer R ? Awaited<R> : undefined;
 
@@ -75,6 +94,11 @@ export interface PageModule {
    * the browser. The plugin replaces it with `true` in the browser bundle.
    */
   load?: Loader | true;
+  /**
+   * What the forms of a "server" page do, by name: `actions = { send: formAction(contact, async (values) => { ... }) }`. Like load(), they
+   * never get into the browser. See rememberPageForm().
+   */
+  actions?: Record<string, PageAction> | true;
   /** Cache-Control of a "server" page. Defaults to "private, no-cache", so nothing personal ends up in a shared cache. */
   cacheControl?: string;
   /**
@@ -94,7 +118,9 @@ export interface PagePayload {
   status: 200 | 404 | 500;
   data?: unknown;
   layout?: unknown;
-  /** load() called redirect(). */
+  /** The visitor sent a form that was not taken. */
+  form?: PostedForm;
+  /** load() or an action called redirect(). */
   redirect?: string;
   /** Only for the browser that asked for the page itself. */
   redirectStatus?: number;

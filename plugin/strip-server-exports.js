@@ -1,9 +1,9 @@
 import MagicString from "magic-string";
 
-const SERVER_ONLY = new Set(["load", "staticPaths"]);
+const SERVER_ONLY = new Set(["load", "staticPaths", "actions"]);
 
 /**
- * load() and staticPaths() are server-only. In the browser bundle their bodies become `true`,
+ * load(), staticPaths(), and actions are server-only. In the browser bundle their bodies become `true`,
  * so tree-shaking drops the data-fetching code and the API address with it.
  * `describe` can leave a trace of the original, which lets hot reload notice that load() was edited.
  */

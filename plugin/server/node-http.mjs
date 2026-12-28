@@ -1,4 +1,6 @@
-/** Between the requests of node:http and the ones of the web platform. Part of the build output, so it imports nothing else. */
+import { Readable } from "node:stream";
+
+/** Between the requests of node:http and the ones of the web platform. Part of the build output, so it imports nothing but Node. */
 
 /** A request may name a whole address, or start with "//elsewhere". Only its path counts; the site is the one that was asked. */
 const pathOf = (url) => {
@@ -18,8 +20,9 @@ export const toRequest = (req, { origin, url = req.url } = {}) => {
   const base = origin ?? `${req.socket?.encrypted ? "https" : "http"}://${req.headers.host ?? "localhost"}`;
   const closed = new AbortController();
   return {
-    // Pages have no use for a body.
-    request: new Request(new URL(new URL(base).origin + pathOf(url)), { method: req.method, headers, signal: closed.signal }),
+    request: new Request(new URL(new URL(base).origin + pathOf(url)), {
+      method: req.method, headers, signal: closed.signal, ...(req.method === "POST" && { body: Readable.toWeb(req), duplex: "half" }),
+    }),
     abort: () => closed.abort(),
   };
 };

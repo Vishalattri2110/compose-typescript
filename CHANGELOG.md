@@ -6,6 +6,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- A page with `rendering = "server"` can take its forms: `export const actions = { send: formAction(contact, async (values) => { ... }) }`, and `rememberPageForm("send", contact)` in the page. They work without JavaScript, both sides check the same rules, and forms from other websites are refused.
 - `composeTs({ bundleReport: true })` says after a build what each page downloads, which part brings the most, and what changed since the report before.
 - Two skills for AI assistants, `convert-from-jetpack-compose` and `convert-from-react`, convert a project one screen at a time.
 - The page Coming from Compose has a whole screen in Kotlin and in TypeScript, and says what takes the place of NavHost, Retrofit, Room, and Hilt.
@@ -17,6 +18,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Repaired
 
+- `Rules.required()` let a number pass that is `NaN`.
 - `autofocus` of a field that appears did nothing after a click beside the controls, when the page had been opened through a link.
 - `keepFocusInside()` lost the focus when a row with `animateItem()` was removed. The next row gets it now, as without the animation.
 - Screen readers now have a heading for the column of row details buttons. Set `labels.detailsHeader` to give it a name, or the table uses `labels.details` with its caption.

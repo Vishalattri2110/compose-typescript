@@ -2,7 +2,7 @@ import { type ErrorMoment, onErrorReport } from "../runtime/error-report.ts";
 import { Log } from "./log.ts";
 
 const WHERE: Readonly<Record<ErrorMoment, string>> = {
-  compose: "while composing", effect: "in an effect", event: "in an event handler", load: "in load()",
+  compose: "while composing", effect: "in an effect", event: "in an event handler", load: "in load()", action: "in an action",
 };
 
 /** The ones further out are the same for every error of the page. */

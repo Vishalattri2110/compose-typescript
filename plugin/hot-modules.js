@@ -1,6 +1,6 @@
 import { isComposableName } from "./transform-composables.js";
 
-const PAGE_EXPORTS = new Set(["meta", "load", "staticPaths", "rendering", "cacheControl", "streaming"]);
+const PAGE_EXPORTS = new Set(["meta", "load", "staticPaths", "actions", "rendering", "cacheControl", "streaming"]);
 /** Builders without side effects, fine to run again when a module reloads. */
 const PURE_ROOTS = new Set(["Modifier", "Arrangement", "Alignment", "lazyComposable"]);
 

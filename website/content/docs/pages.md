@@ -43,6 +43,7 @@ export default ProjectPage;
 - The default export is the composable of the page.
 - `load()` gets the data.
 - `meta` is the title, the description, and what else belongs in the head. It is an object, or a function when it needs the data.
+- `actions` says what the server does with a [form of the page](/docs/forms#sent-to-the-page-itself).
 - `staticPaths()` lists the pages of a file with brackets in its name. Without it, the build does not know them and skips the file with a warning.
 
 ## Data at build time
