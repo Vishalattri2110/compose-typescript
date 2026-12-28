@@ -40,11 +40,55 @@ const Results = (query: string) => {
 |---|---|---|
 | `remember` | recomposition | anything |
 | `rememberSaveable` | also a reload, and coming back with the back button | what fits into JSON, and state with such values |
+| `storedStateOf` | also closing the browser | what fits into JSON |
 | `retain` | leaving the page and coming back, but not a reload | anything, such as a player or a loaded list |
 
 `rememberSaveable` belongs to one step of the browser history. Opening the same page through a link starts clean. The values are stored in the browser without encryption, so keep passwords in `remember`.
 
 > On an exported page the saved value arrives right after the page has come to life, because the HTML is the same for everyone. An effect may see the initial value first.
+
+### For good
+
+`storedStateOf` is a state whose value is still there after the browser was closed. It is closest to DataStore on Android. It needs no composable, so it can stand at the top of a file, or in a ViewModel.
+
+```ts
+import { storedStateOf } from "compose-typescript/storage";
+import { Switch } from "compose-typescript/ui";
+
+export const reader = storedStateOf("reader", { size: "m", serif: false });
+
+const Settings = () => {
+  Switch({ label: "Serif", checked: reader.value.serif, onCheckedChange: (serif) => { reader.value = { ...reader.value, serif }; } });
+};
+```
+
+- The first argument is its name in the browser. The same name gives the same state, wherever you write it.
+- Other tabs follow. With `{ in: "session" }` the value belongs to one tab, and ends with it.
+- What fits into JSON can be kept: plain objects, lists, texts, numbers, `true`, `false`, and `null`.
+- `reader.clear()` goes back to the default. `clearStoredState()` does that for everything. Call it when somebody signs out.
+- When the browser refuses to store something, the value counts until the page is closed.
+
+What comes back from the browser may be old or damaged, so it is checked. It has to be of the same kind as the default, and an object gets what is missing in it from there. For more than that there are options:
+
+```ts
+interface Reader { size: "s" | "m" | "l"; serif: boolean }
+
+const isReader = (value: any): value is Reader => ["s", "m", "l"].includes(value?.size) && typeof value.serif === "boolean";
+
+const reader = storedStateOf<Reader>("reader", { size: "m", serif: false }, {
+  // A function that gives back the value or undefined, or a schema of Zod, Valibot, or ArkType.
+  schema: (stored) => (isReader(stored) ? stored : undefined),
+  // Raise it when old values no longer fit.
+  version: 2,
+  migrate: (old, from) => (from === 1 ? { size: old, serif: false } : undefined),
+  // Forget it when nobody has changed it for 30 days.
+  expiresAfterMs: 30 * 24 * 60 * 60 * 1000,
+});
+```
+
+> On an exported page the HTML has the default, because it is the same for everyone. The stored value arrives right after the page has come to life. Where that moves something, wait for it with `isRestored`. In an effect, use `update()`, which starts from the stored value: `visits.update((n) => n + 1)`.
+
+Every script on the page can read what is stored. Keep passwords and tokens out of it.
 
 ### For parts that come and go
 

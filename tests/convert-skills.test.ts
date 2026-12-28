@@ -13,7 +13,7 @@ const skills = NAMES.map((name) => ({ name, text: read(`skills/${name}/SKILL.md`
 /** Everything that an app can import by its name, out of the lists of the first skill. */
 const { exports } = JSON.parse(read("package.json")) as { exports: Record<string, unknown> };
 const known = new Set(
-  ["framework", "ui", "material", "network", "viewmodel"].flatMap((file) => [...read(`skills/compose-typescript/references/api/${file}.md`).matchAll(/^(?:type )?([A-Za-z]\w*)/gm)].map((m) => m[1])),
+  ["framework", "ui", "material", "network", "storage", "viewmodel"].flatMap((file) => [...read(`skills/compose-typescript/references/api/${file}.md`).matchAll(/^(?:type )?([A-Za-z]\w*)/gm)].map((m) => m[1])),
 );
 /** Not from here: components of the project itself, and names that stand for any other. */
 const OTHERS = new Set(["Row", "Panel", "PATH"]);

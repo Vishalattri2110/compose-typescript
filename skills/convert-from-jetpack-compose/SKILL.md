@@ -45,6 +45,7 @@ Compose TypeScript has the names of Jetpack Compose, so much of a screen can be 
 | `LaunchedEffect(Unit)` that loads data | `load()` of the page when the data is the same for everybody, or the ViewModel |
 | `viewModelScope.launch { }` | `this.viewModelScope.launch(async (signal) => { })`. Check `signal.aborted` after every `await` |
 | `Dispatchers.IO` | Nothing. Requests never block the page. Long calculations do, and belong into a worker |
+| DataStore, `SharedPreferences` | `storedStateOf()` from `compose-typescript/storage`. It is a state, not a flow |
 | `stringResource(R.string.x)`, plurals, and `values-in/strings.xml` | `createStringResources()`, one file per language. Values are `%s`, `%d`, or with a place `%1$s`. Other forms, such as `%1s`, stay in the text as they are |
 | Icons of `Icons.Default` | `Icon` takes the path as text, but draws lines. Icons of Material are filled: `Icon(PATH, { viewBox: "0 0 960 960", modifier: Modifier.css({ fill: "currentColor", stroke: "none" }) })`, or `SvgIcon` in Compose Material. Look at the license of the icons |
 

@@ -11,6 +11,7 @@ Everything here is from `compose-typescript`, unless an import says otherwise.
 | Start over when an input changes | `remember(id, () => mutableStateOf(""))`, keys first |
 | Follow from other state | a `const`; `remember(() => derivedStateOf(() => ...))` when it changes less often than its source |
 | Survive a reload and the back button | `rememberSaveable(() => mutableStateOf(""))` |
+| Still be there after the browser was closed, such as settings | `storedStateOf("reader", { size: "m" })` from `compose-typescript/storage`, outside of composables |
 | Work when something appears or changes | `LaunchedEffect(id, async (signal) => { ... })` |
 | Subscribe and clean up | `DisposableEffect(true, () => { ...; return () => { ... }; })` |
 | Async work after a click | `const scope = rememberCoroutineScope()`, then `scope.launch(async (signal) => { ... })` |

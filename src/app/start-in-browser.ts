@@ -5,6 +5,7 @@ import { DownloadError, reloadForNewCode } from "../router/page-code.ts";
 import type { PagePayload } from "../router/page.ts";
 import { RouterHost } from "../router/router-host.ts";
 import { Router } from "../router/router.ts";
+import { noteTakenOver } from "../saveable/page-takeover.ts";
 import { matchRoute, notFoundMatch } from "../router/routes.ts";
 import { stripBase } from "../router/urls.ts";
 import { flushSync } from "../runtime/composer.ts";
@@ -72,6 +73,7 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
   onPageShown(router.match);
   router.readQuery();
   router.entries.finishHydration();
+  noteTakenOver();
   flushSync(); // the page needs its final height before the scroll position is restored
 
   history.scrollRestoration = "manual";

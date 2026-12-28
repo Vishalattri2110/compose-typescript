@@ -362,24 +362,21 @@ Nothing here takes its place. There is no database, no query that tells you abou
 | what someone typed or chose on a page, until the tab is closed | `rememberSaveable` |
 | answers of a server, for some time in memory | the [cache](/docs/networking#keeping-answers) of the network client |
 | changes that were made while offline, until they can be sent | the [queue](/docs/pwa#what-is-stored) of an installable app |
-| small things for good, such as settings | `localStorage` of the browser, in a repository of your own |
+| small things for good, such as settings | [`storedStateOf`](/docs/state#for-good) |
 | many records, or a search in them | IndexedDB of the browser, or a library for it from npm |
 
-`localStorage` is close to `SharedPreferences`. It holds text, so write JSON.
+`storedStateOf` is close to DataStore. It is a state, so the screen follows a change without a flow.
 
 ```ts src/data/saved-tasks.ts
+import { storedStateOf } from "compose-typescript/storage";
+
 interface Task { id: number; title: string; isDone: boolean }
 
-const KEY = "tasks";
-
-export const savedTasks = {
-  read: (): Task[] => JSON.parse(localStorage.getItem(KEY) ?? "[]"),
-  write: (tasks: readonly Task[]) => localStorage.setItem(KEY, JSON.stringify(tasks)),
-};
+export const savedTasks = storedStateOf<readonly Task[]>("tasks", []);
 ```
 
-- While a page is exported, there is no browser to read from. Read it inside `viewModelScope.launch()`, which waits for the browser, or in an effect.
-- Nobody is told about a change. After writing, set the state as well.
+- It keeps one value as a whole, and is made for little. Browsers give a site about 5 MB for all of it.
+- While a page is exported, it has the default. The stored value arrives when the page has come to life.
 - People can clear it, and so can the browser when it runs out of space.
 
 ### Hilt

@@ -35,6 +35,7 @@ Both describe a page with functions, but they run differently. A React component
 | `items.map((item) => <Row key={item.id} />)` | `for (const item of items) key(item.id, () => Row(item))` |
 | `useState` and `setCount(count + 1)` | `count.value++`. The new value is there on the next line |
 | `useReducer`, Redux, Zustand | A `ViewModel` with states for a page, or a plain object with `mutableStateOf` at the top of a file for the whole app |
+| `localStorage` in an effect, or a hook such as `useLocalStorage` | `storedStateOf()` from `compose-typescript/storage`, at the top of a file |
 | `useMemo` and `useCallback` | Leave out `useCallback`. Keep `useMemo` as `remember(key, () => ...)` only for real work |
 | `useEffect` that loads data | `load()` of the page, or a ViewModel. Not an effect |
 | `useEffect` that sets a state from props | No effect: calculate it while composing |

@@ -6,6 +6,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- `compose-typescript/storage` with `storedStateOf()`: a state that is still there after the browser was closed. It follows other tabs, checks what it reads, converts old values, and works in memory when the browser refuses. `clearStoredState()` forgets everything when somebody signs out.
 - `composeTs({ bundleReport: true })` says after a build what each page downloads, which part brings the most, and what changed since the report before.
 - Two skills for AI assistants, `convert-from-jetpack-compose` and `convert-from-react`, convert a project one screen at a time.
 - The page Coming from Compose has a whole screen in Kotlin and in TypeScript, and says what takes the place of NavHost, Retrofit, Room, and Hilt.
