@@ -142,6 +142,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report 
 
     const { urls, skipped } = await explain(config, "Could not read the pages", () => app.listPages());
     const exported = [];
+    const findable = [];
     const made = [];
     for (const url of urls) {
       const payload = await forPage(config, url, () => app.loadPayload(url));
@@ -162,6 +163,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report 
       if (report) made.push({ url, html });
       if (page.hasData) await write(join(folder, "data.json"), JSON.stringify(payload));
       exported.push(url);
+      if (!page.noindex) findable.push(url);
     }
     const missing = await forPage(config, "/404", async () => app.renderPage("/404", await app.loadPayload("/404"), files));
     warnAboutFallbacks("/404");
@@ -176,14 +178,14 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report 
     }
     // Vite left its own index.html behind; without a page of that address it would hide the one made by the server.
     if (!urls.includes("/")) await rm(join(outDir, "index.html"), { force: true });
-    await writeSiteFiles(urls);
+    await writeSiteFiles(findable);
 
     for (const pattern of skipped) {
       const { rendering } = routes.find((r) => r.pattern === pattern);
       if (rendering === "export") config.logger.warn(`  Skipped: ${pattern} has no staticPaths()`);
     }
     const needsFallback = !hasServer && skipped.some((pattern) => routes.find((r) => r.pattern === pattern).rendering === "browser");
-    if (hasServer) await writeServer(config, bundle, { ...files, exported });
+    if (hasServer) await writeServer(config, bundle, { ...files, exported: findable });
     if (needsFallback) {
       await write("200.html", app.fillTemplate(template, shell));
       config.logger.warn("  Some pages render in the browser for addresses that are not known here. Let the host answer those with 200.html.");

@@ -15,7 +15,7 @@ export interface BuiltFiles {
   texts: Record<string, Record<string, string[]>>;
   /** Files of lazyComposable() parts, by id. */
   lazy: Record<string, string[]>;
-  /** Addresses of the exported pages, for a sitemap that is made per request. */
+  /** Addresses of the exported pages that may be found, for a sitemap that is made per request. */
   exported?: string[];
 }
 export interface RenderedPage {

@@ -10,9 +10,12 @@ export interface SitemapEntry {
 
 export const renderSitemap = (site: SiteConfig, entries: SitemapEntry[]): string => {
   const loc = (path: string) => escapeHtml(absoluteUrl(site, path));
+  const listed = new Set(entries.map((e) => e.url));
   const urls = entries.map((e) => {
-    const links = e.alternates.length > 1
-      ? e.alternates.map((a) => `<xhtml:link rel="alternate" hreflang="${a.locale}" href="${loc(a.url)}"/>`).join("")
+    // A language that is not listed is no alternate of the others either.
+    const alternates = e.alternates.filter((a) => listed.has(a.url));
+    const links = alternates.length > 1
+      ? alternates.map((a) => `<xhtml:link rel="alternate" hreflang="${a.locale}" href="${loc(a.url)}"/>`).join("")
       : "";
     return `<url><loc>${loc(e.url)}</loc>${e.lastModified ? `<lastmod>${escapeHtml(e.lastModified)}</lastmod>` : ""}${links}</url>`;
   });

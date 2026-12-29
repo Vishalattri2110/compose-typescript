@@ -78,8 +78,11 @@ export interface ComposeApp {
   /** Addresses that get an HTML file. */
   listPages(): Promise<{ urls: string[]; skipped: string[] }>;
   loadPayload(url: string): Promise<PagePayload>;
-  renderPage(url: string, payload: PagePayload, files?: BuiltFiles): Promise<RenderedPage & { hasData: boolean }>;
-  /** Companion files at the site root. Omit the addresses for a browser-only app, which can have RSS but no crawler files. */
+  renderPage(url: string, payload: PagePayload, files?: BuiltFiles): Promise<RenderedPage & { hasData: boolean; noindex: boolean }>;
+  /**
+   * Companion files at the site root. `urls` are the exported pages that may be found. Omit them for a browser-only app, which can
+   * have RSS but no crawler files.
+   */
   siteFiles(urls?: string[]): Record<string, string>;
   /** Where a page is in `pages`, for any address of it: without the folder of the site, the language, and what stands for its data. */
   pathOf(pathname: string): string;

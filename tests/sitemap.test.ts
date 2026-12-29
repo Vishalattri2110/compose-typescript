@@ -27,6 +27,14 @@ describe("a sitemap that is made when somebody asks", () => {
     expect(Object.keys(app.siteFiles(files.exported))).toEqual(["robots.txt"]);
   });
 
+  it("names only listed addresses as alternates", async () => {
+    const entries = (await (await ask(make())).text()).split("<url>");
+    const linksOf = (path: string) => entries.find((e) => e.includes(`<loc>https://shop.test${path}</loc>`))!.match(/hreflang="[a-z]+"/g);
+    expect(linksOf("/about")).toEqual(['hreflang="id"', 'hreflang="en"']);
+    // The slug of the other language is a different one, so there is no such page.
+    expect(linksOf("/products/rain%20%26%20id")).toBeNull();
+  });
+
   it("is a file when no page needs it to be made", async () => {
     const app = make({ "./pages/products/[slug].ts": { default: () => {}, rendering: "server" } });
     await app.listRoutes();

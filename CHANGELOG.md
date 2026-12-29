@@ -9,6 +9,10 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 - With `site.rss`, the build writes `rss.xml` and adds a link to it in the head of each page.
 - `site.robots.disallow` lists paths that crawlers should skip. The build adds the base path to each one in `robots.txt`.
 
+### Fixed
+
+- The sitemap listed pages whose `meta()` says `noindex`, addresses that only redirect, and pages whose `load()` found nothing. It leaves them out now, also as an alternate of the other languages. For a page made per request, `noindex` still has to be in a plain `meta` object.
+
 ## 0.3.0
 
 A server part for your app: forms, API routes, middleware, sessions, and passkeys. Values can stay in the browser, and a build is ready for Vercel, Netlify, and Cloudflare.
