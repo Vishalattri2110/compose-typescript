@@ -56,11 +56,22 @@ export class EntryStorage {
     if (!stored) this.memory.set(id, text);
   }
 
+  clear(): void { this.memory.clear(); }
+
   remove(id: string): void {
     this.memory.delete(id);
     attempt((storage) => storage.removeItem(PREFIX + id));
   }
 }
+
+const forgetting = new Set<() => void>();
+/** `forget` is called when somebody signs out. */
+export const onForgetEntries = (forget: () => void): void => { forgetting.add(forget); };
+/** What was typed and where people were, on every page of this visit. The next person in this tab must not get it with the back button. */
+export const forgetEntries = (): void => {
+  for (const forget of forgetting) forget();
+  attempt((storage) => { for (const key of Object.keys(storage)) if (key.startsWith(PREFIX)) storage.removeItem(key); });
+};
 
 /** Merely touching sessionStorage throws when the user blocks site data. */
 const attempt = <T>(action: (storage: Storage) => T): T | null => {

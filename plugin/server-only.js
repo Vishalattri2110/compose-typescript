@@ -1,4 +1,5 @@
-import { relative } from "node:path";
+import { realpathSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { serverFileOf } from "./server-file.js";
 
 const namesIn = (pattern) => {
@@ -33,23 +34,45 @@ const readExports = (ast) => {
 export const keepOnServer = (serverEntry) => {
   let root;
   let isTest = false;
+  let isAsset = () => false;
+  /** Folders and files, also under the name that a link leads to: that is how Vite calls what is in a linked folder. */
+  const placesOf = (path) => {
+    const file = join(root, path);
+    try {
+      return [...new Set([file, realpathSync(file)])].map((place) => place.replaceAll("\\", "/"));
+    } catch {
+      return [file.replaceAll("\\", "/")];
+    }
+  };
+  // "/src/server/index.ts" stands for the whole folder, like "/src/server.ts" for the folder next to it.
+  const serverFolder = /\/index\.\w+$/.test(serverEntry) ? dirname(serverEntry) : serverEntry.replace(/\.\w+$/, "");
+  const apiFolder = `${dirname(serverFolder) === "/" ? "" : dirname(serverFolder)}/api`;
   const isServerFile = (id) => {
     if (!root) return false;
-    const file = id.split("?")[0];
-    const path = `/${relative(root, file).replaceAll("\\", "/")}`;
-    const folder = serverEntry.replace(/[^/]*$/, "");
-    if (path === serverEntry || path.startsWith(`${serverEntry.replace(/\.\w+$/, "")}/`)) return true;
+    const file = id.split("?")[0].replaceAll("\\", "/");
+    const isIn = (path) => placesOf(path).some((place) => file === place || file.startsWith(`${place}/`));
+    if (isIn(serverEntry) || isIn(serverFolder)) return true;
     // Without a server file it can be the code that asks an API, which belongs into the browser.
-    return path.startsWith(`${folder}api/`) && serverFileOf(root, serverEntry) !== null;
+    return isIn(apiFolder) && serverFileOf(root, serverEntry) !== null;
   };
   const nameOf = (id) => relative(root, id.split("?")[0]).replaceAll("\\", "/");
   const HINT = "Use it only in load(), staticPaths(), actions, and src/api.";
 
-  return {
+  const assets = {
+    // Vite writes a picture or a PDF into the public folder as soon as something imports it, even when nothing uses it in the end.
+    name: "compose-typescript:server-files",
+    enforce: "pre",
+    load(id) {
+      if (isTest || this.environment.config.consumer !== "client" || !isServerFile(id)) return null;
+      return isAsset(id.split("?")[0]) || /[?&]url\b/.test(id) ? { code: 'export default "";', moduleType: "js" } : null;
+    },
+  };
+  return [assets, {
     name: "compose-typescript:server-only",
     enforce: "post",
     configResolved(config) {
       root = config.root;
+      isAsset = config.assetsInclude;
       isTest = config.plugins.some(({ name }) => name === "vitest" || name.startsWith("vitest:"));
     },
     transform(code, id) {
@@ -77,5 +100,5 @@ export const keepOnServer = (serverEntry) => {
         }
       }
     },
-  };
+  }];
 };

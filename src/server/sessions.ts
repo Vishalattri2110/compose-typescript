@@ -45,11 +45,16 @@ export interface Sessions<T> {
 // @__NO_SIDE_EFFECTS__
 export const createMemorySessionStore = (): SessionStore => {
   const all = new Map<string, StoredSession>();
+  let sweptAt = 0;
   return {
     read: (key) => all.get(key) ?? null,
     write: (key, session) => {
       const now = Date.now();
-      for (const [other, { expiresAt }] of all) if (expiresAt <= now) all.delete(other);
+      // Not every time: anybody can cause a write by asking for a passkey question.
+      if (now - sweptAt > 60_000) {
+        sweptAt = now;
+        for (const [other, { expiresAt }] of all) if (expiresAt <= now) all.delete(other);
+      }
       all.set(key, session);
     },
     delete: (key) => void all.delete(key),
@@ -84,12 +89,28 @@ export const createSessions = <T>({ store, maxAgeSeconds = 30 * 24 * 60 * 60, na
     const bytes = fromBase64Url(token);
     return bytes?.length === 32 ? `${name}:${toBase64Url(await sha256(bytes))}` : null;
   };
+  /** Signed out a moment ago. Another request of the same browser may be about to renew the session, and would bring it back. */
+  const ended = new Map<string, number>();
+  const remember = (key: string): void => {
+    const now = Date.now();
+    for (const [other, at] of ended) if (now - at > 60_000) ended.delete(other);
+    ended.set(key, now);
+  };
+  const renew = async (key: string, data: unknown): Promise<boolean> => {
+    if (ended.has(key)) return false;
+    await store.write(key, { data, expiresAt: Date.now() + maxAgeSeconds * 1000 });
+    if (ended.has(key)) await store.delete(key);
+    return !ended.has(key);
+  };
   const end = async ({ request, cookies }: SessionContext): Promise<void> => {
     const cookie = cookieOf(request);
     const token = cookies.get(cookie);
     if (token === null) return;
     const key = await keyOf(token);
-    if (key) await store.delete(key);
+    if (key) {
+      remember(key);
+      await store.delete(key);
+    }
     cookies.delete(cookie);
   };
 
@@ -116,8 +137,7 @@ export const createSessions = <T>({ store, maxAgeSeconds = 30 * 24 * 60 * 60, na
       set(current, session ? (session.data as T) : null);
       // Whoever comes back stays signed in. Not written every time, because that is one more change for every page.
       if (session && session.expiresAt - Date.now() < (maxAgeSeconds * 1000) / 2) {
-        await store.write(session.key, { data: session.data, expiresAt: Date.now() + maxAgeSeconds * 1000 });
-        cookies.set(cookie, token!, { maxAgeSeconds });
+        if (await renew(session.key, session.data)) cookies.set(cookie, token!, { maxAgeSeconds });
       }
       return next();
     }),

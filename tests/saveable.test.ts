@@ -4,6 +4,7 @@ import {
   mutableStateSetOf, neverEqualPolicy, remember, rememberQuery, rememberSaveable, rememberSaveableStateHolder, renderComposable, retain,
   type MutableState, type SaveableOptions, type Saver, type SnapshotStateList,
 } from "../src/framework.ts";
+import { clearStoredState } from "../src/storage/index.ts";
 import { Text } from "../src/ui/index.ts";
 import type { Router } from "../src/router/router.ts";
 import { EntryStorage, newEntryId } from "../src/saveable/entry-storage.ts";
@@ -125,6 +126,22 @@ describe("rememberSaveable per history entry", () => {
     expect(text()).toBe("draft:second");
     await reload(pages, app);
     expect(text()).toBe("draft:second");
+  });
+
+  it("is forgotten when somebody signs out, also what is still on screen", async () => {
+    await start(pages, app);
+    draft.value = "first";
+    await open("/other");
+    await open("/");
+    draft.value = "private words";
+    flushSync();
+    await clearStoredState();
+    await open("/other");
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain("private words");
+    await go(-1);
+    expect(text()).toBe("draft:");
+    await go(-2);
+    expect(text()).toBe("draft:");
   });
 
   it("saves when a phone puts the page in the background", async () => {

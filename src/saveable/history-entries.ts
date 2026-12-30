@@ -1,4 +1,4 @@
-import { EntryStorage, newEntryId } from "./entry-storage.ts";
+import { EntryStorage, newEntryId, onForgetEntries } from "./entry-storage.ts";
 import { SaveableStateRegistry } from "./registry.ts";
 import { RetainedValuesStore } from "./retained-values.ts";
 
@@ -30,6 +30,12 @@ export class HistoryEntries {
     this.shown = this.current();
     this.saveable.restore(this.storage.read(this.shown.id));
     if (hydrating) this.saveable.gate.close();
+    onForgetEntries(() => {
+      this.storage?.clear();
+      this.retained.clear();
+      // The page on screen still has its values, and would write them down when it is left.
+      this.shown = null;
+    });
   }
   /** The exported HTML has been taken over, so restored values may show up now. */
   finishHydration(): void {

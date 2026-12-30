@@ -1,6 +1,7 @@
 import { key } from "../../runtime/composer.ts";
 import { Modifier } from "../../style/modifier.ts";
 import { Element, type WithModifier } from "../element.ts";
+import { safeAddress } from "../../router/urls.ts";
 
 export interface ImageSource {
   srcSet: string;
@@ -77,12 +78,15 @@ export interface EmbedProps extends WithModifier {
   allow?: string;
   sandbox?: string;
 }
-/** Another page inside an iframe: maps, videos, forms. */
+/**
+ * Another page inside an iframe: maps, videos, forms. For an address that comes from people, allow only the hosts you know: whatever is
+ * there can show a sign-in form of its own.
+ */
 export const Embed = (p: EmbedProps): void => {
   Element("iframe", {
     modifier: Modifier.fillMaxWidth().then(p.modifier),
     attrs: {
-      src: p.src, title: p.title, allow: p.allow, sandbox: p.sandbox, loading: "lazy", allowfullscreen: true,
+      src: safeAddress(p.src, "Embed"), title: p.title, allow: p.allow, sandbox: p.sandbox, loading: "lazy", allowfullscreen: true,
       referrerpolicy: "strict-origin-when-cross-origin",
     },
   });

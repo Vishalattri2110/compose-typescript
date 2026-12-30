@@ -8,12 +8,30 @@ import { segmentsOf } from "./form-path.ts";
  */
 export type ItemIds = Readonly<Record<string, readonly number[]>>;
 
+/** idsOf(...)[index] and idsOf(...).indexOf(id), without making the list. A form on the server can have many thousands of items. */
+const highest = new WeakMap<readonly number[], number>();
+const firstNewId = (known: readonly number[]): number => {
+  if (!highest.has(known)) highest.set(known, known.reduce((a, b) => Math.max(a, b), -1));
+  return highest.get(known)! + 1;
+};
+const NONE: readonly number[] = [];
+const idAt = (known: readonly number[] = NONE, length: number, index: number): number | undefined => {
+  if (!Number.isInteger(index) || index < 0 || index >= length) return undefined;
+  return index < known.length ? known[index] : firstNewId(known) + index - known.length;
+};
+const indexOfId = (known: readonly number[] = NONE, length: number, id: number): number => {
+  const at = known.indexOf(id);
+  if (at >= 0) return at < length ? at : -1;
+  const index = known.length + id - firstNewId(known);
+  return index >= known.length && index < length ? index : -1;
+};
+
 /** The list can have become longer or shorter in another way than by adding and removing. */
 export const idsOf = (ids: ItemIds, listKey: string, length: number): readonly number[] => {
   const known = ids[listKey] ?? [];
   if (known.length === length) return known;
   if (known.length > length) return known.slice(0, length);
-  const next = Math.max(-1, ...known) + 1;
+  const next = firstNewId(known);
   return [...known, ...Array.from({ length: length - known.length }, (_, i) => next + i)];
 };
 
@@ -24,7 +42,7 @@ export const keyOfPath = (values: unknown, ids: ItemIds, path: string): string |
   for (const name of segmentsOf(path)) {
     let part = name;
     if (Array.isArray(value)) {
-      const id = idsOf(ids, key, value.length)[Number(name)];
+      const id = idAt(ids[key], value.length, Number(name));
       if (id === undefined) return null;
       part = `#${id}`;
     }
@@ -42,7 +60,7 @@ export const pathOfKey = (values: unknown, ids: ItemIds, key: string): string | 
   for (const [i, part] of parts.entries()) {
     let name = part;
     if (part.startsWith("#")) {
-      const at = Array.isArray(value) ? idsOf(ids, parts.slice(0, i).join("."), value.length).indexOf(Number(part.slice(1))) : -1;
+      const at = Array.isArray(value) ? indexOfId(ids[parts.slice(0, i).join(".")], value.length, Number(part.slice(1))) : -1;
       if (at < 0) return null;
       name = String(at);
     }

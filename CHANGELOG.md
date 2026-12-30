@@ -2,7 +2,32 @@
 
 What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). What needs your hand is in [From 0.2 to 0.3](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions#from-0-2-to-0-3) and [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
 
-## Next
+## 0.3.1
+
+**This version repairs security problems. Please update, above all when your site takes forms, runs `dist-server/server.mjs`, or has a service worker with a queue.**
+
+### What to look at in your code
+
+Most projects only change the number in `package.json`. The build now stops, and says what to do, for a page
+
+- with `export * from`, or with `load`, `actions`, `staticPaths`, or `sitemap` that is not written as `export const load = ...` or `export function load`: the server part could not be kept out of the browser
+- outside of a folder named `pages`, for the same reason.
+
+If a password, a key, or an address was written into `loadLayout`, or at the top of a page and used only by its `load()`, it was in the files for the browser. Look for it in your `dist/assets`, and replace it if it is there. What comes from `process.env` was not.
+
+### Security
+
+- A form of `rememberPageForm()` could be sent to another website when somebody followed a prepared link, on pages whose address begins with a name in brackets. An address that begins with several slashes now leads to the one with a single slash.
+- A form with a list could keep the server busy for a long time.
+- `server.mjs` left files open when visitors went away in the middle of a download. On Bun, a page that was still being sent went on as well.
+- `loadLayout`, and what only `load()` used, could be in the browser bundle and in source maps. `src/server/` was not protected with `composeTs({ server: "src/server.ts" })`, without a slash in front, and when it was a link.
+- A color or another style value that comes from people could bring more CSS along.
+- `Embed` ran `javascript:` addresses. It refuses them now, like `Link`.
+- After `clearStoredData()`, requests that were waiting could still go out with the session of the next person, and an answer on its way could still be stored.
+- A session could come back when another request renewed it while somebody signed out.
+- Any website could stop the dev server with a request to `//`.
+- Names of attributes and CSS properties are checked before they are written into HTML.
+- `clearStoredState()` also forgets what `rememberSaveable()` kept for the back button.
 
 ### Added
 
@@ -11,6 +36,11 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Fixed
 
+- In production, a `javascript:` address or a style value that is not valid is left out and logged. It was an error for the whole page, so one bad entry took a list from everybody. While developing it still is an error.
+- The RSS feed leaves out characters that XML does not know.
+- `bundleReport` removes its source maps for files that end in `.mjs` too.
+- The plugin respects a `server.fs.allow` that is narrower than the project.
+- `npx compose-typescript migrate` does not follow links to files outside of the folder.
 - The sitemap listed pages whose `meta()` says `noindex`, addresses that only redirect, and pages whose `load()` found nothing. It leaves them out now, also as an alternate of the other languages. For a page made per request, `noindex` still has to be in a plain `meta` object.
 
 ## 0.3.0

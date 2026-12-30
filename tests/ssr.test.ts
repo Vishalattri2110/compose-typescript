@@ -2,6 +2,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { get } from "node:http";
+import { connect } from "node:net";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -168,7 +169,7 @@ describe("the build output on real servers", () => {
     expect(code.join("\n")).not.toMatch(/from\s*["']node:|require\(|\bprocess\.|\b__dirname\b/);
   });
 
-  const serve = async (runtime: string, work: (origin: string) => Promise<void>) => {
+  const serve = async (runtime: string, work: (origin: string, pid: number) => Promise<void>) => {
     const child = spawn(runtime, [join(site.dir, "dist-server/server.mjs")], { env: { ...process.env, PORT: "0", HOST: "127.0.0.1" } });
     try {
       const port = await new Promise<string>((resolve, reject) => {
@@ -176,7 +177,7 @@ describe("the build output on real servers", () => {
         child.stderr.on("data", (text) => reject(new Error(String(text))));
         child.on("error", reject);
       });
-      await work(`http://127.0.0.1:${port}`);
+      await work(`http://127.0.0.1:${port}`, child.pid!);
     } finally {
       child.kill();
     }
@@ -190,7 +191,7 @@ describe("the build output on real servers", () => {
   for (const runtime of ["node", "bun"]) {
     it.skipIf(spawnSync(runtime, ["--version"]).status !== 0)(`serves files and pages with ${runtime}`, async () => {
       await writeFile(join(site.dir, "dist/words.txt"), "0123456789");
-      await serve(runtime, async (origin) => {
+      await serve(runtime, async (origin, pid) => {
         const page = await fetch(`${origin}/account?tab=x`, signedIn);
         expect(await page.text()).toContain("Budi S on x</h1>");
         expect(page.headers.getSetCookie()).toHaveLength(1);
@@ -209,6 +210,17 @@ describe("the build output on real servers", () => {
         const slow = (await fetch(`${origin}/slow`)).body!.getReader();
         expect(new TextDecoder().decode((await slow.read()).value)).not.toContain("finally");
         await slow.cancel();
+
+        // Visitors who leave in the middle of a download must not leave the file open: at some point no file could be read any more.
+        await writeFile(join(site.dir, "dist/film.mp4"), Buffer.alloc(8_000_000));
+        const leave = () => new Promise<void>((resolve, reject) => {
+          const socket = connect(Number(new URL(origin).port), "127.0.0.1", () => socket.write("GET /film.mp4 HTTP/1.1\r\nHost: a\r\n\r\n"));
+          socket.once("data", () => { socket.destroy(); resolve(); }).on("error", reject);
+        });
+        for (let i = 0; i < 5; i++) await Promise.all(Array.from({ length: 10 }, leave));
+        const openFiles = () => (spawnSync("lsof", ["-p", String(pid)]).stdout?.toString().match(/film\.mp4/g) ?? []).length;
+        await vi.waitFor(() => expect(openFiles()).toBe(0), { timeout: 5000, interval: 200 });
+        expect(await rawStatus(origin, "//evil.test/account")).toBe(308);
 
         for (const path of ["/../dist-server/files.mjs", "/%2e%2e/dist-server/files.mjs", "/..%2fdist-server%2ffiles.mjs", "/nowhere"]) {
           expect(await rawStatus(origin, path), path).toBe(404);

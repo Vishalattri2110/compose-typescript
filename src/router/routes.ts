@@ -31,6 +31,8 @@ export interface RouteMatch {
 /** "./pages/blog/[slug].ts" becomes "/blog/[slug]" */
 export const buildRoutes = (pages: Record<string, unknown>, defaultRendering: PageRendering = "export"): Route[] => {
   const routes = Object.entries(pages).map(([file, page]): Route => {
+    // The plugin finds pages by this folder. In another one, load() would become part of the browser bundle.
+    if ((import.meta.env.DEV || import.meta.env.SSR) && !/(^|\/)pages\//.test(file)) throw new Error(`Pages have to be in a folder named "pages". Got ${file}.`);
     const segments = file.replace(/^.*?\/pages\//, "").replace(/\.tsx?$/, "").split("/");
     if (segments.at(-1) === "index") segments.pop();
     const isLazy = typeof page === "function";

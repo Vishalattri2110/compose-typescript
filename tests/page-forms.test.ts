@@ -186,3 +186,15 @@ describe("values on their way", () => {
     expect(await answer.json()).toEqual({ errors: { count: "How many?" } });
   });
 });
+
+it("a form with very many items does not keep the server busy", async () => {
+  const handler = vi.fn<Handler>();
+  const fields = new URLSearchParams({ $action: "send", email: "a@b.co" });
+  for (let i = 0; i < 30_000; i++) fields.append("tags", "a");
+  for (let i = 0; i < 5000; i++) fields.append(`phones.${i}.number`, "1");
+  const start = performance.now();
+  expect((await send(appWith(handler), {}, { body: fields })).status).toBe(303);
+  expect(handler.mock.calls[0][0].tags).toHaveLength(30_000);
+  // It took a minute when every item was looked up in a new list of all of them.
+  expect(performance.now() - start).toBeLessThan(5000);
+});

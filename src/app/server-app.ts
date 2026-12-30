@@ -13,6 +13,7 @@ import { addDesignSystems, buildPageCss, createRegistry } from "../style/page-cs
 import { barColorsOf } from "./bar-colors.ts";
 import type { AppParts, ComposeApp } from "./create-app.ts";
 import { buildHead, metaOf, renderHead } from "./head.ts";
+import { redirectToOneSlash } from "./incoming.ts";
 import { embedPayload, pageAddress } from "./payload.ts";
 import { renderWhenReady } from "./render.ts";
 import { createRequestHandler } from "./request-handler.ts";
@@ -228,6 +229,8 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     },
 
     async handle(request, files, onError, around) {
+      const moved = redirectToOneSlash(request);
+      if (moved) return moved;
       if (site?.url && request.method === "GET" && stripBase(new URL(request.url).pathname) === "/sitemap.xml" && !around?.thrown) {
         await downloadAll();
         if (hasLiveSitemap()) {

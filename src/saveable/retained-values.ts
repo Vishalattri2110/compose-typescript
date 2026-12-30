@@ -61,6 +61,10 @@ export class RetainedValuesStore {
     this.buckets.delete(id);
     releaseAll(bucket?.values);
   }
+  /** Pages that are out of view. The one on screen keeps what it has. */
+  clear(): void {
+    for (const id of [...this.buckets.keys()]) this.releaseEntry(id);
+  }
   /** Opening a new page discards everything that was ahead in the history. */
   releaseAfter(position: number): void {
     for (const [id, bucket] of [...this.buckets]) if (bucket.position > position) this.releaseEntry(id);

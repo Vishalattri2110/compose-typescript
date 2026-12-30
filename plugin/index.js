@@ -1,6 +1,8 @@
 import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseAst } from "vite";
 import { createBundleReport } from "./bundle-report.js";
 import { checkSources } from "./check-sources.js";
 import { createPackageCheck, findComponentPackages } from "./component-packages.js";
@@ -16,7 +18,7 @@ import { createPwa } from "./pwa/index.js";
 import { createKeyTracker, createLambdaKeys, hash } from "./stable-keys.js";
 import { keepOnServer } from "./server-only.js";
 import { stripLogs } from "./strip-logs.js";
-import { stripServerExports } from "./strip-server-exports.js";
+import { blankServerExports, stripServerExports } from "./strip-server-exports.js";
 import { transformComposables } from "./transform-composables.js";
 import { SERVER_BUNDLE, serverFileOf } from "./server-file.js";
 import { checkDeployTo, writeDeployment } from "./deploy.js";
@@ -27,8 +29,10 @@ export { transformComposables };
 /** Where the framework lives: linked next to the app, or installed in node_modules. */
 const FRAMEWORK = fileURLToPath(new URL("..", import.meta.url)).replaceAll("\\", "/");
 
-const composeTs = ({ entry = "/src/main.ts", server: serverEntry = "/src/server.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true, bundleReport = false, deployTo } = {}) => {
+const composeTs = ({ entry = "/src/main.ts", server: givenServerEntry = "/src/server.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true, bundleReport = false, deployTo } = {}) => {
   checkDeployTo(deployTo);
+  // "src/server.ts" and "./src/server.ts" mean the same file.
+  const serverEntry = `/${givenServerEntry.replace(/^(\.?\/)+/, "")}`;
   let config;
   let pwa = null;
   /** The browser bundle is on the disk. Nothing else tells reliably that a build has not failed. */
@@ -54,6 +58,8 @@ const composeTs = ({ entry = "/src/main.ts", server: serverEntry = "/src/server.
     return /\.[cm]?[jt]sx?$/.test(file) && isPackage(file, config.root);
   };
 
+  const mayHaveServerCode = (file) => isSource(file) && !isFramework(file);
+
   /** Dev version of the transform: stable keys, plus registration for hot reload when the module allows it. */
   const transformForDev = (code, ast, file, fileKey) => {
     const ids = keys.assign(file, ast, code);
@@ -75,12 +81,32 @@ const composeTs = ({ entry = "/src/main.ts", server: serverEntry = "/src/server.
     errorOverlay.plugin,
     devPanel && createDevPanel(),
     {
+      // Before anything else reads the file, so that source maps do not have the server part in them either.
+      name: "compose-typescript:server-source",
+      enforce: "pre",
+      async load(id) {
+        if (config.command !== "build" || this.environment.config.consumer !== "client" || id.includes("?") || !mayHaveServerCode(id)) return null;
+        const code = await readFile(id, "utf8").catch(() => null);
+        if (code === null || !(isPageFile(id) || code.includes("loadLayout"))) return null;
+        let ast;
+        try {
+          ast = parseAst(code, { lang: id.endsWith("x") ? "tsx" : "ts" });
+        } catch {
+          return null; // the bundler reads it as well, and says what is wrong
+        }
+        return blankServerExports(code, ast, { file: id, isPage: isPageFile(id) });
+      },
+    },
+    {
       name: "compose-typescript:server-exports",
       enforce: "post",
       transform(code, id) {
         const file = id.split("?")[0];
-        if (this.environment.config.consumer !== "client" || !isSource(file) || !isPageFile(file)) return null;
-        return stripServerExports(code, this.parse(code), hotReload ? (original) => ` /* ${hash(original)} */` : undefined);
+        if (this.environment.config.consumer !== "client" || !mayHaveServerCode(file)) return null;
+        const isPage = isPageFile(file);
+        // A test looks like a browser, and is where loadLayout() gets tested.
+        if (!isPage && (process.env.VITEST || !code.includes("loadLayout"))) return null;
+        return stripServerExports(code, this.parse(code), { file, isPage }, hotReload ? (original) => ` /* ${hash(original)} */` : undefined);
       },
     },
     keepOnServer(serverEntry),
@@ -101,7 +127,7 @@ const composeTs = ({ entry = "/src/main.ts", server: serverEntry = "/src/server.
       name: "compose-typescript",
       enforce: "post", // after TypeScript is stripped, so plain JS gets parsed
 
-      async config({ root = process.cwd(), build = {} }, { command }) {
+      async config({ root = process.cwd(), build = {}, server = {} }, { command }) {
         hasMapsForReport = Boolean(report) && command === "build" && !build.ssr && !build.sourcemap;
         const { searchForWorkspaceRoot } = await import("vite");
         const packages = ["compose-typescript", ...findComponentPackages(resolve(root))];
@@ -125,7 +151,8 @@ const composeTs = ({ entry = "/src/main.ts", server: serverEntry = "/src/server.
             "import.meta.env.COMPOSE_TS_PWA": JSON.stringify(Boolean(pwaOptions && !pwaOptions.remove && (command === "build" || pwaOptions.dev))),
           },
           server: {
-            fs: { allow: [searchForWorkspaceRoot(root), FRAMEWORK] },
+            // Vite adds this to what the project says, so a narrower list of its own has to stay narrow.
+            fs: { allow: [...(server.fs?.allow ? [] : [searchForWorkspaceRoot(root)]), FRAMEWORK] },
             // A line in the console leads to the app that wrote it, also when the framework is linked.
             sourcemapIgnoreList: (file) => file.includes("node_modules") || file.startsWith(`${FRAMEWORK}src/`),
           },

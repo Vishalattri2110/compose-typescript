@@ -57,7 +57,9 @@ export default AccountPage;
 - `sessions.end(context)` signs out.
 - Somebody who does not come back for 30 days is signed out. `maxAgeSeconds` changes that.
 - For many pages at once, ask in [middleware](/docs/server#middleware) after `sessions.middleware`.
-- When people sign out, also call `clearStoredState()` in the browser, so [what was kept there](/docs/state#for-good) is gone.
+- When people sign out, also call `clearStoredState()` in the browser, so [what was kept there](/docs/state#for-good) is gone, and what they have typed on the pages of this visit. With a service worker, call `clearStoredData()` too.
+- Put [`rateLimit`](/docs/server) in front of the addresses where people sign in: it slows down guessing, and every question for a passkey is a row in your store for five minutes.
+- A new password does not sign out other devices. Keep a number with the account, put it into the session, and raise it with the password. A session with an older number is not valid anymore: check that in your middleware.
 
 The browser gets a random number in a cookie that scripts cannot read. The store gets a hash of it, so a copy of your database lets nobody in.
 

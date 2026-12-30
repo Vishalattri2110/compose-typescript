@@ -1,7 +1,7 @@
 import type { ComposeApp, RequestOrigin } from "../app/create-app.ts";
 import { setCaching } from "../app/caching.ts";
 import { RequestCookies } from "../app/cookies.ts";
-import { isFromThisSite } from "../app/incoming.ts";
+import { isFromThisSite, redirectToOneSlash } from "../app/incoming.ts";
 import type { BuiltFiles } from "../app/template.ts";
 import { NotFoundError, RedirectError, type Params } from "../router/page.ts";
 import { RequestValues } from "../router/request-values.ts";
@@ -83,6 +83,8 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
     hasApi,
 
     async handle(app, given, files, onError, { clientAddress = null } = {}) {
+      const moved = redirectToOneSlash(given);
+      if (moved) return moved;
       const url = new URL(given.url);
       const bare = normalizePath(stripBase(url.pathname));
       const isApi = hasApi && (bare === "/api" || bare.startsWith("/api/"));

@@ -79,7 +79,7 @@ export const createBundleReport = (framework) => {
 
     /** The maps were only made to be read. */
     removeMaps: (bundle) =>
-      Promise.all(Object.keys(bundle).filter((name) => /\.js$/.test(name)).map((name) => rm(join(resolve(config.root, config.build.outDir), `${name}.map`), { force: true }))),
+      Promise.all(Object.keys(bundle).filter((name) => /\.[cm]?js$/.test(name)).map((name) => rm(join(resolve(config.root, config.build.outDir), `${name}.map`), { force: true }))),
 
     /**
      * `pages`: HTML of the exported addresses. `routes`: all of them, with the files that their HTML names. Where one route has several

@@ -41,7 +41,8 @@ export const installWorker = (options: WorkerOptions = {}, scope: WorkerScope = 
 
   const precache = createPrecache(scope, config, prefix);
   const queue = createRequestQueue(scope, config, prefix);
-  const strategies = createStrategies(scope);
+  let visit = 0;
+  const strategies = createStrategies(scope, () => visit);
   const assetsCache = `${prefix}assets`;
   const assets = new Set(config.assets);
   const storedAssets = createStoredAnswers(scope, assetsCache, { maxEntries: Infinity, maxAgeSeconds: Infinity, personal: true });
@@ -123,9 +124,12 @@ export const installWorker = (options: WorkerOptions = {}, scope: WorkerScope = 
           reply(await queue.count());
         }));
       case CLEAR_DATA:
+        // At once, before anything is waited for.
+        visit++;
         return event.waitUntil((async () => {
+          const cleared = queue.clear();
           for (const cache of await scope.caches.keys()) if (cache.startsWith(`${prefix}rule:`) || cache === `${prefix}pages`) await scope.caches.delete(cache);
-          await queue.clear();
+          await cleared;
           await quietly(() => scope.navigator.clearAppBadge?.());
           for (const notification of await scope.registration.getNotifications()) notification.close();
           reply(true);

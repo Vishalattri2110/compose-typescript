@@ -38,7 +38,8 @@ export class PageForm<T, Out = T> extends FormState<T, Out> {
 }
 
 const post = async (action: string, values: unknown, signal: AbortSignal): Promise<ActionAnswer> => {
-  const response = await fetch(location.pathname + location.search, { method: "POST", body: toFormData(action, values), headers: { Accept: "application/json" }, signal });
+  // With the origin in front, because a path such as "//evil.test" alone would be another website.
+  const response = await fetch(location.origin + location.pathname + location.search, { method: "POST", body: toFormData(action, values), headers: { Accept: "application/json" }, signal });
   const isAnswer = response.headers.get("content-type")?.includes("json") && (response.ok || response.status === 422);
   if (!isAnswer) throw new Error(`The server did not take the form (HTTP ${response.status}).`);
   return (await response.json()) as ActionAnswer;

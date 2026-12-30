@@ -3,10 +3,11 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
+import { pipeline } from "node:stream";
 import { fileURLToPath } from "node:url";
 import { assetsDir, base, publicDir } from "./files.mjs";
 import { handler } from "./handler.mjs";
-import { clientAddressOf, sendResponse, toRequest } from "./node-http.mjs";
+import { clientAddressOf, onLeave, pathOf, sendResponse, toRequest } from "./node-http.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(publicDir, import.meta.url)));
 const TYPES = {
@@ -23,7 +24,7 @@ const PROXIES = Number(process.env.TRUST_PROXY ?? 0);
 const findFile = async (address) => {
   let path;
   try {
-    path = decodeURIComponent(new URL(address, "http://localhost").pathname);
+    path = decodeURIComponent(new URL(`http://localhost${pathOf(address)}`).pathname);
   } catch {
     return null;
   }
@@ -64,7 +65,10 @@ const sendFile = ({ file, info }, req, res) => {
   }
   res.setHeader("Content-Length", info.size ? end - start + 1 : 0);
   if (req.method === "HEAD" || !info.size) return res.end();
-  createReadStream(file, { start, end }).on("error", () => res.destroy()).pipe(res);
+  const content = createReadStream(file, { start, end });
+  // Or the file would stay open, and after enough visitors who leave in the middle the system opens no more.
+  onLeave(res, () => content.destroy());
+  pipeline(content, res, () => {});
 };
 
 const server = createServer(async (req, res) => {

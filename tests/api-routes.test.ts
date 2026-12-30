@@ -118,16 +118,17 @@ describe("middleware", () => {
   it("protects every way to write an address", async () => {
     const run = vi.fn(() => "secret");
     const server = serverWith({ get: run }, {}, [session]);
-    for (const path of ["/account", "/account/", "//account", "/account/index.html", "/account/photos", "/id/account", "/id//account/photos", "/account/a%2Fb", "/account?x=/about"]) {
+    for (const path of ["/account", "/account/", "/account//", "/account/index.html", "/account/photos", "/id/account", "/id//account/photos", "/account/a%2Fb", "/account?x=/about"]) {
       const answer = await ask(server, path);
       expect([answer.status, new URL(answer.headers.get("location") ?? "/", SITE).pathname.replace("/id", "")], path).toEqual([302, "/sign-in"]);
     }
-    for (const path of ["/account/data.json", "/id/account/photos/data.json", "//account//data.json"]) {
+    for (const path of ["/account/data.json", "/id/account/photos/data.json", "/account//data.json"]) {
       const text = await (await ask(server, path)).text();
       expect(text, path).toContain('"redirect":');
       expect(text, path).not.toContain('"data"');
     }
-    for (const path of ["/api/notes", "/api/notes/1", "//api//notes/1", "/api/notes/"]) expect((await ask(server, path)).status, path).toBe(401);
+    for (const path of ["/api/notes", "/api/notes/1", "/api//notes/1", "/api/notes/"]) expect((await ask(server, path)).status, path).toBe(401);
+    for (const path of ["//account", "//account//data.json", "//api//notes/1"]) expect((await ask(server, path)).status, path).toBe(308);
     expect(run).not.toHaveBeenCalled();
     // Written in another way it is no page and no route at all.
     for (const path of ["/%61ccount", "/ACCOUNT", "/api/%6eotes", "/%61pi/notes"]) expect([302, 401, 404], path).toContain((await ask(server, path)).status);

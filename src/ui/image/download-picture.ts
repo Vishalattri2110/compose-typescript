@@ -8,6 +8,7 @@ export const downloadPicture = async (src: string, fileName?: string): Promise<v
     saveBlob(await response.blob(), fileName ?? fileNameOf(response, src));
   } catch {
     // Another site does not let us read its file. Showing it in a new tab at least lets people save it from there.
+    if (!/^(https?|blob|data):$/.test(new URL(src, location.href).protocol)) return;
     const link = document.createElement("a");
     Object.assign(link, { href: src, download: fileName ?? "", target: "_blank", rel: "noopener" });
     link.click();

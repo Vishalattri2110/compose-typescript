@@ -10,6 +10,15 @@ import type { PagePayload } from "./page.ts";
 import { matchRoute, type RouteMatch } from "./routes.ts";
 import { isScriptAddress, stripBase, withBase } from "./urls.ts";
 
+/** The id that "#caf%C3%A9" names. A visitor can put anything there, also what cannot be decoded. */
+const anchorOf = (hash: string): string => {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return hash.slice(1);
+  }
+};
+
 export type { ActivePage, RouterConfig } from "./load-page.ts";
 
 /** Data fetched ahead for a link is only used when the click follows soon, because it may be personal or change. */
@@ -301,7 +310,7 @@ export class Router {
 
   /** Smooth scrolling only suits jumps within a page, so a newly shown page moves instantly. */
   restoreScroll(behavior: ScrollBehavior = "instant"): void {
-    const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const target = location.hash && document.getElementById(anchorOf(location.hash));
     if (history.state?.scroll != null) {
       if (!isPageRestored()) scrollTo({ top: history.state.scroll, behavior: "instant" });
     }

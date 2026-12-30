@@ -3,7 +3,7 @@ import { Readable } from "node:stream";
 /** Between the requests of node:http and the ones of the web platform. Part of the build output, so it imports nothing but Node. */
 
 /** A request may name a whole address, or start with "//elsewhere". Only its path counts; the site is the one that was asked. */
-const pathOf = (url) => {
+export const pathOf = (url) => {
   if (url.startsWith("/")) return url;
   if (!URL.canParse(url)) return "/";
   const { pathname, search } = new URL(url);
@@ -36,6 +36,18 @@ export const toRequest = (req, { origin, url = req.url } = {}) => {
   };
 };
 
+/** Calls `leave` once when the visitor is gone before everything was sent. Node tells the response about it, and Bun only the request. */
+export const onLeave = (res, leave) => {
+  let isTold = false;
+  const tell = () => {
+    if (isTold || res.writableFinished) return;
+    isTold = true;
+    leave();
+  };
+  res.once("close", tell);
+  res.req?.once("aborted", tell);
+};
+
 export const sendResponse = async (response, res, abort = () => {}) => {
   res.statusCode = response.status;
   for (const [name, value] of response.headers) if (name !== "set-cookie") res.setHeader(name, value);
@@ -45,12 +57,10 @@ export const sendResponse = async (response, res, abort = () => {}) => {
 
   const reader = response.body.getReader();
   let isClosed = false;
-  const closed = new Promise((resolve) => res.once("close", () => {
+  const closed = new Promise((resolve) => onLeave(res, () => {
     isClosed = true;
-    if (!res.writableFinished) {
-      abort();
-      reader.cancel().catch(() => {});
-    }
+    abort();
+    reader.cancel().catch(() => {});
     resolve();
   }));
   for (;;) {

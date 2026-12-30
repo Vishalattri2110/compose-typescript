@@ -5,16 +5,18 @@ import type { StoredAnswers } from "./stored-answers.ts";
 
 type Answer = (event: FetchEvent, stored: StoredAnswers, timeoutSeconds: number) => Promise<Response>;
 
-export const createStrategies = (scope: WorkerScope): Record<Exclude<CacheStrategy, "never">, Answer> => {
+/** `visit` is another number after somebody has signed out. An answer from before that is not stored any more. */
+export const createStrategies = (scope: WorkerScope, visit: () => number): Record<Exclude<CacheStrategy, "never">, Answer> => {
   /**
    * Storing happens next to the answer, so a full disk does not keep the page from what it asked for. The event is told
    * right away: once its answer is out, a browser no longer lets it wait for more.
    */
   const ask = (event: FetchEvent, stored: StoredAnswers): Promise<Response> => {
     const { request } = event;
+    const began = visit();
     let storing: Promise<void> | undefined;
     const network = scope.fetch(request).then((response) => {
-      if (stored.accepts(request, response)) {
+      if (began === visit() && stored.accepts(request, response)) {
         const copy = response.clone();
         storing = quietly(() => stored.write(request, copy));
       }

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isPageFile } from "./page-exports.js";
 import { serverFileOf } from "./server-file.js";
-import { clientAddressOf, sendResponse, toRequest } from "./server/node-http.mjs";
+import { clientAddressOf, pathOf, sendResponse, toRequest } from "./server/node-http.mjs";
 
 /** Names composables and where they were, for errors on the server. */
 const ERROR_REPORTS = fileURLToPath(new URL("../src/runtime/error-report.ts", import.meta.url));
@@ -68,10 +68,11 @@ export const serveDevPages = (server, entry, serverEntry, addFailure) => {
   };
 
   server.middlewares.use(async (req, res, next) => {
-    const url = new URL(req.url ?? "/", "http://localhost");
     try {
+      // Not new URL(req.url, ...): "//" alone is no address, and one image on any website would stop the dev server.
+      const url = new URL(`http://localhost${pathOf(req.url ?? "/")}`);
       if (url.pathname.endsWith(ENDPOINT)) {
-        const page = new URL(url.searchParams.get("path") ?? "/", "http://localhost");
+        const page = new URL(`http://localhost${pathOf(url.searchParams.get("path") ?? "/")}`);
         await answer(req, res, `${base}${page.pathname.slice(1).replace(/\/$/, "")}/data.json${page.search}`.replace(/^\/\/+/, "/"), page.pathname + page.search, "load");
       } else if (isApiAddress(url.pathname) && (await loadServer())?.hasApi) {
         await answer(req, res, req.url, url.pathname + url.search, "api");

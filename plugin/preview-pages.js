@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { clientAddressOf, sendResponse, toRequest } from "./server/node-http.mjs";
+import { clientAddressOf, pathOf, sendResponse, toRequest } from "./server/node-http.mjs";
 import { serverDirOf } from "./write-site.js";
 
 /** Makes `vite preview` behave like the real host: pages per request where there are any, and 404.html for unknown addresses. */
@@ -14,7 +14,7 @@ export const servePreviewPages = (server) => {
     const page404 = join(outDir, "404.html");
     let path;
     try {
-      path = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
+      path = decodeURIComponent(new URL(`http://localhost${pathOf(req.url ?? "/")}`).pathname);
     } catch {
       return next();
     }

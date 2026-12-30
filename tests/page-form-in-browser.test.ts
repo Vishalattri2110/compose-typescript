@@ -56,6 +56,15 @@ describe("rememberPageForm", () => {
     expect($("input[name=name]")).not.toBeNull();
   });
 
+  it("is sent to this site, whatever the address looks like", async () => {
+    history.replaceState(null, "", `${location.origin}//evil.test/sign-in?a=1`);
+    show({ status: 200, data: "" });
+    form.set("name", "x");
+    answer({ errors: { name: "Taken." } }, 422);
+    await form.submit();
+    expect(new URL(String(sent.mock.calls[0][0]), location.href).origin).toBe(location.origin);
+  });
+
   it("begins with what the page came back with", () => {
     show({ status: 200, data: "", form: { action: "save", values: { name: "x" }, errors: { name: "Taken.", "": "Look again." } } });
     expect([$("input[name=name]").value, $("strong").textContent]).toEqual(["x", "Look again."]);
@@ -79,7 +88,7 @@ describe("rememberPageForm", () => {
     flushSync();
     expect(document.body.textContent).toContain("Taken.");
     const [url, { method, body }] = sent.mock.calls[0];
-    expect([url, method, Object.fromEntries(body as FormData)]).toEqual(["/", "POST", { $action: "save", name: "x" }]);
+    expect([url, method, Object.fromEntries(body as FormData)]).toEqual([`${location.origin}/`, "POST", { $action: "save", name: "x" }]);
   });
 
   it("gets the data of the page again, and begins anew with it", async () => {

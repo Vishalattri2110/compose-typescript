@@ -41,12 +41,15 @@ export const createRequestQueue = (scope: WorkerScope, config: WorkerConfig, pre
 
   const patterns = config.queue?.addresses.map((source) => new RegExp(source)) ?? [];
   let sending: Promise<void> | null = null;
+  /** Ends with clear(). What was asked for before that belongs to somebody who has signed out, and must not go out with the next session. */
+  let visit = new AbortController();
 
-  const sendAll = async (): Promise<void> => {
+  const sendAll = async ({ signal }: AbortController): Promise<void> => {
     for (const item of (await done((await store("readonly")).getAll())) as QueuedRequest[]) {
+      if (signal.aborted) return;
       if (Date.now() - item.time < config.queue!.maxAgeSeconds * 1000) {
         // Throws without a connection. Then this one and all after it wait for the next time.
-        const response = await scope.fetch(item.url, { method: item.method, headers: item.headers, body: item.body, credentials: "same-origin" });
+        const response = await scope.fetch(item.url, { method: item.method, headers: item.headers, body: item.body, credentials: "same-origin", signal });
         if (response.status >= 500 || response.status === 429) throw new Error(`${item.url} answered ${response.status}`);
       }
       await done((await store("readwrite")).delete(item.id!));
@@ -60,6 +63,7 @@ export const createRequestQueue = (scope: WorkerScope, config: WorkerConfig, pre
       Boolean(config.queue?.methods.includes(request.method)) && url.origin === scope.location.origin && patterns.some((p) => p.test(url.pathname)),
 
     async fetchOrKeep(request: Request): Promise<Response> {
+      const { signal } = visit;
       const headers = new Headers(request.headers);
       // The connection may have broken after the server did its work. With the same key it can tell.
       if (!headers.has(KEY_HEADER)) headers.set(KEY_HEADER, crypto.randomUUID());
@@ -67,10 +71,11 @@ export const createRequestQueue = (scope: WorkerScope, config: WorkerConfig, pre
       const { url, method } = request;
       // What waits comes first, or an edit could arrive before the text it belongs to.
       await quietly(async () => { if (await count()) await queue.send(); });
+      if (signal.aborted) throw new DOMException("Somebody has signed out.", "AbortError");
       try {
-        return await scope.fetch(url, { method, headers, body: body.byteLength ? body : null, credentials: "same-origin", signal: request.signal });
+        return await scope.fetch(url, { method, headers, body: body.byteLength ? body : null, credentials: "same-origin", signal: AbortSignal.any([request.signal, signal]) });
       } catch (error) {
-        if (request.signal.aborted || body.byteLength > MAX_BODY_BYTES) throw error;
+        if (request.signal.aborted || signal.aborted || body.byteLength > MAX_BODY_BYTES) throw error;
         try {
           await done((await store("readwrite")).add({ url, method, headers: [...headers], body: body.byteLength ? body : null, time: Date.now() }));
         } catch {
@@ -84,10 +89,17 @@ export const createRequestQueue = (scope: WorkerScope, config: WorkerConfig, pre
     },
 
     /** Rejects while something is left, which tells the browser to try again later. */
-    send: (): Promise<void> => (sending ??= (config.queue ? sendAll() : Promise.resolve()).finally(() => { sending = null; })),
+    send(): Promise<void> {
+      if (sending) return sending;
+      const own = (config.queue ? sendAll(visit) : Promise.resolve()).finally(() => { if (sending === own) sending = null; });
+      return (sending = own);
+    },
 
     async clear(): Promise<void> {
       if (!config.queue) return;
+      visit.abort();
+      visit = new AbortController();
+      sending = null;
       await done((await store("readwrite")).clear());
       await announce();
     },

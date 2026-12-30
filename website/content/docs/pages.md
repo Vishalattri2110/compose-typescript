@@ -48,7 +48,9 @@ export default ProjectPage;
 
 ## Data at build time
 
-`load()` runs while building, once for every page, and in the dev server. In the browser bundle the plugin replaces it with nothing, and what only `load()` imported goes with it. The texts and the highlighter of this site are never downloaded, for example.
+`load()` runs while building, once for every page, and in the dev server. In the browser bundle the plugin replaces it with nothing, and what only `load()` used goes with it: imports, and values at the top of the file such as a connection to a database. The texts and the highlighter of this site are never downloaded, for example. `loadLayout` in `createApp({ ... })` works the same way.
+
+What the page itself uses as well has to stay, and so does a line of its own, such as `database.connect()`. Code like that belongs in [`src/server/`](/docs/server), which never gets into the browser.
 
 The result is written into the HTML. When someone follows a link, only a small `data.json` is fetched.
 

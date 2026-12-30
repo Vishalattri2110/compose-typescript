@@ -5,6 +5,7 @@ import { apiRoute, createMemorySessionStore, createServer, createSessions, passk
 import { fromBase64Url, sha256, toBase64Url } from "../src/passkeys/server/bytes.ts";
 import { readEcSignature } from "../src/passkeys/server/passkey-checks.ts";
 import { Text } from "../src/ui/index.ts";
+import { deferred } from "./deferred.ts";
 
 const files = { template: '<html><head></head><body><div id="app"></div></body></html>', pages: {}, texts: {}, lazy: {} };
 const DAY = 24 * 60 * 60 * 1000;
@@ -114,6 +115,27 @@ describe("createSessions()", () => {
     vi.setSystemTime(Date.now() + 29 * DAY);
     expect(await browser.who()).toBe("ana");
     vi.setSystemTime(Date.now() + 31 * DAY);
+    expect(await browser.who()).toBeNull();
+  });
+
+  it("does not come back when another request renews it while somebody signs out", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const { store, kept } = watched();
+    let slow: Promise<void> | null = null;
+    const { server } = setUp({ ...store, write: async (key, value) => { const wait = slow; slow = null; await wait; return store.write(key, value); } }, { maxAgeSeconds: 100 });
+    const browser = new Browser(server);
+    await browser.ask("/api/in", "ana");
+    vi.setSystemTime(Date.now() + 60_000);
+    const cookies = new Map(browser.cookies);
+    const written = deferred<void>();
+    slow = written.promise;
+    const renewing = browser.ask("/api/me");
+    await vi.waitFor(() => expect(slow).toBeNull());
+    await browser.ask("/api/out", null);
+    written.resolve();
+    await renewing;
+    expect(kept.size).toBe(0);
+    for (const [name, value] of cookies) browser.cookies.set(name, value);
     expect(await browser.who()).toBeNull();
   });
 

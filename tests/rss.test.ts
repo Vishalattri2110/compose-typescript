@@ -38,6 +38,13 @@ describe("rss.xml", () => {
     expect(items[1]).not.toMatch(/description|pubDate/);
   });
 
+  it("leaves out characters that XML does not know", () => {
+    const feed = files({ name: "A\u0000", url: "https://a.test", rss: { description: "B\u001b", items: [{ path: "/x", title: "C\u0008\tD", description: "E\uffff" }] } })["rss.xml"];
+    expect(feed).toContain("<title>A</title>");
+    expect(feed).toContain("<title>C\tD</title>");
+    expect(feed).not.toMatch(/[\u0000-\u0008\u001b\uffff]/);
+  });
+
   it("treats a day as midnight UTC", () => {
     const rss = files({ ...site, rss: { description: "News", items: [{ path: "/sun", title: "Sun", published: "2026-06-01" }] } });
     expect(rss["rss.xml"]).toContain("<pubDate>Mon, 01 Jun 2026 00:00:00 GMT</pubDate>");

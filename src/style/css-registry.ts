@@ -7,6 +7,9 @@ import { knownThemes } from "./theme/known-themes.ts";
 import type { ThemeData } from "./theme/theme-data.ts";
 import type { TokenValue } from "./theme/token-value.ts";
 
+/** Names cannot be escaped, so one that is made of text from people would be a way in. */
+const PROPERTY = /^[\w-]+$/;
+
 type Wrap = (selector: string, property: string, value: string) => string;
 const from = (name: Breakpoint): Wrap => (s, p, v) => `@media ${screenFrom(name)}{${s}{${p}:${v}}}`;
 const when = (state: string): Wrap => (s, p, v) => `${s}${state}{${p}:${v}}`;
@@ -114,8 +117,15 @@ export class StyleRegistry {
     const wrap = whileEnabled && condition in WHILE_ENABLED ? WHILE_ENABLED[condition as keyof typeof WHILE_ENABLED] : LAYERS[condition];
     const name = `k${hash(`${condition}${wrap === LAYERS[condition] ? "" : "+"}|${property}|${value}`)}`;
     if (!this.seen.has(name)) {
-      if (/[{}<]/.test(value) || !isSingleValue(value)) throw new Error(`Invalid CSS value for ${property}: ${value}`);
+      if (!PROPERTY.test(property)) throw new Error(`Invalid name of a CSS property: ${property}`);
       this.seen.add(name);
+      if (/[{}<]/.test(value) || !isSingleValue(value)) {
+        const problem = `Invalid CSS value for ${property}: ${value}`;
+        if (import.meta.env.DEV) throw new Error(problem);
+        // It may be the color that one of many people chose, and must not take the page from all the others.
+        console.error(problem);
+        return name;
+      }
       this.addThemesOf(value);
       this.insert(`@layer k.${condition}{${wrap(`.${name}`.repeat(1 + depthOf(property)), property, value)}}`);
       if (!this.sheet) this.declarations.set(name, [condition, property, value]);

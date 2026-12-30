@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { connect } from "node:net";
 import { createLogger, createServer, preview, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import composeTs from "../plugin/index.js";
@@ -42,6 +43,15 @@ describe("the dev server", { timeout: 60_000 }, () => {
     expect(await (await ask("/about", { headers: { accept: "text/html" } })).text()).toContain('<div id="app"></div>');
     expect(await (await ask("/__compose-typescript/data?path=/id")).json()).toEqual({ status: 200, data: { greeting: "Hello id" }, layout: { year: 2026 } });
     expect(await (await ask(`/__compose-typescript/data?path=${encodeURIComponent("/account?tab=y")}`, signedIn)).json()).toMatchObject({ data: { tab: "y" } });
+  });
+
+  it("goes on after an address that is none, which any website could ask for with a picture", async () => {
+    const raw = (path: string) => new Promise<string>((resolve, reject) => {
+      const socket = connect(Number(new URL(origin).port), "127.0.0.1", () => socket.write(`GET ${path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n`));
+      socket.once("data", (data) => { resolve(String(data).slice(0, 12)); socket.destroy(); }).on("error", reject);
+    });
+    for (const path of ["//", "///", "/\\\\", "http://", "//:", "/%"]) expect(await raw(path), path).toMatch(/^HTTP\/1\.1 \d/);
+    expect(await (await ask("/about", { headers: { accept: "text/html" } })).text()).toContain('<div id="app"></div>');
   });
 
   it("tells the terminal what failed", async () => {

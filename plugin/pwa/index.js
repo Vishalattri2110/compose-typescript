@@ -118,7 +118,7 @@ export const createPwa = (options, config, { debugLogs = false } = {}) => {
     /** The manifest while developing, and with `dev` a worker that only does push messages and the queue. */
     serveDev(server, entry) {
       server.middlewares.use(async (req, res, next) => {
-        const path = new URL(req.url ?? "/", "http://localhost").pathname;
+        const path = (req.url ?? "/").split("?")[0];
         if (path !== base + MANIFEST && !(options.dev && path === base + WORKER)) return next();
         try {
           const { default: app } = await server.ssrLoadModule(entry);

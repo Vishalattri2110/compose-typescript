@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -105,9 +105,12 @@ describe("npx compose-typescript migrate", () => {
     expect(check.out).toContain("1 file would change.");
     expect(await readFile(join(dir, "src/a.ts"), "utf8")).toBe(before);
 
+    await writeFile(join(dir, "node_modules/outside.ts"), before);
+    await symlink(join(dir, "node_modules/outside.ts"), join(dir, "src/link.ts"));
     expect(await cli("migrate", dir)).toMatchObject({ code: 0, out: expect.stringContaining("1 file changed.") });
     expect(await readFile(join(dir, "src/a.ts"), "utf8")).toBe('import { Text } from "compose-typescript/ui";\n');
     expect(await readFile(join(dir, "node_modules/a/a.ts"), "utf8")).toBe(before);
+    expect(await readFile(join(dir, "node_modules/outside.ts"), "utf8")).toBe(before);
     expect(await cli("migrate", dir, "--check")).toMatchObject({ code: 0, out: expect.stringContaining("Nothing to change.") });
   });
 

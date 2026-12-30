@@ -16,17 +16,20 @@ const publicationDate = (value: string, path: string): string => {
   return date.toUTCString();
 };
 
+/** XML does not know these, in no way of writing them, and one of them would break the whole feed. */
+const xml = (text: string): string => escapeHtml(text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, ""));
+
 export const renderRss = (site: SiteConfig, rss: NonNullable<SiteConfig["rss"]>): string => {
   const items = rss.items.map(({ path, title, description, published }) => {
     if (!path.startsWith("/") || /\s/.test(path)) {
       throw new Error(`Each path in site.rss.items must start with "/" and contain no whitespace. Got ${JSON.stringify(path)}.`);
     }
     const url = escapeHtml(absoluteUrl(site, path));
-    return `<item><title>${escapeHtml(title)}</title><link>${url}</link><guid>${url}</guid>` +
-      (description ? `<description>${escapeHtml(description)}</description>` : "") +
+    return `<item><title>${xml(title)}</title><link>${url}</link><guid>${url}</guid>` +
+      (description ? `<description>${xml(description)}</description>` : "") +
       (published === undefined ? "" : `<pubDate>${publicationDate(published, path)}</pubDate>`) + "</item>";
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel>\n` +
-    `<title>${escapeHtml(site.name)}</title><link>${escapeHtml(absoluteUrl(site, "/"))}</link>` +
-    `<description>${escapeHtml(rss.description)}</description>\n${items.join("\n")}\n</channel></rss>\n`;
+    `<title>${xml(site.name)}</title><link>${escapeHtml(absoluteUrl(site, "/"))}</link>` +
+    `<description>${xml(rss.description)}</description>\n${items.join("\n")}\n</channel></rss>\n`;
 };

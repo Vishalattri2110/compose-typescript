@@ -3,7 +3,7 @@ import { Modifier } from "../style/modifier.ts";
 import { Element, type WithModifier } from "../foundation/element.ts";
 import { prefetchWhenVisible, savesData } from "./link-prefetch.ts";
 import { LocalRouter } from "./router.ts";
-import { isScriptAddress } from "./urls.ts";
+import { safeAddress } from "./urls.ts";
 
 export interface LinkProps extends WithModifier {
   /** Path within the site ("/services"), an anchor ("#contact"), or an external URL. */
@@ -22,8 +22,8 @@ const LINK_COLOR = "var(--k-link,revert)";
 /** A real <a>: works without JS and can be opened in a new tab. */
 export const Link = (props: LinkProps, content: Content): void => {
   const router = LocalRouter.current;
-  if (isScriptAddress(props.href)) throw new Error("Link does not accept a javascript: href");
-  const internal = props.href.startsWith("/") && !props.href.startsWith("//");
+  const isSafe = safeAddress(props.href, "Link") !== null;
+  const internal = isSafe && props.href.startsWith("/") && !props.href.startsWith("//");
   const match = router.match;
   const [target, query] = props.href.split("#")[0].split("?");
   // A link with a query, such as a tab, is only current while the address has the same values.
@@ -40,7 +40,7 @@ export const Link = (props: LinkProps, content: Content): void => {
   Element("a", {
     modifier: internal && router.hasLazyPages ? modifier.attach(prefetchWhenVisible(router)) : modifier,
     attrs: {
-      href: router.href(props.href, props.locale),
+      href: isSafe ? router.href(props.href, props.locale) : null,
       hreflang: props.locale,
       target: props.newTab ? "_blank" : null,
       rel: props.newTab ? "noopener" : null,

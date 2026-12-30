@@ -14,6 +14,17 @@ export const isFromThisSite = ({ headers }: Request, url: URL): boolean => {
   return origin === null || origin === url.origin;
 };
 
+/**
+ * An address that begins with several slashes shows the page of the one with a single slash, but as the target of a link, a redirect, or
+ * a request it means another website: "//evil.test/sign-in". So nobody gets a page under such an address. null: it is fine.
+ */
+export const redirectToOneSlash = (request: Request): Response | null => {
+  const { pathname, search } = new URL(request.url);
+  if (!pathname.startsWith("//")) return null;
+  // 308 keeps the method and the form, and the target is this site.
+  return new Response(null, { status: 308, headers: { Location: pathname.replace(/^\/+/, "/") + search, "Cache-Control": "no-store" } });
+};
+
 /** Reads no more than it may, also when the sender does not say how much there is. */
 export const readBody = async (request: Request, maxBytes: number): Promise<Blob> => {
   const tooLarge = () => new Refusal(413, "This is too large.");

@@ -1,4 +1,5 @@
 import { mutableStateOf, withObserver, type MutableState } from "../runtime/state.ts";
+import { forgetEntries } from "../saveable/entry-storage.ts";
 import { findUnsaveable } from "../saveable/json-value.ts";
 import { whenTakenOver } from "../saveable/page-takeover.ts";
 import { keyOf, placeOf, readText, removeAll, removeText, takeText, writeText, type StoragePlace } from "./browser-storage.ts";
@@ -166,13 +167,14 @@ export const storedStateOf = <T>(name: string, initial: T, options: StoredStateO
 };
 
 /**
- * Forgets every value of storedStateOf() and storedMapOf() on this device, also those of pages that are not open. Call it when somebody
- * signs out. States are empty at once, and maps when the promise is done.
+ * Forgets every value of storedStateOf() and storedMapOf() on this device, also those of pages that are not open, and what
+ * rememberSaveable() kept for the back button. Call it when somebody signs out. States are empty at once, and maps when the promise is done.
  */
 export const clearStoredState = async (): Promise<void> => {
   if (!isBrowser) return;
   for (const stored of known.values()) stored.clear();
   removeAll("local");
   removeAll("session");
+  forgetEntries();
   await clearMaps();
 };

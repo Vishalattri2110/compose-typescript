@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vites
 import type { PwaOptions } from "../plugin/index.js";
 import { buildFixture, fixture, type BuiltSite } from "./build-support.ts";
 import { createWorkerScope, type WorkerSurroundings } from "./worker-scope.ts";
+import { deferred } from "./deferred.ts";
 
 const icons: PwaOptions["icons"] = ["/icon-192.png", { src: "/icon-512.png", purpose: "maskable" }];
 const PAGE = { mode: "navigate" };
@@ -159,6 +160,18 @@ describe("an app that renders in the browser", () => {
     expect((await cacheNames()).some((name) => name.endsWith(":start"))).toBe(true);
   });
 
+  it("does not store an answer that was on its way when somebody signed out", async () => {
+    const answer = deferred<Response>();
+    answerWith(() => answer.promise);
+    const asked = worker.ask("/api/me");
+    await new Promise((done) => setTimeout(done, 5));
+    await worker.send({ type: "compose-typescript:clear-data" });
+    answer.resolve(new Response("private data of ana"));
+    expect(await (await asked)!.text()).toBe("private data of ana");
+    worker.offline();
+    await expect(worker.ask("/api/me")).rejects.toThrow("offline");
+  });
+
   describe("requests without a connection", () => {
     it("are kept, answered with 202, and sent in order with the same key", async () => {
       worker.offline();
@@ -193,6 +206,32 @@ describe("an app that renders in the browser", () => {
       answerWith(async (_path, request) => { sent.push(await request.text()); return new Response("ok"); });
       expect(await (await worker.ask("/api/messages/7", { method: "POST", body: "second" }))!.text()).toBe("ok");
       expect(sent).toEqual(["first", "second"]);
+    });
+
+    it("do not go out with the session of the next person", async () => {
+      worker.offline();
+      for (const body of ["one", "two", "three"]) await worker.ask("/api/messages/7", { method: "POST", body });
+      const sent: string[] = [];
+      const first = deferred<Response>();
+      answerWith(async (_path, request) => { sent.push(await request.text()); return sent.length === 1 ? first.promise : new Response("ok"); });
+      const sending = worker.send({ type: "compose-typescript:send-queue" });
+      await vi.waitFor(() => expect(sent).toEqual(["one"]));
+      expect(await worker.send({ type: "compose-typescript:clear-data" })).toBe(true);
+      first.resolve(new Response("ok"));
+      await sending;
+      expect(sent).toEqual(["one"]);
+
+      // One that was on its way, and loses its connection after somebody has signed out.
+      const lost = deferred<Response>();
+      answerWith(() => lost.promise);
+      const late = worker.ask("/api/messages/7", { method: "POST", body: "four" });
+      await new Promise((done) => setTimeout(done, 5));
+      await worker.send({ type: "compose-typescript:clear-data" });
+      lost.reject(new TypeError("offline"));
+      await expect(late).rejects.toThrow();
+      expect(worker.records.size).toBe(0);
+      answerWith(() => new Response("ok"));
+      expect(await (await worker.ask("/api/messages/7", { method: "POST", body: "five" }))!.text()).toBe("ok");
     });
 
     it("are not kept when they are too large", async () => {

@@ -75,6 +75,14 @@ it("a build without the option writes no report, and the option changes no file"
   }
 }, 60_000);
 
+it("takes its source maps away whatever the files are called", async () => {
+  const names = { entryFileNames: "assets/[name]-[hash].mjs", chunkFileNames: "assets/[name]-[hash].mjs" };
+  const site = await buildFixture(fixture("split"), { bundleReport: true }, { logLevel: "silent", build: { rolldownOptions: { output: names } } });
+  const files = await readdir(join(site.dir, "dist"), { recursive: true });
+  expect([files.some((name) => name.endsWith(".mjs")), files.filter((name) => name.endsWith(".map"))]).toEqual([true, []]);
+  await site.dispose();
+}, 60_000);
+
 it("keeps the source maps of an app that wants them", async () => {
   const site = await buildFixture(fixture("no-look"), { bundleReport: true }, { build: { sourcemap: true } });
   try {

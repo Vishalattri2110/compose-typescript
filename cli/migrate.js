@@ -11,7 +11,8 @@ const MARKDOWN = /\.mdx?$/;
 const filesIn = async (dir) => {
   const found = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
-    if (SKIPPED.test(entry.name)) continue;
+    // A link can lead to a file outside of the project.
+    if (SKIPPED.test(entry.name) || entry.isSymbolicLink()) continue;
     const path = join(dir, entry.name);
     if (entry.isDirectory()) found.push(...(await filesIn(path)));
     else if (CODE.test(entry.name) || STYLES.test(entry.name) || MARKDOWN.test(entry.name)) found.push(path);
