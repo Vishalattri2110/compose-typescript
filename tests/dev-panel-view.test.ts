@@ -51,7 +51,8 @@ let page: HTMLElement;
 const wait = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));
 const all = (selector: string) => [...panel.root.querySelectorAll<HTMLElement>(selector)];
 const one = (selector: string) => panel.root.querySelector<HTMLElement>(selector)!;
-const rows = () => all(".row").map((row) => row.textContent);
+/** Without how often they ran, which dev-button-counts.test.ts looks at. */
+const rows = () => all(".row").map((row) => [...row.children].filter((part) => part.className !== "counts").map((part) => part.textContent).join(""));
 const press = (name: string) => all("button").find((b) => (b.getAttribute("aria-label") ?? b.textContent) === name)!.click();
 const type = (selector: string, value: string, event = "input") => {
   const field = one(selector) as HTMLInputElement;

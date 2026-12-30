@@ -1,35 +1,90 @@
 /**
- * The developer panel, as far as every page of the dev server loads it: the handle, the keys, and the last lines of the log.
- * Everything else is fetched when somebody opens it. Only plugin/dev-panel.js loads this, so builds never contain it.
+ * The developer tools, as far as every page of the dev server loads them: the button, the keys, the last lines of the log, and
+ * what looks for mistakes. The menu and the panel are fetched when somebody opens them. Only plugin/dev-panel.js loads this, so
+ * builds never contain it.
  */
-import { createHandle } from "./handle.ts";
+import { createDevButton } from "../button/dev-button.ts";
+import type { Menu } from "../button/menu.ts";
+import { watchPageWork } from "../button/page-work.ts";
+import { collectErrors } from "../findings/caught-errors.ts";
+import { watchEndlessLoops } from "../findings/endless-loops.ts";
+import { findings } from "../findings/finding-store.ts";
+import { watchRepeatedWork } from "../findings/repeated-work.ts";
+import { watchWastedRuns } from "../findings/wasted-runs.ts";
 import { keepLines } from "./kept-lines.ts";
 import type { DevPanel } from "./panel.ts";
 import { readSaved } from "./saved.ts";
 import { isShortcut } from "./shortcut.ts";
 
 const lines = keepLines();
-let loading: Promise<DevPanel> | null = null;
+const forgetErrors = collectErrors(findings);
+watchEndlessLoops();
+const repeated = watchRepeatedWork(findings);
+const wasted = watchWastedRuns(findings);
 
+let loading: Promise<DevPanel> | null = null;
+let isPanelOpen = false;
 const load = (): Promise<DevPanel> =>
-  (loading ??= import("./panel.ts").then(({ createPanel }) => createPanel({ lines, onOpenChange: (isOpen) => handle?.setOpen(isOpen) })));
+  (loading ??= import("./panel.ts").then(({ createPanel }) => createPanel({ lines, onOpenChange: (isOpen) => { isPanelOpen = isOpen; } })));
+const failed = (error: unknown): void => console.error("The developer panel could not be opened.", error);
 const run = (action: (panel: DevPanel) => void): void => {
   load().then(action).catch((error) => {
     loading = null;
-    console.error("The developer panel could not be opened.", error);
+    failed(error);
   });
 };
 
+let menu: Menu | null = null;
+/** Pressed again before the menu was there. */
+let isOpening = false;
+const toggleMenu = async (root: HTMLElement, takeFocus: boolean): Promise<void> => {
+  if (menu) return menu.close();
+  if (isOpening) return;
+  isOpening = true;
+  try {
+    const { openMenu } = await import("../button/menu.ts");
+    button?.setOpen(true);
+    menu = openMenu({
+      findings, root, isPanelOpen: () => isPanelOpen,
+      onPanel: () => run((panel) => panel.toggle({ takeFocus: takeFocus && !isPanelOpen })),
+      onMore: () => run((panel) => panel.openTab("runs")),
+      onMove: () => button?.moveOn(),
+      onHide: () => button?.hide(),
+      onClose({ isKeyboard }) {
+        menu = null;
+        button?.setOpen(false);
+        if (isKeyboard) button?.focus();
+      },
+    }, { takeFocus });
+  } catch (error) {
+    failed(error);
+  } finally {
+    isOpening = false;
+  }
+};
+
+/** The plugin writes it next to the address of this file. */
+const start = document.querySelector<HTMLElement>("script[data-start][src*='@compose-typescript/dev-panel']")?.dataset.start ?? "";
 /** Tests that drive a browser look for buttons, and click at places on the page. The keys still work there. */
-const handle = navigator.webdriver ? null : createHandle(() => run((panel) => panel.toggle({ takeFocus: false })));
+const button = navigator.webdriver ? null : createDevButton({ findings, start, onPress: ({ root, isKeyboard }) => void toggleMenu(root, isKeyboard) });
+if (button) watchPageWork(button.setWorking);
 
 // Before the page gets them, or a field that has the focus would take the letter.
 addEventListener("keydown", (event) => {
   if (!isShortcut(event)) return;
   event.preventDefault();
   event.stopImmediatePropagation();
+  menu?.close();
   run((panel) => panel.toggle({ takeFocus: true }));
 }, { capture: true });
+
+if (import.meta.hot) {
+  import.meta.hot.on("vite:beforeUpdate", ({ updates }) => {
+    if (!updates.some(({ type }) => type === "js-update")) return;
+    // What is still wrong with the new code shows up again.
+    for (const forget of [forgetErrors, repeated.forget, wasted.forget, findings.clear]) forget();
+  });
+}
 
 const { isOpen, page } = readSaved();
 if (isOpen || Object.keys(page).length) run((panel) => panel.restore());

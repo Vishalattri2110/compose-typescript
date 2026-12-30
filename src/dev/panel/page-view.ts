@@ -19,7 +19,7 @@ const screenClass = (): string => {
   return reached.at(-1) ?? `below ${WIDTHS[0]}`;
 };
 
-const findRouter = (): Router | null => {
+export const findRouter = (): Router | null => {
   const look = (g: Group, depth: number): Router | null => {
     const holder = g.locals?.get(LocalRouter) as { value: Router } | undefined;
     if (holder) return withObserver(null, () => holder.value);
