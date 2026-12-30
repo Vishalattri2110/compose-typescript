@@ -7,7 +7,8 @@ export interface MarkdownText {
   text: string;
 }
 export interface MarkdownMark {
-  type: "emphasis" | "strong" | "strike";
+  /** "underline" never comes from a text in Markdown, which has no sign for it. The text of an editor has it. */
+  type: "emphasis" | "strong" | "strike" | "underline";
   children: MarkdownInline[];
 }
 export interface MarkdownCodeSpan {
@@ -28,6 +29,9 @@ export interface MarkdownImage {
   /** What stands for the picture. Empty when it says nothing. */
   alt: string;
   title?: string;
+  /** In pixels. Markdown cannot say it, but the text of an editor can. */
+  width?: number;
+  height?: number;
 }
 export interface MarkdownLineBreak {
   type: "lineBreak";

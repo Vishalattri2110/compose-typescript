@@ -542,7 +542,7 @@ type MaterialComponents: menubarItem: MenubarItemDefaults; modal: ModalDefaults;
 type MaterialComponents: speedDialAction: SpeedDialActionDefaults; stepper: StepperDefaults; mobileStepper: MobileStepperDefaults; tabs: TabsDefaults; tabPanel: TabPanelDefaults; tab: TabDefaults; richTreeView: RichTreeViewDefaults; dataGrid: DataGridDefaults; chart: ChartLook
 type MaterialComponents: comboChart: ComboChartLook; areaChart: AreaChartLook; barChart: BarChartLook; gauge: GaugeLook; lineChart: LineChartLook; scatterChart: ScatterChartLook; pieChart: PieChartLook; radarChart: RadarChartLook; sparkline: SparklineLook; dateCalendar: DateCalendarDefaults
 type MaterialComponents: pickersToolbar: PickersToolbarDefaults; timeClock: TimeClockDefaults; datePicker: PickerFieldDefaults; dateRangePicker: PickerFieldDefaults; multiSectionDigitalClock: MultiSectionDigitalClockDefaults; timePicker: PickerFieldDefaults; dateTimePicker: PickerFieldDefaults
-type MaterialComponents: markdown: MarkdownDefaults
+type MaterialComponents: markdown: MarkdownDefaults; editor: EditorDefaults
 type MenuDefaults: dense?: boolean; elevation?: Elevation; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }
 type MenuGroupProps: label: string; hideLabel?: boolean; modifier?
 type MenuItemDefaults: dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { arrow?, check?, shortcut? }; disableRipple?: boolean

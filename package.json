@@ -53,6 +53,10 @@
       "types": "./types/ui/markdown/index.d.ts",
       "default": "./src/ui/markdown/index.ts"
     },
+    "./ui/editor": {
+      "types": "./types/ui/editor/index.d.ts",
+      "default": "./src/ui/editor/index.ts"
+    },
     "./ui/charts": {
       "types": "./types/ui/charts/index.d.ts",
       "default": "./src/ui/charts/index.ts"
@@ -60,6 +64,10 @@
     "./material/markdown": {
       "types": "./types/material/markdown/index.d.ts",
       "default": "./src/material/markdown/index.ts"
+    },
+    "./material/editor": {
+      "types": "./types/material/editor/index.d.ts",
+      "default": "./src/material/editor/index.ts"
     },
     "./material/charts": {
       "types": "./types/material/charts/index.d.ts",
@@ -149,6 +157,10 @@
       "types": "./types/device/index.d.ts",
       "default": "./src/device/index.ts"
     },
+    "./editor": {
+      "types": "./types/editor/index.d.ts",
+      "default": "./src/editor/index.ts"
+    },
     "./markdown": {
       "types": "./types/markdown/index.d.ts",
       "default": "./src/markdown/index.ts"
@@ -217,10 +229,46 @@
     "qr": "0.7.2"
   },
   "peerDependencies": {
+    "prosemirror-commands": "^1.7.3",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-inputrules": "^1.7.0",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.26.0",
+    "prosemirror-schema-list": "^1.6.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.14.0",
+    "prosemirror-view": "^1.46.0",
     "vite": ">=8",
     "vitest": ">=5"
   },
   "peerDependenciesMeta": {
+    "prosemirror-commands": {
+      "optional": true
+    },
+    "prosemirror-history": {
+      "optional": true
+    },
+    "prosemirror-inputrules": {
+      "optional": true
+    },
+    "prosemirror-keymap": {
+      "optional": true
+    },
+    "prosemirror-model": {
+      "optional": true
+    },
+    "prosemirror-schema-list": {
+      "optional": true
+    },
+    "prosemirror-state": {
+      "optional": true
+    },
+    "prosemirror-transform": {
+      "optional": true
+    },
+    "prosemirror-view": {
+      "optional": true
+    },
     "vitest": {
       "optional": true
     }
@@ -236,6 +284,15 @@
     "vitest": "^5.1.2",
     "commonmark": "0.31.2",
     "happy-dom": "^21.0.4",
-    "markdown-it": "15.3.0"
+    "markdown-it": "15.3.0",
+    "prosemirror-commands": "1.7.3",
+    "prosemirror-history": "1.5.3",
+    "prosemirror-inputrules": "1.7.0",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.26.0",
+    "prosemirror-schema-list": "1.6.1",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-transform": "1.14.0",
+    "prosemirror-view": "1.46.0"
   }
 }

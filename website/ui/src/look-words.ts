@@ -223,6 +223,10 @@ const EXCEPTIONS: Record<string, { colors?: Words; parts?: Words }> = {
     colors: { container: "The area before the camera is on.", frame: "The corners that show where to aim.", mark: "The line around a code that was found.", scrim: "The shade around the frame.", error: "The text when something went wrong." },
     parts: { text: "The words before the camera is on.", startButton: "The button that starts the camera.", imageButton: "The button that reads a picture.", frame: "The corners that show where to aim.", mark: "The line around a code that was found.", status: "The line that says what is going on.", controls: "The row at the bottom." },
   },
+  editor: {
+    colors: { content: "The text, and the buttons above it.", toolbar: "Behind the buttons." },
+    parts: { field: "The box around the buttons and the text.", toolbar: "The bar with the buttons.", button: "Every button in the bar.", text: "What people write in." },
+  },
   markdown: {
     colors: { content: "The text.", heading: "The headings.", link: "Every link.", quote: "The text of a quote.", border: "The line next to a quote.", code: "Behind code in a text." },
     parts: {

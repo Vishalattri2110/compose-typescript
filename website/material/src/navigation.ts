@@ -19,7 +19,7 @@ const ALL: NavigationSection[] = [
   {
     title: "Inputs",
     pages: pages("components", {
-      button: "Button", "button-group": "Button group", "floating-action-button": "Floating action button", "text-field": "Text field", "number-field": "Number field", select: "Select", autocomplete: "Autocomplete", checkbox: "Checkbox", "radio-group": "Radio group", switch: "Switch",
+      button: "Button", "button-group": "Button group", "floating-action-button": "Floating action button", "text-field": "Text field", "number-field": "Number field", editor: "Editor", select: "Select", autocomplete: "Autocomplete", checkbox: "Checkbox", "radio-group": "Radio group", switch: "Switch",
       slider: "Slider", rating: "Rating", "toggle-button": "Toggle button", "transfer-list": "Transfer list", "form-parts": "Form parts",
     }),
   },

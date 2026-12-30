@@ -6,6 +6,9 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- An editor for texts with headings, lists, links, code, and pictures: `Editor` in `compose-typescript/ui/editor` and `/material/editor`, and `BasicEditor` in `compose-typescript/editor`. It needs the ProseMirror packages, which only projects with an editor install.
+- `EditorContent` shows a saved text without the code of the editor.
+- `MarkdownComponents.underline`, and `width` and `height` of a `MarkdownImage`.
 - `compose-typescript/embed`: a composable as a custom element for WordPress, React, and plain HTML, with attributes, events, slots, and form fields. `renderIsolated()` does the same without an element. Styles get neither in nor out, and two versions can share a page. The page [Inside other sites](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/embed) also has a way to move a React app over piece by piece.
 - The page [Project structure](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/structure): where each file goes, and a test that keeps it that way.
 - Types that could not be imported, such as `Router`, `HorizontalAlignment`, and `ErrorScreen`.

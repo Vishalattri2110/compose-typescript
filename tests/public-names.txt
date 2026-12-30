@@ -863,7 +863,7 @@ compose-typescript/ui
   CodeBlockProps
   ColorRole
   Colors
-  ComponentLooks: accordion alertDialog areaChart audioPlayer autocomplete avatar avatarGroup badge barChart bottomAppBar bottomSheetScaffold breadcrumbs button calendar card carousel chart checkbox chip circularProgressIndicator codeBlock comboChart dataTable datePickerDialog datePickerField dateTimePickerField dialog dismissibleNavigationDrawer divider drawer dropdownMenu dropdownMenuGroup dropdownMenuItem emptyState extendedFloatingActionButton fieldIconButton fileDropZone fileThumbnail floatingActionButton fullScreenDialog gauge highlightedText iconButton iconToggleButton imageCropper imageQualityPicker imageViewer infiniteList kbd lineChart linearProgressIndicator list listItem loadingOverlay markdown modalBottomSheet modalNavigationDrawer multiSelect navigationBar navigationBarItem navigationDrawerItem navigationProgress navigationRail navigationRailItem navigationTabs numberStepper otpField pagerIndicator pagination permanentNavigationDrawer permissionGate pieChart popup pullToRefreshBox qrScanner radarChart radioGroup rangeSlider rating richTooltip scaffold scatterChart searchBar searchSuggestion searchableSelect secureTextField seekBar segmentedButton segmentedButtonRow select skeleton skeletonCard slider snackbar sparkline splitButton stepper surface swipeToDismissBox switch table tabs textArea textField timePicker timePickerField timeline toggleButton tooltip topAppBar treeView uploadItem uploadSummary videoPlayer waveformBar
+  ComponentLooks: accordion alertDialog areaChart audioPlayer autocomplete avatar avatarGroup badge barChart bottomAppBar bottomSheetScaffold breadcrumbs button calendar card carousel chart checkbox chip circularProgressIndicator codeBlock comboChart dataTable datePickerDialog datePickerField dateTimePickerField dialog dismissibleNavigationDrawer divider drawer dropdownMenu dropdownMenuGroup dropdownMenuItem editor emptyState extendedFloatingActionButton fieldIconButton fileDropZone fileThumbnail floatingActionButton fullScreenDialog gauge highlightedText iconButton iconToggleButton imageCropper imageQualityPicker imageViewer infiniteList kbd lineChart linearProgressIndicator list listItem loadingOverlay markdown modalBottomSheet modalNavigationDrawer multiSelect navigationBar navigationBarItem navigationDrawerItem navigationProgress navigationRail navigationRailItem navigationTabs numberStepper otpField pagerIndicator pagination permanentNavigationDrawer permissionGate pieChart popup pullToRefreshBox qrScanner radarChart radioGroup rangeSlider rating richTooltip scaffold scatterChart searchBar searchSuggestion searchableSelect secureTextField seekBar segmentedButton segmentedButtonRow select skeleton skeletonCard slider snackbar sparkline splitButton stepper surface swipeToDismissBox switch table tabs textArea textField timePicker timePickerField timeline toggleButton tooltip topAppBar treeView uploadItem uploadSummary videoPlayer waveformBar
   ComponentName
   ComposeUiChanges
   ComposeUiTheme: as colors components corners density fonts groups mode motion shadows space text
@@ -1297,6 +1297,20 @@ compose-typescript/ui/markdown
   MarkdownParts
   MarkdownProps
 
+compose-typescript/ui/editor
+  Editor: animationSpec autofocus colors contentPadding counterLabel enabled error features hideLabel label labels limits maxLength maxRows minRows modifier modifiers name onBlur onFocus onKeyEvent onValueChange parts pictures placeholder readOnly remotePictures required schemes shape shortcuts showCounter state supportingText textStyle toolbar value
+  EditorBlockType: modifier
+  EditorButton: icon modifier
+  EditorButtonProps
+  EditorColors
+  EditorContent: children colors components contentPadding headingLevel highlight idPrefix labels modifier parts schemes shape textStyle type version
+  EditorContentProps
+  EditorLook
+  EditorParts
+  EditorProps
+  EditorToolbar: items modifier
+  EditorToolbarProps
+
 compose-typescript/ui/charts
   AreaChart: animationSpec colors contentDescription contentPadding curve data description empty endAxis grid hasCursor height highlight interactive legend legendItem loading maxTableRows modifier onItemClick palette parts patterns pointModifier pointRadius points references series seriesColor shape stacked state summary table textStyle texts title titleAs tooltip tooltipFor x xAxis yAxis
   AreaChartLook
@@ -1350,6 +1364,20 @@ compose-typescript/material/markdown
   MarkdownLabels: code copied copy
   MarkdownParts
   MarkdownProps
+
+compose-typescript/material/editor
+  Editor: animationSpec autofocus color colors contentPadding counterLabel enabled error features helperText hiddenLabel label labels limits maxLength maxRows minRows modifier modifiers name onBlur onFocus onKeyEvent onValueChange parts pictures placeholder readOnly remotePictures required schemes shape shortcuts showCounter state textStyle toolbar value
+  EditorBlockType: modifier
+  EditorButton: icon modifier
+  EditorButtonProps
+  EditorColors
+  EditorContent: children colors components contentPadding headingLevel headingVariants highlight idPrefix labels modifier parts schemes shape textStyle type version
+  EditorContentProps
+  EditorDefaults
+  EditorParts
+  EditorProps
+  EditorToolbar: items modifier
+  EditorToolbarProps
 
 compose-typescript/material/charts
   AreaChart: animationSpec colors contentDescription contentPadding curve data description empty endAxis grid hasCursor height highlight interactive legend legendItem loading maxTableRows modifier onItemClick palette parts patterns pointModifier pointRadius points references series seriesColor shape stacked state summary table textStyle texts title titleAs tooltip tooltipFor x xAxis yAxis
@@ -1655,7 +1683,7 @@ compose-typescript/material
   MasonryDefaults
   MasonryProps
   MaterialComponentName
-  MaterialComponents: accordion accordionActions accordionDetails accordionSummary alert alertTitle appBar areaChart autocomplete avatar avatarGroup backdrop badge barChart bottomNavigation bottomNavigationAction breadcrumbs button buttonGroup card cardActionArea cardActions cardContent cardHeader cardMedia chart checkbox chip circularProgress comboChart container dataGrid dateCalendar datePicker dateRangePicker dateTimePicker dialog dialogActions dialogContent dialogContentText dialogTitle divider drawer fab formControlLabel formGroup formHelperText formLabel gauge grid iconButton imageList imageListItem imageListItemBar lineChart linearProgress link list listItem listItemAvatar listItemButton listItemIcon listItemText listSubheader markdown masonry menu menuItem menubar menubarItem mobileStepper modal multiSectionDigitalClock numberField pagination paginationItem paper pickersToolbar pieChart popover radarChart radio radioGroup rating richTreeView scaffold scatterChart select skeleton slider snackbar snackbarContent sparkline speedDial speedDialAction stack stepper svgIcon switch tab tabPanel table tableCell tableContainer tablePagination tableRow tableSortLabel tabs textField timeClock timePicker timeline timelineConnector timelineContent timelineDot timelineItem timelineOppositeContent toggleButton toggleButtonGroup toolbar tooltip transferList typography
+  MaterialComponents: accordion accordionActions accordionDetails accordionSummary alert alertTitle appBar areaChart autocomplete avatar avatarGroup backdrop badge barChart bottomNavigation bottomNavigationAction breadcrumbs button buttonGroup card cardActionArea cardActions cardContent cardHeader cardMedia chart checkbox chip circularProgress comboChart container dataGrid dateCalendar datePicker dateRangePicker dateTimePicker dialog dialogActions dialogContent dialogContentText dialogTitle divider drawer editor fab formControlLabel formGroup formHelperText formLabel gauge grid iconButton imageList imageListItem imageListItemBar lineChart linearProgress link list listItem listItemAvatar listItemButton listItemIcon listItemText listSubheader markdown masonry menu menuItem menubar menubarItem mobileStepper modal multiSectionDigitalClock numberField pagination paginationItem paper pickersToolbar pieChart popover radarChart radio radioGroup rating richTreeView scaffold scatterChart select skeleton slider snackbar snackbarContent sparkline speedDial speedDialAction stack stepper svgIcon switch tab tabPanel table tableCell tableContainer tablePagination tableRow tableSortLabel tabs textField timeClock timePicker timeline timelineConnector timelineContent timelineDot timelineItem timelineOppositeContent toggleButton toggleButtonGroup toolbar tooltip transferList typography
   MaterialTheme: as colors components corners density fonts groups mode motion shadows space text
   MaterialThemeChanges
   MaterialThemeProps
@@ -2362,6 +2390,85 @@ compose-typescript/device
   rememberScreenCapture
   rememberShare
 
+compose-typescript/editor
+  BasicEditor: autofocus enabled features field invalid label labels limits modifier modifiers name onBlur onFocus onKeyEvent onValueChange pictures placeholder readOnly remotePictures required schemes shortcuts state textModifier value
+  BasicEditorContent: children components headingLevel highlight idPrefix modifier modifiers schemes type version
+  BasicEditorContentProps
+  BasicEditorProps
+  BasicToolbar: label modifier
+  BasicToolbarProps
+  DEFAULT_EDITOR_TOOLBAR
+  DocumentProblem
+  EDITOR_PICTURE_TYPES
+  EditorAlign
+  EditorBehavior: autofocus enabled features labels limits name onBlur onFocus onKeyEvent onValueChange pictures placeholder readOnly remotePictures required schemes shortcuts state value
+  EditorBlock
+  EditorCode: language text type
+  EditorCommand
+  EditorContext: features isEditable pickPictures state words
+  EditorDialogForm: dismiss isOpen
+  EditorDivider: type
+  EditorDocument: children type version
+  EditorFeature
+  EditorFeatures: heading
+  EditorHeading: children level type
+  EditorHeadingCommand
+  EditorHeadingLevel
+  EditorInline
+  EditorItem: children isChecked type
+  EditorLabels
+  EditorLimits: maxDepth maxLength maxNodes
+  EditorLineBreak: type
+  EditorLink: href title type
+  EditorLinkForm: address apply dismiss hasLink isOpen isWrong onAddressChange onTextChange remove text
+  EditorLinkInfo: href text title
+  EditorList: items kind start type
+  EditorListKind
+  EditorMark
+  EditorMarkName
+  EditorModifiers: cell checkbox code codeSpan divider headCell heading image item link list paragraph picture pictureButton pictureStatus quote table tableFrame task
+  EditorParagraph: children type
+  EditorPicture: contentDescription height src type width
+  EditorPictureAddress: height src width
+  EditorPictureForm: apply description dismiss isOpen onDescriptionChange src
+  EditorPictureInfo: contentDescription isUploading src
+  EditorPictures: accept address maxBytes prepare uploads
+  EditorPreparedPicture: after file
+  EditorQuote: children type
+  EditorRules: length
+  EditorSimpleMark: type
+  EditorState: addPictures canRun closeDialog describePicture dialog dispose document focus hasFocus insert isActive isEmpty isReady isUploading length link open openDialog picture replace run setLink
+  EditorTable: align rows type
+  EditorText: marks text type
+  EditorTextProps
+  EditorToolbarItem
+  EditorWords: apply blockType cancel describePicture done leaveHint linkAdded linkAddress linkDialog linkRemoved linkText linkWrong notDone notLoaded off on pictureAdded pictureDescription pictureDialog pictureFailed pictureHelp pictureRefused removeLink removePicture toolbar tryAgain uploading
+  LocalEditor: current provides
+  ReadDocument: document problems
+  ReadDocumentOptions: maxDepth maxLength maxNodes schemes
+  ReadHtmlOptions: maxDepth maxLength maxNodes remotePictures schemes
+  RememberEditorStateOptions: initial saveable
+  addressFromInput
+  documentFromField: maxDepth maxLength maxNodes schemes
+  documentFromHtml: maxDepth maxLength maxNodes remotePictures schemes
+  documentFromMarkdown: children limited maxDepth maxLength maxNodes schemes type
+  documentFromText
+  documentLength: children type version
+  documentToMarkdown: children type version
+  documentToText: children type version
+  editorKeysOf
+  editorToolbarItems: features pickPictures
+  isEditorCommandOffered
+  preloadEditor
+  readDocument: maxDepth maxLength maxNodes schemes
+  rememberEditorContent: children type version
+  rememberEditorLinkForm
+  rememberEditorPictureForm
+  rememberEditorState: initial saveable
+  rememberEditorText: limits onValueChange schemes state value
+  rememberEditorWords
+  writeDocument: children type version
+
 compose-typescript/markdown
   BasicMarkdown: children components headingLevel highlight limited modifier modifiers schemes type
   BasicMarkdownProps
@@ -2372,14 +2479,14 @@ compose-typescript/markdown
   MarkdownCells: cell head
   MarkdownCode: language meta text type
   MarkdownCodeSpan: text type
-  MarkdownComponents: checkbox code codeSpan divider emphasis heading html image inlineHtml item link list paragraph quote strike strong table
+  MarkdownComponents: checkbox code codeSpan divider emphasis heading html image inlineHtml item link list paragraph quote strike strong table underline
   MarkdownContentProps
   MarkdownDivider: type
   MarkdownDocument: children limited type
   MarkdownHeading: children id level type
   MarkdownHeadingInfo: id level text
   MarkdownHtml: text type
-  MarkdownImage: alt src title type
+  MarkdownImage: alt height src title type width
   MarkdownInline
   MarkdownInlineHtml: text type
   MarkdownItem: children isChecked type
