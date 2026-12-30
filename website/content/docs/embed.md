@@ -150,7 +150,7 @@ hello.dispose();
 | | |
 |---|---|
 | Light or dark | The part follows `color-scheme` in the CSS of the page, on any element around it. Without that it is light, also when the device is dark, because most such pages are |
-| Language and direction | Both come from `lang` and `dir` around the element. Texts are looked up by the whole name, so for `lang="id-ID"` the translation is called `id-ID` as well |
+| Language and direction | Both come from `lang` and `dir` around the element. For `lang="id-ID"` a [translation](/docs/languages#texts) called `id` is enough |
 | Place and size | The element is a block. The page can give it a width, a margin, or `display: inline-block` |
 | Values that you offer | CSS variables get through. With `colors: { accent: "var(--site-accent, teal)" }` in your [theme](/docs/themes), the page can say `star-rating { --site-accent: crimson; }` |
 
@@ -158,7 +158,9 @@ hello.dispose();
 - A theme gives the part its background as well. `globalStyles: { body: { background: "none" } }` lets the page show through.
 - `theme`, `themes`, and `globalStyles` are options of both functions. In `globalStyles`, `html` and `body` mean the part.
 - `setColorMode()` changes the parts of your build, and not the page. It is not stored.
-- `Link()` works without a router. Its addresses belong to the page around, and the browser opens them.
+- `Link()` works without a router. Its addresses belong to the page around, and the browser opens them. `LocalRouter` is there too: `navigate()` loads the other page, and `back()` goes to the one before.
+- An address from an attribute may be `javascript:...`. `Link()`, `LinkButton()`, `Embed()`, paging, and `navigate()` refuse that. `Element("a", ...)` takes what it is given, so do not use it for such an address.
+- [Forms that send themselves to the page](/docs/forms#sent-to-the-page-itself) need `createApp()`. In a part, send the values with a request.
 - While a dialog is open, the page does not scroll. While something is dragged, the text of the page cannot be selected. Nothing else outside of the part changes, except that the names of your fonts are known to the page.
 
 Two builds on one page do not disturb each other, also with different versions of the framework.
@@ -167,7 +169,7 @@ Two builds on one page do not disturb each other, also with different versions o
 
 - Tools that look for elements from outside, such as `document.querySelector()` and older test tools, stop at the shadow root. `element.shadowRoot` leads inside.
 - The HTML of a part is made in the browser. A search engine that runs no scripts sees only what is written inside the element.
-- An overlay with `closeOnBack` adds a step to the history of the page. Leave that out where another router is in charge.
+- An overlay with `dismissOnBack` adds a step to the history of the page. Leave that out where another router is in charge.
 - It needs Safari 16.4, Chrome 99, Firefox 101, or newer. In older browsers `defineComposableElement()` does nothing, and people see what is inside the element.
 
 ## A composable in React

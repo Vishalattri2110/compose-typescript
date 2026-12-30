@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BasicButton, BasicDialog, BasicText, DisposableEffect, Element, Modifier, mutableStateOf, flushSync, Link, rememberColorMode, rememberLocale, setColorMode } from "../src/framework.ts";
+import { BasicButton, BasicDialog, BasicPage, BasicPagination, BasicText, createStringResources, DisposableEffect, Element, Embed, Modifier, mutableStateOf, flushSync, Link, LocalRouter, rememberNavigationBlocker, renderToString, type Router, rememberColorMode, rememberLocale, setColorMode } from "../src/framework.ts";
 import { defineComposableElement, renderIsolated, Slot, type ComposableElement } from "../src/embed/index.ts";
+import { LinkButton } from "../src/ui/index.ts";
 import { isolated, lockForeignPage } from "../src/embed/isolated-styles.ts";
 import { focusedNear, homeOf, parentOf, rootOf, targetNear } from "../src/host/root-of.ts";
 
@@ -162,6 +163,75 @@ describe("a guest on the page", () => {
     vi.unstubAllEnvs();
     expect([...inside(element).querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/prices", "https://example.com", null]);
     expect(error).toHaveBeenCalledOnce();
+  });
+
+  const DISGUISES = ["javascript:alert(1)", " \u0001JaVaScRiPt:alert(1)", "java\n\tscript:alert(1)", "\u0000javascript\r:alert(1)"];
+
+  it("refuses an address that would run a script, wherever a part takes one", () => {
+    const tag = "test-element-address";
+    let router!: Router;
+    defineComposableElement(tag, { properties: { to: "" } }, ({ to }) => {
+      router = LocalRouter.current;
+      Link({ href: to }, () => BasicText("Link"));
+      LinkButton({ href: to }, () => BasicText("Button"));
+      BasicPagination({ label: "Pages", page: 1, pageCount: 3, hrefFor: () => to }, () => BasicPage({ to: 2, label: "Page 2" }, () => BasicText("2")));
+    });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const go = [vi.spyOn(location, "assign").mockImplementation(() => {}), vi.spyOn(location, "replace").mockImplementation(() => {})];
+    vi.stubEnv("DEV", false);
+    try {
+      for (const address of ["/safe", ...DISGUISES]) {
+        const element = document.body.appendChild(document.createElement(tag));
+        element.setAttribute("to", address);
+        flushSync();
+        const found = [...inside(element).querySelectorAll("a")].map((x) => x.getAttribute("href")).filter(Boolean);
+        expect(found.every((x) => x === "/safe"), JSON.stringify(address)).toBe(true);
+        expect(found).toHaveLength(address === "/safe" ? 3 : 0);
+        // The simulated page complains about every frame, so this one is only written.
+        expect(renderToString(() => Embed({ src: address, title: "Map" })).html.includes("src=")).toBe(address === "/safe");
+        element.remove();
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
+    expect(error).toHaveBeenCalled();
+    for (const address of DISGUISES) {
+      expect(() => router.navigate(address)).toThrow("javascript:");
+      expect(() => router.navigate(address, { replace: true })).toThrow("javascript:");
+      expect(() => router.back(address)).toThrow("javascript:");
+    }
+    for (const spy of go) expect(spy).not.toHaveBeenCalled();
+    router.navigate("/prices");
+    router.back("/home");
+    expect(go.map((spy) => spy.mock.calls)).toEqual([[["/prices"]], [["/home"]]]);
+  });
+
+  it("has a router whose values fit the page around it", async () => {
+    document.body.innerHTML = '<section lang="id"><div></div></section>';
+    let router!: Router;
+    renderIsolated(document.querySelector("section > div")!, () => { router = LocalRouter.current; });
+    expect([router.isNavigating, router.locale, router.locales, router.match.path, router.match.locale]).toEqual([false, "id", ["id"], location.pathname, "id"]);
+    expect(await router.refresh()).toBeUndefined();
+  });
+
+  it("can hold back closing the tab while something is not saved", () => {
+    const warns = () => !dispatchEvent(new Event("beforeunload", { cancelable: true }));
+    const element = box();
+    const part = renderIsolated(element, () => { rememberNavigationBlocker(true); });
+    expect(warns()).toBe(true);
+    part.dispose();
+    expect(warns()).toBe(false);
+  });
+
+  it("shows its texts in the language of the page, also those that are downloaded", async () => {
+    document.body.innerHTML = '<section lang="id-ID"><div></div></section>';
+    const element = document.querySelector("section > div")!;
+    const { stringResource } = createStringResources({ default: { home: "Home" }, translations: { id: async () => ({ default: { home: "Beranda" } }) } });
+    renderIsolated(element, () => BasicText(stringResource("home")));
+    expect(textOf(element)).toBe("Home");
+    await settled();
+    flushSync();
+    expect(textOf(element)).toBe("Beranda");
   });
 
   it("speaks the language of the page around it", () => {

@@ -10,7 +10,7 @@ export class ComboboxState {
   /** The id of the highlighted option, null while the text itself is active. */
   readonly active = mutableStateOf<string | null>(null);
 
-  /** The text field, once a key was pressed in it. The list is in the same place. */
+  /** @internal The text field, once a key was pressed in it. The list is in the same place. */
   near: Element | null = null;
 
   constructor(readonly listId: string) {}
