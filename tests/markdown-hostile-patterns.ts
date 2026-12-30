@@ -48,9 +48,11 @@ export const OWN: Record<string, Pattern> = {
   // Addresses.
   "_www.a": repeat("_www.a"), "_http://a_b.c": repeat("_http://a_b.c"), "*www.a.b*": repeat("*www.a.b*"), "(www.a.b)": repeat("(www.a.b)"), "www..": repeat("www.. "), "long hosts": (size) => ` www.${"a.".repeat(size / 2)}`, "underscores in a host": (size) => `(www.${"a_b.".repeat(size / 4)}`, "address and ;": (size) => `www.a.b/${"a;".repeat(size / 2)}`,
   "address and ).": (size) => `www.a.b/${").".repeat(size / 2)}`, "@ in turns": repeat("a@b.c@"), "a@b_": repeat("a@b_c "), "long names before @": (size) => `${"a.".repeat(size / 2)}@`, "hosts of emails": (size) => `a@${"b.".repeat(size / 2)}`, "<a:": repeat("<ab:c"), "<a@": repeat("<a@b."), "<https://a.b> in brackets": repeat("[<ab:c>"),
+  "many addresses": repeat("www.a.b "), "many addresses with https": repeat("https://a.b c "),
   // Entities and escapes.
   "&aaaa": repeat(`&${"a".repeat(31)}`), "&copy": repeat("&copy"), "&#x10ffff;": repeat("&#x10ffff;"), "escapes in an address": (size) => `[a](${"\\(".repeat(size / 2)})`, "entities in a title": (size) => `[a](b "${"&amp;".repeat(size / 5)}")`, "backslashes at line ends": repeat("a\\\n"),
   // Marks.
+  "a long fence with one more": (size) => `${"`".repeat(size)}a\``, "a long fence": repeat("```"),
   "***a": repeat("***a "), "*a**b***c": repeat("*a**b***c"), "_ and * and ~~": repeat("_a *b ~~c "), "closing marks only": repeat("a** b__ c~~ "), "marks in open brackets": repeat("[*a _b "), "marks of all lengths": each((i) => `${"*".repeat((i % 40) + 1)}a `), "~~ in turns": repeat("~~a~~b"), "`a``b": repeat("`a``b"),
   "spaces before a line end": (size) => `${"a ".repeat(size / 4)}${" ".repeat(size / 2)}\nb`, "spaces and signs in a heading": (size) => `# ${" ".repeat(size / 2)}a${" ".repeat(size / 2)}#`, "headings with the same text": repeat("# a\n"), "headings that count": each((i) => `# a ${i % 5}\n# a\n`), "~~~": repeat("~~~ a\n"), "``` ` in each line": repeat("``` `\n"), "=== below text": repeat("a\n===\n"), "- - -": repeat("- - - \n"), "code that is indented": repeat("    a\n\n"),
 };

@@ -70,6 +70,7 @@ class InlineParser {
   /** Where backticks begin, by how many they are. */
   private ticks: Map<number, number[]> | null = null;
   private www = -1;
+  private plainEnd = 0;
   private isTooDeep = false;
   /** Links that are only an address. Inside of a real link they are its text. */
   private readonly bare = new Set<MarkdownInline>();
@@ -121,9 +122,13 @@ class InlineParser {
   }
 
   private plain(): void {
-    PLAIN.lastIndex = this.at;
-    PLAIN.test(this.text);
-    const end = PLAIN.lastIndex;
+    // After an address, the rest of the same text follows.
+    if (this.at >= this.plainEnd) {
+      PLAIN.lastIndex = this.at;
+      PLAIN.test(this.text);
+      this.plainEnd = PLAIN.lastIndex;
+    }
+    const end = this.plainEnd;
     for (let www = this.nextWww(this.at); www < end; www = this.nextWww(www + 1)) {
       if (!this.addresses.canBegin(www)) continue;
       const stop = this.addresses.endOf(www, this.brackets.length > 0);

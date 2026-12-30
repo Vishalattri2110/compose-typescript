@@ -51,7 +51,6 @@ export interface BlockContext {
 }
 
 const HEADING = /^#{1,6}(?=[ \t]|$)/;
-const FENCE = /^(?:`{3,}(?!.*`)|~{3,})/;
 const UNDERLINE = /^(?:=+|-+)[ \t]*$/;
 const BULLET = /^[*+-](?=[ \t]|$)/;
 const NUMBER = /^(\d{1,9})([.)])(?=[ \t]|$)/;
@@ -71,6 +70,17 @@ const isDivider = (rest: string): boolean => {
     else if (!isSpaceOrTab(rest.charCodeAt(at))) return false;
   }
   return count >= 3;
+};
+
+/**
+ * How many signs begin a block of code, or 0. After backticks there are no more of them in that line, or it is code in a text. As one regular
+ * expression, this would look through the rest again for every length of the signs.
+ */
+const fenceLength = (rest: string): number => {
+  const sign = rest[0];
+  let length = 0;
+  while (rest[length] === sign) length++;
+  return length < 3 || (sign === "`" && rest.includes("`", length)) ? 0 : length;
 };
 
 /** The cells of a row. A `|` after a backslash is part of the text. */
@@ -317,12 +327,12 @@ export class BlockParser {
     return "line";
   }
   private beginFence(rest: string): Begun {
-    const signs = FENCE.exec(rest)?.[0];
-    if (!signs) return false;
+    const length = fenceLength(rest);
+    if (!length) return false;
     this.closeUnmatched();
     const code = this.open("code");
-    code.info = unescape(trimSpaces(rest.slice(signs.length)), this.context.entities);
-    code.fence = { sign: signs[0], length: signs.length, indent: this.indent };
+    code.info = unescape(trimSpaces(rest.slice(length)), this.context.entities);
+    code.fence = { sign: rest[0], length, indent: this.indent };
     return "line";
   }
   private beginHtml(rest: string, block: OpenBlock): Begun {

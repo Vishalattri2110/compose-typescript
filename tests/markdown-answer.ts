@@ -1,4 +1,4 @@
-import { randomFrom } from "./markdown-random.ts";
+import { randomFrom } from "./markdown-seed.ts";
 
 const WORDS = "the state of a screen is kept in one place and every part that reads it runs again when it changes so you do not have to tell the page what to do next".split(" ");
 

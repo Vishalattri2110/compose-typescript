@@ -3,18 +3,9 @@ import { HtmlRenderer, Parser } from "commonmark";
 import MarkdownIt, { type Token } from "markdown-it";
 import { allEntities, parseMarkdown, type MarkdownBlock, type MarkdownInline, type MarkdownItem } from "../src/markdown/index.ts";
 import { markdownHtml } from "./markdown-html.ts";
-import { textOf } from "../src/markdown/text-of.ts";
 
-/** The same numbers for the same seed, on every computer. */
-export const randomFrom = (seed: number) => {
-  let state = seed >>> 0;
-  return (below: number): number => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let mixed = Math.imul(state ^ (state >>> 15), state | 1);
-    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
-    return ((mixed ^ (mixed >>> 14)) >>> 0) % below;
-  };
-};
+export { randomFrom } from "./markdown-seed.ts";
+import { textOf } from "../src/markdown/text-of.ts";
 
 const INLINE = ["a", "b", "foo", " ", " ", " ", "*", "*", "**", "**", "***", "_", "__", " ~~", "~~ ", "`", "``", "[", "[", "]", "]", "](u)", "](/a \"t\")", "](<b c>)", "![", "[foo]", "[foo][]", "[a][foo]", "\\", "\\*", "\\[", "&amp;", "&copy;", "&#65;", "&", "<b>", "</b>", "<i a='b'>", "<!-- c -->", "<ab:c>", "<", ">", "!", "(", ")", "\"", ".", "  \n", "\\\n", "\n", "|", "é", "“", "1"];
 const LINES = ["a", "foo bar", "# a", "## b ##", "#", "- a", "- ", "* b", "+ c", "1. a", "2. b", "1) c", "10. d", "> a", "> ", ">", ">> b", "```", "``` ts x", "~~~", "    code", "\tcode", "  two", "   three", "---", "***", "===", "- - -", "|a|b|", "|-|-|", "a | b", "--|:-:", "|c|", "|:-|", "<div>", "</div>", "<b>x</b>", "<!-- x", "-->", "[foo]: /u", "[foo]: <x y> 't'", "[bar]:", "", "", "", "", "- [ ] t", "-\ta", "`a", "*a", "b*"];
