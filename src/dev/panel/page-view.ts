@@ -3,21 +3,19 @@ import { withObserver } from "../../runtime/state.ts";
 import { LocalRouter, type Router } from "../../router/router.ts";
 import { renderingOf } from "../../router/routes.ts";
 import { screenFrom, type Breakpoint } from "../../style/breakpoints.ts";
-import type { ColorMode } from "../../style/color-mode.ts";
 import { currentRegistry } from "../../style/css-registry.ts";
-import { themeChoices } from "../../style/theme/theme-choices.ts";
+import { stageLink, type BreakpointQuery } from "../stage/link.ts";
+import { switchRows } from "../stage/switch-rows.ts";
 import { rootsOf } from "./composables.ts";
 import { el, isTyping, refill } from "./elements.ts";
-import { changeColorMode, changePage, colorMode } from "./page-changes.ts";
-import { readSaved } from "./saved.ts";
+import { pageSwitches } from "./page-switches.ts";
 import { valueLines, type ValueLine } from "./value-view.ts";
 
-const WIDTHS: Breakpoint[] = ["sm", "md", "lg", "xl"];
-/** The names of the widths that are reached, as in Modifier.md(). */
-const screenClass = (): string => {
-  const reached = WIDTHS.filter((name) => matchMedia(screenFrom(name)).matches);
-  return reached.at(-1) ?? `below ${WIDTHS[0]}`;
-};
+const NAMES: Breakpoint[] = ["sm", "md", "lg", "xl"];
+/** With the widths of this app. */
+export const breakpoints = (): BreakpointQuery[] => NAMES.map((name) => ({ name, query: screenFrom(name) }));
+/** The name of the width that is reached, as in Modifier.md(). */
+const screenClass = (): string => breakpoints().findLast(({ query }) => matchMedia(query).matches)?.name ?? `below ${NAMES[0]}`;
 
 const findRouter = (): Router | null => {
   const look = (g: Group, depth: number): Router | null => {
@@ -37,11 +35,6 @@ const findRouter = (): Router | null => {
   return null;
 };
 
-const choice = <T extends string>(label: string, options: readonly (readonly [value: T, name: string])[], value: T, onChange: (value: T) => void, id: string): HTMLElement[] => {
-  const select = el("select", { "aria-label": label, "data-id": id, on: { change: () => onChange(select.value as T) } }, ...options.map(([each, name]) => el("option", { value: each }, name)));
-  select.value = value;
-  return [el("dt", {}, label), el("dd", {}, select)];
-};
 /** light-dark(#fff,#111) says the same in more letters. */
 const readable = (value: string): string => value.replace(/^light-dark\((.*)\)$/, (all, both: string) => {
   let depth = 0;
@@ -50,7 +43,7 @@ const readable = (value: string): string => value.replace(/^light-dark\((.*)\)$/
 });
 const fact = (label: string, value: string): HTMLElement[] => [el("dt", {}, label), el("dd", { class: "selectable" }, value)];
 
-/** Where the page is, what it was given, and how it would look for others. */
+/** Where the page is, what it was given, and what its theme is. */
 export const createPageView = () => {
   const open = new Set<string>(["params", "data", "layout"]);
   let filter = "";
@@ -58,21 +51,6 @@ export const createPageView = () => {
   const tokens = el("ul", { class: "tokens" });
   const search = el("input", { type: "search", placeholder: "Filter variables", "aria-label": "Filter the variables of the theme", spellcheck: "false", on: { input: () => { filter = search.value.trim().toLowerCase(); updateTokens(); } } });
   const count = el("span", { class: "muted" });
-
-  const switches = (): HTMLElement[] => {
-    const { text, isRightToLeft, choices = {} } = readSaved().page;
-    const after = (work: () => void) => {
-      work();
-      update();
-    };
-    return [
-      ...choice<ColorMode>("Colors", [["system", "As the system"], ["light", "Light"], ["dark", "Dark"]], colorMode(), (mode) => after(() => changeColorMode(mode)), "colors"),
-      ...choice("Text size", [["", "As the browser"], ["150", "150%"], ["200", "200%"]], text ? String(text) : "", (size) => after(() => changePage({ text: Number(size) || undefined })), "text"),
-      ...choice("Direction", [["", "As the page"], ["rtl", "Right to left"]], isRightToLeft ? "rtl" : "", (direction) => after(() => changePage({ isRightToLeft: direction === "rtl" })), "direction"),
-      ...themeChoices().filter(({ theme }) => currentRegistry().themes.has(theme)).flatMap(({ theme, name, options }) => choice(name[0].toUpperCase() + name.slice(1), [["", "As the app"], ...Object.keys(options).map((option) => [option, option[0].toUpperCase() + option.slice(1)] as const)],
-        choices[`${theme}:${name}`] ?? "", (option) => after(() => changePage({ choices: { ...choices, [`${theme}:${name}`]: option } })), `choice:${theme}:${name}`)),
-    ];
-  };
 
   const updateTokens = (): void => {
     const styles = getComputedStyle(document.documentElement);
@@ -85,8 +63,8 @@ export const createPageView = () => {
       probe.style.color = "";
       probe.style.color = typeof value === "string" ? value : value[0];
       const swatch = probe.style.color && /-colors-/.test(name) ? el("i", { class: "swatch" }) : null;
-      // On the element of the page, so light and dark and the values of the app are right.
-      if (swatch) swatch.style.background = `var(${name})`;
+      // The value and not the name: next to a frame, the panel is in a document that does not know the variables of the page.
+      if (swatch) swatch.style.background = styles.getPropertyValue(name);
       return el("li", {}, swatch, el("code", {}, name), el("span", { class: "value", title: shown }, shown));
     }));
   };
@@ -108,7 +86,8 @@ export const createPageView = () => {
           ...fact("Language", page.locale), ...(page.route ? fact("Made", { export: "at build time", server: "for every request", browser: "in the browser" }[renderingOf(page.route)]) : []))
         : el("p", { class: "muted" }, "There is no router on this page.")),
       lines.length > 0 && el("section", {}, el("h3", {}, "Data"), valueLines(lines, { open, onToggle: update })),
-      el("section", {}, el("h3", {}, "Try out"), el("dl", {}, ...switches(),
+      // In a frame, the switches are in the bar above the page.
+      !stageLink() && el("section", {}, el("h3", {}, "Try out"), el("dl", {}, ...switchRows(pageSwitches(update)),
         ...fact("Motion", reduced ? "Reduced by the system" : "Not reduced by the system")),
       el("p", { class: "muted" }, "Text size and direction last until this tab is closed. A page cannot turn on reduced motion for its own styles: use the settings of the system, or in Chrome the Rendering tab.")),
       el("section", {}, el("h3", {}, "Screen"), el("dl", {}, ...fact("Class", screenClass()), ...fact("Size", `${innerWidth} × ${innerHeight} px`), ...fact("Pixel ratio", String(Math.round(devicePixelRatio * 100) / 100)))),

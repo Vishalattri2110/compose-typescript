@@ -1,6 +1,6 @@
 import { setColorMode, type ColorMode } from "../../style/color-mode.ts";
 import { themeChoices } from "../../style/theme/theme-choices.ts";
-import { readSaved, save, type PageChanges } from "./saved.ts";
+import { KEY, readSaved, save, type PageChanges } from "./saved.ts";
 
 export const colorMode = (): ColorMode => {
   const { theme } = document.documentElement.dataset;
@@ -51,4 +51,15 @@ export const changePage = (changes: PageChanges): void => {
   for (const name of Object.keys(page) as (keyof PageChanges)[]) if (!page[name]) delete page[name];
   save({ page });
   applyPageChanges();
+};
+
+/** For a page that is shown in a second frame: the switches are used in the first one. */
+export const followPageChanges = (): void => {
+  applyPageChanges();
+  addEventListener("storage", ({ key, newValue }) => {
+    if (key === KEY) applyPageChanges();
+    else if (key === "compose-typescript-color-mode") changeColorMode((newValue ?? "system") as ColorMode);
+  });
+  // The app sets the direction itself when the language changes.
+  new MutationObserver(applyPageChanges).observe(document.documentElement, { attributes: true, attributeFilter: ["dir"] });
 };

@@ -1,4 +1,4 @@
-/** What the panel remembers. Its place is for good, whether it is open and what it changed on the page only for this tab. */
+/** What the panel remembers. Its place is for good, whether it is open, what it changed on the page, and the size of the page only for this tab. */
 export type Dock = "right" | "bottom" | "left";
 export interface PageChanges {
   /** Size of the text in percent. */
@@ -6,6 +6,15 @@ export interface PageChanges {
   isRightToLeft?: boolean;
   /** Chosen values of themes, such as { "ui:density": "compact" }. */
   choices?: Record<string, string>;
+}
+/** The size of the page in its frame. */
+export interface StageSettings {
+  /** null: as large as there is room. */
+  width: number | null;
+  height: number | null;
+  zoom: "fit" | number;
+  /** A phone, a tablet, and a desktop next to each other. */
+  isSideBySide: boolean;
 }
 export interface Saved {
   dock: Dock;
@@ -18,13 +27,23 @@ export interface Saved {
   handle: { side: "left" | "right"; top: number };
   isOpen: boolean;
   page: PageChanges;
+  /** Chosen: the panel lies over the page, and the page has no frame. */
+  isOver: boolean;
+  /** The page is in a frame next to the panel while that is open. src/dev/stage/boot.ts reads it as well. */
+  isBeside: boolean;
+  /** Why it is not, although nobody chose that. */
+  whyOver: string | null;
+  /** The path of a page that turned out not to work in a frame. It is not tried again there. */
+  refusedAt: string | null;
+  stage: StageSettings;
 }
 
-const KEY = "compose-typescript:panel";
+export const KEY = "compose-typescript:panel";
 const DEFAULTS: Saved = {
   dock: "right", width: 440, height: 360, tab: "tree", shows: "own", isFlashing: true, handle: { side: "right", top: 0.7 }, isOpen: false, page: {},
+  isOver: false, isBeside: false, whyOver: null, refusedAt: null, stage: { width: null, height: null, zoom: "fit", isSideBySide: false },
 };
-const OF_THIS_TAB = ["isOpen", "page"] as const;
+const OF_THIS_TAB = ["isOpen", "page", "isBeside", "whyOver", "refusedAt", "stage"] as const;
 
 const read = (storage: () => Storage): Partial<Saved> => {
   try {

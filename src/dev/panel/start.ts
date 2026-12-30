@@ -3,6 +3,7 @@
  * Everything else is fetched when somebody opens it. Only plugin/dev-panel.js loads this, so builds never contain it.
  */
 import { createHandle } from "./handle.ts";
+import { isSidePage } from "../stage/link.ts";
 import { keepLines } from "./kept-lines.ts";
 import type { DevPanel } from "./panel.ts";
 import { readSaved } from "./saved.ts";
@@ -21,7 +22,7 @@ const run = (action: (panel: DevPanel) => void): void => {
 };
 
 /** Tests that drive a browser look for buttons, and click at places on the page. The keys still work there. */
-const handle = navigator.webdriver ? null : createHandle(() => run((panel) => panel.toggle({ takeFocus: false })));
+const handle = navigator.webdriver || isSidePage() ? null : createHandle(() => run((panel) => panel.toggle({ takeFocus: false })));
 
 // Before the page gets them, or a field that has the focus would take the letter.
 addEventListener("keydown", (event) => {
