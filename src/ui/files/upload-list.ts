@@ -1,4 +1,4 @@
-import { AnimatedItems, Arrangement, Modifier, Column, remember, rememberExpansion, type WithModifier } from "../../framework.ts";
+import { AnimatedItems, Arrangement, Modifier, Column, keepFocusInside, remember, rememberExpansion, type WithModifier } from "../../framework.ts";
 import { rememberTransferRate, secondsLeft, type UploadHandle, type UploadManager } from "../../files/index.ts";
 import { lookFor, type Look } from "../look/customize.ts";
 import { motionOf, type Animated } from "../overlay/theme-speed.ts";
@@ -25,7 +25,7 @@ export const UploadList = <R>(p: UploadListProps<R>): void => {
   const animationSpec = motionOf(p, "medium");
   const list = rememberExpansion(uploads.length > 0, { animationSpec });
   if (!list.isPresent) return;
-  Column({ as: "ul", modifier: Modifier.fillMaxWidth().attr("role", "list").semantics(label).then(list.modifier).overrideWith(modifier), verticalArrangement: Arrangement.spacedBy(12) }, () => {
+  Column({ as: "ul", modifier: Modifier.fillMaxWidth().attr("role", "list").semantics(label).then(keepFocusInside()).then(list.modifier).overrideWith(modifier), verticalArrangement: Arrangement.spacedBy(12) }, () => {
     AnimatedItems(uploads, { key: (upload) => upload.id, as: "li", modifier: ITEM, animationSpec }, (upload) => UploadItem({ ...item, upload }));
   });
 };

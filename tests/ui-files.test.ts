@@ -254,6 +254,18 @@ describe("uploads", () => {
     expect(box.textContent).toBe("");
   });
 
+  it("gives the focus to the next one when an upload is taken away", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced-motion: reduce"), addEventListener() {}, removeEventListener() {} }));
+    const { manager } = setup();
+    for (const name of ["a.bin", "b.bin"]) manager.add(fileOf(1, name));
+    await settle();
+    box.querySelector<HTMLElement>('[aria-label="Cancel a.bin"]')!.focus();
+    await press("Cancel a.bin");
+    await press("Remove a.bin");
+    await settle();
+    expect(document.activeElement!.getAttribute("aria-label")).toBe("Pause b.bin");
+  });
+
   it("shows progress and offers what is possible at every moment", async () => {
     // Nothing shrinks first, so what is gone is gone.
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced-motion: reduce"), addEventListener() {}, removeEventListener() {} }));
