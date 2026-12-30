@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  barScroll, BasicBreadcrumbs, BasicMenu, BasicMenuItem, BasicMenuList, BasicPage, BasicPagination, BasicStepHeader, BasicStepper, BasicSubMenu, BasicTab, BasicTabList, BasicTabs, BasicText, Box, CompositionLocalProvider, Element,
-  key, LocalRouter, mutableStateOf, onScrollEnds, renderToString, scrollTabs, scrollToOpenTab, type BarScrollOptions, type Content, type ScrollEnds, type StepState,
+  BasicBreadcrumbs, BasicMenu, BasicMenuItem, BasicMenuList, BasicPage, BasicPagination, BasicStepHeader, BasicStepper, BasicSubMenu, BasicTab,
+  BasicTabList, BasicTabs, BasicText, Box, CompositionLocalProvider, Element, key, LocalRouter, mutableStateOf, renderToString, type Content,
+  type StepState,
 } from "../src/framework.ts";
+import { barScroll, onScrollEnds, scrollTabs, scrollToOpenTab, type BarScrollOptions, type ScrollEnds } from "../src/building-blocks/index.ts";
 import { hiddenPlaces } from "../src/basic/breadcrumbs/fitting-crumbs.ts";
 import { $, all, button, click, focused, press, show, Trigger, useScreen } from "./basic-overlay-behavior.ts";
 

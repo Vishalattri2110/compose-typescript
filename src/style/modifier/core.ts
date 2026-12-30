@@ -22,7 +22,7 @@ interface Data {
   condition: Condition;
   ref: ElementRef<any> | undefined;
 }
-interface ModifierProps extends Pick<HostProps, "ref" | "attachments"> {
+export interface ModifierProps extends Pick<HostProps, "ref" | "attachments"> {
   classes: string[];
   style: Readonly<Record<string, string>>;
   attrs: Readonly<NonNullable<HostProps["attrs"]>>;

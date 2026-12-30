@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Animatable, CubicBezierEasing, FastOutSlowInEasing, LinearEasing, OffsetConverter, RepeatMode, Spring, colorConverter, createManualFrameClock,
-  exponentialDecay, infiniteRepeatable, keyframes, repeatable, setFrameClock, snap, spring, tween, type AnimationSpec, type ManualFrameClock,
+  Animatable, CubicBezierEasing, FastOutSlowInEasing, LinearEasing, OffsetConverter, RepeatMode, Spring, colorConverter, exponentialDecay,
+  infiniteRepeatable, keyframes, repeatable, snap, spring, tween, type AnimationSpec,
 } from "../src/framework.ts";
+import { createManualFrameClock, setFrameClock, type ManualFrameClock } from "../src/testing/index.ts";
 import { cssTimingOf } from "../src/animation/css-timing.ts";
 
 let clock: ManualFrameClock;

@@ -5,6 +5,13 @@
 
 /** For components that take their options and their content, or only their content. */
 export { splitArgs, type ContainerWidget } from "../foundation/element.ts";
+/**
+ * emit() makes one HTML element from what a Modifier says: emit("div", modifier.toProps(), content). Element() is shorter in most places.
+ * The attributes, styles, and events of toProps() are shared by every element with this chain. Spread them to add some of your own.
+ */
+export { emit } from "../runtime/composer.ts";
+export type { HostProps } from "../host/types.ts";
+export { textProps } from "../basic/text/basic-text.ts";
 export { textCss } from "../basic/text/text-css.ts";
 export { TextInput, type TextElement, type TextInputProps } from "../basic/text/text-input.ts";
 /** Sends the value of something that is not a field itself along with the form around it. */
@@ -32,6 +39,17 @@ export { fractionOf, type Scale } from "../basic/choice/slider-math.ts";
 /** A number as a BasicNumberStepper shows it, for words around it. */
 export { writeNumber } from "../basic/steps/number-steps.ts";
 
+/** Goes on while the button is held down. */
+export { holdToRepeat } from "../basic/steps/hold-to-repeat.ts";
+/** The same number for the same name, to choose a color by. */
+export { numberOfName } from "../basic/identity/initials.ts";
+
+/** Bars and rows of tabs that move, or that scroll sideways. */
+export { barScroll, scrollerOf, type BarScrollOptions } from "../basic/navigation/bar-scroll.ts";
+export { onScrollEnds, scrollTabs, scrollToOpenTab, type ScrollEnds, type ScrollEndsOptions, type ScrollToTabOptions } from "../basic/choice/tab-scroll.ts";
+
+/** Where the letters are that somebody searched for. */
+export { findMatches } from "../basic/overlay/search-text.ts";
 /** How many results there are, said only when the person has stopped typing. */
 export { rememberSettledWords } from "../basic/text/settled-words.ts";
 
@@ -62,6 +80,12 @@ export { lazyAttachment } from "../lazy/lazy-list.ts";
 export { flowPlacer, rowPlacer } from "../lazy/lazy-placer.ts";
 export { LazyRows, type LazyRowsProps } from "../lazy/lazy-rows.ts";
 
+/** Runs when somebody gets near the end of a list. */
+export { onReached } from "../paging/reached.ts";
+
+/** For tables. */
+export { columnDrag, type ColumnDrag } from "../basic/table/column-drag.ts";
+export { sortRowsBy, type RowOrder, type SortValue } from "../basic/table/sort-rows.ts";
 /** For tables for data: the words given to one, and those of the app. It says which ones are missing. */
 export { rememberDataTableLabels } from "../basic/data-table/data-table-labels.ts";
 

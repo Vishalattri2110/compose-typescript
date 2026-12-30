@@ -1,5 +1,5 @@
-import { BasicRichText, textProps, emit, px, type BasicTextProps, type Content, type Size, type TextStyle } from "../../framework.ts";
-import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
+import { BasicRichText, px, type BasicTextProps, type Content, type Size, type TextStyle } from "../../framework.ts";
+import { splitArgs, type ContainerWidget, textProps, emit } from "../../building-blocks/index.ts";
 import { useUiTheme } from "../theme/theme.ts";
 
 export interface TextProps extends Omit<BasicTextProps, "breakWords"> {

@@ -1,6 +1,8 @@
 import {
-  BasicTable, Arrangement, Modifier, Element, Column, Announcement, rememberDelayedVisible, type Content, type ModifierChain, type HeaderState, type SortOrder, type SortValue, type WithModifier,
+  BasicTable, Arrangement, Modifier, Element, Column, Announcement, rememberDelayedVisible, type Content, type ModifierChain, type HeaderState,
+  type SortOrder, type WithModifier,
 } from "../../framework.ts";
+import { type SortValue } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Pagination, type PaginationProps } from "../paging/pagination.ts";
 import { rememberLabels, type LoadingLabels } from "../loading/loading-labels.ts";

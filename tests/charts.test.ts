@@ -3,9 +3,8 @@ import {
   BasicAreaChart, BasicBarChart, BasicChart, BasicGauge, BasicLineChart, BasicPieChart, BasicRadarChart, BasicScatterChart, BasicSparkline, ChartBars, ChartGrid, ChartLayer, ChartPlaceholder,
   ChartState, rememberChartPlaces, rememberChartState, type BasicBarChartProps, type ChartItem, type ChartTooltip,
 } from "../src/charts/index.ts";
-import {
-  CompositionLocalProvider, createManualFrameClock, Element, flushSync, Modifier, mutableStateOf, renderComposable, renderToString, setFrameClock, type Composition, type ManualFrameClock,
-} from "../src/framework.ts";
+import { CompositionLocalProvider, Element, flushSync, Modifier, mutableStateOf, renderComposable, renderToString, type Composition } from "../src/framework.ts";
+import { createManualFrameClock, setFrameClock, type ManualFrameClock } from "../src/testing/index.ts";
 import { LocalLocale } from "../src/i18n/locale.ts";
 
 let app: Composition | undefined;

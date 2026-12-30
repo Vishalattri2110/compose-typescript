@@ -1,5 +1,5 @@
-import { emit, Modifier, px, type ModifierChain, type Size, type WithModifier } from "../../framework.ts";
-import { forcedShape } from "../../building-blocks/index.ts";
+import { Modifier, px, type ModifierChain, type Size, type WithModifier } from "../../framework.ts";
+import { forcedShape, emit } from "../../building-blocks/index.ts";
 import { lookFor, type Look } from "../look/customize.ts";
 import { Colors } from "../theme/theme.ts";
 

@@ -1,6 +1,8 @@
 import {
-  BasicTable, CompositionLocalProvider, emit, Element, Modifier, type BasicTableColumn, type BasicTableProps, type Content, type ModifierChain, type SortValue, type SortOrder, type WithModifier,
+  BasicTable, CompositionLocalProvider, Element, Modifier, type BasicTableColumn, type BasicTableProps, type Content, type ModifierChain,
+  type SortOrder, type WithModifier,
 } from "../../framework.ts";
+import { emit, type SortValue } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Colors, spacing } from "../theme/theme.ts";
 import { InheritText } from "../typography/inherited-text.ts";

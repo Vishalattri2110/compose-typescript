@@ -1,9 +1,9 @@
 import {
   rememberLazyListState, DisposableEffect, remember, rememberSaveableStateHolder, Alignment, Arrangement, Modifier, Element, Column, Grid,
-  Announcement, visuallyHidden, rememberDelayedVisible, onReached, type LazyListState, type Content, type Size, type UiState,
-  type WithModifier, type GridProps, type ItemKey, type Pager,
+  Announcement, visuallyHidden, rememberDelayedVisible, type LazyListState, type Content, type Size, type UiState, type WithModifier, type GridProps,
+  type ItemKey, type Pager,
 } from "../../framework.ts";
-import { collectItems, lazyAttachment, flowPlacer, LazyRows, type LazyConfig, type LazyLayout } from "../../building-blocks/index.ts";
+import { collectItems, lazyAttachment, flowPlacer, LazyRows, type LazyConfig, type LazyLayout, onReached } from "../../building-blocks/index.ts";
 import { lookFor, type Look } from "../look/customize.ts";
 import { Colors, Spacing, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";

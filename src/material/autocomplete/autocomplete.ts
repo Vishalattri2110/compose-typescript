@@ -1,7 +1,8 @@
 import {
-  BasicCombobox, Element, findMatches, flushSync, key, LocalSelectLabels, Modifier, mutableStateOf, onReached, remember, type Content, type ModifierChain, type OptionId, type OptionReaders, type OptionSource, type OptionState,
-  type SearchableOption,
+  BasicCombobox, Element, flushSync, key, LocalSelectLabels, Modifier, mutableStateOf, remember, type Content, type ModifierChain, type OptionId,
+  type OptionReaders, type OptionSource, type OptionState, type SearchableOption,
 } from "../../framework.ts";
+import { findMatches, onReached } from "../../building-blocks/index.ts";
 import { Chip } from "../chip/index.ts";
 import { isEnabledHere } from "../form/enabled.ts";
 import { DROP_DOWN } from "../form/glyphs.ts";

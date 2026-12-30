@@ -50,7 +50,7 @@ export const rewriteImports = (code, places) => {
     const moved = places.get(each.source);
     if (!moved) continue;
     if (!each.names) {
-      note(each.start, `"${each.text}" gives everything at once. Names with a look are now in ${[...new Set(moved.values())].join(", ")}`);
+      note(each.start, `"${each.text}" gives everything at once. Some names are now in ${[...new Set(moved.values())].join(", ")}`);
       continue;
     }
     const groups = new Map();
@@ -80,7 +80,7 @@ export const rewriteImports = (code, places) => {
       const to = places.get(source).get(name);
       changes.push(`${name}: "${source}" -> "${to}"`);
       edits.push({ start, end: start + source.length + 2, text: quote + to + quote });
-    } else if (!name && places.has(source)) note(start, `"${source}" is used as a whole here. Names with a look are now in ${[...new Set(places.get(source).values())].join(", ")}`);
+    } else if (!name && places.has(source)) note(start, `"${source}" is used as a whole here. Some names are now in ${[...new Set(places.get(source).values())].join(", ")}`);
   }
 
   for (const each of imports) {

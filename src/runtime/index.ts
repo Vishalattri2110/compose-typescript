@@ -7,11 +7,7 @@ export { mutableStateListOf, toMutableStateList, type SnapshotStateList } from "
 export { mutableStateMapOf, toMutableStateMap, type SnapshotStateMap } from "./state-map.ts";
 export { mutableStateSetOf, toMutableStateSet, type SnapshotStateSet } from "./state-set.ts";
 export { snapshotFlow, produceState, collectAsState, type ProduceStateScope, type Subscribable } from "./state-flow.ts";
-/**
- * emit() makes one HTML element from what a Modifier says: emit("div", modifier.toProps(), content). Element() is shorter in most places.
- * The attributes, styles, and events of toProps() are shared by every element with this chain. Spread them to add some of your own.
- */
-export { emit, key, flushSync, type Content, type Composition } from "./composer.ts";
+export { key, flushSync, type Content, type Composition } from "./composer.ts";
 export { remember, rememberUpdatedState, rememberElementRef, rememberId } from "./remember.ts";
 export {
   LaunchedEffect, DisposableEffect, SideEffect, rememberCoroutineScope, type LaunchedScope, type CoroutineScope,
@@ -22,5 +18,5 @@ export { onErrorReport, type ErrorListener, type ErrorMoment, type ErrorReport }
 export { compositionLocalOf, staticCompositionLocalOf, CompositionLocalProvider, type CompositionLocal, type ProvidedValue } from "./composition-local.ts";
 export { movableContentOf } from "./movable-content.ts";
 export { ReusableContent, ReusableContentHost } from "./reusable-content.ts";
-export type { Attachment, ElementRef, HostProps } from "../host/types.ts";
+export type { Attachment, ElementRef } from "../host/types.ts";
 export type { TagName } from "../html/attributes.ts";

@@ -1,5 +1,5 @@
-import { emit, LocalContentColor, LocalTextStyle, Modifier, type Content, type ModifierChain, type TextStyle, type WithTag } from "../../framework.ts";
-import { textCss } from "../../building-blocks/index.ts";
+import { LocalContentColor, LocalTextStyle, Modifier, type Content, type ModifierChain, type TextStyle, type WithTag } from "../../framework.ts";
+import { textCss, emit } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { textColorOf, type TextColor } from "../theme/color-roles.ts";
 import { TextStyles, TextTransforms } from "../theme/theme.ts";
