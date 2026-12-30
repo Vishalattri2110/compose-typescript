@@ -76,7 +76,7 @@ export interface PageMeta {
   image?: string;
   type?: "website" | "article";
   noindex?: boolean;
-  /** schema.org structured data. */
+  /** schema.org structured data, of any type. For the usual ones there are types: `{ ... } satisfies ArticleJsonLd`. */
   jsonLd?: object | object[];
 }
 export type PageMetaBuilder<L = undefined> = (props: PageProps<L>) => PageMeta;

@@ -161,6 +161,48 @@ export const sitemap: SitemapPaths = async () => (await listProducts()).map(({ s
 
 A site in a folder, such as `example.com/docs/`, needs the `base` option of Vite. `Link` adds it to addresses, and `publicUrl("/logo.svg")` does the same for files in the public folder.
 
+### Structured data
+
+`jsonLd` in `meta` tells search engines what a page is about, in the words of [schema.org](https://schema.org). It takes one thing or a list. There are types for the usual ones, so the editor completes the names and underlines what is wrong or missing:
+
+```ts src/pages/products/[slug].ts
+import { type BreadcrumbListJsonLd, type LoadContext, type PageMetaBuilder, type ProductJsonLd } from "compose-typescript";
+
+export const load = ({ params }: LoadContext) => ({ name: `Lamp ${params.slug}`, price: 51.25, isLeft: true });
+
+export const meta: PageMetaBuilder<typeof load> = ({ data }) => ({
+  title: data.name,
+  jsonLd: [
+    {
+      "@context": "https://schema.org", "@type": "Product", name: data.name,
+      offers: { "@type": "Offer", price: data.price, priceCurrency: "USD", availability: data.isLeft ? "InStock" : "OutOfStock" },
+    } satisfies ProductJsonLd,
+    {
+      "@context": "https://schema.org", "@type": "BreadcrumbList",
+      itemListElement: [{ "@type": "ListItem", position: 1, name: "Lamps", item: "https://example.com/products" }, { "@type": "ListItem", position: 2, name: data.name }],
+    } satisfies BreadcrumbListJsonLd,
+  ],
+});
+```
+
+| Type | For |
+|---|---|
+| `ArticleJsonLd` | a post, a guide, or news |
+| `BreadcrumbListJsonLd` | where the page belongs |
+| `ProductJsonLd` | something for sale |
+| `OrganizationJsonLd` | who is behind the site |
+| `LocalBusinessJsonLd` | a shop, a restaurant, or another place to visit |
+| `EventJsonLd` | something that takes place |
+| `FaqPageJsonLd` | questions with their answers. Google stopped showing them in May 2026 |
+| `WebSiteJsonLd` | the name of the site, on the start page |
+
+- Without `satisfies`, anything is accepted, also what search engines do not know. Things without a type here, such as a recipe, work that way.
+- They have what search engines read, not all of schema.org. Add what is missing: `satisfies ProductJsonLd & { material: string }`. For a kind of shop or event that is not in the list, name it: `satisfies LocalBusinessJsonLd<"TattooParlor">`.
+- Addresses have to be full ones, with `https://`, and times need their zone: `2026-12-28T08:00:00+07:00`. The types cannot check that. The [Rich Results Test](https://search.google.com/test/rich-results) can.
+- Only describe what people see on the page.
+
+The types are gone after the build, so they add nothing to the download.
+
 ## RSS
 
 For a blog or release notes, set `site.url` and list the posts in `site.rss`, newest first. The build writes `rss.xml` and adds a link to it in the head of every page, so a feed reader can find it.
