@@ -94,6 +94,8 @@ For states, such as a row that is hovered, use `widgetCss` with these attributes
 | `data-k-dt-sort`, `data-k-group-button`, `data-k-resize`, `data-k-column-menu` | The button in a head, that of a group, the handle for the width, and the place of the menu |
 | `data-k-moving` | A head that is dragged |
 
+These names [stay the same](/docs/styling#names-for-your-own-css). Others that you see in the HTML may change.
+
 Give the rows a background. Cells that stay in view take it over, and others move below them.
 
 ## Options

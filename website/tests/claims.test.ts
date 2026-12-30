@@ -105,6 +105,18 @@ test("docs/moving-from-0-3: the tables name everything that the command changes 
   for (const name of alone) expect(rows.some((row) => words(row).has(name)), name).toBe(true);
 });
 
+test("docs/styling: the names for your own CSS are in the source, and other pages describe no more than these", () => {
+  const start = textOf("framework", "/docs/styling").split("\n");
+  const rows = start.slice(start.indexOf("## Names for your own CSS")).filter((line) => line.startsWith("| `"));
+  const named = new Set(rows.flatMap((row) => row.split(" | ")[0].match(/(--k|data-k)-[\w-]+/g) ?? []));
+  expect(named.size).toBeGreaterThan(24);
+  const source = Object.values(import.meta.glob(["../../src/**/*.ts", "!../../src/dev/**"], { query: "?raw", import: "default", eager: true })).join("\n") as string;
+  for (const name of named) expect(source, name).toMatch(new RegExp(`${name}(?![\\w-])`));
+  // The names of 0.1 are on the page about moving away from them.
+  const elsewhere = ALL_TEXTS.filter(([, path]) => path !== "/docs/moving-from-0-1").flatMap(([site, path]) => (textOf(site, path).match(/(?<![\w-])(--k|data-k)-[a-z][\w-]*/g) ?? []).map((name) => `${path}: ${name}`));
+  expect(elsewhere.filter((each) => !named.has(each.split(": ")[1]))).toEqual([]);
+});
+
 test("every remember function, and everything else that gives a value while composing, is explained on a page", () => {
   const texts = ALL_TEXTS.map(([site, path]) => textOf(site, path)).join("\n");
   const names = api.filter((entry) => !/\/(testing|building-blocks|runtime|hot)$/.test(entry.from)).map((entry) => entry.name)

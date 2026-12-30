@@ -4,16 +4,43 @@ description: What may change in which version, and what happens to old names.
 ---
 Both packages, `compose-typescript` and `create-compose-typescript`, always have the same version. What changed is in the [list of changes](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md).
 
-## Before 1.0
+## What is promised
 
 | Version | What may change |
 |---|---|
-| `0.3.x` to the next `0.3.x` | Repairs, and new things that nobody has to use. Your code goes on working |
-| `0.3` to `0.4` | Names and behavior may change. This page lists all of it, and a command where a computer can do it |
+| `1.0.1` to `1.0.2` | Repairs |
+| `1.0` to `1.1` | New things that nobody has to use. Your code goes on working |
+| `1.x` to `2.0` | Names and behavior. This page lists all of it, and a command changes what a computer can change |
 
-`"compose-typescript": "^0.3.0"` in `package.json` only takes the first kind.
+`"compose-typescript": "^1.0.0"` in `package.json` takes the first two kinds.
 
-Until 1.0 an old name goes away at once, so there is only one way to write something. TypeScript shows every place that has to change.
+These stay the same in all of `1.x`:
+
+- every name that you can import, with its options, except those in the next list
+- what a page exports, such as `load` and `rendering`, and how the names of files and folders become addresses
+- the options of `composeTs()`, the commands and their options, and the variables `PORT`, `HOST`, `ORIGIN`, `TRUST_PROXY`, and `SHARE_IMAGE_KEY`
+- the names by which composables are found: a capital letter, `remember...`, and `...AsState`
+- the CSS variables of the themes, `--ui-...` and `--material-...`, and [the attributes and `--k-` variables for your own CSS](/docs/styling#names-for-your-own-css)
+- what was stored: sessions, passkeys, `storedStateOf()`, records of uploads, views of tables, and the fields of a push message. A later `1.x` reads what an earlier one wrote
+
+## What may change in any 1.x
+
+- `compose-typescript/building-blocks`, from `1.0` to `1.1` but not from `1.0.1` to `1.0.2`. The list of changes names it. A package that uses it asks for `~1.0.0`
+- `compose-typescript/runtime` and `compose-typescript/hot`. Only the Vite plugin uses them
+- everything whose description in your editor begins with `@internal`
+- files that you only reach with a path into the package, such as `compose-typescript/src/...`
+- class names, all other `data-k-` attributes and `--k-` variables, and the order of elements inside a component
+- how components look in details, such as a shade or a pixel. A larger change to the look comes with an option, or with `2.0`
+- the texts of errors and hints, the developer panel, and what is in `dist-report.json`
+
+Do not write tests that compare the HTML of a component with a copy. Find things by their role and their words, as people do.
+
+Two things count as new, not as changed:
+
+- **A new value where the framework tells you something**, such as another kind of error. Give a `switch` a `default`.
+- **A new hint**, in the dev server or in the recommended rules for ESLint. It can make a check fail that passed before.
+
+Repairs can change what you see when the old behavior was a mistake. When many people may have relied on it, the list of changes says so at the top.
 
 ## From 0.3 to 1.0
 
@@ -34,20 +61,10 @@ No name went away, so most projects only change the number in `package.json`. Lo
 
 Coming from 0.1? Do [Moving from 0.1](/docs/moving-from-0-1) first.
 
-## What counts as public
-
-Everything you can import from `compose-typescript` and the other entries in its `package.json`. These may change at any time:
-
-- the class names and `data-k-` attributes in the HTML, and the order of elements inside a component
-- files you only reach with a path into the package, such as `compose-typescript/src/...`
-- how Compose UI looks in details, such as a shade or a pixel. Larger changes to the look only come with a version like `0.4`
-
-Do not write tests that compare the HTML of a component with a copy. Find things by their role and their words, as people do.
-
 ## Repairs
 
 Only the newest version gets repairs. Report a mistake in the [issues](https://github.com/ahmadnathanfirdaus/compose-typescript/issues), if possible with a small example.
 
 ## What it needs
 
-Vite 8 and Node 22.12, or newer. When a version like `0.4` needs more, the list of changes says so. [Browsers and limits](/docs/browsers) says which browsers work.
+Vite 8 and Node 22.12, or newer. A version like `1.1` can ask for a newer one, once the old one gets no more repairs from its makers. [Browsers and limits](/docs/browsers) says which browsers work.

@@ -78,6 +78,30 @@ const Note = (text: string) => {
 };
 ```
 
+## Names for your own CSS
+
+A component writes more attributes and variables than these. Only the ones here [stay the same until 2.0](/docs/versions), so use no others in your own CSS.
+
+| Name | What it says |
+|---|---|
+| `--ui-...`, `--material-...` | The values of the [theme](/docs/themes) of Compose UI or Compose Material. A theme of yours has its own `name` in front |
+| `--k-ring`, `--k-placeholder`, `--k-link` | The colors of the focus ring, of the text in an empty field, and of links. A theme sets them with `page` |
+| `--k-top-bar-height`, `--k-bottom-bar-height` | How high the bars of the [Scaffold](ui:/components/scaffold) around the element are, `64px` unless you say otherwise. Not set outside of one |
+| `--k-side-top` | Where a side menu begins in that `Scaffold`: below the top bar, or at `0px` when the menu is as high as the page |
+| `--k-float` | 1 while the label of a [field](/components/basic-text) has to be up, otherwise 0 |
+| `--k-slider-start`, `--k-slider-end` | The two ends of the filled part of a [BasicSlider](/components/basic-choices), from 0 to 1 |
+| `data-k-closing` | On a [BasicDisclosure](/components/basic-choices) while it closes |
+| `data-k-look`, `data-k-day` | On the cells and the numbers of a [BasicCalendar](/components/basic-dates) |
+| `data-k-dt`, `data-k-dt-box`, `data-k-row`, `data-k-selected`, `data-k-group`, `data-k-details`, `data-k-pin`, `data-k-tool`, `data-k-align`, `data-k-dt-sort`, `data-k-group-button`, `data-k-resize`, `data-k-column-menu`, `data-k-moving` | On the parts of a [BasicDataTable](/components/basic-data-table) |
+
+Something that stays below the bar while the page scrolls:
+
+```ts
+const Filters = (content: Content) => Column({
+  modifier: Modifier.position("sticky", { top: "calc(var(--k-top-bar-height, 0px) + env(safe-area-inset-top, 0px))" }).background(Colors.background),
+}, content);
+```
+
 ## Theme
 
 A theme gives names to colors, text styles, and spaces, so a Modifier says `theme.colors.ink` and not `"#111"`. [Themes](/docs/themes) has the details.

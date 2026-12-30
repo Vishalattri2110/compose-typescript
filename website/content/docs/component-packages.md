@@ -320,6 +320,8 @@ Publish the JavaScript that `tsc` writes, one file per source file, together wit
 }
 ```
 
+A package that imports from [building blocks](/docs/building-blocks) writes `~` in place of `^`, because those names can change in the next `1.x`. [Versions](/docs/versions) has the rest of what is promised.
+
 The peer dependency is needed twice: the app brings the one copy of the framework, and the Vite plugin finds your package by it. People who install it have nothing to set up. That is also true for a package that is linked, from a workspace or with `npm link`.
 
 ## Before npm publish

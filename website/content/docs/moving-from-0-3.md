@@ -47,6 +47,9 @@ It changes a call only when the name is imported from `compose-typescript`, and 
 | `autoFocus` of `BasicMenuItem` and `BasicMenuRadioItem` | `autofocus` |
 | `delay` of `basicMarquee()` and `Rules.async()` | `delayMillis` |
 | `storedStateOf(key, initial, { expiresAfterMs })` | `expiresAfterMillis` |
+| `Divider` of Compose UI | `HorizontalDivider`. It has no space of its own, and `Divider` had 0.5em above and below. The command lists each place, so you can add `Modifier.margin({ vertical: "0.5em" })` where it is missing |
+| `barScroll`, `columnDrag`, `emit`, `findMatches`, `holdToRepeat`, `numberOfName`, `onReached`, `onScrollEnds`, `scrollerOf`, `scrollTabs`, `scrollToOpenTab`, `sortRowsBy`, `textProps`, and their types, from `compose-typescript` | from [`compose-typescript/building-blocks`](/docs/building-blocks) |
+| `setFrameClock`, `createManualFrameClock`, and their types, from `compose-typescript` | from `compose-typescript/testing` |
 | the types `TableSort`, `LazyItemKey` | `SortOrder`, `ItemKey` |
 | the type `Orientation` of `compose-typescript/image` | `ExifOrientation` |
 | the type `RepeatMode` of `compose-typescript/audio` | `PlaylistRepeat` |
