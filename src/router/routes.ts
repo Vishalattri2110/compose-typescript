@@ -19,13 +19,19 @@ export interface Route {
   /** For pages that do not say it themselves. */
   defaultRendering: PageRendering;
 }
+/** The page that belongs to an address. */
 export interface RouteMatch {
   /** Path without base and language prefix. */
   path: string;
   locale: string;
   params: Params;
-  route: Route | null;
+  /** The file of the page. `pattern` is its address with names in brackets: "/blog/[slug]". null when no file fits, and there is no 404.ts either. */
+  route: { readonly pattern: string; readonly file: string } | null;
   status: 200 | 404;
+}
+/** The same with all that the framework knows about the file. */
+export interface MatchedRoute extends RouteMatch {
+  route: Route | null;
 }
 
 /** "[...slug]" stands for one part or more, up to the end of the address. */
@@ -107,7 +113,7 @@ export const matchSegments = (route: Pick<Route, "segments">, parts: string[]): 
   return params;
 };
 
-export const notFoundMatch = (routes: Route[], match: Pick<RouteMatch, "path" | "locale">): RouteMatch => ({
+export const notFoundMatch = (routes: Route[], match: Pick<MatchedRoute, "path" | "locale">): MatchedRoute => ({
   path: match.path,
   locale: match.locale,
   params: {},
@@ -115,7 +121,7 @@ export const notFoundMatch = (routes: Route[], match: Pick<RouteMatch, "path" | 
   status: 404,
 });
 
-export const matchRoute = (routes: Route[], url: string, i18n: I18nConfig): RouteMatch => {
+export const matchRoute = (routes: Route[], url: string, i18n: I18nConfig): MatchedRoute => {
   const { locale, path: rest } = splitLocale(normalizePath(url), i18n);
   const path = normalizePath(rest);
   const parts = path.split("/").filter(Boolean);

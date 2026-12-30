@@ -86,7 +86,7 @@ export type PageMetaBuilder<L = undefined> = (props: PageProps<L>) => PageMeta;
 export interface ShareCard {
   readonly width: number;
   readonly height: number;
-  /** A PNG. `style` is what the app looks like, and `readFile` gives the bytes for an address of the site. */
+  /** @internal A PNG. `style` is what the app looks like, and `readFile` gives the bytes for an address of the site. */
   draw(props: PageProps<any>, given: { style: PageStyle; readFile: (address: string) => Promise<Uint8Array> }): Promise<Uint8Array>;
 }
 /** Where a card is, without the folder of the site. */

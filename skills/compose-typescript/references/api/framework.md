@@ -1241,7 +1241,7 @@ type ReorderableContent = (item: T, scope: ReorderableItemScope) => void
 type ReorderableItemScope: readonly index: number; readonly isDragging: boolean; dragHandle(label: string): ModifierChain; moveTo(index: number): void
 type RepeatOptions: repeatMode?: "restart" | "reverse"; initialStartOffset?: number
 type RetainOptions: onRelease?: (value: T) => void
-type RouteMatch: path: string; locale: string; params: Params; route: Route | null; status: 200 | 404
+type RouteMatch: path: string; locale: string; params: Params; route: { readonly pattern: string; readonly file: string } | null; status: 200 | 404
 type Router: readonly match: RouteMatch; readonly locale: string; readonly locales: string[]; readonly direction: NavigationDirection; readonly isNavigating: boolean; query(name: string): string | null; href(path: string, locale?: string): string
 type Router: navigate(url: string, options?: { replace?: boolean }): void; back(fallback?: string): void; prefetch(url: string, options?: { codeOnly?: boolean }): void; refresh(): Promise<void>; retry(): void; setPageTransition(transition: PageSwap): () => void
 type RowState: isSelected: boolean

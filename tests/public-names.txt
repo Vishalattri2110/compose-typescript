@@ -2122,7 +2122,7 @@ compose-typescript/image
   canDecode
   canEncode
   estimateSize: choices signal
-  picturesForUpload: encodeOn formats onProgress quality signal timeoutMs widths
+  picturesForUpload: encodeOn formats onProgress quality signal timeoutMillis widths
   processImage: background crop flip format minQuality onProgress quality resize rotate signal targetBytes
   readImageInfo
   readImageQuality
@@ -2261,11 +2261,11 @@ compose-typescript/server
 
 compose-typescript/share-image
   CannotDraw
-  ShareCard: draw height width
+  ShareCard: height width
   ShareCardOptions
   ShareFont: data family style unicodeRange weight
-  ShareImageOptions: fonts height language mode readFile style width
-  renderShareImage: fonts height language mode readFile style width
+  ShareImageOptions: fonts height locale mode readFile style width
+  renderShareImage: fonts height locale mode readFile style width
   shareCard: fonts height mode style width
 
 compose-typescript/permissions
@@ -2795,3 +2795,30 @@ compose-typescript/audio/testing
   createFakeRecorder: content types
   createFakeSoundOutput
   restoreBrowser
+
+compose-typescript/vite
+  CacheRule: maxAgeSeconds maxEntries personal strategy timeoutSeconds
+  CacheStrategy
+  ComposeTsOptions: bundleReport debugLogs deployTo devPanel entry pictures prerender pwa server
+  PictureOptions: encode formats widths
+  PictureToMake: content file format height width
+  PwaIcon: purpose sizes src
+  PwaOptions: backgroundColor badge categories description dev dir display icons id lang name offline orientation precache queue remove rules screenshots shareTarget shortName shortcuts startUrl themeColor themeColorDark worker
+  default: bundleReport debugLogs deployTo devPanel entry pictures prerender pwa server
+
+compose-typescript/eslint
+  ComposeRuleName
+  default: configs meta rules
+
+compose-typescript-pictures
+  Codec
+  MadePicture: bytes format height type width
+  MakeOptions: encodeOn formats quality widths
+  PictureError: kind
+  PictureFormat
+  PictureLimits: maxBytes maxPixels maxSide
+  Pictures: close make receive
+  ReceivedPicture: bytes format height madeIn type width
+  ServerLimits: atOnce maxBytes maxMemory maxPixels maxSide maxWaiting threads timeoutMillis
+  createPictures: atOnce codecs maxBytes maxMemory maxPixels maxSide maxWaiting threads timeoutMillis
+  picturesForBuild: formats quality threads widths

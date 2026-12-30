@@ -15,6 +15,11 @@ export const LIST = join(FRAMEWORK, "tests/public-names.txt");
 /** The plugin writes these imports, and nobody else. */
 const NOT_FOR_PEOPLE = /\/(hot|runtime)$/;
 const PROPS = /(Props|Look|Defaults)$/;
+/** Written in JavaScript, with their types next to them. */
+const DECLARED = [
+  { from: "compose-typescript/vite", file: "plugin/index.d.ts" }, { from: "compose-typescript/eslint", file: "plugin/eslint.d.ts" },
+  { from: "compose-typescript-pictures", file: "pictures/index.d.ts" },
+];
 /** Symbols have others, with a number that changes. */
 const NAME = /^[\w$-]+$/;
 
@@ -33,7 +38,12 @@ const kindsOf = (type) => (has(type.flags, TypeFlags.Union) ? type.getTypes() : 
 const kindOf = (node) => (node.declarationList ? "VariableStatement" : node.declarations ? "VariableDeclarationList" : node.name && node.initializer !== undefined && node.parent?.declarations ? "VariableDeclaration" : "");
 
 /** `Map("compose-typescript/ui" -> Map("Dialog" -> Set("open", ...)))` */
-export const readPublicNames = () => withFramework(({ checker, callsOf, exportsOf, isOptions }) => {
+export const readPublicNames = () => withFramework(({ checker, callsOf, exportsOf, isOptions: isInSource }) => {
+  const isOurs = ({ declarations }) => /\/(src|plugin|pictures)\/(?!.*node_modules)/.test(declarations?.[0]?.path ?? "");
+  const isOptions = (type) => {
+    const properties = checker.getPropertiesOfType(type);
+    return isInSource(type) || (has(type.flags, TypeFlags.Object | TypeFlags.Intersection) && !checker.isArrayLikeType(type) && !callsOf(type).length && properties.length > 0 && properties.every((p) => isOurs(p) && has(p.flags, SymbolFlags.Property)));
+  };
   const optionsOf = (symbol) => {
     const names = new Set();
     for (const call of callsOf(checker.getTypeOfSymbol(symbol))) for (const parameter of call.getParameters()) {
@@ -47,7 +57,7 @@ export const readPublicNames = () => withFramework(({ checker, callsOf, exportsO
   };
   const isPublic = (member) => {
     const node = member.declarations?.[0]?.resolve();
-    return Boolean(node) && member.declarations[0].path.includes("/src/") && NAME.test(member.name) && !/@internal\b/.test(textBefore(node))
+    return Boolean(node) && isOurs(member) && NAME.test(member.name) && !/@internal\b/.test(textBefore(node))
       && !(node.modifiers ?? []).some((m) => /^(private|protected)$/.test(m.getText()));
   };
   const membersOf = (type) => new Set(checker.getPropertiesOfType(type).filter(isPublic).map(({ name }) => name));
@@ -58,7 +68,7 @@ export const readPublicNames = () => withFramework(({ checker, callsOf, exportsO
     const type = has(symbol.flags, SymbolFlags.Value) && checker.getTypeOfSymbol(symbol);
     return new Set([...parts, ...(!type ? [] : callsOf(type).length ? optionsOf(symbol) : membersOf(type))]);
   };
-  return new Map(sourceEntries().filter(({ from }) => !NOT_FOR_PEOPLE.test(from)).map(({ from, file }) => [from, new Map(exportsOf(file)
+  return new Map([...sourceEntries(), ...DECLARED].filter(({ from }) => !NOT_FOR_PEOPLE.test(from)).map(({ from, file }) => [from, new Map(exportsOf(file)
     .filter(({ symbol }) => !isInternal(symbol)).sort((a, b) => (a.name < b.name ? -1 : 1))
     .map(({ name, symbol }) => [name, partsOf(name, symbol)]))]));
 });

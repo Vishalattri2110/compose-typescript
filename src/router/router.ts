@@ -7,7 +7,7 @@ import { HistoryEntries } from "../saveable/history-entries.ts";
 import { activePage, downloadPageAndTexts, loadPage, needsPayload, readyPage, redirectTarget, type ActivePage, type RouterConfig } from "./load-page.ts";
 import { DownloadError, downloadPage, loadsPerRequest, reloadForNewCode } from "./page-code.ts";
 import type { PagePayload } from "./page.ts";
-import { matchRoute, type RouteMatch } from "./routes.ts";
+import { matchRoute, type MatchedRoute, type RouteMatch } from "./routes.ts";
 import { isScriptAddress, stripBase, withBase } from "./urls.ts";
 
 /** The id that "#caf%C3%A9" names. A visitor can put anything there, also what cannot be decoded. */
@@ -110,7 +110,7 @@ export class AppRouter implements Router {
   /** Values of rememberSaveable and retain, per entry of the browser history. */
   readonly entries = new HistoryEntries();
 
-  constructor(private readonly config: RouterConfig, initial: RouteMatch, payload: PagePayload, state: Pick<ActivePage, "error" | "isWaiting"> = {}) {
+  constructor(private readonly config: RouterConfig, initial: MatchedRoute, payload: PagePayload, state: Pick<ActivePage, "error" | "isWaiting"> = {}) {
     this.page = mutableStateOf({ ...activePage(config.routes, initial, payload), ...state });
     this.currentLocale = derivedStateOf(() => this.page.value.locale);
     this.currentLayout = derivedStateOf(() => this.page.value.layout);
@@ -361,19 +361,19 @@ export class AppRouter implements Router {
     this.restoreScroll("auto");
   }
 
-  private resolve(pathname: string): RouteMatch {
+  private resolve(pathname: string): MatchedRoute {
     return matchRoute(this.config.routes, stripBase(pathname), this.config.i18n);
   }
-  private isSamePage(next: RouteMatch): boolean {
+  private isSamePage(next: MatchedRoute): boolean {
     return next.path === this.match.path && next.locale === this.match.locale;
   }
-  private cacheKey(match: RouteMatch, search: string): string {
+  private cacheKey(match: MatchedRoute, search: string): string {
     return `${match.locale}:${match.path}${loadsPerRequest(match.route) ? search : ""}`;
   }
-  private needsPayload(next: RouteMatch): boolean | undefined {
+  private needsPayload(next: MatchedRoute): boolean | undefined {
     return needsPayload(this.config, next, this.match.locale);
   }
-  private takePayload(next: RouteMatch, signal: AbortSignal): Promise<PagePayload> {
+  private takePayload(next: MatchedRoute, signal: AbortSignal): Promise<PagePayload> {
     const key = this.cacheKey(next, location.search);
     const early = this.prefetched.get(key);
     this.prefetched.delete(key);

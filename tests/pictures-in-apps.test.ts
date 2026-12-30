@@ -21,7 +21,7 @@ const APP: Record<string, string> = {
   "src/api/avatar.ts": `import { apiRoute } from "compose-typescript/server";
 import { createPictures } from "compose-typescript-pictures";
 import { avatar } from "../options.ts";
-const pictures = createPictures({ timeoutMs: 20_000 });
+const pictures = createPictures({ timeoutMillis: 20_000 });
 export default apiRoute({
   post: async ({ readForm }) => {
     const form = await readForm();
@@ -176,7 +176,7 @@ describe("picturesForUpload()", () => {
     expect(await failing(file)).toEqual({ files: [file], madeIn: "server", reason: "failed" });
     await expect(failing(file, { encodeOn: "browser" })).rejects.toThrow("no memory");
     const slow = createPicturesForUpload(tools({ process: (_file, { signal }) => new Promise((_, reject) => signal!.addEventListener("abort", () => reject(signal!.reason))) }));
-    expect(await slow(file, {}, { timeoutMs: 20 })).toMatchObject({ files: [file], reason: "time" });
+    expect(await slow(file, {}, { timeoutMillis: 20 })).toMatchObject({ files: [file], reason: "time" });
     const control = new AbortController();
     const given = slow(file, {}, { signal: control.signal });
     control.abort(new Error("gone"));

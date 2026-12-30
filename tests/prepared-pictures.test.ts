@@ -23,7 +23,7 @@ const files = preparedPictures();
 const good = new Uint8Array(readFileSync(join(import.meta.dirname, "image-fixtures/scene.jpg")));
 const options = { widths: [60], formats: ["webp"] as const };
 const TIME = 4_000;
-const pictures = (createOnServer as typeof Create)({ threads: 2, atOnce: 1, timeoutMs: TIME, maxMemory: 400_000_000 });
+const pictures = (createOnServer as typeof Create)({ threads: 2, atOnce: 1, timeoutMillis: TIME, maxMemory: 400_000_000 });
 afterAll(() => pictures.close());
 
 /** Those can be read to a part of them, and nothing in them is wrong enough to stop at. */
