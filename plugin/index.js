@@ -6,6 +6,7 @@ import { parseAst } from "vite";
 import { createBundleReport } from "./bundle-report.js";
 import { checkSources } from "./check-sources.js";
 import { createPackageCheck, findComponentPackages } from "./component-packages.js";
+import { createEditorPackages, installedEditorPackages } from "./editor-packages.js";
 import { serveDevPages } from "./dev-pages.js";
 import { createDevPanel } from "./dev-panel.js";
 import { createErrorOverlay } from "./error-overlay.js";
@@ -112,6 +113,7 @@ const composeTs = ({ entry = "/src/main.ts", server: givenServerEntry = "/src/se
       },
     },
     keepOnServer(serverEntry),
+    createEditorPackages(FRAMEWORK),
     {
       name: "compose-typescript:lazy-code",
       enforce: "post",
@@ -135,7 +137,7 @@ const composeTs = ({ entry = "/src/main.ts", server: givenServerEntry = "/src/se
         const packages = ["compose-typescript", ...findComponentPackages(resolve(root))];
         return {
           // This plugin has to see every composable, so Vite must not bundle or skip the framework and packages made with it.
-          optimizeDeps: { exclude: packages },
+          optimizeDeps: { exclude: packages, include: installedEditorPackages(resolve(root)) },
           ssr: { noExternal: packages },
           // A linked package has a copy of its own to be tested with. Two runtimes on one page do not know each other.
           resolve: { dedupe: ["compose-typescript"] },

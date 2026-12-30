@@ -16,7 +16,7 @@ export type { EditorModifiers } from "./content/editor-look.ts";
 export { BasicEditor, type BasicEditorProps, type EditorBehavior, type EditorTextProps } from "./field/basic-editor.ts";
 export { documentFromField, EditorRules } from "./field/field-value.ts";
 export { preloadEditor } from "./field/load-engine.ts";
-export { BasicEditorContent, rememberEditorContent, type EditorContentProps } from "./content/basic-editor-content.ts";
+export { BasicEditorContent, rememberEditorContent, type BasicEditorContentProps } from "./content/basic-editor-content.ts";
 export { BasicToolbar, type BasicToolbarProps } from "./toolbar/basic-toolbar.ts";
 /** For an `Editor` of a design system of your own, around BasicEditor: what its toolbar and its dialogs need. */
 export { editorKeysOf, LocalEditor, toolbarItems, type EditorContext } from "./toolbar/local-editor.ts";

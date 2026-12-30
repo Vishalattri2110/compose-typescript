@@ -4,8 +4,8 @@ let loaded: CreateEngine | null = null;
 let loading: Promise<CreateEngine> | null = null;
 /** The engine when it is there already, such as for the second editor of a visit. */
 export const loadedEngine = (): CreateEngine | null => loaded;
-/** A page with an editor downloads it when the editor is shown. All others never do. */
-export const loadEngine = (): Promise<CreateEngine> => loading ??= import("../engine/index.ts").then(({ createEngine }) => (loaded = createEngine), (error) => {
+/** A page with an editor downloads it when the editor is shown. All others never do, and neither does a server. */
+export const loadEngine = (): Promise<CreateEngine> => loading ??= import.meta.env.SSR ? new Promise(() => {}) : import("../engine/index.ts").then(({ createEngine }) => (loaded = createEngine), (error) => {
   loading = null;
   throw error;
 });

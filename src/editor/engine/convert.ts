@@ -6,7 +6,15 @@ const markOf = (schema: Schema, mark: EditorMark): Mark => schema.marks[mark.typ
 const inlinesTo = (schema: Schema, nodes: readonly EditorInline[]): Node[] =>
   nodes.map((node) => (node.type === "text" ? schema.text(node.text, node.marks?.map((mark) => markOf(schema, mark))) : schema.nodes.lineBreak.create()));
 
+/** The engine keeps a node as long as nothing in it changes, so only what was typed in is converted again, and the rest stays the same object. */
+const converted = new WeakMap<Node, EditorBlock | null>();
+
 const nodeOf = (schema: Schema, block: EditorBlock): Node => {
+  const node = createNode(schema, block);
+  converted.set(node, block);
+  return node;
+};
+const createNode = (schema: Schema, block: EditorBlock): Node => {
   const { nodes } = schema;
   switch (block.type) {
     case "paragraph": return nodes.paragraph.create(null, inlinesTo(schema, block.children));
@@ -48,8 +56,6 @@ const blockFrom = (node: Node): EditorBlock | null => {
     default: return null;
   }
 };
-/** The engine keeps a node as long as nothing in it changes, so only what was typed in is converted again, and the rest stays the same object. */
-const converted = new WeakMap<Node, EditorBlock | null>();
 export const blocksFrom = (content: Fragment): EditorBlock[] => {
   const blocks: EditorBlock[] = [];
   content.forEach((node) => {
