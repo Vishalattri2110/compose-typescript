@@ -6,6 +6,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- The page [Project structure](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/structure): where each file goes, and a test that keeps it that way.
 - Types that could not be imported, such as `Router`, `HorizontalAlignment`, and `ErrorScreen`.
 - A hint for a page that exports a name without a meaning.
 - [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions) says what is promised from 1.0 on.
