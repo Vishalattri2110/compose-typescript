@@ -11,7 +11,7 @@ import { Colors, Spacing } from "../theme/theme.ts";
 import { EditorIcon } from "./icons.ts";
 
 /** Without a state of their own, these only do something. */
-const ACTIONS = new Set<EditorCommand>(["undo", "redo", "indent", "outdent", "clear", "divider", "picture", "table", "paragraph"]);
+const ACTIONS = new Set<EditorCommand>(["undo", "redo", "indent", "outdent", "clear", "divider", "picture", "paragraph"]);
 /** Switched off, but still there for the arrow keys: a button that vanished from under the focus would take it along. */
 const waiting = Modifier.attr("aria-disabled", "true").css({ opacity: "0.4", cursor: "default" });
 

@@ -7,6 +7,8 @@ import { markChecked } from "./read-document.ts";
  * heading becomes a paragraph then, and a picture a link.
  *
  *   features: { heading: [2, 3], picture: false }
+ *
+ * Nobody can write in a `table` yet. One that is in a text already is shown and kept, unless this is off. Then it becomes lines, as a pasted one does.
  */
 export interface EditorFeatures extends Partial<Record<EditorMarkName | "link" | "quote" | "bulletList" | "numberedList" | "taskList" | "codeBlock" | "divider" | "picture" | "table", boolean>> {
   /** All six levels, none, or those that the page has room for. */

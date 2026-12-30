@@ -38,7 +38,8 @@ export const sliceFrom = (data: DataTransfer, options: PasteOptions, isPlain: bo
     const html = data.getData("text/html");
     if (html && html.length < MOST_HTML) {
       const blocks = checked(blocksFromHtml(html, { ...options.limits, remotePictures: options.remotePictures }), options);
-      if (blocks.length) return sliceOf(blocks, options);
+      // Nobody can write in a table here yet, so one from elsewhere becomes lines that people can go on with.
+      if (blocks.length) return sliceOf(blocks, { ...options, features: { ...options.features, table: false } });
     }
   }
   if (!text) return null;

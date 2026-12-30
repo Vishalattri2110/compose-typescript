@@ -38,7 +38,7 @@ describe("EditorState", () => {
     expect(state.canRun("bold")).toBe(false);
     expect(does("codeBlock")).toEqual([true, false, "text"]);
     expect(does("divider")).toEqual([true, false, "text\n\n___"]);
-    expect([state.canRun("indent"), state.canRun("outdent"), state.canRun("picture"), state.canRun("table")]).toEqual([false, false, false, false]);
+    expect([state.canRun("indent"), state.canRun("outdent"), state.canRun("picture")]).toEqual([false, false, false]);
   });
   it("undoes each command as one step, and begins anew with open()", async () => {
     const { state } = await shown("a");
@@ -119,7 +119,7 @@ describe("pasting", () => {
     expect(state.isEmpty).toBe(true);
   });
   it("takes no look that is switched off, and turns a table into lines", async () => {
-    const { state, page } = await shown("", { features: { heading: [2], table: false, bold: false } });
+    const { state, page } = await shown("", { features: { heading: [2], bold: false } });
     paste(page, { "text/html": "<h1>Title</h1><table><tr><td><b>1</b></td><td>2</td></tr><tr><td>3</td><td>4</td></tr></table>" });
     expect(markdownOf(state)).toBe("## Title\n\n1 \\| 2\n\n3 \\| 4");
   });

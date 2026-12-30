@@ -45,7 +45,7 @@ export const ENGLISH: EditorWords = {
   toolbar: "Formatting", blockType: "Text style",
   bold: "Bold", italic: "Italic", underline: "Underline", strike: "Strikethrough", code: "Code", link: "Link", paragraph: "Paragraph",
   heading1: "Heading 1", heading2: "Heading 2", heading3: "Heading 3", heading4: "Heading 4", heading5: "Heading 5", heading6: "Heading 6",
-  quote: "Quote", bulletList: "Bullet list", numberedList: "Numbered list", taskList: "Task list", codeBlock: "Code block", divider: "Divider", picture: "Picture", table: "Table",
+  quote: "Quote", bulletList: "Bullet list", numberedList: "Numbered list", taskList: "Task list", codeBlock: "Code block", divider: "Divider", picture: "Picture",
   indent: "Increase indent", outdent: "Decrease indent", clear: "Clear formatting", undo: "Undo", redo: "Redo",
   on: (name) => `${name} on`, off: (name) => `${name} off`,
   linkAdded: "Link added", linkRemoved: "Link removed", linkDialog: "Link", linkAddress: "Address", linkText: "Text", linkWrong: "This address cannot be used. Try one that begins with https://.", removeLink: "Remove link",

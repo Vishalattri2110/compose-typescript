@@ -21,7 +21,7 @@ export const LocalEditor = compositionLocalOf<EditorContext>(() => {
 
 /** Only what this editor has, without a line that nothing stands next to. */
 export const toolbarItems = (items: readonly EditorToolbarItem[], { features, pickPictures }: Pick<EditorContext, "features" | "pickPictures">): EditorToolbarItem[] => {
-  const offered = items.filter((item) => isOffered(item, features) && (item !== "picture" || pickPictures !== undefined) && item !== "table");
+  const offered = items.filter((item) => isOffered(item, features) && (item !== "picture" || pickPictures !== undefined));
   return offered.filter((item, i) => item !== "|" || (i > 0 && i < offered.length - 1 && offered[i - 1] !== "|"));
 };
 
