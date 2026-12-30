@@ -193,6 +193,9 @@ export const STYLE_ID = "compose-typescript-css";
 
 let installed: HTMLStyleElement | null = null;
 
+/** Whether this build made the page. Otherwise it is only a guest on it. */
+export const hasOwnPage = (): boolean => installed !== null;
+
 /** Reuse the exported stylesheet when there is one, so rules are not duplicated. True when the page got a new registry. */
 export const installBrowserStyles = (css: () => string): boolean => {
   let el = document.getElementById(STYLE_ID) as HTMLStyleElement | null;

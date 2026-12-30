@@ -1,3 +1,4 @@
+import { focusedNear, rootOf, targetNear } from "../../../host/root-of.ts";
 import { cssTimingOf } from "../../../animation/css-timing.ts";
 import { boundsOf, shiftBetween, type Bounds } from "../../../animation/shared/geometry.ts";
 import { ShiftAnimator } from "../../../animation/shared/shift-animator.ts";
@@ -125,7 +126,7 @@ export class ReorderController<T> {
     const next = this.group()?.listAt(held.at) ?? held.host;
     if (next !== held.host) this.changeHost(held, next);
     this.setSlot(held, held.host.slotFor(held));
-    this.scroll.update(held.at, document.elementFromPoint(held.at.x, held.at.y));
+    this.scroll.update(held.at, rootOf(held.element).elementFromPoint(held.at.x, held.at.y));
   }
 
   // With the keyboard
@@ -148,7 +149,7 @@ export class ReorderController<T> {
     const signal = this.holdStill(key);
     window.addEventListener("click", (e) => {
       const { held } = this;
-      const place = held && this.placeOf(e.target as Node);
+      const place = held && this.placeOf(targetNear(e, held.element));
       if (!place) return this.cancel();
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -286,7 +287,7 @@ export class ReorderController<T> {
     const slot = Math.min(held.slot, host === this ? this.count - 1 : host.count);
     const words = isDropped ? "dropped" : "cancelled";
     const text = this.wordsFor(words, held);
-    const focused = document.activeElement as HTMLElement | null;
+    const focused = focusedNear(element) as HTMLElement | null;
     const hadFocus = element.contains(focused);
     this.scroll.stop();
     this.keyboard?.abort();
@@ -326,12 +327,12 @@ export class ReorderController<T> {
     const from = this.indexOf(key);
     const to = Math.min(this.count - 1, Math.max(0, index));
     if (from < 0 || from === to || this.held) return;
-    const focused = document.activeElement as HTMLElement | null;
+    const focused = focusedNear(this.container.current) as HTMLElement | null;
     this.glideAfter(() => {
       this.source.value.onMove(from, to);
       flushSync();
     });
-    if (focused?.isConnected && focused !== document.activeElement) focused.focus({ preventScroll: true });
+    if (focused?.isConnected && focused !== focusedNear(focused)) focused.focus({ preventScroll: true });
   }
 
   // Places

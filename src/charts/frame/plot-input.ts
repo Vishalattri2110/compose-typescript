@@ -1,3 +1,4 @@
+import { targetNear } from "../../host/root-of.ts";
 import type { State } from "../../runtime/state.ts";
 import { announce, prepareLiveRegion } from "../../basic/text/live-region.ts";
 import { pointerInput, type PointerInputScope } from "../../style/modifier/pointer-input.ts";
@@ -49,7 +50,7 @@ export const plotInput = (scope: State<ChartScope>, isTurned: boolean, place: (e
   input.on("pointerleave", (e) => { if (e.pointerType === "mouse") now().state.clear(); });
   // The page began to scroll, so the finger did not mean the chart.
   input.on("pointercancel", () => now().state.clear());
-  document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !element.contains(e.target as Node) && now().state.active) now().state.clear(); }, { signal });
+  document.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && !element.contains(targetNear(e, element)) && now().state.active) now().state.clear(); }, { signal });
   input.on("click", choose);
   input.on("focus", () => { prepareLiveRegion(element); });
   input.on("blur", () => now().state.clear());

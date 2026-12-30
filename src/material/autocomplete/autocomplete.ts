@@ -1,5 +1,5 @@
 import {
-  BasicCombobox, Element, flushSync, key, LocalSelectLabels, Modifier, mutableStateOf, remember, type Content, type ModifierChain, type OptionId,
+  BasicCombobox, Element, flushSync, FocusRequester, key, LocalSelectLabels, Modifier, mutableStateOf, remember, type Content, type ModifierChain, type OptionId,
   type OptionReaders, type OptionSource, type OptionState, type SearchableOption,
 } from "../../framework.ts";
 import { findMatches, onReached } from "../../building-blocks/index.ts";
@@ -186,12 +186,13 @@ export const Autocomplete: Autocomplete = <T, Id extends OptionId>(props: Autoco
     else (p.onValueChange as (id: Id | null | string, option: T | null) => void)(next[0] ?? (freeSolo ? "" : null), option);
   };
   const remove = (id: Id) => change(chosen.filter((x) => x !== id));
-  const removeChip = (id: Id, inputId: string) => {
+  const requester = remember(() => new FocusRequester());
+  const removeChip = (id: Id) => {
     remove(id);
     // Without this, the keyboard would start again at the top of the page when the last one is gone.
     queueMicrotask(() => {
       flushSync();
-      if (!document.activeElement || document.activeElement === document.body) document.getElementById(inputId)?.focus({ preventScroll: true });
+      if (!document.activeElement || document.activeElement === document.body) requester.requestFocus({ preventScroll: true });
     });
   };
   const onType = (next: string) => {
@@ -240,7 +241,7 @@ export const Autocomplete: Autocomplete = <T, Id extends OptionId>(props: Autoco
       field, enabled, readOnly: p.readOnly, autofocus: p.autofocus, required: p.required && !chosen.length, placeholder: (multiple && chosen.length ? undefined : p.placeholder) || " ", name: freeSolo && !multiple ? p.name : undefined,
       onBlur: () => { if (multiple && freeSolo) typed.value = null; p.onBlur?.(); },
       modifier: modifier.then(fullWidth ? Modifier.fillMaxWidth() : undefined).then(p.contentPadding === undefined ? box : undefined).overrideWith(parts.field),
-      inputModifier: Modifier.css({
+      inputModifier: Modifier.focusRequester(requester).css({
         "background-color": "transparent", height: "auto", "min-height": "1.4375em", "box-sizing": "content-box", "text-overflow": "ellipsis", width: "0", "min-width": "30px", flex: "1 1 0",
         padding: `${input.top}px 4px ${input.bottom}px ${isStandard ? 0 : side - inset.start}px`,
       }).overrideWith(parts.input),
@@ -257,7 +258,7 @@ export const Autocomplete: Autocomplete = <T, Id extends OptionId>(props: Autoco
           for (const id of shown) {
             key(`${typeof id} ${id}`, () => Chip({
               label: labelOf(id), size: p.size, enabled, modifier: Modifier.margin(small ? 2 : 3).css({ "max-width": `calc(100% - ${small ? 4 : 6}px)` }).overrideWith(parts.chip),
-              ...(canChange && { onDelete: () => removeChip(id, field.id!), deleteLabel: labels.remove(labelOf(id)) }),
+              ...(canChange && { onDelete: () => removeChip(id), deleteLabel: labels.remove(labelOf(id)) }),
             }));
           }
           if (shown.length < chosen.length) Element("span", { modifier: Modifier.margin(small ? 2 : 3), text: `+${chosen.length - shown.length}` });

@@ -1,3 +1,4 @@
+import { focusedNear, rootOf } from "../../host/root-of.ts";
 import { flushSync } from "../../runtime/composer.ts";
 import type { FormConnection } from "./form.ts";
 import { announce } from "./live-region.ts";
@@ -5,14 +6,14 @@ import { announce } from "./live-region.ts";
 const CONTROL = "input,select,textarea,button,[tabindex]";
 
 const messageOf = (control: HTMLElement): string =>
-  (control.getAttribute("aria-describedby") ?? "").split(" ").map((id) => (id && document.getElementById(id)?.textContent) || "").join(" ").trim();
+  (control.getAttribute("aria-describedby") ?? "").split(" ").map((id) => (id && rootOf(control).getElementById(id)?.textContent) || "").join(" ").trim();
 
 /** false while there is no error yet. `names` are of fields that may not say themselves that they are wrong. */
 const focusFirst = (form: HTMLFormElement, names: readonly string[] = [], summary: string | null = null): boolean => {
   const isWrong = (x: HTMLElement) => x.getAttribute("aria-invalid") === "true" || (names.includes(x.getAttribute("name")!) && !x.matches("[type=hidden]"));
   const invalid = [...form.querySelectorAll<HTMLElement>("[aria-invalid=true],[name]")].find((x) => isWrong(x) && !x.matches(":disabled") && x.checkVisibility?.() !== false);
   if (!invalid) return false;
-  const active = document.activeElement;
+  const active = focusedNear(form);
   // While the server was checking, the person may have gone on elsewhere. Something around the form is not elsewhere: Safari gives a
   // button that was clicked no focus, and gives it to the <main> of a page with a skip link.
   if (active && !active.contains(form) && !form.contains(active)) return true;

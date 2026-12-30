@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import type { Attachment } from "../../host/types.ts";
 import { mutableStateOf, type State } from "../../runtime/state.ts";
 
@@ -63,7 +64,7 @@ export class MutableInteractionSource {
       this.emit("focus", false);
       release();
     }, { signal });
-    if (el.contains(document.activeElement)) this.emit("focus", true);
+    if (el.contains(focusedNear(el))) this.emit("focus", true);
     return () => {
       controller.abort();
       for (const kind of ["hover", "focus", "press"] as const) this.emit(kind, false);

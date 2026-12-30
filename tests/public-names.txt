@@ -1942,6 +1942,7 @@ compose-typescript/building-blocks
   emitLoadingLabel: enabled loading loadingLabel modifier onClick type
   findMatches
   flowPlacer: axis drift holeBefore model slots tail
+  focusedNear
   followKeyboard
   forcedShape
   fractionOf: max min step
@@ -1968,6 +1969,7 @@ compose-typescript/building-blocks
   rememberSame
   rememberSettledWords
   rememberSubMenu
+  rootOf
   rowPlacer: current
   scrollStop
   scrollTabs: orientation
@@ -1978,12 +1980,21 @@ compose-typescript/building-blocks
   specFor
   splitArgs
   tableNameOf: align head rows type
+  targetNear
   textCss: breakWords color fontStyle maxLines minLines overflow selectable softWrap style textAlign textDecoration
   textProps: as breakWords color fontStyle maxLines minLines modifier overflow selectable softWrap style textAlign textDecoration
   turnedArrows: active align alpha aspectRatio attach attr attrs background blur border borderRadius bringIntoViewRequester checked clickable clip color css dark disabled expanded fillMaxHeight fillMaxScreen fillMaxSize fillMaxWidth focus focusRequester focusWithin focusable graphicsLayer gridSpan height heightIn horizontalScroll hover id indeterminate interactionSource invalid lg margin matchParentSize md offset on overrideWith padding position ref revealOnScroll rotate scale selected semantics shadow size sizeIn sm style testTag then transition verticalScroll weight width widthIn wrapContentHeight wrapContentSize wrapContentWidth xl zIndex
   tweenFromTheme: duration easing
   useForcedColors
   writeNumber
+
+compose-typescript/embed
+  ComposableElement
+  ComposableElementOptions: events formField globalStyles properties theme themes
+  Slot: name
+  SlotProps
+  defineComposableElement: events formField globalStyles properties theme themes
+  renderIsolated: globalStyles theme themes
 
 compose-typescript/network
   BearerTokenConfig: refresh token

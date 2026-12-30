@@ -1,3 +1,4 @@
+import { focusedNear, rootOf } from "../../host/root-of.ts";
 import { AnimatedVisibility } from "../../animation/animated-visibility.ts";
 import type { EnterTransition, ExitTransition } from "../../animation/enter-exit.ts";
 import { key } from "../../runtime/composer.ts";
@@ -12,13 +13,13 @@ import type { SnackbarHostState, SnackbarMessage } from "./snackbar-host-state.t
 /** Long enough for the dialog that caused the message to close. */
 const AFTER_DIALOG = 150;
 
-const openDialog = (): globalThis.Element | undefined => [...document.querySelectorAll("dialog[open]:not([inert])")].at(-1);
+const openDialog = (layer: Node): globalThis.Element | undefined => [...rootOf(layer).querySelectorAll("dialog[open]:not([inert])")].at(-1);
 
 /** Everything outside an open dialog is silent, also after the dialog has closed. So these words are said separately. */
 const sayPastDialog = (layer: globalThis.Element, text: string): (() => void) | undefined => {
-  const dialog = openDialog();
+  const dialog = openDialog(layer);
   if (!dialog || dialog.contains(layer)) return;
-  const timer = setTimeout(() => announce(openDialog() ?? document.body, text, "polite"), AFTER_DIALOG);
+  const timer = setTimeout(() => announce(openDialog(layer) ?? layer, text, "polite"), AFTER_DIALOG);
   return () => clearTimeout(timer);
 };
 
@@ -85,13 +86,13 @@ export const BasicSnackbarHost = (state: SnackbarHostState, p: BasicSnackbarHost
       }));
     });
   });
-  DisposableEffect(true, () => { prepareLiveRegion(document.body); });
+  DisposableEffect(true, () => { prepareLiveRegion(layer.current!); });
   // Showing it again moves it above a dialog that was opened in the meantime.
   DisposableEffect(visible ? message : null, () => {
     const element = layer.current!;
     if (!visible || !message) {
       // Its buttons are on their way out, and the focus with them.
-      if (element.contains(document.activeElement)) (before.element?.isConnected ? before.element : document.querySelector("main"))?.focus({ preventScroll: true });
+      if (element.contains(focusedNear(element))) (before.element?.isConnected ? before.element : document.querySelector("main"))?.focus({ preventScroll: true });
       return;
     }
     element.hidePopover?.();

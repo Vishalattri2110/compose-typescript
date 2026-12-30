@@ -1,5 +1,5 @@
 import { flushSync, screenFrom, type ElementRef, type State } from "../../framework.ts";
-import { addBackEntry, followKeyboard, isTopLayer, pushLayer, lockPageScroll } from "../../building-blocks/index.ts";
+import { addBackEntry, followKeyboard, isTopLayer, pushLayer, lockPageScroll, focusedNear, targetNear } from "../../building-blocks/index.ts";
 
 /** Screens from this width on, named like the methods of Modifier. */
 export type SearchWidth = "sm" | "md" | "lg";
@@ -37,7 +37,7 @@ export class SearchController {
   show(): () => void {
     const root = this.root.current!;
     // Opened by the app, such as with a key.
-    if (!root.contains(document.activeElement)) this.input.current?.focus();
+    if (!root.contains(focusedNear(root))) this.input.current?.focus();
     const controller = new AbortController();
     const { signal } = controller;
     const stop: (() => void)[] = [() => controller.abort(), pushLayer(root)];
@@ -53,7 +53,7 @@ export class SearchController {
       this.close();
     }, { signal, capture: true });
     document.addEventListener("pointerdown", (e) => {
-      if (!root.contains(e.target as Node)) this.close();
+      if (!root.contains(targetNear(e, root))) this.close();
     }, { signal });
     return () => {
       for (const end of stop) end();

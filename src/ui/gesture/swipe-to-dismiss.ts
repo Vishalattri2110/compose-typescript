@@ -2,7 +2,7 @@ import {
   Animatable, expandVertically, fadeIn, fadeOut, shrinkVertically, spring, Spring, tween, flushSync, key, remember, rememberUpdatedState,
   derivedStateOf, mutableStateOf, widgetCss, Modifier, draggable, Element, type Content, type WithModifier,
 } from "../../framework.ts";
-import { PresenceAnimator } from "../../building-blocks/index.ts";
+import { PresenceAnimator, focusedNear, rootOf } from "../../building-blocks/index.ts";
 import { Colors, Elevation } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
@@ -173,9 +173,9 @@ export const rememberSwipeToDismissState = (): SwipeToDismissState => remember((
 const BOX = "data-k-swipe";
 /** When the item that has the focus goes away, the next one gets it instead of the start of the page. */
 const nextFocus = (element: HTMLElement): (() => void) | undefined => {
-  const focused = document.activeElement;
+  const focused = focusedNear(element);
   if (!element.contains(focused)) return;
-  const boxes = [...document.querySelectorAll<HTMLElement>(`[${BOX}]`)];
+  const boxes = [...rootOf(element).querySelectorAll<HTMLElement>(`[${BOX}]`)];
   const at = boxes.indexOf(element);
   const place = [...element.querySelectorAll("button")].indexOf(focused as HTMLButtonElement);
   return () => {

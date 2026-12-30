@@ -1,3 +1,4 @@
+import { focusedNear, targetNear } from "../../host/root-of.ts";
 import type { EnterTransition, ExitTransition } from "../../animation/enter-exit.ts";
 import type { ElementRef } from "../../host/types.ts";
 import { flushSync } from "../../runtime/composer.ts";
@@ -85,7 +86,7 @@ export class ModalController {
     dialog.style.overflow = "clip";
 
     // Chosen from a menu, which is about to go. The focus has to come back to the button of that menu instead.
-    const menu = document.activeElement?.closest("[role=menu]");
+    const menu = focusedNear(dialog)?.closest("[role=menu]");
     if (menu && !menu.contains(dialog)) openerOf(menu)?.focus({ preventScroll: true });
     const close = parts.floats ? this.float(dialog) : this.block(dialog);
     const panel = this.panel.ref.current!;
@@ -120,7 +121,8 @@ export class ModalController {
 
   private float(dialog: HTMLDialogElement): () => void {
     // Without a focus this is the whole page.
-    const before = document.activeElement === document.body ? null : (document.activeElement as HTMLElement | null);
+    const focused = focusedNear(dialog) as HTMLElement | null;
+    const before = focused === document.body ? null : focused;
     const isPopover = typeof dialog.showPopover === "function";
     if (isPopover) {
       dialog.setAttribute("popover", "manual");
@@ -130,13 +132,13 @@ export class ModalController {
     }
     const controller = new AbortController();
     document.addEventListener("pointerdown", (e) => {
-      const target = e.target as Node;
+      const target = targetNear(e, dialog);
       const isOutside = !this.isInside(target) && !before?.contains(target) && !isInLayerAbove(dialog, target);
       if (this.latest.value.dismissOnClickOutside && isOutside && !isPressForLayerAbove(dialog)) this.dismiss();
     }, { signal: controller.signal, capture: true });
     return () => {
       controller.abort();
-      if (dialog.contains(document.activeElement)) before?.focus({ preventScroll: true });
+      if (dialog.contains(focusedNear(dialog))) before?.focus({ preventScroll: true });
       if (!isPopover) dialog.close();
     };
   }
@@ -145,7 +147,7 @@ export class ModalController {
     const wanted = dialog.querySelector<HTMLElement>("[autofocus]") ?? this.latest.value.parts.initialFocus?.();
     if (wanted) return wanted.focus();
     // The browser has done the rest for a modal one, but Chrome stops at a panel that scrolls.
-    const { activeElement } = document;
+    const activeElement = focusedNear(dialog);
     if (dialog.contains(activeElement) && activeElement !== dialog && activeElement !== panel) return;
     const first = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].find(canFocus);
     // A long text is read from its start, so a button at its end has to wait.
@@ -218,11 +220,12 @@ export class ModalController {
   }
   private raise(dialog: HTMLDialogElement): void {
     dialog.setAttribute("popover", "manual");
-    const focused = document.activeElement as HTMLElement | null;
+    const focused = focusedNear(dialog) as HTMLElement | null;
     dialog.showPopover();
     // Safari moves the focus into it like for a dialog that opens, although it is inert, or after Escape to nowhere at all.
-    if (document.activeElement === focused) return;
-    if (dialog.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+    const now = focusedNear(dialog) as HTMLElement | null;
+    if (now === focused) return;
+    if (dialog.contains(now)) now!.blur();
     if (!dialog.contains(focused)) focused?.focus({ preventScroll: true });
   }
   private stopLeaving(dialog: HTMLDialogElement): void {

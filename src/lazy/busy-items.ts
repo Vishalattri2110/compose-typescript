@@ -1,6 +1,8 @@
+import { focusedNear } from "../host/root-of.ts";
+
 const isPlaying = (media: HTMLMediaElement): boolean => !media.paused && !media.ended;
 
-export const isFocused = (el: HTMLElement): boolean => el.contains(document.activeElement);
+export const isFocused = (el: HTMLElement): boolean => el.contains(focusedNear(el));
 
 /** Whether people would notice this item being taken off the page: focus, selected text, sound, or a full screen. */
 export const isBusy = (el: HTMLElement): boolean => {

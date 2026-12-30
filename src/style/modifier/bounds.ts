@@ -1,3 +1,4 @@
+import { rootsAround } from "../../host/root-of.ts";
 import { Modifier, type ModifierChain } from "../modifier.ts";
 
 /** In px, borders and padding included. */
@@ -54,14 +55,15 @@ export const onGloballyPositioned = (action: (coordinates: LayoutCoordinates) =>
       const schedule = () => (frame ||= requestAnimationFrame(report));
       const observer = new ResizeObserver(schedule);
       for (const x of [el, el.parentElement, document.documentElement]) if (x) observer.observe(x);
-      window.addEventListener("scroll", schedule, { capture: true, passive: true });
-      window.addEventListener("resize", schedule);
+      const controller = new AbortController();
+      const { signal } = controller;
+      for (const root of rootsAround(el)) root.addEventListener("scroll", schedule, { signal, capture: true, passive: true });
+      window.addEventListener("resize", schedule, { signal });
       schedule();
       return () => {
         cancelAnimationFrame(frame);
         observer.disconnect();
-        window.removeEventListener("scroll", schedule, { capture: true });
-        window.removeEventListener("resize", schedule);
+        controller.abort();
       };
     },
   });

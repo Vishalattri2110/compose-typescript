@@ -1,5 +1,5 @@
 import { insertBracket, insertCompletionText, pickedCompletion, snippet, type Completion, type CompletionContext, type CompletionResult } from "@codemirror/autocomplete";
-import { syntaxTree } from "@codemirror/language";
+import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import type { EditorView } from "@codemirror/view";
 import { addImport, importedNames } from "./add-import.ts";
 import type { Names } from "./names.ts";
@@ -27,9 +27,12 @@ const insertMember = (root: string, from: string | undefined, isMethod = false) 
 /** "$" is a place to write in our lists, and "${}" in those of the editor. */
 const asTemplate = (text: string): string => text.replaceAll("$", "${}");
 
+/** On a slow computer the editor may not have read the text up to here yet. */
+const treeAt = ({ state, pos }: CompletionContext) => ensureSyntaxTree(state, pos) ?? syntaxTree(state);
+
 /** The object before the "." at this place: `Modifier` for `Modifier.padding(8).back`. */
 const rootBefore = (context: CompletionContext): string | null => {
-  let node = syntaxTree(context.state).resolveInner(context.pos, -1);
+  let node = treeAt(context).resolveInner(context.pos, -1);
   while (node.name !== "MemberExpression") {
     if (!node.parent || node.name === "ArgList" || node.name === "Script") return null;
     node = node.parent;
@@ -39,7 +42,7 @@ const rootBefore = (context: CompletionContext): string | null => {
   return first?.name === "VariableName" ? context.state.sliceDoc(first.from, first.to) : null;
 };
 
-const isPlainText = (context: CompletionContext): boolean => /String|Comment|RegExp/.test(syntaxTree(context.state).resolveInner(context.pos, -1).name);
+const isPlainText = (context: CompletionContext): boolean => /String|Comment|RegExp/.test(treeAt(context).resolveInner(context.pos, -1).name);
 
 /** Completion from a list. It knows the names of the framework, and those that the program has itself; it does not know types. */
 export const completeNames = (names: Names) => {

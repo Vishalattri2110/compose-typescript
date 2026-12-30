@@ -34,7 +34,7 @@ export const buildPageCss = (style: PageStyle): string => {
   return BASE_CSS + (own && `@layer k.reset{${own}}`);
 };
 
-const prepare = (registry: StyleRegistry, style: PageStyle): StyleRegistry => {
+export const prepareRegistry = (registry: StyleRegistry, style: PageStyle): StyleRegistry => {
   registerThemes(registry, themesOf(style));
   return registry;
 };
@@ -46,9 +46,9 @@ export const addDesignSystems = (registry: StyleRegistry): StyleRegistry => {
 };
 
 /** Holds the classes of one page made on the server. */
-export const createRegistry = (style: PageStyle): StyleRegistry => prepare(new StyleRegistry(), style);
+export const createRegistry = (style: PageStyle): StyleRegistry => prepareRegistry(new StyleRegistry(), style);
 
 /** `css` is only asked for when the page did not come with its styles. */
 export const installPageStyles = (style: PageStyle, css: () => string): void => {
-  if (installBrowserStyles(css)) prepare(currentRegistry(), style);
+  if (installBrowserStyles(css)) prepareRegistry(currentRegistry(), style);
 };

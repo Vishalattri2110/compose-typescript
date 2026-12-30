@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import { Modifier, type ModifierChain } from "../modifier.ts";
 import { canFocus, FOCUSABLE } from "./focus.ts";
 import { LEAVING } from "./leaving.ts";
@@ -7,7 +8,10 @@ const { DOCUMENT_POSITION_FOLLOWING: AFTER = 4, DOCUMENT_POSITION_CONTAINED_BY: 
 const isLeaving = (el: Element) => el.closest(`[${LEAVING}]`) !== null;
 const comesAfter = (node: Node, other: Node) => (node.compareDocumentPosition(other) & (AFTER | INSIDE)) === AFTER;
 /** Something inert keeps the focus until the browser draws again. */
-const isNowhere = () => !document.activeElement || document.activeElement === document.body || document.activeElement.closest("[inert]") !== null;
+const isNowhere = (el: Element) => {
+  const focused = focusedNear(el);
+  return !focused || focused === document.body || focused.closest("[inert]") !== null;
+};
 
 /** What stands in the place where something was removed: whatever replaced it, the next item, or else the one before. */
 const nearestTo = (el: HTMLElement, removal: MutationRecord, added: ReadonlySet<Node>): HTMLElement => {
@@ -37,7 +41,7 @@ const start = (el: HTMLElement): (() => void) => {
     if (!dialog || dialog.contains(el)) last = target;
   }, { signal });
   el.addEventListener("focusout", () => queueMicrotask(() => {
-    const now = document.activeElement;
+    const now = focusedNear(el);
     // Somebody went elsewhere, or pressed an empty place. Switching to another window leaves the focus as it is.
     if (last?.isConnected && now !== last && !now?.closest("dialog")) {
       recent = last;
@@ -49,7 +53,7 @@ const start = (el: HTMLElement): (() => void) => {
   const observer = new MutationObserver((records) => {
     const moved = last ?? recent;
     if (moved?.isConnected && !isLeaving(moved)) {
-      const wasMoved = isNowhere() && el.contains(moved) && records.some((r) => [...r.removedNodes].some((node) => node.contains(moved)));
+      const wasMoved = isNowhere(el) && el.contains(moved) && records.some((r) => [...r.removedNodes].some((node) => node.contains(moved)));
       // The page stays where it is, also when the item went out of view.
       if (wasMoved) moved.focus({ preventScroll: true });
       return;
@@ -62,15 +66,15 @@ const start = (el: HTMLElement): (() => void) => {
     if (!removal) return;
     const added = new Set(records.flatMap((r) => [...r.addedNodes]));
     const next = nearestTo(el, removal, added);
-    const dialog = document.activeElement?.closest("dialog");
+    const dialog = focusedNear(el)?.closest("dialog");
     if (!dialog) {
-      if (isNowhere()) next.focus();
+      if (isNowhere(el)) next.focus();
       return;
     }
     // The question whether to delete it is still open. The browser finds nothing to return to when it closes. Until
     // then this one may go as well.
     last = next;
-    dialog.addEventListener("close", () => { if (isNowhere() && last?.isConnected) last.focus(); }, { once: true, signal });
+    dialog.addEventListener("close", () => { if (isNowhere(el) && last?.isConnected) last.focus(); }, { once: true, signal });
   });
   observer.observe(el, { childList: true, subtree: true });
   return () => {

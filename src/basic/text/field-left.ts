@@ -1,3 +1,5 @@
+import { focusedNear } from "../../host/root-of.ts";
+
 const namesIn = (el: Element): Set<string> => new Set([...el.querySelectorAll("[name]")].map((x) => x.getAttribute("name")!));
 
 /**
@@ -7,7 +9,7 @@ const namesIn = (el: Element): Set<string> => new Set([...el.querySelectorAll("[
 export const fieldLeft = ({ target, relatedTarget, currentTarget }: FocusEvent): string | null => {
   const control = target as HTMLElement;
   // Another window or tab: the field still has the focus when they come back.
-  if (!control.matches("input,select,textarea") || document.activeElement === control) return null;
+  if (!control.matches("input,select,textarea") || focusedNear(control) === control) return null;
   const own = control.getAttribute("name");
   const next = relatedTarget as HTMLElement | null;
   if (own) return next?.getAttribute("name") === own ? null : own;

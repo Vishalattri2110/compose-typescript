@@ -77,6 +77,10 @@
       "types": "./types/building-blocks/index.d.ts",
       "default": "./src/building-blocks/index.ts"
     },
+    "./embed": {
+      "types": "./types/embed/index.d.ts",
+      "default": "./src/embed/index.ts"
+    },
     "./runtime": {
       "types": "./types/runtime/composer.d.ts",
       "default": "./src/runtime/composer.ts"

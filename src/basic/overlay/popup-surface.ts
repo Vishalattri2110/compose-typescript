@@ -1,3 +1,4 @@
+import { focusedNear, targetNear } from "../../host/root-of.ts";
 import type { EnterTransition, ExitTransition } from "../../animation/enter-exit.ts";
 import type { Content } from "../../runtime/composer.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
@@ -59,12 +60,12 @@ class PopupController {
   show(): (() => void) | undefined {
     const popup = this.part.ref.current!;
     const { point } = this.latest.value;
-    const anchor = (point ? elementAt(point) : this.latest.value.anchor?.()) ?? popup.parentElement;
+    const anchor = (point ? elementAt(point, popup) : this.latest.value.anchor?.()) ?? popup.parentElement;
     if (!anchor) return;
     this.latest.value.presence.stay();
     popup.inert = false;
     // The browser moves the focus to something with autofocus as soon as the popover shows.
-    const focused = document.activeElement;
+    const focused = focusedNear(popup);
     // Opened again while it was still leaving: it is on top already.
     if (this.raised !== popup) popup.showPopover?.();
     this.raised = popup;
@@ -101,7 +102,7 @@ class PopupController {
       dismiss();
     }, { signal, capture: true });
     document.addEventListener("pointerdown", (e) => {
-      const target = e.target as Node;
+      const target = targetNear(e, popup);
       if (this.latest.value.dismissOnClickOutside === false || popup.contains(target) || isInLayerAbove(popup, target)) return;
       const { point, onlyAnchorKeepsOpen } = this.latest.value;
       // A press on what opened it is left to that button, which would open it right away again.

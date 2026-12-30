@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import type { ElementAnimationSpec } from "../../animation/element-spec.ts";
 import type { Attachment } from "../../host/types.ts";
 import { flushSync, type Content } from "../../runtime/composer.ts";
@@ -134,7 +135,7 @@ class TreeController<T> {
 
   readonly goTo = (id: string): void => {
     // Before anything is taken away that has it now, such as the field for a name.
-    const hasFocus = this.list?.contains(document.activeElement);
+    const hasFocus = this.list?.contains(focusedNear(this.list));
     flushSync();
     const at = this.indexOf(id);
     if (at < 0) return;
@@ -280,7 +281,7 @@ class TreeController<T> {
         list.tabIndex = -1;
       }, { signal });
       list.addEventListener("focusout", (e) => { if (!list.contains(e.relatedTarget as Node | null)) list.tabIndex = 0; }, { signal });
-      if (list.contains(document.activeElement)) list.tabIndex = -1;
+      if (list.contains(focusedNear(list))) list.tabIndex = -1;
       return () => {
         controller.abort();
         this.list = null;

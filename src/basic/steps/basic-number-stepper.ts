@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import { flushSync } from "../../runtime/composer.ts";
 import { remember, rememberElementRef, rememberUpdatedState } from "../../runtime/remember.ts";
 import { mutableStateOf } from "../../runtime/state.ts";
@@ -104,7 +105,7 @@ export const BasicNumberStepper = (p: BasicNumberStepperProps, button: (state: S
       const moved = moveBy(direction === "increase" ? 1 : -1);
       const { value: now, valueText: words } = latest.value;
       // The focus is not on the number then, so nobody would hear what it is now.
-      if (moved && input.current && document.activeElement !== input.current) announce(input.current, words?.(now) ?? writeNumber(now, locale), "polite");
+      if (moved && input.current && focusedNear(input.current) !== input.current) announce(input.current, words?.(now) ?? writeNumber(now, locale), "polite");
       return moved;
     };
     BasicButton({

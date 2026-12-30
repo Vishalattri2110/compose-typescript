@@ -1,3 +1,4 @@
+import { rootOf } from "../../host/root-of.ts";
 import type { Content } from "../../runtime/composer.ts";
 import { rememberElementRef } from "../../runtime/remember.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
@@ -103,7 +104,7 @@ export const BasicCombobox = <T>(p: BasicComboboxProps<T>, optionContent?: (opti
     // What is highlighted or chosen is in view, also far down in a long list.
     onShown: (popup) => {
       const active = input.current?.getAttribute("aria-activedescendant");
-      (active ? document.getElementById(active) : popup.querySelector("[role=option][aria-selected=true]"))?.scrollIntoView({ block: "nearest" });
+      (active ? rootOf(popup).getElementById(active) : popup.querySelector("[role=option][aria-selected=true]"))?.scrollIntoView({ block: "nearest" });
     },
     // Pressing anywhere in the list must not take the focus away from the text.
     on: { mousedown: (e: MouseEvent) => e.preventDefault() },

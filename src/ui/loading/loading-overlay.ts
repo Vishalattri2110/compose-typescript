@@ -1,3 +1,4 @@
+import { focusedNear } from "../../building-blocks/index.ts";
 import {
   DisposableEffect, rememberElementRef, Alignment, Arrangement, mix, widgetCss, Modifier, Element, Box, Row, Announcement,
   rememberDelayedVisible, type Content, type WithModifier, type DelayedVisibleOptions,
@@ -71,10 +72,10 @@ const BoxOverlay = (p: LoadingOverlayProps, visible: boolean, content: Content):
 const KeepFocus = (active: boolean, inside: { current: HTMLElement | null }): void => {
   // Runs before the browser takes the focus away, because that only happens when the page is drawn again.
   DisposableEffect(active, () => {
-    const focused = document.activeElement as HTMLElement | null;
+    const focused = focusedNear(inside.current) as HTMLElement | null;
     if (!active || !focused || !inside.current?.contains(focused)) return;
     return () => {
-      if (document.activeElement === document.body || document.activeElement === focused) focused.focus({ preventScroll: true });
+      if (document.activeElement === document.body || focusedNear(focused) === focused) focused.focus({ preventScroll: true });
     };
   });
 };

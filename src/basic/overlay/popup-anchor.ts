@@ -1,3 +1,4 @@
+import { rootOf, rootsAround } from "../../host/root-of.ts";
 import { positionPopup, type PhysicalSide, type PopupPlacement } from "./popup-position.ts";
 
 export interface FollowOptions extends Required<PopupPlacement> {
@@ -34,8 +35,8 @@ const nameAnchor = (anchor: HTMLElement): { name: string; remove: () => void } =
 const placeOf = (left: number, top: number) => ({ left, top, right: left, bottom: top, width: 0, height: 0 });
 
 /** What is at a point moves along when the page scrolls, and so does the popup that belongs to it. */
-export const elementAt = ({ x, y }: Point): HTMLElement | null => {
-  const element = document.elementFromPoint?.(x, y);
+export const elementAt = ({ x, y }: Point, near: Node): HTMLElement | null => {
+  const element = rootOf(near).elementFromPoint?.(x, y);
   // Things inside an <svg> cannot be an anchor in every browser.
   return element?.closest<HTMLElement>("svg")?.parentElement ?? (element as HTMLElement | null);
 };
@@ -107,7 +108,7 @@ export const followAnchor = (
   observer.observe(anchor);
   // Its content can grow without the popup growing, once the popup has reached its largest size.
   for (const child of popup.children) observer.observe(child);
-  window.addEventListener("scroll", (e) => popup.contains(e.target as Node) || schedule(), { signal, capture: true, passive: true });
+  for (const root of rootsAround(popup)) root.addEventListener("scroll", (e) => popup.contains(e.target as Node) || schedule(), { signal, capture: true, passive: true });
   window.addEventListener("resize", schedule, { signal });
   window.visualViewport?.addEventListener("resize", schedule, { signal });
   window.visualViewport?.addEventListener("scroll", schedule, { signal });

@@ -1,7 +1,7 @@
 import { DisposableEffect } from "../runtime/effects.ts";
 import { remember } from "../runtime/remember.ts";
 import { mutableStateOf } from "../runtime/state.ts";
-import { LocalRouter, type AppRouter } from "./router.ts";
+import { LocalRouter, type AppRouter, type Router } from "./router.ts";
 
 interface Attempt {
   href: string;
@@ -51,15 +51,16 @@ const warnBeforeClosing = (e: BeforeUnloadEvent): void => {
  * Turn it off before navigating after a successful save.
  */
 export const rememberNavigationBlocker = (enabled: boolean): NavigationBlocker => {
-  const router = LocalRouter.current as AppRouter;
+  // Inside the page of somebody else only that page decides where people go. Closing the tab is still held back.
+  const router = LocalRouter.current as Router & Partial<Pick<AppRouter, "addGuard">>;
   const blocker = remember(() => new NavigationBlockerState());
   DisposableEffect(enabled, router, () => {
     if (!enabled) return blocker.stay();
-    const release = router.addGuard(blocker.hold);
+    const release = router.addGuard?.(blocker.hold);
     // Pages with this listener are left out of the back/forward cache, so it is only there while it is needed.
     addEventListener("beforeunload", warnBeforeClosing);
     return () => {
-      release();
+      release?.();
       removeEventListener("beforeunload", warnBeforeClosing);
     };
   });

@@ -1,3 +1,4 @@
+import { focusedNear, rootsAround } from "../../host/root-of.ts";
 import type { Attachment } from "../../host/types.ts";
 import { flushSync, key, type Content } from "../../runtime/composer.ts";
 import { remember, rememberElementRef, rememberUpdatedState } from "../../runtime/remember.ts";
@@ -102,13 +103,13 @@ export const BasicOtpField = (p: BasicOtpFieldProps, content: (cell: OtpCell) =>
       const controller = new AbortController();
       const { signal } = controller;
       const read = () => {
-        if (document.activeElement !== el) { active.value = null; return; }
+        if (focusedNear(el) !== el) { active.value = null; return; }
         const [from, to] = [el.selectionStart ?? 0, el.selectionEnd ?? 0];
         // A caret between two characters would push the rest along.
         if (from === to && from < el.value.length) return goTo(from);
         active.value = Math.min(from, latest.value.length - 1);
       };
-      document.addEventListener("selectionchange", read, { signal });
+      for (const root of rootsAround(el)) root.addEventListener("selectionchange", read, { signal, capture: true });
       for (const type of ["focus", "blur", "input", "keyup", "select"]) el.addEventListener(type, read, { signal });
       el.addEventListener("focus", () => { if (el.matches(":focus-visible")) goTo(el.value.length); }, { signal });
       el.addEventListener("click", (e) => {
