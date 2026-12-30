@@ -262,7 +262,7 @@ Pages are written as HTML before a browser sees them, so a component runs withou
 
 - Read the page in an effect, in an event handler, or in `Modifier.attach()`.
 - The first composition in the browser has to give the same HTML. No dates, random numbers, or sizes of the window while composing.
-- `rememberId()` makes ids that are the same on both sides.
+- `rememberId()` makes ids that are the same on both sides. Do not write what they look like into a style sheet or a test.
 - Files may only declare things. Nothing runs while they load, or `"sideEffects": false` is not true.
 
 ## Tests

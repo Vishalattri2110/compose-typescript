@@ -86,6 +86,10 @@ export default ProjectPage;
 - `meta` is the title, the description, and what else belongs in the head. It is an object, or a function when it needs the data.
 - `actions` says what the server does with a [form of the page](/docs/forms#sent-to-the-page-itself).
 - `staticPaths()` lists the pages of a file with brackets in its name. Without it, the build does not know them and skips the file with a warning.
+- `rendering`, `cacheControl`, `streaming`, and `Placeholder()` say [where and when the page is made](/docs/rendering).
+- `sitemap` is about [search engines](/docs/pages#search-engines), and `shareImage` is the [picture of a shared link](/docs/share-images).
+
+Types can have any name. Other values belong in a file outside of `pages`: their names may get a meaning in a later version, and the build warns about them.
 
 ## Data at build time
 
@@ -110,7 +114,7 @@ So do not use the current time, a random number, or `window` while composing. Th
 
 ## Layout
 
-`layout` goes around every page and stays when the page changes. A menu keeps its state and scroll position.
+`layout` goes around every page and stays when a `Link` changes the page. A menu keeps its state and scroll position. After a full load it starts anew, so keep what must not get lost in [storage](/docs/state).
 
 ```ts src/main.ts
 import { Column, createApp } from "compose-typescript";

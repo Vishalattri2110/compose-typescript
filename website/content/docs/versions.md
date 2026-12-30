@@ -17,7 +17,7 @@ Both packages, `compose-typescript` and `create-compose-typescript`, always have
 These stay the same in all of `1.x`:
 
 - every name that you can import, with its options, except those in the next list
-- what a page exports, such as `load` and `rendering`, and how the names of files and folders become addresses
+- [what a page exports](/docs/pages#what-a-page-exports), and how the names of files and folders become addresses. All other names of exports are kept for later
 - the options of `composeTs()`, the commands and their options, and the variables `PORT`, `HOST`, `ORIGIN`, `TRUST_PROXY`, and `SHARE_IMAGE_KEY`
 - the names by which composables are found: a capital letter, `remember...`, and `...AsState`
 - the CSS variables of the themes, `--ui-...` and `--material-...`, and [the attributes and `--k-` variables for your own CSS](/docs/styling#names-for-your-own-css)
@@ -31,6 +31,9 @@ These stay the same in all of `1.x`:
 - files that you only reach with a path into the package, such as `compose-typescript/src/...`
 - class names, all other `data-k-` attributes and `--k-` variables, and the order of elements inside a component
 - how components look in details, such as a shade or a pixel. A larger change to the look comes with an option, or with `2.0`
+- when the browser takes over a page that is already shown, and when effects first run. What stays is that the HTML is there before
+- whether a `Link` changes the page or loads it anew, and with that whether the layout keeps its state from one page to every other
+- what the ids of `rememberId()` look like
 - the texts of errors and hints, the developer panel, and what is in `dist-report.json`
 
 Do not write tests that compare the HTML of a component with a copy. Find things by their role and their words, as people do.
