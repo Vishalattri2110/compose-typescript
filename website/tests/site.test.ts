@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { promisify } from "node:util";
+import { Window } from "happy-dom";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { pathsOf, ROOT, SITES } from "../plugins/sites.ts";
 import { listFiles } from "../plugins/docs.ts";
@@ -26,23 +27,26 @@ beforeAll(async () => {
   for (const file of files.filter((name) => name.endsWith("index.html"))) {
     pages.set(`/${file.replace(/\/?index\.html$/, "")}`, await readFile(join(outDir, file), "utf8"));
   }
-  for (const [path, html] of pages) facts.set(path, read(html));
+  for (const [path, html] of pages) facts.set(path, await read(html));
 }, 180_000);
 afterAll(() => rm(outDir, { recursive: true, force: true }));
 
-/** Without scripts and drawings, so the simulated browser has enough memory for every page. */
-const parse = (html: string) => new DOMParser().parseFromString(html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ""), "text/html");
 interface Page { title: string; description: string; canonical: string; image: string; h1: number; main: number; levels: number[]; footer: string }
 /** What the tests below ask, read once. */
-const read = (html: string): Page => {
-  const { head, body } = parse(html);
+const read = async (html: string): Promise<Page> => {
+  // A window of its own, because it keeps every page that it has read, and all of them do not fit into memory.
+  const window = new Window();
+  // Without scripts and drawings, which nobody asks about here.
+  const { head, body } = new window.DOMParser().parseFromString(html.replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, ""), "text/html") as unknown as Document;
   const own = (selector: string) => [...body.querySelectorAll(selector)].filter((el) => !el.closest("[data-example]"));
-  return {
+  const page = {
     title: head.querySelector("title")!.textContent!, description: head.querySelector("meta[name=description]")?.getAttribute("content") ?? "",
     canonical: head.querySelector("link[rel=canonical]")?.getAttribute("href") ?? "",
     image: head.querySelector('meta[property="og:image"]')?.getAttribute("content") ?? "",
     h1: own("h1").length, main: own("main").length, levels: own("article h1, article h2, article h3").map((el) => Number(el.tagName[1])), footer: body.querySelector("footer")!.textContent!,
   };
+  await window.happyDOM.close();
+  return page;
 };
 const facts = new Map<string, Page>();
 const siteOf = (path: string) => (/^\/(ui|material)(?:\/|$)/.exec(path)?.[1] ?? "framework") as SiteId;
@@ -67,7 +71,7 @@ describe("the exported sites", () => {
     for (const [path, html] of pages) {
       // Links in the live examples count too.
       for (const [, href] of html.matchAll(/<a [^>]*?href="([^"]+)"/g)) {
-        if (/^(https?:|mailto:)/.test(href)) continue;
+        if (/^(https?:|mailto:|tel:)/.test(href)) continue;
         const [target, anchor] = href.replace(/&amp;/g, "&").split("#");
         const isInside = !target || `${target}/`.startsWith(BASE);
         const to = target ? `/${target.slice(BASE.length)}`.replace(/(.)\/$/, "$1").split("?")[0] : path;
@@ -113,7 +117,7 @@ describe("the exported sites", () => {
   ] as const)("%s says whose it is: in every title, and once in the footer", async (site, name, sentence) => {
     const all = [...facts].filter(([path]) => siteOf(path) === site).map(([, page]) => page);
     expect(all.length).toBeGreaterThan(5);
-    for (const { title, footer } of [...all, read(await readFile(join(outDir, site, "404.html"), "utf8"))]) {
+    for (const { title, footer } of [...all, await read(await readFile(join(outDir, site, "404.html"), "utf8"))]) {
       expect(title).toContain(name);
       expect(footer.match(sentence), title).toHaveLength(1);
     }
