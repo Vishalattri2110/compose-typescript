@@ -43,6 +43,8 @@ const nothing = (): void => {};
 const componentsFor = ({ parts = {} }: MarkdownLook, labels: MarkdownLabels, highlight: MarkdownContentProps["highlight"]): MarkdownComponents => ({
   code: ({ text, language }) => CodeBlock({
     code: text, language, highlight, label: labels.code, copyLabel: labels.copy, copiedLabel: labels.copied, modifier: belowOthers.overrideWith(parts.code),
+    // Long lines scroll below the button.
+    parts: { copy: Modifier.background(lookFor("codeBlock", {}).colors?.container ?? Colors.surfaceContainer) },
   }),
   list: (node, content) => {
     const { isOrdered, isLoose, start, items } = node;
@@ -57,7 +59,7 @@ const componentsFor = ({ parts = {} }: MarkdownLook, labels: MarkdownLabels, hig
     BasicCheckbox({ checked: isChecked!, enabled: false, onCheckedChange: nothing, modifier: boxLook(lookFor("checkbox", {}), false).css({ cursor: "default" }).overrideWith(parts.checkbox) });
   },
   table: (table, cells) => Table({
-    caption: tableNameOf(table), parts: { caption: visuallyHidden }, modifier: belowOthers.overrideWith(parts.table),
+    caption: tableNameOf(table), parts: { caption: visuallyHidden }, modifier: belowOthers.attrs({ dir: directionOf([table]) }).overrideWith(parts.table),
     rows: table.rows.map((_, row) => row), rowKey: (row: number) => row,
     columns: table.head.map((_, column) => ({ id: String(column), header: "", headerContent: () => cells.head(column), cell: (row: number) => cells.cell(row, column), align: table.align[column] ?? undefined })),
   }),
@@ -73,7 +75,8 @@ const modifiersFor = ({ colors = {}, parts = {} }: MarkdownLook): MarkdownModifi
     quote: flow.css({ "border-inline-start": `3px solid ${colors.border ?? Colors.outline}`, "padding-inline-start": Spacing.large }).color(colors.quote ?? Colors.muted).overrideWith(parts.quote),
     item: flow.then(WORDS).overrideWith(parts.item),
     task: Modifier.css({ display: "flex", "align-items": "flex-start", gap: "10px" }),
-    codeSpan: mono.css({ "overflow-wrap": "anywhere", padding: "0.15em 0.35em", "box-decoration-break": "clone", "-webkit-box-decoration-break": "clone" }).background(colors.code ?? Colors.surfaceContainerHigh).borderRadius(Shapes.extraSmall).overrideWith(parts.codeSpan),
+    // In a table, a name of code makes its column wider rather than breaking into pieces.
+    codeSpan: mono.css({ "overflow-wrap": "break-word", padding: "0.15em 0.35em", "box-decoration-break": "clone", "-webkit-box-decoration-break": "clone" }).background(colors.code ?? Colors.surfaceContainerHigh).borderRadius(Shapes.extraSmall).overrideWith(parts.codeSpan),
     html: mono.color(Colors.muted).overrideWith(parts.html),
     inlineHtml: mono.css({ "overflow-wrap": "anywhere" }).color(Colors.muted).overrideWith(parts.html),
     link: (colors.link ? Modifier.color(colors.link) : Modifier).overrideWith(parts.link),

@@ -3,7 +3,7 @@ import { rememberClipboard } from "../../device/index.ts";
 import { IconButton } from "../button/icon-button.ts";
 import { SvgIcon } from "../icon/svg-icon.ts";
 import { paperModifier } from "../paper/paper.ts";
-import { Colors } from "../theme/theme.ts";
+import { Colors, Shape } from "../theme/theme.ts";
 
 /** Drawn for this package. */
 const COPY = "M8 7V3h13v14h-4v4H4V7zm2 0h7v8h2V5h-9zM6 9v10h9V9z";
@@ -45,7 +45,7 @@ export const CodeBlock = ({ code, language, highlight, label = "Code", copyLabel
     });
     if (copyLabel) {
       IconButton({
-        contentDescription: copied.value ? copiedLabel : copyLabel, size: "small", onClick: copy, modifier: Modifier.position("absolute", { top: 8, right: 8 }).css({ "background-color": Colors.backgroundPaper }),
+        contentDescription: copied.value ? copiedLabel : copyLabel, size: "small", shape: Shape.borderRadius, onClick: copy, modifier: Modifier.position("absolute", { top: 8, right: 8 }).css({ "background-color": Colors.backgroundPaper }),
       }, () => SvgIcon(copied.value ? COPIED : COPY, { fontSize: "small" }));
     }
     Announcement(copied.value ? copiedLabel : "");

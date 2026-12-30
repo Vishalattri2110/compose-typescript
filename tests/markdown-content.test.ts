@@ -62,6 +62,11 @@ describe("BasicMarkdown", () => {
     expect(["ul", "blockquote", "ol", "table"].map((tag) => box.querySelector(tag)!.getAttribute("dir"))).toEqual(["rtl", "rtl", null, "rtl"]);
   });
 
+  it.each(SYSTEMS)("puts columns, dots, and code where they belong in Arabic: %s", (_name, Markdown) => {
+    const box = showPage(() => Markdown(parseMarkdown("مرحبا `code()`\n\n- مرحبا\n\n|مرحبا|b|\n|-|-|\n|c|d|")));
+    expect([box.querySelector("p code"), box.querySelector("ul"), box.querySelector("table")!.closest("[dir]")].map((el) => el!.getAttribute("dir"))).toEqual(["ltr", "rtl", "rtl"]);
+  });
+
   it("begins with another heading when the page has a title", () => {
     const box = draw("# a\n\n## b\n\n###### c", { headingLevel: 2 });
     expect([...box.querySelectorAll("h1,h2,h3,h4,h5,h6")].map((h) => h.tagName)).toEqual(["H2", "H3", "H6"]);

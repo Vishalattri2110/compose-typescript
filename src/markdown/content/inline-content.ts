@@ -33,7 +33,8 @@ const InlineNode = (node: MarkdownInline): void => {
     }
     case "codeSpan":
       if (components.codeSpan) return components.codeSpan(node);
-      return Element("code", { modifier: Modifier.attr("translate", "no").then(modifierOf(look, "codeSpan", node)), text: node.text });
+      // Code is written from left to right in every language. Without this, "code()" ends with its name in Arabic.
+      return Element("code", { modifier: Modifier.attrs({ translate: "no", dir: "ltr" }).then(modifierOf(look, "codeSpan", node)), text: node.text });
     case "inlineHtml":
       if (components.inlineHtml) return components.inlineHtml(node);
       return Element("span", { modifier: modifierOf(look, "inlineHtml", node), text: node.text });

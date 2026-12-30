@@ -51,8 +51,9 @@ const ListNode = (node: MarkdownList): void => {
   const items: Content = () => node.items.forEach((item, i) => key(i, () => ItemNode(item, node.isLoose)));
   if (look.components.list) return look.components.list(node, items);
   const isTaskList = node.items.every(({ isChecked }) => isChecked !== undefined);
-  // Without markers, Safari no longer calls it a list.
-  const modifier = (isTaskList ? Modifier.css({ "list-style": "none" }).attr("role", "list") : Modifier).then(modifierOf(look, "list", node));
+  // Dots and numbers say something, so they are there without a design system too. Without them, Safari no longer calls it a list.
+  const markers = isTaskList ? Modifier.css({ "list-style-type": "none" }).attr("role", "list") : Modifier.css({ "list-style-type": node.isOrdered ? "decimal" : "disc", "padding-inline-start": "2em" });
+  const modifier = markers.then(modifierOf(look, "list", node));
   const attrs = { dir: directionOf(node.items) };
   if (node.isOrdered) Element("ol", { modifier, attrs: { ...attrs, start: node.start } }, items);
   else Element("ul", { modifier, attrs }, items);

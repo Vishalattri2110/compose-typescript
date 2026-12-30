@@ -1,6 +1,6 @@
 import { Modifier, remember, visuallyHidden, type ModifierChain } from "../../framework.ts";
 import {
-  BasicMarkdown, rememberSame, tableNameOf, type MarkdownComponents, type MarkdownContentProps, type MarkdownDocument, type MarkdownHeading, type MarkdownModifiers,
+  BasicMarkdown, directionOf, rememberSame, tableNameOf, type MarkdownComponents, type MarkdownContentProps, type MarkdownDocument, type MarkdownHeading, type MarkdownModifiers,
 } from "../../markdown/index.ts";
 import { Checkbox } from "../choice/checkbox.ts";
 import { Divider } from "../divider/divider.ts";
@@ -49,7 +49,7 @@ const componentsFor = ({ colors = {}, parts = {} }: MarkdownDefaults, labels: Ma
     checked: isChecked!, enabled: false, onCheckedChange: nothing, size: "small", contentPadding: 0,
     parts: { control: Modifier.color(isChecked ? Colors.primaryText : Colors.textSecondary).css({ "margin-top": "0.125rem" }).overrideWith(parts.checkbox) },
   }),
-  table: (table, cells) => TableContainer({ variant: "outlined", contentDescription: tableNameOf(table) || undefined, modifier: belowOthers.overrideWith(parts.table) }, () => Table({
+  table: (table, cells) => TableContainer({ variant: "outlined", contentDescription: tableNameOf(table) || undefined, modifier: belowOthers.attrs({ dir: directionOf([table]) }).overrideWith(parts.table) }, () => Table({
     caption: tableNameOf(table), parts: { caption: visuallyHidden }, size: "small", rows: table.rows.map((_, row) => row), rowKey: (row: number) => row,
     columns: table.head.map((_, column) => ({ id: String(column), header: "", headerContent: () => cells.head(column), cell: (row: number) => cells.cell(row, column), align: table.align[column] ?? undefined })),
   })),
@@ -68,8 +68,9 @@ const modifiersFor = ({ colors = {}, parts = {}, headingVariants = HEADINGS }: M
     list: ({ isLoose, items }) => listSpacing(isLoose).css({ "padding-inline-start": isTaskList(items) ? "0" : spacing(3) }).overrideWith(parts.list),
     item: flow.then(WORDS).overrideWith(parts.item),
     task: Modifier.css({ display: "flex", "align-items": "flex-start", gap: spacing(1) }),
+    // In a table, a name of code makes its column wider rather than breaking into pieces.
     codeSpan: mono.css({
-      "overflow-wrap": "anywhere", padding: "0.15em 0.35em", "background-color": colors.code ?? Colors.actionSelected, "box-decoration-break": "clone", "-webkit-box-decoration-break": "clone",
+      "overflow-wrap": "break-word", padding: "0.15em 0.35em", "background-color": colors.code ?? Colors.actionSelected, "box-decoration-break": "clone", "-webkit-box-decoration-break": "clone",
     }).borderRadius(Shape.borderRadius).overrideWith(parts.codeSpan),
     html: mono.color(Colors.textSecondary).overrideWith(parts.html),
     inlineHtml: mono.css({ "overflow-wrap": "anywhere" }).color(Colors.textSecondary).overrideWith(parts.html),
