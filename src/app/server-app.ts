@@ -1,3 +1,4 @@
+import { EARLY_EVENTS_SCRIPT } from "../host/early-events.ts";
 import { escapeHtml } from "../host/server.ts";
 import { joinLocale } from "../i18n/locale.ts";
 import { downloadPageAndTexts, type ActivePage } from "../router/load-page.ts";
@@ -54,6 +55,8 @@ export interface ServerParts {
 }
 
 const START_SCRIPT = `<script>${COLOR_MODE_SCRIPT}</script>`;
+/** For a page that people can use before its code is there. */
+const START_SCRIPT_WITH_HTML = `<script>${COLOR_MODE_SCRIPT};${EARLY_EVENTS_SCRIPT}</script>`;
 const styleTag = (css: string) => `<style id="${STYLE_ID}">${css}</style>`;
 
 /** The part of an app that runs in the build, the dev server, and the request handler. Not in the browser bundle. */
@@ -132,7 +135,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
       const data = embedPayload({ url, ...payload, ...(lazy.length && { lazy }) });
       const tags = state.isWaiting ? [] : buildHead(page, app);
       const noindex = tags.some(({ attrs }) => attrs?.name === "robots");
-      const head = (state.isWaiting ? shellHead(page) : renderHead(tags)) + feed + START_SCRIPT + preloadFonts(fonts) + preloadTags(needed, files?.template) + styleTag(css) + (state.isWaiting ? "" : data);
+      const head = (state.isWaiting ? shellHead(page) : renderHead(tags)) + feed + (isInBrowser ? START_SCRIPT : START_SCRIPT_WITH_HTML) + preloadFonts(fonts) + preloadTags(needed, files?.template) + styleTag(css) + (state.isWaiting ? "" : data);
       return { html, css, data, hasData, noindex, head, lang: page.locale };
     },
   };

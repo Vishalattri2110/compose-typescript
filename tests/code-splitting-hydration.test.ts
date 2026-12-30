@@ -94,6 +94,14 @@ describe("exported HTML and its split code", { timeout: 30_000 }, () => {
     expect(requests).toEqual([]);
   });
 
+  it("notes what people do only on pages that come with HTML", async () => {
+    const script = "composeTypescriptEarly";
+    expect(await site.read("index.html")).toContain(script);
+    expect(await (await serve("/account?tab=a")).text()).toContain(script);
+    expect(await site.read("tool/index.html")).not.toContain(script);
+    expect(await site.read("200.html").catch(() => "")).not.toContain(script);
+  });
+
   it("goes on to pages whose code is fetched then, and to pages made per request", async () => {
     const page = await visit("/", await site.read("index.html"));
     await page.start();

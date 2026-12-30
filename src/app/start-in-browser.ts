@@ -13,6 +13,7 @@ import { tell } from "../runtime/failures.ts";
 import { showSavedColorMode } from "../style/color-mode.ts";
 import { buildPageCss, installPageStyles, type PageStyle } from "../style/page-css.ts";
 import type { AppParts } from "./create-app.ts";
+import { repeatEarlyPress } from "./early-press.ts";
 import { applyHead, buildHead } from "./head.ts";
 import { preloadLazy } from "./lazy-composable.ts";
 import { createPayloadFetcher, readEmbeddedPayload } from "./payload.ts";
@@ -69,12 +70,13 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
   installPageStyles(style, pageCss(style));
   router.entries.open(isHydrating);
   router.readPosition();
-  mount(container, () => RouterHost(router, layout, ErrorView));
-  onPageShown(router.match);
-  router.readQuery();
-  router.entries.finishHydration();
-  noteTakenOver();
-  flushSync(); // the page needs its final height before the scroll position is restored
+  mount(container, () => RouterHost(router, layout, ErrorView), () => {
+    onPageShown(router.match);
+    router.readQuery();
+    router.entries.finishHydration();
+    noteTakenOver();
+    flushSync(); // the page needs its final height before the scroll position is restored
+  });
 
   history.scrollRestoration = "manual";
   addEventListener("popstate", () => router.handlePopState());
@@ -87,5 +89,6 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
     if (document.visibilityState === "hidden") router.entries.save();
   });
   if (history.state?.scroll != null || location.hash) router.restoreScroll();
+  if (isHydrating) repeatEarlyPress(container);
   if (import.meta.env.COMPOSE_TS_PWA) connectServiceWorker(router);
 };
