@@ -1,5 +1,5 @@
 /** What a screen reader cannot name, and what the keyboard cannot reach. */
-import type { Group } from "../../runtime/composer.ts";
+import { propsOf } from "../../host/dom.ts";
 import { makerOf } from "../../runtime/failures.ts";
 import { callsTo } from "./app-places.ts";
 import type { Rule, Spotted } from "./page-audit.ts";
@@ -39,15 +39,12 @@ export const findNameless: Rule = ({ elements }) =>
 /** Composables that only put things in their place. What is clicked there was made clickable by whoever called them. */
 const PLAIN = new Set(["Element", "Column", "Row", "Box", "Grid", "FlowRow", "FlowColumn", "Text"]);
 const INTERACTIVE = `${FIELDS}, ${PRESSABLE}, label, summary, option, video, audio, dialog, [role], [tabindex], [contenteditable]`;
-const hasClick = (element: Element, g: Group): boolean => {
-  const meta = (g.root.host as unknown as { meta?: WeakMap<Element, { handlers: Record<string, unknown> }> }).meta?.get(element);
-  return Boolean(meta?.handlers.click);
-};
+const hasClick = (element: Element): boolean => Boolean(propsOf(element)?.on?.click);
 
 export const findOddClicks: Rule = ({ elements }) =>
   elements.flatMap((element): Spotted[] => {
     const g = makerOf(element);
-    if (!g || !hasClick(element, g) || element.matches(INTERACTIVE)) return [];
+    if (!g || !hasClick(element) || element.matches(INTERACTIVE)) return [];
     // A click next to the button is a shortcut for the one on the button.
     if (element.querySelector(`${FIELDS}, ${PRESSABLE}`) || isHidden(element)) return [];
     const calls = callsTo(g);

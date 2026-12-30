@@ -362,6 +362,52 @@ describe("finished HTML", () => {
   });
 });
 
+describe("what an element has", () => {
+  it("keeps a changed text in the same node, and lets go of children for a text", () => {
+    const text = mutableStateOf<string | null>("a");
+    const box = show(() => { const now = text.value; if (now === null) Element("p", {}, () => Element("i", { text: "child" })); else Element("p", { text: now }); });
+    const p = box.querySelector("p")!;
+    const node = p.firstChild;
+    text.value = "b";
+    flushSync();
+    expect([p.textContent, p.firstChild === node]).toEqual(["b", true]);
+    text.value = "";
+    flushSync();
+    expect(p.childNodes.length).toBe(0);
+  });
+
+  it("is what people wrote into it, when that is what the page says too", () => {
+    const text = mutableStateOf("a");
+    const other = mutableStateOf(0);
+    const box = show(() => Element("p", { attrs: { contenteditable: "true", title: String(other.value) }, text: text.value }));
+    const p = box.querySelector("p")!;
+    p.textContent = "ab";
+    const node = p.firstChild;
+    text.value = "ab";
+    flushSync();
+    expect(p.firstChild).toBe(node);
+    // Not taken over by the page, so it goes back.
+    p.textContent = "abc";
+    other.value++;
+    flushSync();
+    expect(p.textContent).toBe("ab");
+  });
+
+  it("calls the latest handler once, whatever came and went", () => {
+    const which = mutableStateOf(0);
+    const seen: string[] = [];
+    const box = show(() => { const n = which.value; Element("button", { on: n % 3 === 2 ? {} : { click: () => { seen.push(`${n}`); }, ...(n === 1 && { keydown: () => { seen.push("key"); } }) } }); });
+    const button = box.querySelector("button")!;
+    for (let n = 0; n < 7; n++) {
+      which.value = n;
+      flushSync();
+      button.click();
+      button.dispatchEvent(new Event("keydown"));
+    }
+    expect(seen).toEqual(["0", "1", "key", "3", "4", "6"]);
+  });
+});
+
 describe("lambdas without key()", () => {
   it("stay the same for the calls whose values stayed the same", () => {
     const names = mutableStateOf(["a", "b", "c"]);
