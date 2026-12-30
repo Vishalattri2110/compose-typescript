@@ -204,7 +204,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.types.json --noEmit true --emitDeclarationOnly false",
     "prepack": "tsc -p tsconfig.types.json",
     "postpack": "node -e \"fs.rmSync('types', { recursive: true, force: true })\""
   },
