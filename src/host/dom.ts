@@ -1,6 +1,6 @@
 import { flushSync } from "../runtime/composer.ts";
 import { tellAboutEvent } from "../runtime/failures.ts";
-import { EarlyInput } from "./early-input.ts";
+import type { EarlyInput } from "./early-input.ts";
 import { followState, syncValue } from "./field-value.ts";
 import { isAria, type Host, type HostNode, type HostProps } from "./types.ts";
 
@@ -124,12 +124,10 @@ export class DomHost implements Host {
   readonly interactive = true;
   /** The next child not yet claimed during hydration. */
   private cursors: Map<Element, Element | null> | null;
-  /** What people did before the page was taken over. Until tellEarlyInput(). */
-  private early: EarlyInput | null;
 
-  constructor(private readonly container: Element, hydrate: boolean) {
+  /** `early`: what people did before the page was taken over, until tellEarlyInput(). From outside, so that parts in other sites come without its code. */
+  constructor(private readonly container: Element, hydrate: boolean, private early: EarlyInput | null = null) {
     this.cursors = hydrate ? new Map([[container, container.firstElementChild]]) : null;
-    this.early = hydrate ? new EarlyInput(container, propsOf) : null;
   }
 
   finishHydration(): void {

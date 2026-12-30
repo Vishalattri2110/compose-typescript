@@ -1,4 +1,5 @@
-import { DomHost } from "../host/dom.ts";
+import { DomHost, propsOf } from "../host/dom.ts";
+import { EarlyInput } from "../host/early-input.ts";
 import { ServerHost, ServerNode } from "../host/server.ts";
 import { Composition, type Content } from "../runtime/composer.ts";
 import { LAYER_ORDER, setRegistry } from "../style/css-registry.ts";
@@ -8,7 +9,8 @@ import { trackLazy } from "./lazy-composable.ts";
 
 /** `settle` brings what the finished HTML could not have, such as stored values. */
 export const mount = (container: Element, content: Content, settle?: () => void): Composition => {
-  const host = new DomHost(container, container.childElementCount > 0);
+  const isFinished = container.childElementCount > 0;
+  const host = new DomHost(container, isFinished, isFinished ? new EarlyInput(container, propsOf) : null);
   const composition = new Composition(host, container);
   composition.render(content);
   host.finishHydration();
