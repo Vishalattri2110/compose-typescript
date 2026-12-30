@@ -35,8 +35,10 @@ interface ChoiceInput extends ChoiceProps {
 }
 /** Internal: the native input alone, or below what people draw. */
 export const ChoiceInput = (p: ChoiceInput, content?: Content): void => {
+  // Browsers call a required box invalid before anybody had the chance to tick it, and screen readers read that out.
+  const start = p.required ? Modifier.attr("aria-invalid", "false") : Modifier;
   const input = (modifier: ModifierChain) => Element("input", {
-    modifier: modifier.then(p.behavior).then(p.inputModifier), checked: p.checked,
+    modifier: start.then(modifier).then(p.behavior).then(p.inputModifier), checked: p.checked,
     attrs: { type: p.type, role: p.role, name: p.name, value: p.value, required: p.required, disabled: p.enabled === false, "aria-label": p.contentDescription },
     on: { change: (e) => p.onChange(e.currentTarget) },
   });

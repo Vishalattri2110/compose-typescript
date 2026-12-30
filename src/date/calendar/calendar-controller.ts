@@ -42,13 +42,14 @@ export class CalendarController {
     return this.latest.value.monthCount === 2 && globalThis.matchMedia?.(screenFrom("md")).matches ? 2 : 1;
   }
 
-  private show(first: LocalDate): void {
+  /** `says` is for the buttons, which keep the focus. Everybody else goes to a day, and that is read with its month. */
+  private show(first: LocalDate, says = false): void {
     const { display, min, max, month, titleOf } = this.latest.value;
     const next = startOfMonth(coerceDateIn(first, startOfMonth(min), max));
     if (next === month) return;
     this.cameFrom.value = !month || this.view.value !== "days" ? null : next > month ? "next" : "previous";
     display.displayedMonth = next;
-    this.announcement.value = titleOf(next);
+    this.announcement.value = says ? titleOf(next) : "";
   }
 
   /** From the buttons above the calendar. */
@@ -56,7 +57,7 @@ export class CalendarController {
     const { month } = this.latest.value;
     if (!month) return;
     this.focused.value = null;
-    this.show(plusMonths(month, months));
+    this.show(plusMonths(month, months), true);
   };
 
   private focusDay(date: LocalDate): void {

@@ -145,12 +145,13 @@ describe("DatePicker", () => {
     expect(value.value).toBe("2026-12-26");
   });
 
-  it("the keyboard goes on into other months, says so, and stops at the limits", () => {
+  it("the keyboard goes on into other months, and stops at the limits", () => {
     picker({ min: "2026-11-10", max: "2027-01-05" });
     day("2026-12-26").focus();
     press("PageDown");
     expect([focusedDate(), title()]).toEqual(["2027-01-05", "January 2027"]);
-    expect($("[role=status]").textContent).toBe("January 2027");
+    // The day is read with its month, so nothing else says it.
+    expect($("[role=status]").textContent).toBe("");
     press("ArrowDown");
     expect(focusedDate()).toBe("2027-01-05");
     press("PageUp", { shiftKey: true });

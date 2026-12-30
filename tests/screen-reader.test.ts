@@ -1,0 +1,94 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { CompositionLocalProvider, Element, flushSync, mutableStateOf, renderComposable, type Composition, type Content } from "../src/framework.ts";
+import { Checkbox, RadioGroup, Switch } from "../src/ui/index.ts";
+import { Checkbox as MaterialCheckbox, TransferList } from "../src/material/index.ts";
+import { DatePicker } from "../src/ui/date/index.ts";
+import { DateCalendar } from "../src/material/date/index.ts";
+import { LocalDateLabels, type LocalDate } from "../src/date/index.ts";
+import { LocalLocale } from "../src/i18n/locale.ts";
+import { ImageCropper } from "../src/ui/image/index.ts";
+import { ImageCropperState } from "../src/image/index.ts";
+import { LABELS } from "./date-labels.ts";
+
+let app: Composition | undefined;
+beforeEach(() => { document.body.innerHTML = ""; });
+afterEach(() => { app?.dispose(); app = undefined; vi.useRealTimers(); });
+const show = (content: Content) => {
+  const box = document.createElement("div");
+  document.body.append(box);
+  app = renderComposable(box, content);
+};
+const $ = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
+
+describe("a choice that is required", () => {
+  const checked = mutableStateOf(false);
+  const change = (on: boolean) => { checked.value = on; };
+  const kinds: [string, Content][] = [
+    ["Checkbox", () => Checkbox({ label: "Rules", required: true, checked: checked.value, onCheckedChange: change })],
+    ["Checkbox of Compose Material", () => MaterialCheckbox({ contentDescription: "Rules", required: true, checked: checked.value, onCheckedChange: change })],
+    ["Switch", () => Switch({ label: "Rules", required: true, checked: checked.value, onCheckedChange: change })],
+    ["RadioGroup", () => RadioGroup({ label: "Hour", required: true, value: "", onValueChange: () => {}, options: [{ value: "10", label: "10:00" }] })],
+  ];
+  for (const [name, draw] of kinds) {
+    it(`is not called invalid before anybody could choose: ${name}`, () => {
+      show(draw);
+      expect($("input").getAttribute("aria-invalid")).toBe("false");
+      expect($<HTMLInputElement>("input").required).toBe(true);
+    });
+  }
+
+  it("is invalid once it has an error", () => {
+    show(() => Checkbox({ label: "Rules", required: true, checked: false, onCheckedChange: change, error: "Read them first." }));
+    expect($("input").getAttribute("aria-invalid")).toBe("true");
+  });
+});
+
+describe("a calendar", () => {
+  const inApp = (content: Content) => () => CompositionLocalProvider([LocalDateLabels.provides(LABELS), LocalLocale.provides("en-US")], content);
+  const press = (key: string) => {
+    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    flushSync();
+  };
+  const said = () => $("[role=status]").textContent;
+  const kinds: [string, Content][] = [
+    ["DatePicker", () => DatePicker({ label: "Day", value: "2026-12-24" as LocalDate, onValueChange: () => {} })],
+    ["DateCalendar", () => DateCalendar({ contentDescription: "Day", value: "2026-12-24" as LocalDate, onValueChange: () => {} })],
+  ];
+  for (const [name, draw] of kinds) {
+    it(`leaves the month to the day that gets the focus: ${name}`, () => {
+      vi.useFakeTimers({ now: new Date("2026-12-26T05:00:00Z") });
+      show(inApp(draw));
+      flushSync();
+      $("td[tabindex='0']").focus();
+      press("PageDown");
+      expect(document.activeElement!.getAttribute("aria-label")).toBe("Sunday, January 24, 2027");
+      expect(said()).toBe("");
+      // The button keeps the focus, so here nothing else says it.
+      all("button").find((x) => x.getAttribute("aria-label") === LABELS.nextMonth)!.click();
+      flushSync();
+      expect(said()).toBe("February 2027");
+    });
+  }
+
+  it("hides the rows that are only room for longer months", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-26T05:00:00Z") });
+    show(inApp(kinds[0][1]));
+    flushSync();
+    expect(all("tbody tr").map((row) => row.getAttribute("aria-hidden"))).toEqual([null, null, null, null, null, "true"]);
+  });
+});
+
+it("ImageCropper takes the arrow keys from screen readers, which otherwise keep them", () => {
+  show(() => ImageCropper({
+    state: new ImageCropperState(), src: "hills.jpg", labels: { area: "Part to keep", hint: "Arrow keys move", zoom: "Zoom", rotateLeft: "Left", rotateRight: "Right", reset: "Reset", failed: "Failed" },
+  }));
+  expect($("[aria-label='Part to keep']").getAttribute("role")).toBe("application");
+});
+
+it("TransferList says its helper text on the lists, because its frame has no name", () => {
+  show(() => TransferList({ options: [{ id: 1, label: "Saw" }], value: [], onValueChange: () => {}, labels: { available: "All", chosen: "Mine" }, helperText: "Until Friday" }));
+  for (const list of all("[role=listbox]")) expect(document.getElementById(list.getAttribute("aria-describedby")!)!.textContent).toBe("Until Friday");
+  expect(all("[role=listbox]")).toHaveLength(2);
+  expect($("[role=group]")).toBeNull();
+});

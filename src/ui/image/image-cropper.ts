@@ -116,7 +116,8 @@ const CropArea = (p: ImageCropperProps, stage: Stage, url: string | null, onFail
       .css({ "touch-action": "none", "user-select": "none", "-webkit-user-select": "none", cursor: "move", "overscroll-behavior": "contain", "outline-offset": "2px" })
       .then(onSizeChanged((size) => { area.value = size; }))
       .then(pointerInput(stage, (scope) => listenToGestures(scope, stage))),
-    attrs: { role: "group", "aria-label": labels.area, "aria-description": labels.hint, "aria-busy": state.isReady ? null : "true" },
+    // Screen readers keep the arrow keys for themselves, except in an application.
+    attrs: { role: "application", "aria-label": labels.area, "aria-description": labels.hint, "aria-busy": state.isReady ? null : "true" },
     on: { keydown: (e) => { if (e.target === e.currentTarget) onKey(e, stage); } },
   }, () => {
     if (url) {
