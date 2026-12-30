@@ -9,7 +9,7 @@ The dev server puts a small handle at the edge of every page. Click it, or press
 | Composables | What is this, where is it in the code, and what does it hold? |
 | Runs | What runs again, and why? |
 | Log | What did `Log` write, and what failed? |
-| Page | Which route is this, with which data, and how does it look for others? |
+| Page | Which route is this, with which data, and which values does the theme have? |
 
 ## What is this?
 
@@ -50,9 +50,45 @@ Press Clear, do one thing on the page, and look at what is in the list.
 
 The last lines of [`Log`](/docs/logging) and the last errors, also from before the panel was open, with the line they come from. Filter by level, tag, or text.
 
+## The page next to the panel
+
+When the panel opens, the page gets a frame of its own next to it, and behaves as in a smaller window: breakpoints, `vw`, and everything with `position: fixed` follow the frame. The address, the title, the back button, and a reload of the tab stay those of the page. Hot reload and errors show up in the frame.
+
+To get into the frame, the page has to load once more. This comes along:
+
+- what is in the fields, except passwords, fields for card numbers, and chosen files
+- where the page is scrolled to
+- everything in `rememberSaveable`
+
+State that you keep with `remember` starts again. If that would close a dialog, or empty a password that you typed, the panel opens over the page first and leaves the choice to you. Closing the panel does not load anything: the frame then fills the window. The next reload of the tab is without a frame.
+
+A server page is asked for twice when you open the panel or reload the tab with it open. Something that a page shows only once, such as a message after signing in, may be gone by then.
+
+The button next to the arrow lays the panel over the page again, and remembers that for next time.
+
+### When it cannot work
+
+The panel then lies over the page and says why:
+
+- the page forbids frames with `X-Frame-Options` or a `Content-Security-Policy`. `SAMEORIGIN` and `frame-ancestors 'self'` are fine
+- the page leaves every frame by itself
+- another page shows yours in a frame already
+
+Links to other websites, such as the page of a sign-in provider, open in the whole tab. When you come back, the frame is there again. `window.parent` is the page itself, as without a frame, but `window.top` is not.
+
+## Sizes and breakpoints
+
+The ruler above the page has the [breakpoints](/docs/styling) of your app, with the widths from `createApp({ breakpoints })`. Click a number to go to the first width of a breakpoint, or to the last one below it. Those are the two widths where layouts break.
+
+You can also drag the right edge of the page, type a size, or choose a phone, tablet, or desktop from the list, and turn it. A page that does not fit is drawn smaller. "Several sizes" shows a phone, a tablet, and a desktop next to each other. All of them follow when you go to another page in one of them.
+
+With the keyboard, the arrow keys move the edge by 10 px, and with Shift by 1 px. Page Up and Page Down go to the next breakpoint.
+
+Only the size is that of a device. The browser engine, the keyboard on the screen, and the safe areas are those of the browser you are in, so try a real phone before you publish. Start the dev server with `--host`, and "Real phone" shows a QR code with the address of the page in your network. Everybody in that network can then open it.
+
 ## Try the page out
 
-The Page tab has switches for light and dark, text at 150% and 200%, right to left, and the density when the page uses Compose UI. Light and dark is the setting of your app, so it stays. The others end when you close the tab of the browser. Text size changes `rem`, but not the widths of [breakpoints](/docs/styling), which follow the setting of the browser.
+"Look" above the page has switches for light and dark, text at 150% and 200%, right to left, and the density when the page uses Compose UI. Without a frame they are in the Page tab. Light and dark is the setting of your app, so it stays. The others end when you close the tab of the browser. Text size changes `rem`, but not the widths of breakpoints, which follow the setting of the browser.
 
 A page cannot turn on reduced motion for its own styles. Use the settings of your system, or in Chrome the Rendering tab of the developer tools.
 
@@ -68,7 +104,7 @@ if (import.meta.env.DEV) {
 
 Move the panel to the right, the bottom, or the left with the button at the top, and drag its edge to resize it. On a narrow screen it is always at the bottom. The handle can be dragged along both sides of the window.
 
-Alt+Shift+C opens the panel, leads from the page into it, and closes it from there. Escape closes it as well. The focus then goes back to where it was.
+Alt+Shift+C opens the panel, leads from the page into it, and closes it from there. It works in the frame and outside of it. Escape closes it as well. The focus then goes back to where it was.
 
 ## Tests and turning it off
 
