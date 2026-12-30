@@ -35,7 +35,7 @@ It changes a call only when the name is imported from `compose-typescript`, and 
 | `rememberDelayedVisible(isBusy).value`, `rememberToday().value` | without `.value` |
 | `closeOnBack` of dialogs, sheets, drawers, and `SearchBar` | `dismissOnBack` |
 | `optionText`, `optionKey` of `BasicCombobox`, `rememberCombobox`, and `Autocomplete` of Compose UI | `optionLabel`, `optionId` |
-| `Slider({ valueText: "40 %" })` and `VerticalSlider` of Compose UI | a function: ``valueText: (value) => `${value} %` `` |
+| `Slider({ valueText: "40 %" })` and `VerticalSlider` of Compose UI | a function that gets the number: `valueText: (value) => value + " %"` |
 | `AlertDialog({ pending })` | `loading` |
 | `SecureTextField({ showLabel })` | `revealLabel` |
 | `Accordion({ initiallyOpen })` of Compose UI | `initiallyExpanded` |

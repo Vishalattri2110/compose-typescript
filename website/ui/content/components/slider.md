@@ -10,7 +10,7 @@ For values where the exact number does not matter much, such as the volume. `Ran
 
 For an exact number, use a [text field](/components/text-field) or a [number stepper](/components/number-stepper).
 
-- `valueText` gets the number and gives what is shown and read aloud in its place: `(value) => `${value}%``.
+- `valueText` gets the number and gives what is shown and read aloud in its place, such as `(value) => value + "%"`.
 - `showSteps` draws a mark for every step, up to 50 of them. `marks: [0, 50, 100]` puts them where you want.
 - `onValueChangeFinished` runs once, when the thumb is let go. Use it for work that is too heavy for every step, such as asking a server.
 - `minDistance` keeps the two ends of a range apart.

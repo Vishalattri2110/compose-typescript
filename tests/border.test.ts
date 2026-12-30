@@ -94,7 +94,7 @@ describe("the public entries", () => {
         const [given, code] = [await import(/* @vite-ignore */ `../src/${file}`), files.filter((other) => other.startsWith(dirname(file))).map(read).join("\n")];
         for (const [old] of [...moved].filter(([, place]) => place === to)) {
           const name = NAMES[to]?.[old] ?? old;
-          expect(name in given || new RegExp(`(interface|type) ${name}\\b`).test(code + read(file)), `${name} in ${to}`).toBe(true);
+          expect(name in given || new RegExp(`(interface|type)( \\{)? ${name}\\b`).test(code + read(file)), `${name} in ${to}`).toBe(true);
           names++;
         }
       }
