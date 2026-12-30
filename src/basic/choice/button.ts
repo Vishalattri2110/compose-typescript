@@ -1,6 +1,7 @@
 import { emit, type Content } from "../../runtime/composer.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import type { WithModifier } from "../../foundation/element.ts";
+import { keepFocusWhenOff } from "./keep-focus-when-off.ts";
 import { longClick } from "./long-click.ts";
 import { pressReset } from "./press-reset.ts";
 
@@ -21,11 +22,17 @@ export interface PressProps extends WithModifier {
   loadingLabel?: string;
 }
 
+/** As if the browser had never sent it, which is what it does for a disabled button. */
+const ignore = (e: Event) => {
+  e.preventDefault();
+  e.stopPropagation();
+};
+
 /** Internal: the <button> itself, with what the browser draws still in place. Not a composable, so it costs no extra scope. */
 export const emitButton = (p: PressProps, modifier: ModifierChain, content: Content): void => {
   const { onClick, enabled = true, type = "button", loading } = p;
-  const m = modifier.toProps();
-  const click = loading ? (e: Event) => e.preventDefault() : onClick && (() => onClick());
+  const m = (p.enabled === undefined ? modifier : modifier.then(keepFocusWhenOff(enabled))).toProps();
+  const click = !enabled ? ignore : loading ? (e: Event) => e.preventDefault() : onClick && (() => onClick());
   emit("button", {
     ...m,
     attrs: { type, disabled: !enabled, ...(loading && { "aria-disabled": "true", "aria-busy": "true" }), ...m.attrs },
