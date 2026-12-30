@@ -20,9 +20,12 @@ export const showSavedColorMode = (): void => {
 
 const mode = mutableStateOf<ColorMode>("system");
 let restored = false;
+/** Inside the page of somebody else, <html> and what it stores are not ours. See compose-typescript/embed. */
+let keep: ((mode: ColorMode) => void) | null = null;
+export const replaceModeKeeper = (own: (mode: ColorMode) => void): void => { keep = own; };
 
 const restore = (): void => {
-  if (restored) return;
+  if (restored || keep) return;
   restored = true;
   const saved = document.documentElement.dataset.theme;
   if (saved === "light" || saved === "dark") mode.value = saved;
@@ -30,6 +33,7 @@ const restore = (): void => {
 
 export const setColorMode = (next: ColorMode): void => {
   mode.value = next;
+  if (keep) return keep(next);
   if (next === "system") delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme = next;
   try {
