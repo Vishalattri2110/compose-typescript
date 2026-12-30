@@ -54,7 +54,9 @@ export const createTexts = (usual: Resources | TranslationLoader, translations: 
     if (typeof texts === "function") loaders.set(name, texts);
     else ready.set(name, texts);
   }
-  const nameOf = (locale: string) => (Object.hasOwn(translations, locale) ? locale : DEFAULT);
+  /** "zh-Hant-TW", then "zh-Hant", then "zh". The page of somebody else may name its language with a region. */
+  const nameOf = (locale: string): string =>
+    Object.hasOwn(translations, locale) ? locale : locale.includes("-") ? nameOf(locale.slice(0, locale.lastIndexOf("-"))) : DEFAULT;
 
   const load = (locale: string): Promise<void> | undefined => {
     const name = nameOf(locale);
