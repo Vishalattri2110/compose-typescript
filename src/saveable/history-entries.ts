@@ -28,7 +28,9 @@ export class HistoryEntries {
   open(hydrating: boolean): void {
     this.storage = new EntryStorage(buildVersion());
     this.shown = this.current();
-    this.saveable.restore(this.storage.read(this.shown.id));
+    const { values, scroll } = this.storage.read(this.shown.id);
+    this.saveable.restore(values);
+    if (scroll !== undefined) history.replaceState({ ...history.state, scroll }, "");
     if (hydrating) this.saveable.gate.close();
     onForgetEntries(() => {
       this.storage?.clear();
@@ -43,7 +45,17 @@ export class HistoryEntries {
   }
 
   save(): void {
-    if (this.shown) this.storage?.write(this.shown.id, this.saveable.performSave());
+    this.write();
+  }
+  /**
+   * The page may be about to go. Its scroll position is stored under the id of the entry, and not in history.state: when somebody goes back,
+   * Safari has already moved on to the other entry by now, and would lose what that one had.
+   */
+  leave(): void {
+    if (!this.write(scrollY) && document.visibilityState === "visible") history.replaceState({ ...history.state, scroll: scrollY }, "");
+  }
+  private write(scroll?: number): boolean {
+    return !this.shown || !this.storage || this.storage.write(this.shown.id, this.saveable.performSave(), scroll);
   }
 
   /** history.state for a navigation. `replace` gives up the entry that is on screen now. */
@@ -69,7 +81,7 @@ export class HistoryEntries {
     const from = this.shown;
     const to = this.current();
     this.shown = to;
-    this.saveable.restore(this.storage?.read(to.id) ?? {});
+    this.saveable.restore(this.storage?.read(to.id).values ?? {});
     if (from?.id === to.id) swap();
     else this.retained.switchPage(from, to.id, swap);
   }

@@ -9,6 +9,12 @@ const MAX_ENTRIES = 50;
 export const newEntryId = (): string =>
   Date.now().toString(36).padStart(9, "0") + Math.random().toString(36).slice(2, 8);
 
+interface Saved {
+  values: SavedValues;
+  /** Where the page was scrolled to when it was left. */
+  scroll?: number;
+}
+
 /** Values saved per history entry. Falls back to memory when the browser refuses storage, and then a reload loses them. */
 export class EntryStorage {
   private readonly memory = new Map<string, string>();
@@ -16,25 +22,26 @@ export class EntryStorage {
   /** `version` identifies the build: keys come from positions in the code, so another build must not read them. */
   constructor(private readonly version: string) {}
 
-  read(id: string): SavedValues {
+  read(id: string): Saved {
     const text = this.memory.get(id) ?? attempt((storage) => storage.getItem(PREFIX + id));
-    if (!text) return {};
+    if (!text) return { values: {} };
     try {
-      const { version, values } = JSON.parse(text) as { version: string; values: SavedValues };
-      return version === this.version ? values : {};
+      const { version, values, scroll } = JSON.parse(text) as Saved & { version: string };
+      return { values: version === this.version ? values : {}, scroll };
     } catch {
-      return {};
+      return { values: {} };
     }
   }
 
-  write(id: string, values: SavedValues): void {
-    if (!Object.keys(values).length) return this.remove(id);
-    const text = JSON.stringify({ version: this.version, values });
+  /** Returns false when the browser refused it, so it is gone once the page is left. */
+  write(id: string, values: SavedValues, scroll?: number): boolean {
+    if (!Object.keys(values).length && scroll === undefined) return this.remove(id), true;
+    const text = JSON.stringify({ version: this.version, values, scroll });
     if (text.length > MAX_CHARACTERS) {
       if (import.meta.env.DEV) {
         console.error(`rememberSaveable: this page holds ${text.length} characters, above the limit of ${MAX_CHARACTERS}, so nothing was saved. Save only the id, not all of the data.`);
       }
-      return this.remove(id);
+      return this.write(id, {}, scroll);
     }
     this.memory.delete(id);
     const stored = attempt((storage) => {
@@ -54,6 +61,7 @@ export class EntryStorage {
       }
     });
     if (!stored) this.memory.set(id, text);
+    return stored === true;
   }
 
   clear(): void { this.memory.clear(); }

@@ -80,13 +80,10 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
 
   history.scrollRestoration = "manual";
   addEventListener("popstate", () => router.handlePopState());
-  addEventListener("pagehide", () => {
-    router.saveScroll();
-    router.entries.save();
-  });
+  addEventListener("pagehide", () => router.entries.leave());
   // Phones may discard a page in the background without ever sending pagehide.
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") router.entries.save();
+    if (document.visibilityState === "hidden") router.entries.leave();
   });
   if (history.state?.scroll != null || location.hash) router.restoreScroll();
   if (isHydrating) repeatEarlyPress(container);
