@@ -15,6 +15,10 @@ Both packages, `compose-typescript` and `create-compose-typescript`, always have
 
 Until 1.0 an old name goes away at once, so there is only one way to write something. TypeScript shows every place that has to change.
 
+## From 0.3 to 1.0
+
+Some names and options are different. [From 0.3 to 1.0](/docs/moving-from-0-3) has all of them, and a command that changes most.
+
 ## From 0.2 to 0.3
 
 No name went away, so most projects only change the number in `package.json`. Look at your code if you have one of these:

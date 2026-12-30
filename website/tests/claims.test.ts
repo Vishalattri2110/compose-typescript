@@ -89,6 +89,22 @@ test("docs/moving-from-0-1: the table names every place that things moved from a
   }
 });
 
+test("docs/moving-from-0-3: the tables name everything that the command changes or lists", async () => {
+  // @ts-expect-error The command line of the framework is plain JavaScript.
+  const { END_REASONS, MEMBERS, NAMES, OPTIONS, PLAIN, SWAPPED } = await import("../../cli/new-names.js");
+  const rows = textOf("framework", "/docs/moving-from-0-3").split("\n").filter((line) => line.startsWith("| "));
+  const tables = Object.values(OPTIONS).flatMap((table) => Object.values(table as object)) as { rename?: Record<string, string>; values?: Record<string, Record<string, string>>; wrap?: object }[];
+  const renames = [
+    ...Object.values(NAMES), ...tables.flatMap(({ rename = {}, values = {} }) => [rename, ...Object.values(values)]), END_REASONS,
+    ...MEMBERS.flatMap(({ renamed = {}, option = {} }: { renamed?: object; option?: object }) => [renamed, option]),
+  ].flatMap((table) => Object.entries(table as Record<string, string>));
+  expect(renames.length).toBeGreaterThan(50);
+  const words = (text: string) => new Set(text.match(/[\w-]+/g));
+  for (const [from, to] of renames) expect(rows.some((row) => words(row).has(from) && words(row).has(to)), `${from} -> ${to}`).toBe(true);
+  const alone = [...Object.values(SWAPPED), ...Object.values(PLAIN), ...tables.map(({ wrap = {} }) => wrap)].flatMap((table) => Object.keys(table as object));
+  for (const name of alone) expect(rows.some((row) => words(row).has(name)), name).toBe(true);
+});
+
 test("every remember function, and everything else that gives a value while composing, is explained on a page", () => {
   const texts = ALL_TEXTS.map(([site, path]) => textOf(site, path)).join("\n");
   const names = api.filter((entry) => !/\/(testing|building-blocks|runtime|hot)$/.test(entry.from)).map((entry) => entry.name)
