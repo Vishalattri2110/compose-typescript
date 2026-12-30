@@ -11,7 +11,7 @@ import { join } from "node:path";
 const root = join(import.meta.dirname, "..");
 const [tag = "", mode] = process.argv.slice(2);
 const version = tag.replace(/^v/, "");
-if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error("Say which version, such as 0.2.0.");
+if (!/^\d+\.\d+\.\d+(-rc\.\d+)?$/.test(version)) throw new Error("Say which version, such as 1.2.0 or 1.0.0-rc.1.");
 
 const OWN = /^( *"version": ")[^"]+/m;
 const USED = /("compose-typescript": "\^)\d[^"]*/g;

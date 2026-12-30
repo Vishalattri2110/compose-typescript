@@ -1,8 +1,39 @@
 # Changes
 
-What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). What needs your hand is in [From 0.2 to 0.3](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions#from-0-2-to-0-3) and [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
+What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). What needs your hand is in [From 0.3 to 1.0](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-3), [From 0.2 to 0.3](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions#from-0-2-to-0-3) and [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
 
-## Next
+## 1.0.0-rc.1
+
+**To try before 1.0.0.** `npm install compose-typescript@next`, and `npm create compose-typescript@next` for a new project. From 1.0.0 on, names and options stay as they are, see [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). Now is the time to say what is wrong with them.
+
+**It repairs security problems of 0.3.0 and before**, above all for sites with forms, a server of their own, or a service worker with a queue.
+
+### What to look at in your code
+
+**Names, options, and the order of some arguments are different: [From 0.3 to 1.0](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-3).** `npx compose-typescript migrate` changes most of it, from 0.1, 0.2, and 0.3, and lists the rest.
+
+The build stops now, and says what to do, for a page
+
+- with `export * from`, or with `load`, `actions`, `staticPaths`, or `sitemap` that is not written as `export const load = ...` or `export function load`: the server part could not be kept out of the browser
+- outside of a folder named `pages`, for the same reason.
+
+If a password, a key, or an address was written into `loadLayout`, or at the top of a page and used only by its `load()`, it was in the files for the browser. Look for it in your `dist/assets`, and replace it if it is there. What comes from `process.env` was not.
+
+### Security
+
+- A form of `rememberPageForm()` could be sent to another website when somebody followed a prepared link, on pages whose address begins with a name in brackets. An address that begins with several slashes now leads to the one with a single slash.
+- A form with a list could keep the server busy for a long time.
+- `server.mjs` left files open when visitors went away in the middle of a download. On Bun, a page that was still being sent went on as well.
+- `loadLayout`, and what only `load()` used, could be in the browser bundle and in source maps. `src/server/` was not protected with `composeTs({ server: "src/server.ts" })`, without a slash in front, and when it was a link.
+- A color or another style value that comes from people could bring more CSS along.
+- `Embed` ran `javascript:` addresses. It refuses them now, like `Link`.
+- After `clearStoredData()`, requests that were waiting could still go out with the session of the next person, and an answer on its way could still be stored.
+- A session could come back when another request renewed it while somebody signed out.
+- Any website could stop the dev server with a request to `//`.
+- Names of attributes and CSS properties are checked before they are written into HTML.
+- `clearStoredState()` also forgets what `rememberSaveable()` kept for the back button.
+- A `Form` that is sent before the code of the page has arrived no longer puts its values, passwords included, into the address.
+- Links of `BasicPagination` refuse `javascript:` addresses, like all others.
 
 ### Added
 
@@ -33,10 +64,11 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 - Markdown: `compose-typescript/markdown`, and with a look `/ui/markdown` and `/material/markdown`. CommonMark, and from GitHub tables, task lists, strikethrough, and addresses. Every element can be replaced, HTML is shown as text, and addresses are checked. The answer of an AI can grow on the page, and a text that `load()` reads needs no parser in the browser.
 - Four more skills for AI assistants: `convert-from-vue`, `convert-from-svelte`, `convert-from-astro`, and `convert-to-compose-typescript` for everything else.
 - New projects have `.vscode/launch.json`: F5 starts the dev server and Chrome, and breakpoints stop in composables and in `load()`. The page [Debugging](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/debugging) says how.
+- With `site.rss`, the build writes `rss.xml` and adds a link to it in the head of each page.
+- `site.robots.disallow` lists paths that crawlers should skip. The build adds the base path to each one in `robots.txt`.
 
 ### Changed
 
-- **Names, options, and the order of some arguments are different: [From 0.3 to 1.0](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-3).** `npx compose-typescript migrate` changes most of it, from 0.1, 0.2, and 0.3, and lists the rest.
 - `AnimatedVisibility` and ten others take their options before the content.
 - `rememberDelayedVisible()`, `rememberToday()`, `isConnected`, and `visible` and `current` of `SnackbarHostState` are plain values. So are `isNavigating`, `direction`, and `locale` of the router.
 - `horizontalAlignment` and `verticalAlignment` only take values that exist.
@@ -46,11 +78,6 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 - Faster and smaller while it runs: creating 1,000 rows takes about 40 % less time, a server renders long tables several times as fast, and a page with many elements needs about a quarter less memory. The smallest app is 0.9 kB larger.
 - What `toProps()` of a modifier gives is shared by all elements with the same chain. Spread it instead of changing it; the dev server refuses changes.
 - A name in brackets no longer takes a part with a hidden slash: `/files/secret%2Fa` is not found by `files/[id].ts`. Middleware on `/files/secret/**` did not see such an address. For values with a slash, name the file `[...id].ts`.
-
-### Security
-
-- A `Form` that is sent before the code of the page has arrived no longer puts its values, passwords included, into the address.
-- Links of `BasicPagination` refuse `javascript:` addresses, like all others.
 
 ### Fixed
 
@@ -67,41 +94,6 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 - The number of results is announced when typing has stopped, not for every letter. Months, required choices, and "Copied" are no longer said twice or too early.
 - A sheet can be dragged by its content when the page behind it is scrolled down, and the last suggestions of a full-screen `SearchBar` end above the keyboard of a phone.
 - Lists without markers are lists in Safari too.
-
-## 0.3.1
-
-**This version repairs security problems. Please update, above all when your site takes forms, runs `dist-server/server.mjs`, or has a service worker with a queue.**
-
-### What to look at in your code
-
-Most projects only change the number in `package.json`. The build now stops, and says what to do, for a page
-
-- with `export * from`, or with `load`, `actions`, `staticPaths`, or `sitemap` that is not written as `export const load = ...` or `export function load`: the server part could not be kept out of the browser
-- outside of a folder named `pages`, for the same reason.
-
-If a password, a key, or an address was written into `loadLayout`, or at the top of a page and used only by its `load()`, it was in the files for the browser. Look for it in your `dist/assets`, and replace it if it is there. What comes from `process.env` was not.
-
-### Security
-
-- A form of `rememberPageForm()` could be sent to another website when somebody followed a prepared link, on pages whose address begins with a name in brackets. An address that begins with several slashes now leads to the one with a single slash.
-- A form with a list could keep the server busy for a long time.
-- `server.mjs` left files open when visitors went away in the middle of a download. On Bun, a page that was still being sent went on as well.
-- `loadLayout`, and what only `load()` used, could be in the browser bundle and in source maps. `src/server/` was not protected with `composeTs({ server: "src/server.ts" })`, without a slash in front, and when it was a link.
-- A color or another style value that comes from people could bring more CSS along.
-- `Embed` ran `javascript:` addresses. It refuses them now, like `Link`.
-- After `clearStoredData()`, requests that were waiting could still go out with the session of the next person, and an answer on its way could still be stored.
-- A session could come back when another request renewed it while somebody signed out.
-- Any website could stop the dev server with a request to `//`.
-- Names of attributes and CSS properties are checked before they are written into HTML.
-- `clearStoredState()` also forgets what `rememberSaveable()` kept for the back button.
-
-### Added
-
-- With `site.rss`, the build writes `rss.xml` and adds a link to it in the head of each page.
-- `site.robots.disallow` lists paths that crawlers should skip. The build adds the base path to each one in `robots.txt`.
-
-### Fixed
-
 - In production, a `javascript:` address or a style value that is not valid is left out and logged. It was an error for the whole page, so one bad entry took a list from everybody. While developing it still is an error.
 - The RSS feed leaves out characters that XML does not know.
 - `bundleReport` removes its source maps for files that end in `.mjs` too.

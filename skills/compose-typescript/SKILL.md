@@ -3,12 +3,12 @@ name: compose-typescript
 description: How to write apps with compose-typescript, a TypeScript web framework in the style of Jetpack Compose, with its design systems Compose UI and Compose Material. Use this skill before writing, changing, or fixing any code in a project that has compose-typescript in package.json or imports from it, for pages, forms, tables, charts, dialogs, themes, dark mode, ViewModels, tests, and packages of components, even when the request only says "add a page" or "make a button". The framework looks like React, Kotlin, or Material UI but is none of them, and code from memory does not run.
 license: Apache-2.0
 metadata:
-  version: "0.3.1"
+  version: "1.0.0-rc.1"
 ---
 
 # compose-typescript
 
-For version 0.3. Compare with `node_modules/compose-typescript/package.json`. If the first two numbers differ, read `node_modules/compose-typescript/skills/compose-typescript/SKILL.md` instead of this file: the package brings the skill that fits it. If there is none, the project has version 0.1, where every component comes from `compose-typescript`, and this skill does not fit.
+For version 1.0. Compare with `node_modules/compose-typescript/package.json`. If the first two numbers differ, read `node_modules/compose-typescript/skills/compose-typescript/SKILL.md` instead of this file: the package brings the skill that fits it. If there is none, the project has version 0.1, where every component comes from `compose-typescript`, and this skill does not fit.
 
 Interfaces are plain functions that call each other. There is no JSX, no `return` of elements, no hooks from React, and no CSS files. A Vite plugin does the work of the Compose compiler, and the result is HTML and CSS.
 
