@@ -39,7 +39,7 @@ const Fields = () => {
         label: "Password",
         value: password.value,
         onValueChange: (text) => (password.value = text),
-        showLabel: "Show password",
+        revealLabel: "Show password",
         autocomplete: "new-password",
         error:
           password.value && password.value.length < 8

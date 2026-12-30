@@ -5,6 +5,8 @@ import { dirname, join, normalize } from "node:path";
 import type { Plugin } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 // @ts-expect-error plain JS module
+import { NAMES } from "../cli/new-names.js";
+// @ts-expect-error plain JS module
 import { readNewPlaces } from "../cli/new-places.js";
 import { buildFixture, fixture, type BuiltSite } from "./build-support.ts";
 
@@ -90,8 +92,9 @@ describe("the public entries", () => {
       for (const to of new Set(moved.values())) {
         const file = `${to.replace("compose-typescript/", "")}/index.ts`;
         const [given, code] = [await import(/* @vite-ignore */ `../src/${file}`), files.filter((other) => other.startsWith(dirname(file))).map(read).join("\n")];
-        for (const [name] of [...moved].filter(([, place]) => place === to)) {
-          expect(name in given || new RegExp(`(interface|type) ${name}\\b`).test(code), `${name} in ${to}`).toBe(true);
+        for (const [old] of [...moved].filter(([, place]) => place === to)) {
+          const name = NAMES[to]?.[old] ?? old;
+          expect(name in given || new RegExp(`(interface|type)( \\{)? ${name}\\b`).test(code + read(file)), `${name} in ${to}`).toBe(true);
           names++;
         }
       }

@@ -28,7 +28,7 @@ export { basicMarquee, type MarqueeOptions } from "./modifier/marquee.ts";
 export { rememberScrollState, ScrollState } from "./modifier/scroll-state.ts";
 export { BringIntoViewRequester } from "./modifier/bring-into-view.ts";
 export { nestedScroll, type NestedScrollConnection, type NestedScrollSource } from "./modifier/nested-scroll.ts";
-export { Alignment, Arrangement } from "./arrangement.ts";
+export { Alignment, Arrangement, type AlignValue, type HorizontalAlignment, type VerticalAlignment } from "./arrangement.ts";
 export { widgetCss } from "./css-registry.ts";
 export { rememberColorMode, setColorMode, type ColorMode } from "./color-mode.ts";
 export { extendModifier, type ExtendedModifier } from "./extend-modifier.ts";

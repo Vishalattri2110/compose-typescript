@@ -1,6 +1,6 @@
 import { setCaching } from "../app/caching.ts";
 import type { RequestCookies } from "../app/cookies.ts";
-import { readBody, Refusal } from "../app/incoming.ts";
+import { readBody, readFormData, Refusal } from "../app/incoming.ts";
 import { messagesOf, type StandardSchema } from "../forms/standard-schema.ts";
 import { NotFoundError, RedirectError, type Params, type ServerLoadContext } from "../router/page.ts";
 import { withBase } from "../router/urls.ts";
@@ -14,6 +14,8 @@ export interface ApiContext extends Omit<ServerLoadContext, "locale"> {
    * `{ "errors": { "path": "message" } }`. Without one, check it yourself: anyone can send anything.
    */
   readBody: { (): Promise<unknown>; <T>(schema: BodySchema<T>): Promise<T> };
+  /** The form that was sent, also one with files. `request.formData()` would read it whatever size it has. */
+  readForm: () => Promise<FormData>;
 }
 export type ApiMethod = (context: ApiContext) => unknown;
 export type ApiMethods = { readonly [M in "get" | "post" | "put" | "patch" | "delete"]?: ApiMethod };
@@ -100,7 +102,8 @@ export const answerApi = async ({ methods, options }: ApiRoute, { request, cooki
     return new Response(request.method === "HEAD" ? null : answer.body, { status: answer.status, statusText: answer.statusText, headers });
   };
   try {
-    const value = await run({ ...rest, request, cookies, response, readBody: reader(request, options.maxBytes ?? MAX_BYTES) });
+    const maxBytes = options.maxBytes ?? MAX_BYTES;
+    const value = await run({ ...rest, request, cookies, response, readBody: reader(request, maxBytes), readForm: async () => (await readFormData(request, maxBytes)).data });
     if (value instanceof Response) return finish(value);
     if (value === undefined) return finish(new Response(null, { status: response.status === 200 ? 204 : response.status }));
     return finish(jsonAnswer(value, response.status));

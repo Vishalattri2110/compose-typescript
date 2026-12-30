@@ -1,4 +1,5 @@
 /** Contract between files in the pages folder and the framework. */
+import type { PageStyle } from "../style/page-css.ts";
 import type { RequestValue } from "./request-values.ts";
 
 export type Params = Record<string, string>;
@@ -81,6 +82,16 @@ export interface PageMeta {
 }
 export type PageMetaBuilder<L = undefined> = (props: PageProps<L>) => PageMeta;
 
+/** The card of a page for shared links. Made with shareCard() of "compose-typescript/share-image", which brings what draws it. */
+export interface ShareCard {
+  readonly width: number;
+  readonly height: number;
+  /** @internal A PNG. `style` is what the app looks like, and `readFile` gives the bytes for an address of the site. */
+  draw(props: PageProps<any>, given: { style: PageStyle; readFile: (address: string) => Promise<Uint8Array> }): Promise<Uint8Array>;
+}
+/** Where a card is, without the folder of the site. */
+export interface PageShareImage { src: string; width: number; height: number }
+
 /**
  * Where the HTML of a page comes from.
  * - "export": written once by the build, the same for everyone.
@@ -121,6 +132,11 @@ export interface PageModule {
    * sitemap.xml is then made when a search engine asks for it.
    */
   sitemap?: SitemapPaths | false | true;
+  /**
+   * A picture for shared links, drawn from a composable: `shareImage = shareCard<typeof load>(({ data }) => ArticleCard(data))`. It takes the place of
+   * `image` in meta(). The build draws it, and for a "server" page the request handler. Like load(), it never gets into the browser.
+   */
+  shareImage?: ShareCard | true;
 }
 /** `lastModified` is a day such as "2026-12-28", or a time in the ISO format. */
 export interface SitemapPath { params: Params; lastModified?: string }
@@ -134,6 +150,8 @@ export interface PagePayload {
   layout?: unknown;
   /** The visitor sent a form that was not taken. */
   form?: PostedForm;
+  /** For the tags in the head. */
+  shareImage?: PageShareImage;
   /** load() or an action called redirect(). */
   redirect?: string;
   /** Only for the browser that asked for the page itself. */

@@ -502,7 +502,7 @@ describe("event stream", () => {
     expect(sources).toHaveLength(1);
     stream.on("error", (e) => seen.push(e.why));
     sources[0].open();
-    expect(stream.isConnected.value).toBe(true);
+    expect(stream.isConnected).toBe(true);
     sources[0].onmessage!({ data: '{"type":"ping","n":1}' });
     sources[0].named("ping", '{"n":2}');
     sources[0].named("error", '{"why":"full"}');
@@ -519,11 +519,11 @@ describe("event stream", () => {
     sources[0].open();
     sources[0].named("ping", '{"n":1}', "41");
     sources[0].drop(0);
-    expect(stream.isConnected.value).toBe(false);
+    expect(stream.isConnected).toBe(false);
     await vi.advanceTimersByTimeAsync(1000);
     expect(sources).toHaveLength(1);
     sources[0].open();
-    expect(stream.isConnected.value).toBe(true);
+    expect(stream.isConnected).toBe(true);
     sources[0].drop(2);
     await vi.advanceTimersByTimeAsync(100);
     expect(sources[1].url).toBe("/events?after=41");
@@ -536,6 +536,6 @@ describe("event stream", () => {
     stream.connect();
     sources[2].open();
     stream.disconnect();
-    expect([sources[2].close.mock.calls.length, stream.isConnected.value]).toEqual([1, false]);
+    expect([sources[2].close.mock.calls.length, stream.isConnected]).toEqual([1, false]);
   });
 });

@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Column, LocalRouter, createApp, mutableStateOf, rememberNavigationBlocker, type Content } from "../src/framework.ts";
+import { Column, LocalRouter, createApp, mutableStateOf, rememberNavigationBlocker, type Content, type Router } from "../src/framework.ts";
 import { addBackEntry } from "../src/basic/overlay/back-entry.ts";
-import type { Router } from "../src/router/router.ts";
 import { activeCompositions } from "../src/runtime/composer.ts";
 import { Text } from "../src/ui/index.ts";
 import { collectListeners, fakeHistory, settle } from "./fake-history.ts";

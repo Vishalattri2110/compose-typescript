@@ -17,10 +17,11 @@ const contentOf = (call: Node): Node | undefined => {
   const parameters = composableOf(calledName(call)!)?.parameters;
   const isContent = (argument: Node | undefined): boolean => argument?.type === "ArrowFunctionExpression" && !argument.async;
   if (!parameters) return [...call.arguments].reverse().find((a: Node) => isContent(a) && !a.params.length);
-  // Column(content) and Column(options, content) are the same composable.
-  if (call.arguments.length === 1 && isContent(call.arguments[0]) && parameters[0]?.kind === "options") return call.arguments[0];
   const at = parameters.findIndex(({ kind }) => kind === "content");
-  return at >= 0 && isContent(call.arguments[at]) ? call.arguments[at] : undefined;
+  // Column(content) and Column(options, content) are the same composable.
+  const isShort = at > 0 && parameters[at - 1].kind === "options" && call.arguments.length === at;
+  const content = call.arguments[isShort ? at - 1 : at];
+  return at >= 0 && isContent(content) ? content : undefined;
 };
 
 /** The closest composable around a place that has something inside. */

@@ -1,4 +1,4 @@
-import { mutableStateOf, type State } from "../runtime/state.ts";
+import { mutableStateOf } from "../runtime/state.ts";
 import { tellRealtime } from "./network-observer.ts";
 
 /** Every message is a JSON object with a `type`, plus whatever belongs to that type. */
@@ -15,7 +15,7 @@ export interface RealtimeClientConfig {
 }
 /** `E` are the events from the server, `Sent` those from this page. */
 export interface RealtimeClient<E extends RealtimeEvent, Sent extends RealtimeEvent = RealtimeEvent> {
-  readonly isConnected: State<boolean>;
+  readonly isConnected: boolean;
   connect(): void;
   disconnect(): void;
   /** Returns a function that stops listening. */
@@ -60,7 +60,7 @@ export const createRealtimeClient = <E extends RealtimeEvent, Sent extends Realt
   };
 
   return {
-    isConnected: connected,
+    get isConnected() { return connected.value; },
     connect() {
       if (wanted) return;
       wanted = true;

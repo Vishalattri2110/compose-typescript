@@ -125,7 +125,7 @@ src/network/           HttpClient, realtime connection
 src/testing/           helpers for testing apps
 ```
 
-The framework (`compose-typescript`) and its design systems, Compose UI (`compose-typescript/ui`) and Compose Material (`compose-typescript/material`), are three things. The framework has no look, and an app only downloads what it uses. Compose Material belongs to neither MUI nor Google. `npx compose-typescript migrate` changes the imports of an app that was written for 0.1.
+The framework (`compose-typescript`) and its design systems, Compose UI (`compose-typescript/ui`) and Compose Material (`compose-typescript/material`), are three things. The framework has no look, and an app only downloads what it uses. Compose Material belongs to neither MUI nor Google. `npx compose-typescript migrate` changes an app that was written for an earlier version.
 
 Larger features have their own import, so apps only load what they use: `compose-typescript/network`, `/files`, `/image`, `/video`, `/audio`, `/permissions`, `/device`, `/date`, `/pwa`. What people see of them is in `compose-typescript/ui/files`, `/ui/image`, `/ui/video`, `/ui/audio`, and `/ui/date`.
 
@@ -278,7 +278,7 @@ Text(stringResource("projects_count", 6)); // "%s projects"
 ### App mode
 
 ```ts
-createApp({ rendering: "app", /* ... */ });
+createApp({ rendering: "browser", /* ... */ });
 ```
 
 In this mode the build writes a single HTML shell and every page renders in the browser. It suits apps that need signing in. The host has to send all page addresses to `index.html`. Without this option every page is exported to HTML.

@@ -35,7 +35,7 @@ interface LoadingOverlay {
  */
 export const LoadingOverlay: LoadingOverlay = (props: LoadingOverlayProps, content?: Content): void => {
   const p = { ...props, ...lookFor("loadingOverlay", props) };
-  const visible = rememberDelayedVisible(p.active, p).value;
+  const visible = rememberDelayedVisible(p.active, p);
   if (content) BoxOverlay(p, visible, content);
   else PageOverlay(p, visible);
 };

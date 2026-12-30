@@ -30,7 +30,7 @@ BasicCheckbox({ checked, onCheckedChange, name: "agree" }, ({ isChecked }) => {
 
 ## Buttons that belong together
 
-`BasicToggleButtonGroup({ label: "Alignment", selection: "single" }, ...)` makes radio buttons of the `BasicToggleButton`s inside: the arrow keys choose, and one of them is always on. With `"multiple"` each is on or off by itself. Take that one as well when the only choice can be switched off again.
+`BasicToggleButtonGroup({ label: "Alignment", selectionMode: "single" }, ...)` makes radio buttons of the `BasicToggleButton`s inside: the arrow keys choose, and one of them is always on. With `"multiple"` each is on or off by itself. Take that one as well when the only choice can be switched off again.
 
 ## A rating
 

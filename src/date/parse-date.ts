@@ -167,7 +167,7 @@ const fullYear = (typed: string, latestYear: number): number | null => {
   return year > latestYear ? year - 100 : year;
 };
 
-/** Like parseDate(), and also tells whether the text is finished. */
+/** @internal Like parseDate(), and also tells whether the text is finished. */
 export const readTypedDate = (text: string, locale: string, { today, latestYear }: ParseDateOptions = {}): TypedDate | null => {
   const typed = readTyped(text, locale);
   if (!typed) return null;

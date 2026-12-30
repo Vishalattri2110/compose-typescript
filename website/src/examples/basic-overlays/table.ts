@@ -1,5 +1,5 @@
 import {
-  BasicTable, Modifier, mutableStateOf, remember, type TableSort,
+  BasicTable, Modifier, mutableStateOf, remember, type SortOrder,
 } from "compose-typescript";
 import { Colors } from "compose-typescript/ui";
 
@@ -10,7 +10,7 @@ const PEAKS = [
 ];
 
 const PeakTable = () => {
-  const sort = remember(() => mutableStateOf<TableSort | null>(null));
+  const sort = remember(() => mutableStateOf<SortOrder | null>(null));
   const by = sort.value;
   const rows = [...PEAKS].sort((a, b) => {
     const isByHeight = by?.column === "Height (m)";

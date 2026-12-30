@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { IMAGE_PRESETS, turnedSize } from "../src/image";
-import type { ImageInfo, Orientation, ProcessImageOptions } from "../src/image";
+import type { ImageInfo, ExifOrientation, ProcessImageOptions } from "../src/image";
 import { canvasLimitsFor } from "../src/image/canvas/canvas-limits";
 import { fileNameFor } from "../src/image/mime-types";
 import { downscaleSteps, reducedDecodeSize } from "../src/image/processing/downscale-steps";
@@ -12,7 +12,7 @@ import { searchTargetSize } from "../src/image/processing/target-size";
 import { workKind } from "../src/image/processing/work-kind";
 
 const LIMITS: CanvasLimits = { maxPixels: 16_777_216, maxSide: 16_384, maxSourcePixels: 1e9 };
-const plan = (width: number, height: number, options: ProcessImageOptions, orientation: Orientation = 1, limits = LIMITS) =>
+const plan = (width: number, height: number, options: ProcessImageOptions, orientation: ExifOrientation = 1, limits = LIMITS) =>
   planImage({ width, height }, orientation, options, limits);
 const sizeOf = (...args: Parameters<typeof plan>) => Object.values(plan(...args).output);
 
@@ -60,7 +60,7 @@ describe("planImage", () => {
   });
 
   it("maps the used part of the picture exactly onto the output, for every orientation", () => {
-    for (const orientation of [1, 2, 3, 4, 5, 6, 7, 8] as Orientation[]) {
+    for (const orientation of [1, 2, 3, 4, 5, 6, 7, 8] as ExifOrientation[]) {
       const { matrix, output } = plan(1000, 750, { resize: { maxWidth: 333 } }, orientation);
       const corners = cornersOf(matrix, { x: 0, y: 0, width: 1000, height: 750 });
       expect(Math.min(...corners.map((p) => p.x))).toBeCloseTo(0);

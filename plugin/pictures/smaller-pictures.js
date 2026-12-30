@@ -6,13 +6,13 @@ import { pictureInfoOf } from "./picture-info.js";
 const WIDTHS = [480, 800, 1200, 1600, 2400];
 const FORMATS = ["avif", "webp"];
 const ENDINGS = { avif: "avif", webp: "webp", jpeg: "jpg", png: "png" };
-/** A picture takes a lot of memory while it is made. */
+/** A picture takes a lot of memory while it is made. An encoder with threads of its own knows better, and says so with `atOnce`. */
 const AT_ONCE = 4;
 
 export const checkPictureOptions = (options) => {
   if (options === undefined) return;
   const { encode, widths = WIDTHS, formats = FORMATS } = options ?? {};
-  if (typeof encode !== "function") throw new Error("pictures needs encode: a function that makes a picture smaller. The framework has none of its own.");
+  if (typeof encode !== "function") throw new Error("pictures needs encode: a function that makes a picture smaller. The package compose-typescript-pictures has one: picturesForBuild().");
   if (!Array.isArray(widths) || !widths.length || widths.some((width) => !(Number.isInteger(width) && width > 0))) throw new Error("pictures: widths has to be a list of whole numbers above 0.");
   if (!Array.isArray(formats) || !formats.length || formats.some((format) => !FORMATS.includes(format))) throw new Error(`pictures: formats has to be a list of ${FORMATS.map((f) => `"${f}"`).join(" and ")}.`);
 };
@@ -38,7 +38,7 @@ const createQueue = (limit) => {
  * bundle for the server gets the same ones, and the next build does not make them again.
  */
 export const createSmallerPictures = ({ encode, widths = WIDTHS, formats = FORMATS }, folder) => {
-  const inTurn = createQueue(AT_ONCE);
+  const inTurn = createQueue(encode.atOnce ?? AT_ONCE);
   const making = new Map();
   const isThere = (file) => access(file).then(() => true, () => false);
 

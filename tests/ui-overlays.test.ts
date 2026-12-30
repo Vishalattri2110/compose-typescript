@@ -174,16 +174,16 @@ describe("modal dialogs", () => {
 
   it("AlertDialog starts on the safe choice, and waits while the action runs", () => {
     const [confirm, cancel] = [vi.fn(), vi.fn()];
-    const pending = mutableStateOf(false);
+    const loading = mutableStateOf(false);
     show(() => AlertDialog({
       open: true, title: "Delete this post?", text: "This cannot be undone.", confirmLabel: "Delete", dismissLabel: "Cancel", destructive: true,
-      onConfirm: confirm, onDismissRequest: cancel, pending: pending.value,
+      onConfirm: confirm, onDismissRequest: cancel, loading: loading.value,
     }));
     expect(dialog().getAttribute("role")).toBe("alertdialog");
     expect(document.getElementById(dialog().getAttribute("aria-labelledby")!)!.textContent).toBe("Delete this post?");
     expect(document.getElementById(dialog().getAttribute("aria-describedby")!)!.textContent).toBe("This cannot be undone.");
     expect(document.activeElement).toBe(button("Cancel"));
-    pending.value = true;
+    loading.value = true;
     flushSync();
     button("Delete").click();
     button("Cancel").click();
@@ -191,7 +191,7 @@ describe("modal dialogs", () => {
     dialog().dispatchEvent(new Event("cancel", { cancelable: true }));
     expect([confirm.mock.calls.length, cancel.mock.calls.length]).toEqual([0, 0]);
     expect([button("Delete").getAttribute("aria-busy"), button("Delete").disabled]).toEqual(["true", false]);
-    pending.value = false;
+    loading.value = false;
     flushSync();
     button("Delete").click();
     expect(confirm).toHaveBeenCalledOnce();
@@ -269,9 +269,9 @@ describe("page behind an overlay", () => {
     vi.spyOn(history, "back").mockImplementation(goBack);
     const [form, question] = [mutableStateOf(true), mutableStateOf(false)];
     show(() => {
-      Dialog({ open: form.value, onDismissRequest: () => { question.value = true; }, label: "Form", closeOnBack: true }, () => Text("form"));
+      Dialog({ open: form.value, onDismissRequest: () => { question.value = true; }, label: "Form", dismissOnBack: true }, () => Text("form"));
       AlertDialog({
-        open: question.value, onDismissRequest: () => { question.value = false; }, title: "Discard?", confirmLabel: "Discard", closeOnBack: true,
+        open: question.value, onDismissRequest: () => { question.value = false; }, title: "Discard?", confirmLabel: "Discard", dismissOnBack: true,
         onConfirm: () => { question.value = false; form.value = false; },
       });
     });

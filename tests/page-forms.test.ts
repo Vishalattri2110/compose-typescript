@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildApp as createApp } from "../src/app/create-app.ts";
 import {
-  Rules, createApp, Element, Form, formAction, notFound, redirect, rememberPageForm, type LoadContext, type PageFormDefinition, type ServerLoadContext, type SubmitResult,
+  Rules, Element, Form, formAction, notFound, redirect, rememberPageForm, type LoadContext, type PageFormDefinition, type ServerLoadContext, type SubmitResult,
 } from "../src/framework.ts";
 import { readSentValues, toFormData } from "../src/forms/sent-values.ts";
 import { Text, TextField } from "../src/ui/index.ts";

@@ -3,11 +3,12 @@
 ## Composables
 
 ```text
-AnimatedContent(targetState: S, content: (state: S) => void, p?)
-AnimatedContent p: transitionSpec?: (segment: TransitionSegment<S>) => ContentTransform; contentKey?: (state: S) => unknown; contentAlignment?: AlignValue; label?: string; modifier?
+AnimatedContent(targetState: S, props?, content: (state: S) => void)
+AnimatedContent props: transitionSpec?: (segment: TransitionSegment<S>) => ContentTransform; contentKey?: (state: S) => unknown; contentAlignment?: AlignValue; label?: string; modifier?
 AnimatedItems(items: readonly T[], p, content: (item: T) => void)
 AnimatedItems p: key: (item: T) => ItemKey; animationSpec?; axis?: "vertical" | "horizontal"; as?: TagName; modifier?
-AnimatedVisibility(visible: boolean, content: Content, p?: { enter?: EnterTransition; exit?: ExitTransition; animationSpec?; label?: string; modifier? })
+AnimatedVisibility(visible: boolean, props?, content: Content)
+AnimatedVisibility props: enter?: EnterTransition; exit?: ExitTransition; animationSpec?; label?: string; modifier?
 Announcement(text: string, occasion?: unknown)
 BasicAccordion(p: { allowMultiple?: boolean; modifier? }, content: Content)
 BasicAvatar(p, content: (state: AvatarState) => void)
@@ -17,14 +18,14 @@ BasicAvatarGroup p: label: string; count: number; more: (rest: number, shown: nu
 BasicBadgedBox(p, content: Content)
 BasicBadgedBox p: badge: Content; vertical?: "top" | "bottom"; horizontal?: "start" | "end"; overlap?: Size; grows?: "outward" | "center"; modifier?
 BasicBreadcrumbs(p, content: (item: T, state: BreadcrumbState) => void)
-BasicBreadcrumbs p: items: readonly T[]; label: string; separator: Content; more: (hidden: readonly T[]) => void; maxItems?: number; keepAtStart?: number; wraps?: boolean; structuredData?: boolean; itemModifier?: (item: T, state: BreadcrumbState) => ModifierChain; modifier?
+BasicBreadcrumbs p: items: readonly T[]; label: string; separator: Content; more: (hidden: readonly T[]) => void; maxItems?: number; keepAtStart?: number; wrap?: boolean; structuredData?: boolean; itemModifier?: (item: T, state: BreadcrumbState) => ModifierChain; modifier?
 BasicButton(p, content: (state: ButtonState) => void)
 BasicButton p: contentDescription?: string; onLongClick?: () => void; onLongClickLabel?: string; onClick?: () => void; enabled?: boolean; type?: "button" | "submit"; loading?: boolean; loadingLabel?: string; modifier?
 BasicCheckbox(p, content?: (state: ToggleState) => void)
 BasicCheckbox p: checked: boolean; onCheckedChange: (checked: boolean) => void; name?: string; value?: string; required?: boolean; enabled?: boolean; contentDescription?: string; inputModifier?: ModifierChain; modifier?
 BasicCombobox(p, optionContent?: (option: T, state: OptionState) => void)
 BasicCombobox p: value: string; onValueChange: (value: string) => void; options: readonly T[]; onSelect: (option: T) => void; autocomplete?: string; decorationBox?: DecorationBox<ComboboxFieldState>; listModifier?: ModifierChain; listBox?: (options: Content) => void
-BasicCombobox p: statusContent?: (status: { isLoading: boolean; text: string | undefined }) => void; maxHeight?: number; matchFieldWidth?: boolean; optionText?: (option: T) => string; optionKey?: (option: T) => string | number; optionEnabled?: (option: T) => boolean
+BasicCombobox p: statusContent?: (status: { isLoading: boolean; text: string | undefined }) => void; maxHeight?: number; matchFieldWidth?: boolean; optionLabel?: (option: T) => string; optionId?: (option: T) => string | number; optionEnabled?: (option: T) => boolean
 BasicCombobox p: isSelected?: (option: T) => boolean; accepts?: "any" | "listed" | "select"; chosenText?: string; filter?: "contains" | "none" | ((option: T, query: string) => boolean); onQueryChange?: (query: string) => void; multiple?: boolean; onRemoveLast?: () => void; loading?: boolean
 BasicCombobox p: loadingText?: string; emptyText?: string; resultsText?: (count: number) => string; enabled?: boolean; readOnly?: boolean; onSubmit?: () => void; maxOptions?: number; optionModifier?: ModifierChain | ((option: T, state: OptionState) => ModifierChain)
 BasicCombobox p: optionGroup?: (option: T) => string | undefined; groupHeading?: (group: string) => void; enter?: EnterTransition | ((side: PhysicalSide) => EnterTransition); exit?: ExitTransition | ((side: PhysicalSide) => ExitTransition); animationSpec?; side?: "bottom" | "end" | "start" | "top"
@@ -34,7 +35,7 @@ BasicContextMenu(p, content: Content)
 BasicContextMenu p: label: string; menu: (target: ContextMenuTarget<T>) => void or (target: ContextMenuTarget<T | undefined>) => void; menuModifier?: ModifierChain; maxHeight?: number; separator?: Content; enabled?: boolean; allowNative?: readonly NativeMenuPlace[]; includeOuter?: boolean
 BasicContextMenu p: as?: TagName; modifier?; enter?: EnterTransition | ((side: PhysicalSide) => EnterTransition); exit?: ExitTransition | ((side: PhysicalSide) => ExitTransition); animationSpec?; onlyItems?: true or false
 BasicDataTable(given)
-BasicDataTable given: caption: string; columns: readonly DataColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => LazyItemKey; toolbar?: (table: DataTableScope<T>) => void; cardControls?: (table: DataTableScope<T>) => void; selectionBar?: (selection: DataTableSelectionTools<T>) => void
+BasicDataTable given: caption: string; columns: readonly DataColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => ItemKey; toolbar?: (table: DataTableScope<T>) => void; cardControls?: (table: DataTableScope<T>) => void; selectionBar?: (selection: DataTableSelectionTools<T>) => void
 BasicDataTable given: pages?: (table: DataTableScope<T>) => void; text?: (text: string | number) => void; checkbox?: (box: DataTableCheckbox) => void; headerContent?: (header: DataTableHeader<T>) => void; columnMenu?: (menu: DataTableColumnMenu<T>) => void
 BasicDataTable given: detailsButton?: (button: DataTableDetailsButton) => void; groupHeader?: (group: DataTableGroup<T>) => void; failure?: (text: string) => void; placeholder?: (row: number, column: number) => void; refreshIndicator?: Content; frameModifier?: ModifierChain
 BasicDataTable given: captionModifier?: ModifierChain; headerModifier?: ModifierChain; headerCellModifier?: ModifierChain; sortButtonModifier?: ModifierChain; rowModifier?: ModifierChain | ((row: T, state: { isSelected: boolean }) => ModifierChain | undefined); cellModifier?: ModifierChain
@@ -44,7 +45,7 @@ BasicDataTable given: loading?: boolean; loadingRows?: number; empty?: string | 
 BasicDialog(p, content: Content)
 BasicDialog p: open: boolean; onDismissRequest: () => void; label?: string; labelledBy?: string; describedBy?: string; role?: "dialog" | "alertdialog"; modal?: boolean; contentAlignment?: AlignValue; panelModifier?: ModifierChain; scrimModifier?: ModifierChain
 BasicDialog p: enter?: EnterTransition | ((panel: HTMLElement) => EnterTransition); exit?: ExitTransition | ((panel: HTMLElement) => ExitTransition); scrimEnter?: EnterTransition; scrimExit?: ExitTransition; animationSpec?; initialFocus?: () => HTMLElement | null | undefined; takesFocus?: boolean
-BasicDialog p: dismissible?: boolean; onKeyEvent?: (event: KeyboardEvent) => boolean | void; onShown?: (panel: HTMLElement) => (() => void) | void; dismissOnClickOutside?: boolean; closeOnBack?: boolean; modifier?
+BasicDialog p: dismissible?: boolean; onKeyEvent?: (event: KeyboardEvent) => boolean | void; onShown?: (panel: HTMLElement) => (() => void) | void; dismissOnClickOutside?: boolean; dismissOnBack?: boolean; modifier?
 BasicDisclosure(p, content: Content)
 BasicDisclosure p: header: (state: DisclosureState) => void; headerModifier?: ModifierChain; expanded?: boolean; onExpandedChange?: (expanded: boolean) => void; initiallyExpanded?: boolean; group?: string; enabled?: boolean; animationSpec?; modifier?
 BasicDismissibleNavigationDrawer(p, content: Content)
@@ -63,10 +64,10 @@ BasicMenu p: exit?: ExitTransition | ((side: PhysicalSide) => ExitTransition); a
 BasicMenuCheckboxItem(p: { checked: boolean; onCheckedChange: (checked: boolean) => void; enabled?: boolean; modifier? }, content: (state: MenuItemState & { isChecked: boolean }) => void)
 BasicMenuGroup(p: { label: string; heading?: (label: string) => void; modifier? }, content: Content)
 BasicMenuItem(p, content: (state: MenuItemState) => void)
-BasicMenuItem p: onClick?: () => void; href?: undefined or string; enabled?: boolean; autoFocus?: boolean; modifier?; newTab?: boolean
+BasicMenuItem p: onClick?: () => void; href?: undefined or string; enabled?: boolean; autofocus?: boolean; modifier?; newTab?: boolean
 BasicMenuList(p: { label: string; modifier? }, content: Content)
 BasicMenuRadioItem(p, content: (state: MenuItemState & { isSelected: boolean }) => void)
-BasicMenuRadioItem p: selected: boolean; onClick: () => void; href?: undefined; enabled?: boolean; autoFocus?: boolean; modifier?
+BasicMenuRadioItem p: selected: boolean; onClick: () => void; href?: undefined; enabled?: boolean; autofocus?: boolean; modifier?
 BasicMenubar(p: { label: string; modifier? }, content: Content)
 BasicMenubarItem(p: { onClick: () => void; enabled?: boolean; modifier? }, content: (state: MenuItemState) => void)
 BasicMenubarMenu(p, content: Content)
@@ -157,7 +158,7 @@ BasicTab(p: { id: string; enabled?: boolean; contentDescription?: string; modifi
 BasicTabList(p: { label: string; modifier? }, content: Content)
 BasicTabPanel(p: { id?: string; keep?: "never" | "visited" | "always"; modifier? }, content: (id: any) => void)
 BasicTable(props)
-BasicTable props: caption: string; columns: readonly BasicTableColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => string | number; sort?: TableSort | null; initialSort?: TableSort | null; onSortChange?: (sort: TableSort) => void; stickyHeader?: boolean | number; rowHeader?: string | null
+BasicTable props: caption: string; columns: readonly BasicTableColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => string | number; sort?: SortOrder | null; initialSort?: SortOrder | null; onSortChange?: (sort: SortOrder) => void; stickyHeader?: boolean | number; rowHeader?: string | null
 BasicTable props: isSelected?: (row: T) => boolean; onRowClick?: (row: T) => void; empty?: string | Content; moreRows?: Content; captionModifier?: ModifierChain; sortButtonModifier?: ModifierChain; headerModifier?: ModifierChain
 BasicTable props: rowModifier?: ModifierChain | ((row: T, state: RowState) => ModifierChain); footerModifier?: ModifierChain; cellModifier?: ModifierChain; modifier?
 BasicTabs(p, content: Content)
@@ -180,7 +181,7 @@ BasicTextField p: maxLength?: number; autofocus?: boolean
 BasicToggleButton(p, content: (state: ToggleButtonState) => void)
 BasicToggleButton p: checked: boolean; onCheckedChange: (checked: boolean) => void; modifier?; enabled?: boolean; loading?: boolean; loadingLabel?: string; contentDescription?: string; onLongClick?: () => void; onLongClickLabel?: string
 BasicToggleButtonGroup(p, content: Content)
-BasicToggleButtonGroup p: label: string; selection: "single" | "multiple"; orientation?: "horizontal" | "vertical" | "both"; modifier?
+BasicToggleButtonGroup p: label: string; selectionMode: "single" | "multiple"; orientation?: "horizontal" | "vertical" | "both"; modifier?
 BasicTooltip(p, content: Content)
 BasicTooltip p: text: string; tooltip?: Content; label?: string; openDelayMillis?: number; modifier?; side?: "bottom" | "end" | "start" | "top"; align?: "center" | "end" | "start"; gap?: number; enter?: EnterTransition | ((side: PhysicalSide) => EnterTransition)
 BasicTooltip p: exit?: ExitTransition | ((side: PhysicalSide) => ExitTransition); animationSpec?
@@ -198,9 +199,10 @@ Box(props?: { contentAlignment?: AlignValue; as?: TagName; modifier? }, content?
 BoxWithConstraints(p, content: (constraints: BoxConstraints) => void)
 BoxWithConstraints p: initial?: Partial<BoxConstraints>; measureHeight?: boolean; contentAlignment?: AlignValue; as?: TagName; modifier?
 Canvas(p: { contentDescription?: string; modifier? }, onDraw: DrawBlock)
-Column(props?: { verticalArrangement?: Arrangement; horizontalAlignment?: string; as?: TagName; modifier? }, content: Content)
+Column(props?, content: Content)
+Column props: verticalArrangement?: Arrangement; horizontalAlignment?: "center" | "flex-end" | "flex-start" | "stretch"; as?: TagName; modifier?
 CompositionLocalProvider(values: ProvidedValue[], content: Content)
-Crossfade(targetState: S, content: (state: S) => void, p?: { animationSpec?; label?: string; modifier? })
+Crossfade(targetState: S, props?: { animationSpec?; label?: string; modifier? }, content: (state: S) => void)
 DisableSelection(props?: { as?: TagName; modifier? }, content: Content)
 DisposableEffect(key1?: unknown, key2?: unknown, key3?: unknown, key4?: unknown, block?: Block)
 DisposableEffect(keysAndBlock: [key1: unknown, ...keys: unknown[], block: Block])
@@ -209,13 +211,13 @@ Element props: attrs?: AttributesOf<T>; on?: EventsOf<T>; text?: string; value?:
 Embed(p: { src: string; title: string; allow?: string; sandbox?: string; modifier? })
 ErrorBoundary(props, content: Content)
 ErrorBoundary props: fallback: (error: unknown, retry: () => void) => void; onError?: ErrorHandler; resetKeys?: readonly unknown[]
-ExpandableContent(expanded: boolean, content: Content, p?)
-ExpandableContent p: as?: TagName; modifier?; animationSpec?; axis?: "vertical" | "horizontal"; initiallyExpanded?: boolean; onGone?: () => void
+ExpandableContent(expanded: boolean, props?, content: Content)
+ExpandableContent props: as?: TagName; modifier?; animationSpec?; axis?: "vertical" | "horizontal"; initiallyExpanded?: boolean; onGone?: () => void
 Form(p: { onSubmit?: () => void; state?: FormConnection; label?: string; modifier? }, content: Content)
 Grid(props?, content: Content)
-Grid props: columns?: Columns | { base?: Columns; sm?: Columns; md?: Columns; lg?: Columns; xl?: Columns }; minColumnWidth?: Size; gap?: Size; rowGap?: Size; as?: TagName; modifier?
+Grid props: columns?: GridColumns | { base?: GridColumns; sm?: GridColumns; md?: GridColumns; lg?: GridColumns; xl?: GridColumns }; minColumnWidth?: Size; gap?: Size; rowGap?: Size; as?: TagName; modifier?
 HorizontalPager(p, content: (page: number) => void)
-HorizontalPager p: state: PagerState; label: string; pageLabel?: (page: number) => string; beyondViewportPageCount?: number; pageSpacing?: Size; contentPadding?; userScrollEnabled?: boolean; pageKey?: (page: number) => LazyItemKey; modifier?
+HorizontalPager p: state: PagerState; label: string; pageLabel?: (page: number) => string; beyondViewportPageCount?: number; pageSpacing?: Size; contentPadding?; userScrollEnabled?: boolean; pageKey?: (page: number) => ItemKey; modifier?
 Icon(paths: string | string[], p?)
 Icon p: contentDescription?: string; size?: number; viewBox?: string; strokeWidth?: number; modifier?
 Image(p)
@@ -226,13 +228,13 @@ Layout(p: { measurePolicy: MeasurePolicy; as?: TagName; modifier? }, content: Co
 LazyColumn(p, content: (scope: LazyListScope) => void)
 LazyColumn p: scroll?: "page" | "self"; reverseLayout?: boolean; verticalArrangement?: Arrangement; state?: LazyListState; label?: string; contentPadding?; estimatedItemSize?: number; initialItemCount?: number; keepAllItems?: boolean; modifier?
 LazyRow(p, content: (scope: LazyListScope) => void)
-LazyRow p: horizontalArrangement?: Arrangement; verticalAlignment?: string; state?: LazyListState; label?: string; contentPadding?; estimatedItemSize?: number; initialItemCount?: number; keepAllItems?: boolean; modifier?
+LazyRow p: horizontalArrangement?: Arrangement; verticalAlignment?: "baseline" | "center" | "flex-end" | "flex-start" | "stretch"; state?: LazyListState; label?: string; contentPadding?; estimatedItemSize?: number; initialItemCount?: number; keepAllItems?: boolean; modifier?
 LazyVerticalGrid(p, content: (scope: LazyGridScope) => void)
-LazyVerticalGrid p: state?: LazyGridState; scroll?: "page" | "self"; gap?: Size; modifier?; label?: string; contentPadding?; estimatedItemSize?: number; initialItemCount?: number; keepAllItems?: boolean; columns?: Columns | { base?: Columns; sm?: Columns; md?: Columns; lg?: Columns; xl?: Columns }
-LazyVerticalGrid p: minColumnWidth?: Size
+LazyVerticalGrid p: state?: LazyGridState; scroll?: "page" | "self"; gap?: Size; modifier?; label?: string; contentPadding?; estimatedItemSize?: number; initialItemCount?: number; keepAllItems?: boolean
+LazyVerticalGrid p: columns?: GridColumns | { base?: GridColumns; sm?: GridColumns; md?: GridColumns; lg?: GridColumns; xl?: GridColumns }; minColumnWidth?: Size
 LazyVerticalStaggeredGrid(p, content: (scope: LazyGridScope) => void)
 LazyVerticalStaggeredGrid p: state?: LazyGridState; scroll?: "page" | "self"; gap?: Size; modifier?; label?: string; contentPadding?; estimatedItemSize?: number; initialItemCount?: number; keepAllItems?: boolean
-LazyVerticalStaggeredGrid p: columns?: Columns | { base?: Columns; sm?: Columns; md?: Columns; lg?: Columns; xl?: Columns }; minColumnWidth?: Size
+LazyVerticalStaggeredGrid p: columns?: GridColumns | { base?: GridColumns; sm?: GridColumns; md?: GridColumns; lg?: GridColumns; xl?: GridColumns }; minColumnWidth?: Size
 Link(props, content: Content)
 Link props: href: string; locale?: string; newTab?: boolean; contentDescription?: string; onClick?: () => void; modifier?
 OnVisible(p: { watch: unknown; margin?: string }, action: () => void)
@@ -241,18 +243,18 @@ PageTransition(p: { transition?: "fade" | "none" | "slide"; animationSpec?; modi
 ProvideTextStyle(style, content: Content)
 ProvideTextStyle style: fontFamily?: string; fontSize?: string; fontWeight?: number | string; lineHeight?: number | string; letterSpacing?: string
 ReorderableColumn(p, item: ReorderableContent<T>)
-ReorderableColumn p: label: string; items: readonly T[]; itemKey: (item: T) => ItemKey; onMove: (from: number, to: number) => void; labels?: ReorderLabels<T>; dragFrom?: "item" | "handle"; gap?: Size; enabled?: boolean; group?: ReorderGroup<T>; listId?: ListId; onDragStarted?: (item: T) => void
-ReorderableColumn p: onDragStopped?: (item: T) => void; modifier?
+ReorderableColumn p: label: string; items: readonly T[]; itemKey: (item: T) => ItemKey; onMove: (from: number, to: number) => void; labels?: ReorderLabels<T>; dragFrom?: "item" | "handle"; gap?: Size; enabled?: boolean; group?: ReorderGroup<T>; listId?: ReorderListId
+ReorderableColumn p: onDragStarted?: (item: T) => void; onDragStopped?: (item: T) => void; modifier?
 ReorderableGrid(p, item: ReorderableContent<T>)
-ReorderableGrid p: label: string; items: readonly T[]; itemKey: (item: T) => ItemKey; onMove: (from: number, to: number) => void; labels?: ReorderLabels<T>; dragFrom?: "item" | "handle"; gap?: Size; enabled?: boolean; group?: ReorderGroup<T>; listId?: ListId; onDragStarted?: (item: T) => void
-ReorderableGrid p: onDragStopped?: (item: T) => void; modifier?; columns?: Columns | { base?: Columns; sm?: Columns; md?: Columns; lg?: Columns; xl?: Columns }; minColumnWidth?: Size
+ReorderableGrid p: label: string; items: readonly T[]; itemKey: (item: T) => ItemKey; onMove: (from: number, to: number) => void; labels?: ReorderLabels<T>; dragFrom?: "item" | "handle"; gap?: Size; enabled?: boolean; group?: ReorderGroup<T>; listId?: ReorderListId; onDragStarted?: (item: T) => void
+ReorderableGrid p: onDragStopped?: (item: T) => void; modifier?; columns?: GridColumns | { base?: GridColumns; sm?: GridColumns; md?: GridColumns; lg?: GridColumns; xl?: GridColumns }; minColumnWidth?: Size
 ReorderableRow(p, item: ReorderableContent<T>)
-ReorderableRow p: label: string; items: readonly T[]; itemKey: (item: T) => ItemKey; onMove: (from: number, to: number) => void; labels?: ReorderLabels<T>; dragFrom?: "item" | "handle"; gap?: Size; enabled?: boolean; group?: ReorderGroup<T>; listId?: ListId; onDragStarted?: (item: T) => void
+ReorderableRow p: label: string; items: readonly T[]; itemKey: (item: T) => ItemKey; onMove: (from: number, to: number) => void; labels?: ReorderLabels<T>; dragFrom?: "item" | "handle"; gap?: Size; enabled?: boolean; group?: ReorderGroup<T>; listId?: ReorderListId; onDragStarted?: (item: T) => void
 ReorderableRow p: onDragStopped?: (item: T) => void; modifier?
 ReusableContent(key: unknown, content: Content)
 ReusableContentHost(active: boolean, content: Content)
 Row(props?, content: Content)
-Row props: horizontalArrangement?: Arrangement; verticalAlignment?: string; wrap?: boolean; as?: TagName; modifier?
+Row props: horizontalArrangement?: Arrangement; verticalAlignment?: "baseline" | "center" | "flex-end" | "flex-start" | "stretch"; wrap?: boolean; as?: TagName; modifier?
 SelectionContainer(props?: { as?: TagName; modifier? }, content: Content)
 SharedTransitionLayout(props?: { animationSpec? }, content: (scope: SharedTransitionScope) => void)
 SideEffect(effect: () => void)
@@ -262,7 +264,7 @@ StaggeredGrid p: items: readonly T[]; itemKey?: (item: T, index: number) => stri
 SubcomposeLayout(p)
 SubcomposeLayout p: measurePolicy: (scope: SubcomposeMeasureScope, constraints: { maxWidth: number }) => MeasureResult; initial?: Content; as?: TagName; modifier?
 VerticalPager(p, content: (page: number) => void)
-VerticalPager p: state: PagerState; label: string; pageLabel?: (page: number) => string; beyondViewportPageCount?: number; pageSpacing?: Size; contentPadding?; userScrollEnabled?: boolean; pageKey?: (page: number) => LazyItemKey; modifier?
+VerticalPager p: state: PagerState; label: string; pageLabel?: (page: number) => string; beyondViewportPageCount?: number; pageSpacing?: Size; contentPadding?; userScrollEnabled?: boolean; pageKey?: (page: number) => ItemKey; modifier?
 Video(p)
 Video p: src: string; contentDescription: string; poster?: string; captions?: { src: string; srclang: string; label: string }[]; controls?: boolean; autoplay?: boolean; loop?: boolean; width?: number; height?: number; modifier?
 ```
@@ -283,7 +285,7 @@ rememberColorMode(): ColorMode
 rememberCoroutineScope(): CoroutineScope
 rememberDataTableState(options?): DataTableState
 rememberDataTableState options: storageKey?: string; initialSort?: readonly SortOrder[]; initialPageSize?: number; initialDensity?: "comfortable" | "compact"; initialGroupBy?: string | null; initialView?: DataTableView
-rememberDelayedVisible(active: boolean, options?: { delayMillis?: number; minVisibleMillis?: number }): State<boolean>
+rememberDelayedVisible(active: boolean, options?: { delayMillis?: number; minVisibleMillis?: number }): boolean
 rememberDraggableSheet(options): DraggableSheet
 rememberDraggableSheet options: open: boolean; onDismissRequest: () => void; state?: SheetState; skipPartiallyExpanded?: boolean; enabled?: () => boolean; keyboard?: boolean
 rememberElementRef(): ElementRef<E>
@@ -334,6 +336,8 @@ updateTransition(targetState: S, options?: { label?: string }): Transition<S>
 ## Functions, classes, and constants
 
 ```text
+AlignValue = class (block: string, inline: string)
+AlignValue: block, inline
 Alignment: Start, CenterHorizontally, End, Top, CenterVertically, Bottom, Stretch, TopStart, TopCenter, TopEnd, CenterStart, Center, CenterEnd, BottomStart, BottomCenter, BottomEnd
 AnchoredDraggableState = class (options)
 AnchoredDraggableState options: initialValue: NoInfer<T>; anchors?: DraggableAnchors<T>; positionalThreshold?: (totalDistance: number) => number; velocityThreshold?: number; confirmValueChange?: (value: T) => boolean; animationSpec?
@@ -403,11 +407,11 @@ DataTableState.meet(known)
 DataTableState.meet known: columns: readonly DataColumn<any>[]; sorting: { sort: readonly SortOrder[]; onSort: (sort: readonly SortOrder[]) => void } | null; pageSizes?: readonly number[]
 DataTableState.tellSort()
 DataTableState.loadSetup()
-DataTableState.toggleRow(key: LazyItemKey, on: boolean, known: readonly LazyItemKey[], isRange?: boolean)
-DataTableState.selectRows(keys: readonly LazyItemKey[], on?: boolean, known?: readonly LazyItemKey[])
+DataTableState.toggleRow(key: ItemKey, on: boolean, known: readonly ItemKey[], isRange?: boolean)
+DataTableState.selectRows(keys: readonly ItemKey[], on?: boolean, known?: readonly ItemKey[])
 DataTableState.selectEverything()
 DataTableState.clearSelection()
-DataTableState.setExpanded(key: LazyItemKey, isExpanded: boolean)
+DataTableState.setExpanded(key: ItemKey, isExpanded: boolean)
 DataTableState.save(): Visit
 DataTableState.load(visit): DataTableState
 DataTableState.load visit: page: number; pageSize: number; search: string; filters: Record<string, unknown>; sort: readonly SortOrder[]; groupBy?: string | null
@@ -671,7 +675,7 @@ PasswordVisualTransformation(): VisualTransformation
 PatternVisualTransformation(pattern: string): VisualTransformation
 ReorderGroup = class (onTransfer: { value: T })
 ReorderGroup: all
-ReorderGroup.add(list: ReorderController<T>, id: ListId): () => void
+ReorderGroup.add(list: ReorderController<T>, id: ReorderListId): () => void
 ReorderGroup.listAt(options: { x: number; y: number }): ReorderController<T> | undefined
 ReorderGroup.listBeside(list: ReorderController<T>, direction: "down" | "left" | "right" | "up"): ReorderController<T> | undefined
 ReorderGroup.transfer(options)
@@ -683,7 +687,7 @@ Rules.range(limits: { min?: number; max?: number }, message: FormMessage): Rule<
 Rules.pattern(pattern: RegExp, message: FormMessage): Rule<string | null | undefined, unknown>
 Rules.email(message: FormMessage): Rule<string | null | undefined, unknown>
 Rules.matches(name: string, message: FormMessage): Rule<unknown, unknown>
-Rules.async(check: (value: V, context: AsyncRuleContext) => Promise<FormMessage | null | undefined | false>, options?: { delay?: number }): AsyncRule<V>
+Rules.async(check: (value: V, context: AsyncRuleContext) => Promise<FormMessage | null | undefined | false>, options?: { delayMillis?: number }): AsyncRule<V>
 SaveableStateHolder = class ()
 SaveableStateHolder.SaveableStateProvider(id: Id, content: Content)
 SaveableStateHolder.ReusableStateProvider(id: Id, content: Content)
@@ -801,13 +805,9 @@ animateItem(options?): ModifierChain
 animateItem options: fadeInSpec?: AnimationSpec | null; placementSpec?: AnimationSpec | null; fadeOutSpec?: AnimationSpec | null
 animatedStyle(styles: () => Styles): ModifierChain
 autoSaver(): Saver<T, unknown>
-barScroll(side: "top" | "bottom", options?): ModifierChain
-barScroll options: hide?: boolean; threshold?: number; hasTimeline?: boolean; duration?: string; easing?: string
-basicMarquee(options?: { velocity?: number; iterations?: number; delay?: number }): ModifierChain
+basicMarquee(options?: { velocity?: number; iterations?: number; delayMillis?: number }): ModifierChain
 checkedLeaves(nodes: readonly TreeNode<T>[], checked: readonly string[], childrenOf?: ChildrenOf<T>): TreeNode<T>[]
 colorConverter(): TwoWayConverter<string>
-columnDrag(value): Attachment<ColumnDrag>
-columnDrag value: onMove: (id: string, target: string, side: "before" | "after") => void; canDrop?: (id: string, target: string) => boolean
 combinedClickable(o): ModifierChain
 combinedClickable o: onClick: () => void; onLongClick?: () => void; onDoubleClick?: () => void; onLongClickLabel?: string; onDoubleClickLabel?: string; enabled?: boolean; role?: string; onClickLabel?: string; interactionSource?: MutableInteractionSource
 compositionLocalOf(fallback: () => T): CompositionLocal<T>
@@ -815,8 +815,7 @@ contextMenuItem(item: T): ModifierChain
 copyTheme(theme: T, changes: (T extends AppTheme<infer X> ? X : never) & { page?: ThemeData["page"]; moreContrast?: T extends AppTheme<infer X> ? X : never }): T
 createApp(options): CreatedApp
 createApp options: pages: Record<string, unknown>; layout?: Layout<L>; loadLayout?: (context: { locale: string; signal: AbortSignal }) => Promise<L> | L; i18n?: I18nConfig; site?: SiteConfig; breakpoints?: Breakpoints; error?: ErrorScreen; onError?: ErrorHandler
-createApp options: rendering?: "pages" | "server" | "app"; theme?: AppTheme<any>; themes?: AppTheme<any>[]; globalStyles?: GlobalStyles
-createManualFrameClock(frameMillis?: number): ManualFrameClock
+createApp options: rendering?: "browser" | "export" | "server"; theme?: AppTheme<any>; themes?: AppTheme<any>[]; globalStyles?: GlobalStyles
 createStringResources(config): StringResources<T>
 createStringResources config: default: T | TranslationLoader<T>; translations: { [L in Locale]: NoInfer<Translation<T, L>> | TranslationLoader<NoInfer<Translation<T, L>>> }
 defineTheme(definition): DefinedTheme<ThemeTokens<C, F, S, Sp, Co, Sh, M, G>, ThemeChanges<C, F, S, Sp, Co, Sh, M, G, ThemeTokens<C, F, S, Sp, Co, Sh, M, G>, never>, ThemeChanges<...>>
@@ -844,8 +843,6 @@ draggable o: keyboardStep?: number | false
 draggable2D(o): ModifierChain
 draggable2D o: onDelta: (delta: PointerOffset) => void; onDragStopped?: (velocity: PointerOffset) => void; enabled?: boolean; interactionSource?: MutableInteractionSource; startDragImmediately?: boolean; onDragStarted?: (at: PointerOffset) => void; keyboardStep?: number | false
 drawBehind(onDraw: DrawBlock): ModifierChain
-emit(tag: string, props, content?: Content)
-emit props: attrs?: Record<string, string | number | boolean | null | undefined>; classes?: string[]; style?: Record<string, string>; text?: string; value?: string; checked?: boolean; ref?: ElementRef<any>; on?: Record<string, ((event: any) => void) | undefined>; attachments?: Attachment[]
 expandHorizontally(p?): EnterTransition
 expandHorizontally p: clip?: boolean; animationSpec?; expandFrom?: "Center" | "End" | "Start"; initialWidth?: (fullWidth: number) => number
 expandVertically(p?): EnterTransition
@@ -854,7 +851,6 @@ exponentialDecay(options?: { frictionMultiplier?: number; absVelocityThreshold?:
 extendModifier(methods: M & { [K in keyof M]: K extends keyof ModifierChain | keyof B ? never : unknown }, base?: ExtendedModifier<B>): ExtendedModifier<B & M>
 fadeIn(options?: { animationSpec?; initialAlpha?: number }): EnterTransition
 fadeOut(options?: { animationSpec?; targetAlpha?: number }): ExitTransition
-findMatches(text: string, query: string): [start: number, end: number][]
 floatingLabel(isUp?: boolean): ModifierChain
 flushSync()
 focusGroup(options?): ModifierChain
@@ -862,7 +858,6 @@ focusGroup options: orientation?: "horizontal" | "vertical" | "both"; wrap?: boo
 focusProperties(p): ModifierChain
 focusProperties p: canFocus?: boolean; next?: FocusTarget; previous?: FocusTarget; up?: FocusTarget; down?: FocusTarget; left?: FocusTarget; right?: FocusTarget
 formAction(definition: PageFormDefinition<T, Out> | ((context: Pick<ServerLoadContext, "locale" | "params">) => PageFormDefinition<T, Out>), handler: ActionHandler<Out>): PageAction
-holdToRepeat(action: () => boolean): ModifierChain
 infiniteRepeatable(animation: AnimationSpec, options?: { repeatMode?: "restart" | "reverse"; initialStartOffset?: number }): AnimationSpec
 initialsOf(name: string, count?: 1 | 2): string
 keepFocusInside(): ModifierChain
@@ -887,7 +882,6 @@ nestedScroll(connection): ModifierChain
 nestedScroll connection: onPreScroll?: (available: PointerOffset, source: NestedScrollSource) => PointerOffset | void; onPostScroll?: (consumed: PointerOffset, available: PointerOffset, source: NestedScrollSource) => PointerOffset | void
 neverEqualPolicy(): SnapshotMutationPolicy<T>
 notFound(): never
-numberOfName(name: string, count: number): number
 numberedPages(source: NumberedSource<T>, pageSize?: number): PagingSource<T>
 offerThemeChoice(theme: T, name: string, options: Record<string, T extends AppTheme<infer X> ? X : never>)
 onErrorReport(listener: ErrorListener): () => void
@@ -895,8 +889,6 @@ onFocusChanged(action: (state: FocusState) => void): ModifierChain
 onGloballyPositioned(action: (coordinates: LayoutCoordinates) => void): ModifierChain
 onKeyEvent(action: KeyHandler): ModifierChain
 onPreviewKeyEvent(action: KeyHandler): ModifierChain
-onReached(key: unknown, margin: number, action: () => void): ModifierChain
-onScrollEnds(action: (ends: ScrollEnds, element: HTMLElement) => void, options?: { orientation?: "horizontal" | "vertical"; key?: unknown }): ModifierChain
 onSizeChanged(action: (size: LayoutSize) => void): ModifierChain
 pageCountOf(totalItems: number, pageSize: number): number
 pageSlots(page: number, pageCount: number, siblings?: number, boundaries?: number): PageSlot[]
@@ -914,16 +906,11 @@ repeatable(iterations: number, animation: AnimationSpec, options?: { repeatMode?
 scaleIn(options?: { transformOrigin?: string; animationSpec?; initialScale?: number }): EnterTransition
 scaleOut(options?: { transformOrigin?: string; animationSpec?; targetScale?: number }): ExitTransition
 screenFrom(name: "lg" | "md" | "sm" | "xl"): string
-scrollTabs(row: HTMLElement | null, to: "start" | "end", options?: { orientation?: "horizontal" | "vertical" })
-scrollToOpenTab(row: HTMLElement | null, options?)
-scrollToOpenTab options: animated?: boolean; align?: "center" | "nearest"; orientation?: "horizontal" | "vertical"
-scrollerOf(el: HTMLElement): HTMLElement | null
 selectable(options): ModifierChain
 selectable options: selected: boolean; onClick: () => void; role?: string; enabled?: boolean; onClickLabel?: string; interactionSource?: MutableInteractionSource
 selectableGroup(options?): ModifierChain
 selectableGroup options: label?: string; role?: "radiogroup" | "tablist" | "listbox" | "group"; orientation?: "horizontal" | "vertical" | "both"; wrap?: boolean; selectOnFocus?: boolean
 setColorMode(next: "dark" | "light" | "system")
-setFrameClock(next: FrameClock | null)
 sharedBounds(options): ModifierChain
 sharedBounds options: key: SharedKey; resize?: "remeasure" | "scale"; visible?: boolean; animationSpec?; zIndex?: number
 sharedElement(options: { key: SharedKey; visible?: boolean; animationSpec?; zIndex?: number }): ModifierChain
@@ -940,13 +927,9 @@ slideOutHorizontally(targetOffsetX?: (fullWidth: number) => number, p?: { animat
 slideOutVertically(targetOffsetY?: (fullHeight: number) => number, p?: { animationSpec? }): ExitTransition
 snap(delayMillis?: number): AnimationSpec
 snapshotFlow(block: () => T, signal?: AbortSignal): AsyncIterable<T>
-sortRowsBy(rows: readonly T[], orders: readonly RowOrder<T>[], locale: string): readonly T[]
 spring(options?: { dampingRatio?: number; stiffness?: number; visibilityThreshold?: number }): AnimationSpec
 staticCompositionLocalOf(fallback: () => T): CompositionLocal<T>
 structuralEqualityPolicy(): SnapshotMutationPolicy<T>
-textProps(p): ModifierProps
-textProps p: as?: TagName; modifier?; style?: TextStyle; color?: string; fontStyle?: "normal" | "italic"; textDecoration?: string; textAlign?: "start" | "center" | "end"; maxLines?: number; minLines?: number; overflow?: "clip" | "ellipsis" | "visible"; softWrap?: boolean; breakWords?: boolean
-textProps p: selectable?: boolean
 toCsv(rows: readonly T[], columns: readonly DataColumn<T>[], locale: string): string
 toMutableStateList(items: Iterable<T>): SnapshotStateList<T>
 toMutableStateMap(entries: Iterable<readonly [K, V]>): SnapshotStateMap<K, V>
@@ -976,14 +959,13 @@ type AnimateAsStateProps: animationSpec?; label?: string; finishedListener?: (va
 type AnimateBoundsOptions: animationSpec?; resize?: "scale" | "none"
 type AnimateContentSizeOptions: animationSpec?; clip?: boolean
 type AnimateToOptions: animationSpec?; initialVelocity?: T; signal?: AbortSignal
-type AnimatedVisibilityProps: enter?: EnterTransition; exit?: ExitTransition; animationSpec?; label?: string; modifier?
-type AnimationEndReason = "Finished" | "BoundReached" | "Interrupted" | "Cancelled"
-type AnimationResult: endReason: "BoundReached" | "Cancelled" | "Finished" | "Interrupted"; value: T; velocity: T
+type AnimationEndReason = "finished" | "bound-reached" | "interrupted" | "cancelled"
+type AnimationResult: endReason: "bound-reached" | "cancelled" | "finished" | "interrupted"; value: T; velocity: T
 type AnimationSpec: valueAt(elapsed: number, from: number, to: number, initialVelocity: number): { value: number; velocity: number }; durationOf(from: number, to: number, initialVelocity: number): number; readonly timing?: CssTiming; readonly absolute?: boolean
 type AnyRule = Rule<V, T> | AsyncRule<V>
 type ArticleJsonLd: headline: string; @context: "https://schema.org"; @type: "Article" | "BlogPosting" | "NewsArticle"; description?: string; image?: OneOrMore<Picture>; datePublished?: string; dateModified?: string; author?: OneOrMore<PersonOrCompany>; publisher?: PersonOrCompany
 type ArticleJsonLd: mainEntityOfPage?: string; @id?: string
-type AsyncRule: delay: number; check: (value: V, context: AsyncRuleContext) => Promise<FormMessage | null | undefined | false>
+type AsyncRule: delayMillis: number; check: (value: V, context: AsyncRuleContext) => Promise<FormMessage | null | undefined | false>
 type AsyncRuleContext: signal: AbortSignal
 type AvatarState: hasPicture: boolean
 type BasicAccordionProps: allowMultiple?: boolean; modifier?
@@ -991,10 +973,10 @@ type BasicContextMenuOptions: label: string; menuModifier?: ModifierChain; maxHe
 type BasicContextMenuOptions: exit?: ExitTransition | ((side: PhysicalSide) => ExitTransition); animationSpec?
 type BasicFieldProps: value: string; onValueChange: (value: string) => void; field?: Field | FieldIds; label?: string; invalid?: boolean; name?: string; placeholder?: string; required?: boolean; enabled?: boolean; readOnly?: boolean; textStyle?; color?: string; onFocus?: () => void
 type BasicFieldProps: onBlur?: () => void; inputModifier?: ModifierChain; modifier?; visualTransformation?: VisualTransformation; inputTransformation?: InputTransformation; onKeyEvent?: (event: KeyboardEvent) => boolean | void; maxLength?: number; autofocus?: boolean
-type BasicMenuActionProps: onClick: () => void; href?: undefined; enabled?: boolean; autoFocus?: boolean; modifier?
+type BasicMenuActionProps: onClick: () => void; href?: undefined; enabled?: boolean; autofocus?: boolean; modifier?
 type BasicMenuCheckboxItemProps: checked: boolean; onCheckedChange: (checked: boolean) => void; enabled?: boolean; modifier?
 type BasicMenuGroupProps: label: string; heading?: (label: string) => void; modifier?
-type BasicMenuLinkProps: href: string; newTab?: boolean; onClick?: () => void; enabled?: boolean; autoFocus?: boolean; modifier?
+type BasicMenuLinkProps: href: string; newTab?: boolean; onClick?: () => void; enabled?: boolean; autofocus?: boolean; modifier?
 type BasicMenuListProps: label: string; modifier?
 type BasicMenubarItemProps: onClick: () => void; enabled?: boolean; modifier?
 type BasicMenubarProps: label: string; modifier?
@@ -1034,7 +1016,6 @@ type ChosenOption: id: Id; label: string; option: T | undefined; remove: () => v
 type ColorMode = "system" | "light" | "dark"
 type ColumnFilter: type: "text" or "choice" or "range" or "boolean" or "custom"; options?: readonly { value: string; label: string }[]; yes?: string; no?: string; content?: (value: unknown, onChange: (value: unknown) => void) => void; matches?: (row: T, value: unknown) => boolean
 type ColumnPins = Readonly<Record<string, "start" | "end" | null>>
-type ColumnProps: verticalArrangement?: Arrangement; horizontalAlignment?: string; as?: TagName; modifier?
 type ComboboxFieldState: isExpanded: boolean; toggle: () => void; isFocused: boolean; isEnabled: boolean; isInvalid: boolean
 type Constraints: minWidth?: number; maxWidth?: number; minHeight?: number; maxHeight?: number
 type Content = () => void
@@ -1053,9 +1034,9 @@ type DataColumn: id: string; header: string; formerIds?: readonly string[]; head
 type DataColumn: descendingFirst?: boolean; compare?: (a: T, b: T) => number; filter?: ColumnFilter<T>; searchable?: boolean; hideable?: boolean; initiallyHidden?: boolean; resizable?: boolean; movable?: boolean; pinnable?: boolean; groupable?: boolean
 type DataColumn: footer?: (rows: readonly T[]) => string | number | void; headerModifier?: ModifierChain; cellModifier?: ModifierChain | ((row: T) => ModifierChain | undefined); footerModifier?: ModifierChain; interactive?: boolean
 type DataOf = K extends DragKind<infer T> ? T : never
-type DataTableBehavior: caption: string; columns: readonly DataColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => LazyItemKey; labels?: Partial<DataTableLabels>; state?: DataTableState; pagination?: WithoutWords<LocalPaging> | WithoutWords<ServerPaging>
-type DataTableBehavior: onQueryChange?: (query: DataTableQuery) => void; selectable?: boolean; rowDetails?: (row: T) => void; rowLabel?: (row: T) => string; exportFileName?: string; onExport?: (query: DataTableQuery) => void; loading?: boolean; loadingRows?: number; empty?: string | Content
-type DataTableBehavior: failed?: string | Content | null; maxHeight?: Size; cardsBelow?: number | false; navigation?: "table" | "grid"; lazyFrom?: number
+type DataTableBehavior: caption: string; columns: readonly DataColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => ItemKey; labels?: Partial<DataTableLabels>; state?: DataTableState; pagination?: WithoutWords<LocalPaging> | WithoutWords<ServerPaging>; onQueryChange?: (query: DataTableQuery) => void
+type DataTableBehavior: selectable?: boolean; rowDetails?: (row: T) => void; rowLabel?: (row: T) => string; exportFileName?: string; onExport?: (query: DataTableQuery) => void; loading?: boolean; loadingRows?: number; empty?: string | Content; failed?: string | Content | null; maxHeight?: Size
+type DataTableBehavior: cardsBelow?: number | false; navigation?: "table" | "grid"; lazyFrom?: number
 type DataTableCheckbox: state: "indeterminate" | "off" | "on"; label: string; enabled: boolean; isRow: boolean; onToggle: () => void; modifier: ModifierChain
 type DataTableColumnAction: name: "moveToStart" | "moveToEnd" | "pinToStart" | "pinToEnd" | "unpin" | "groupBy" | "ungroup" | "hide"; label: string; enabled: boolean; run: () => void
 type DataTableColumnChoice: column: DataColumn<T>; isShown: boolean; enabled: boolean; onShownChange: (isShown: boolean) => void
@@ -1071,8 +1052,8 @@ type DataTablePaging: page: number; pageSize: number; totalItems: number; labels
 type DataTableQuery: search: string; filters: Record<string, unknown>; sort: readonly SortOrder[]
 type DataTableScope: state: DataTableState; labels: DataTableLabels; locale: string; columns: readonly DataColumn<T>[]; visibleColumns: readonly DataColumn<T>[]; columnChoices: readonly DataTableColumnChoice<T>[]; matching: readonly T[]; rows: readonly T[]; totalItems: number; isServer: boolean
 type DataTableScope: sort: readonly SortOrder[]; setSort: (sort: readonly SortOrder[]) => void; sortChoices: readonly DataTableSortChoice[]; paging: DataTablePaging | null; pageCheckbox: DataTableCheckbox; selection: DataTableSelection<T>; selectedCount: number; exportRows: (() => void) | null
-type DataTableSelection: keys: readonly LazyItemKey[]; rows: readonly T[]; isAll: boolean; clear: () => void
-type DataTableSelectionTools: count: number; selectAll: (() => void) | null; totalItems: number; copy: (() => Promise<void>) | null; keys: readonly LazyItemKey[]; rows: readonly T[]; isAll: boolean; clear: () => void
+type DataTableSelection: keys: readonly ItemKey[]; rows: readonly T[]; isAll: boolean; clear: () => void
+type DataTableSelectionTools: count: number; selectAll: (() => void) | null; totalItems: number; copy: (() => Promise<void>) | null; keys: readonly ItemKey[]; rows: readonly T[]; isAll: boolean; clear: () => void
 type DataTableSortChoice: value: string; label: string; column: string; descending: boolean
 type DecayAnimationSpec: valueAt(elapsed: number, from: number, initialVelocity: number): { value: number; velocity: number }; durationOf(initialVelocity: number): number; targetOf(from: number, initialVelocity: number): number
 type DecorationBox = (field: Content, state: S) => void
@@ -1091,9 +1072,11 @@ type Easing: (fraction: number): number; readonly css?: string
 type ElementAnimationSpec = AnimationSpec | ((element: HTMLElement) => AnimationSpec)
 type ElementRef: current: E | null
 type EmbedProps: src: string; title: string; allow?: string; sandbox?: string; modifier?
+type ErrorHandler = (error: unknown, report: ErrorReport) => void
 type ErrorListener = (report: ErrorReport) => void
 type ErrorMoment = "compose" | "effect" | "event" | "load" | "action" | "request"
 type ErrorReport: error: unknown; during: "action" | "compose" | "effect" | "event" | "load" | "request"; composables: readonly string[]; isHandled: boolean
+type ErrorScreen = (error: unknown, retry: () => void) => void
 type EventJsonLd: name: string; startDate: string; location: OneOrMore<PlaceJsonLd | OnlinePlaceJsonLd>; @context: "https://schema.org"; @type: Type; endDate?: string; description?: string; image?: OneOrMore<Picture>; url?: string
 type EventJsonLd: eventStatus?: SchemaValue<"EventScheduled" | "EventCancelled" | "EventPostponed" | "EventRescheduled">; previousStartDate?: string; eventAttendanceMode?: SchemaValue<"OfflineEventAttendanceMode" | "OnlineEventAttendanceMode" | "MixedEventAttendanceMode">
 type EventJsonLd: offers?: OneOrMore<OfferJsonLd>; organizer?: PersonOrCompany; performer?: OneOrMore<PersonOrCompany | (Thing<"PerformingGroup" | "MusicGroup"> & { name: string; url?: string })>; @id?: string
@@ -1119,10 +1102,12 @@ type FormProps: onSubmit?: () => void; state?: FormConnection; label?: string; m
 type FormRules = { readonly [P in RulePath<T>]?: AnyRule<ValueAt<T, P>, T> | readonly AnyRule<ValueAt<T, P>, T>[] }
 type FormSaving: except?: readonly FieldPath<T>[]; saver?: Saver<T, any>
 type FormScope: launch(block: (signal: AbortSignal) => Promise<void> | void): { cancel(): void }
-type FrameClock: requestFrame(callback: (time: number) => void): () => void
 type GlobalStyles: [selector: string]: CssProperties | GlobalStyles
 type GraphicsLayer: translationX?: Size; translationY?: Size; scaleX?: number; scaleY?: number; rotationX?: number; rotationY?: number; rotationZ?: number; alpha?: number; transformOrigin?: string; cameraDistance?: number; blur?: Size
+type GridColumns = number | string
 type HeaderState: sorted: "ascending" | "descending" | null
+type HorizontalAlignment = "flex-start" | "center" | "flex-end" | "stretch"
+type I18nConfig: locales: string[]
 type ImageSource: srcSet: string; type?: string; media?: string; sizes?: string
 type InfiniteAnimationProps: animationSpec?; label?: string
 type InputTransformation = (text: string) => string
@@ -1150,14 +1135,13 @@ type LayoutCoordinates: size: LayoutSize; positionInWindow: { x: number; y: numb
 type LayoutProps: measurePolicy: MeasurePolicy; as?: TagName; modifier?
 type LayoutSize: width: number; height: number
 type LazyComposable: preload(): Promise<void>
-type LazyGridItemOptions: span?: LazySpan; key?: LazyItemKey; contentType?: LazyItemKey
-type LazyGridItemsOptions: span?: (item: T, index: number) => LazySpan; key?: (item: T, index: number) => LazyItemKey; contentType?: (item: T, index: number) => LazyItemKey | undefined
+type LazyGridItemOptions: span?: LazySpan; key?: ItemKey; contentType?: ItemKey
+type LazyGridItemsOptions: span?: (item: T, index: number) => LazySpan; key?: (item: T, index: number) => ItemKey; contentType?: (item: T, index: number) => ItemKey | undefined
 type LazyGridState = LazyListState
-type LazyItemKey = string | number
-type LazyItemOptions: key?: LazyItemKey; contentType?: LazyItemKey
-type LazyItemsOptions: key?: (item: T, index: number) => LazyItemKey; contentType?: (item: T, index: number) => LazyItemKey | undefined
+type LazyItemOptions: key?: ItemKey; contentType?: ItemKey
+type LazyItemsOptions: key?: (item: T, index: number) => ItemKey; contentType?: (item: T, index: number) => ItemKey | undefined
 type LazyLayoutProps: state?: LazyListState; label?: string; contentPadding?; estimatedItemSize?: number; initialItemCount?: number; keepAllItems?: boolean; modifier?
-type LazyListItemInfo: index: number; key: LazyItemKey; offset: number; size: number
+type LazyListItemInfo: index: number; key: ItemKey; offset: number; size: number
 type LazyListLayoutInfo: visibleItemsInfo: LazyListItemInfo[]; viewportSize: number; totalItemsCount: number
 type LazyListScope: stickyHeader(content: Content): void; stickyHeader(options: LazyItemOptions, content: Content): void
 type LazySpan = number | "full"
@@ -1168,8 +1152,7 @@ type LocalBusinessJsonLd: address: AddressJsonLd; @context: "https://schema.org"
 type LocalBusinessJsonLd: openingHoursSpecification?: OneOrMore<Thing<"OpeningHoursSpecification"> & { dayOfWeek?: OneOrMore<Weekday>; /** Such as "09:00". */ opens: string; closes: string; /** For a season or a …; servesCuisine?: OneOrMore<string>; menu?: string; aggregateRating?: RatingJsonLd
 type LocalBusinessJsonLd: review?: OneOrMore<ReviewJsonLd>; @id?: string; url?: string; sameAs?: OneOrMore<string>
 type LocalPaging: labels: PaginationLabels; pageSizes?: readonly number[]
-type ManualFrameClock: advanceBy(millis: number): void; readonly isActive: boolean
-type MarqueeOptions: velocity?: number; iterations?: number; delay?: number
+type MarqueeOptions: velocity?: number; iterations?: number; delayMillis?: number
 type Measurable: element: HTMLElement; measure: (constraints?: Constraints) => Placeable
 type MeasurePolicy = (measurables: Measurable[], constraints: { maxWidth: number }) => MeasureResult
 type MeasureResult: width: number; height: number
@@ -1200,6 +1183,7 @@ type OtpCell: index: number; character: string; isActive: boolean; hasCaret: boo
 type OverlaySpec = ElementAnimationSpec
 type OwnOptionReaders: optionId: (option: T) => Id; optionLabel: (option: T) => string; optionDescription?: (option: T) => string | undefined; optionIcon?: (option: T) => Content | undefined; optionEnabled?: (option: T) => boolean; optionGroup?: (option: T) => string | undefined
 type OwnOptionReaders: optionSearchText?: (option: T) => string
+type PageAction: maxBytes(context: Pick<LoadContext, "locale" | "params">): number; run(data: FormData, context: ServerLoadContext): Promise<Omit<PostedForm, "action"> | null>
 type PageMeta: title?: string; description?: string; image?: string; type?: "website" | "article"; noindex?: boolean; jsonLd?: object | object[]
 type PageMetaBuilder = (props: PageProps<L>) => PageMeta
 type PageProps: params: Params; locale: string; data: LoadedData<L>
@@ -1245,18 +1229,21 @@ type PopupSide = "top" | "bottom" | "start" | "end"
 type ProduceStateScope: value: T; signal: AbortSignal
 type ProductJsonLd: name: string; @context: "https://schema.org"; @type: Type; description?: string; image?: OneOrMore<Picture>; url?: string; offers?: OneOrMore<OfferJsonLd> | OffersJsonLd; review?: OneOrMore<ReviewJsonLd>; aggregateRating?: RatingJsonLd; brand?: Thing<"Brand"> & { name: string }
 type ProductJsonLd: sku?: string; gtin?: string; mpn?: string; category?: string; color?: string; @id?: string
+type ProvidedValue: local: CompositionLocal<any>; value: unknown
 type RadioState: isSelected: boolean; isEnabled: boolean
 type RangeThumb: end: "end" | "start"; isDragging: boolean; isEnabled: boolean; value: number; fraction: number
 type RatingMark: place: number; fill: number
 type RemoteOptions: options: readonly T[]; onQueryChange: (query: string) => void; loading: boolean; failed: boolean; onRetry: () => void; filter: "none"; onLoadMore?: () => void
 type ReorderLabels: instructions?: string; pickedUp?: (item: T, position: number, count: number) => string; moved?: (item: T, position: number, count: number, list: string) => string; dropped?: (item: T, position: number, count: number, list: string) => string; cancelled?: (item: T) => string
-type ReorderTransfer: item: T; from: { list: ListId; index: number }; to: { list: ListId; index: number }
+type ReorderListId = string | number
+type ReorderTransfer: item: T; from: { list: ReorderListId; index: number }; to: { list: ReorderListId; index: number }
 type ReorderableContent = (item: T, scope: ReorderableItemScope) => void
 type ReorderableItemScope: readonly index: number; readonly isDragging: boolean; dragHandle(label: string): ModifierChain; moveTo(index: number): void
 type RepeatOptions: repeatMode?: "restart" | "reverse"; initialStartOffset?: number
 type RetainOptions: onRelease?: (value: T) => void
-type RouteMatch: path: string; locale: string; params: Params; route: Route | null; status: 200 | 404
-type RowOrder: value?: (row: T) => SortValue; compare?: (a: T, b: T) => number; descending?: boolean
+type RouteMatch: path: string; locale: string; params: Params; route: { readonly pattern: string; readonly file: string } | null; status: 200 | 404
+type Router: readonly match: RouteMatch; readonly locale: string; readonly locales: string[]; readonly direction: NavigationDirection; readonly isNavigating: boolean; query(name: string): string | null; href(path: string, locale?: string): string
+type Router: navigate(url: string, options?: { replace?: boolean }): void; back(fallback?: string): void; prefetch(url: string, options?: { codeOnly?: boolean }): void; refresh(): Promise<void>; retry(): void; setPageTransition(transition: PageSwap): () => void
 type RowState: isSelected: boolean
 type Rule = (value: V, context: RuleContext<T>) => FormMessage | null | undefined | false
 type RuleContext: values: T; path: string; sibling: (name: string) => unknown
@@ -1266,8 +1253,6 @@ type Saver: save(value: Original): Saved | undefined; restore(saved: Saved): Ori
 type SchemaIssue: message: string; path?: readonly (PropertyKey | { readonly key: PropertyKey })[] | undefined
 type SchemaResult: value?: Output; issues?: undefined or readonly SchemaIssue[]
 type ScopeOptions: mode?: "light" | "dark"; as?: TagName
-type ScrollEnds: start: boolean; end: boolean
-type ScrollEndsOptions: orientation?: "horizontal" | "vertical"; key?: unknown
 type SearchableOption: id: Id; label: string; description?: string; icon?: Content; enabled?: boolean; group?: string
 type SecureTextFieldState: isVisible: boolean; toggleVisibility: () => void; isFocused: boolean; isEnabled: boolean; isInvalid: boolean
 type SelectLabels: search: string; clear: string; close: string; done: string; loading: string; empty: string; failed: string; retry: string; results: (count: number, hasMore: boolean) => string; chosen: (count: number) => string; remove: (label: string) => string; removed: (label: string) => string
@@ -1282,6 +1267,7 @@ type ServerPaging: page: number; pageSize: number; totalItems: number; labels: P
 type ServerPaging: onSortChange?: (sort: SortOrder | null) => void
 type SeveralChoices: value: readonly Id[]; onValueChange: (ids: Id[], options: T[]) => void; maxChosen?: number
 type SharedElementOptions: key: SharedKey; visible?: boolean; animationSpec?; zIndex?: number
+type SharedKey = string | number
 type SharedTransitionLayoutProps: animationSpec?
 type SheetEdge = "top" | "right" | "bottom" | "left"
 type SheetValue = "hidden" | "partial" | "expanded"
@@ -1304,7 +1290,6 @@ type SnackbarMessage: text: string; action?: { label: string; onClick: () => voi
 type SnapshotMutationPolicy: equivalent(current: T, next: T): boolean
 type SnapshotStateList: addAll(items: Iterable<T>): void; replaceAll(items: Iterable<T>): void; remove(item: T): boolean; removeIf(predicate: (item: T, index: number) => boolean): number; clear(): void
 type SortOrder: column: string; descending: boolean
-type SortValue = string | number | boolean | Date | null | undefined
 type SpeedDialDirection = "up" | "down" | "start" | "end"
 type SpeedDialState: isExpanded: boolean
 type SpringOptions: dampingRatio?: number; stiffness?: number; visibilityThreshold?: number
@@ -1327,7 +1312,6 @@ type Subscribable: subscribe(listener: (value: T) => void): (() => void) | { uns
 type Suggestions: options: readonly T[]; isLoading: boolean; error: unknown
 type TabState: isSelected: boolean; isEnabled: boolean
 type TableDensity = "comfortable" | "compact"
-type TableSort: column: string; descending: boolean
 type TagName = keyof HTMLElementTagNameMap | keyof SVGElementTagNameMap
 type TextFieldState: isFocused: boolean; isEnabled: boolean; isInvalid: boolean
 type TextInputBehavior: value: string; onValueChange: (value: string) => void; visualTransformation?: VisualTransformation; inputTransformation?: InputTransformation; onKeyEvent?: (event: KeyboardEvent) => boolean | void; maxLength?: number; autofocus?: boolean
@@ -1346,6 +1330,7 @@ type TransformChange: zoom: number; pan: PointerOffset; rotation: number; centro
 type TransformedText: text: string; offsetMapping: OffsetMapping
 type TransitionAnimationProps: transitionSpec?: (segment: TransitionSegment<S>) => AnimationSpec; label?: string
 type TransitionSegment: initialState: S; targetState: S
+type TranslationLoader = () => Promise<{ default: T }>
 type TreeBehavior: nodes: readonly TreeNode<T>[]; label: string; state?: TreeState<T>; selected?: readonly string[]; onSelectedChange?: (ids: string[]) => void; selectionMode?: "single" | "multiple"; checked?: readonly string[]; onCheckedChange?: (ids: string[]) => void
 type TreeBehavior: onOpen?: (node: TreeNode<T>) => void; loadChildren?: LoadChildren<T>; onRename?: (node: TreeNode<T>, name: string) => void; onMove?: (nodes: readonly TreeNode<T>[], target: TreeNode<T> | null) => void
 type TreeBehavior: canMove?: (nodes: readonly TreeNode<T>[], target: TreeNode<T> | null) => boolean; expandOnClick?: boolean; scroll?: "page" | "self"; lazyFrom?: number; animationSpec?
@@ -1356,6 +1341,7 @@ type TriState: isIndeterminate: boolean; isChecked: boolean; isEnabled: boolean
 type TweenOptions: delayMillis?: number; easing?: Easing
 type TwoWayConverter: convertToVector(value: T): number[]; convertFromVector(vector: number[]): T; reset?(): void
 type ValueAt = P extends "" ? T : P extends `${infer K}.${infer Rest}` ? ValueAt<Part<T, K>, Rest> : Part<T, P>
+type VerticalAlignment = HorizontalAlignment | "baseline"
 type VisibleRange: from?: "lg" | "md" | "sm" | "xl"; until?: "lg" | "md" | "sm" | "xl"; display?: string
 type VisualTransformation: filter(value: string): TransformedText; clean?(typed: string, atStart: boolean): string; limit?(value: string): string; isPassword?: boolean
 type WebSiteJsonLd: name: string; url: string; @context: "https://schema.org"; @type: Type; alternateName?: OneOrMore<string>; publisher?: PersonOrCompany; inLanguage?: OneOrMore<string>; @id?: string
@@ -1363,4 +1349,4 @@ type WithModifier: modifier?
 type WithTag: as?: TagName; modifier?
 ```
 
-Types of options that are written out above: AnchoredDraggableModifierOptions, AnchoredDraggableOptions, AnimateItemOptions, AnimatedContentProps, AnimatedItemsProps, AppOptions, Attachment, BarScrollOptions, BasicAvatarGroupProps, BasicAvatarProps, BasicBadgedBoxProps, BasicBreadcrumbsProps, BasicButtonProps, BasicCheckboxProps, BasicComboboxProps, BasicContextMenuProps, BasicDataTableProps, BasicDialogProps, BasicDisclosureProps, BasicDismissibleNavigationDrawerProps, BasicMenuItemProps, BasicMenuProps, BasicMenuRadioItemProps, BasicMenubarMenuProps, BasicModalNavigationDrawerProps, BasicMultiSelectProps, BasicNumberStepperProps, BasicOtpFieldProps, BasicPaginationProps, BasicPopupProps, BasicRadioGroupProps, BasicRadioProps, BasicRangeSliderProps, BasicRatingProps, BasicSearchableSelectProps, BasicSecureTextFieldProps, BasicSelectProps, BasicSliderProps, BasicSpeedDialProps, BasicStepperProps, BasicSubMenuProps, BasicSwitchProps, BasicTableProps, BasicTabsProps, BasicTextAreaProps, BasicTextCounterProps, BasicTextFieldProps, BasicTextProps, BasicToggleButtonGroupProps, BasicToggleButtonProps, BasicTooltipProps, BasicTransferListProps, BasicTreeViewProps, BasicTriStateCheckboxProps, BoxWithConstraintsProps, ClickableOptions, ColumnDrag, CombinedClickableOptions, DataTableStateOptions, DataTableView, DragAndDropSourceOptions, DragAndDropTargetOptions, DragGestures, Draggable2DOptions, DraggableOptions, DraggableSheetOptions, ElementProps, ErrorBoundaryProps, ExpandableContentProps, ExpansionOptions, Field, FocusGroupOptions, FocusProperties, FormOptions, GridProps, HostProps, IconProps, ImageProps, LazyColumnProps, LazyComposableOptions, LazyRowProps, LazyVerticalGridProps, LinkProps, NestedScrollConnection, PageFormDefinition, PageFormOptions, PagerOptions, PagerProps, PaginationOptions, RememberFormOptions, RemoteOptionsConfig, ReorderableGridProps, ReorderableProps, RowProps, SaveableOptions, ScrollToTabOptions, SelectableGroupOptions, SelectableOptions, SharedBoundsOptions, StaggeredGridProps, SubcomposeLayoutProps, SuggestionOptions, TapGestures, TextStyle, ToggleableOptions, TransformGestures, TransformableOptions, TreeNode, TriStateToggleableOptions, VideoProps
+Types of options that are written out above: AnchoredDraggableModifierOptions, AnchoredDraggableOptions, AnimateItemOptions, AnimatedContentProps, AnimatedItemsProps, AnimatedVisibilityProps, AppOptions, Attachment, BasicAvatarGroupProps, BasicAvatarProps, BasicBadgedBoxProps, BasicBreadcrumbsProps, BasicButtonProps, BasicCheckboxProps, BasicComboboxProps, BasicContextMenuProps, BasicDataTableProps, BasicDialogProps, BasicDisclosureProps, BasicDismissibleNavigationDrawerProps, BasicMenuItemProps, BasicMenuProps, BasicMenuRadioItemProps, BasicMenubarMenuProps, BasicModalNavigationDrawerProps, BasicMultiSelectProps, BasicNumberStepperProps, BasicOtpFieldProps, BasicPaginationProps, BasicPopupProps, BasicRadioGroupProps, BasicRadioProps, BasicRangeSliderProps, BasicRatingProps, BasicSearchableSelectProps, BasicSecureTextFieldProps, BasicSelectProps, BasicSliderProps, BasicSpeedDialProps, BasicStepperProps, BasicSubMenuProps, BasicSwitchProps, BasicTableProps, BasicTabsProps, BasicTextAreaProps, BasicTextCounterProps, BasicTextFieldProps, BasicTextProps, BasicToggleButtonGroupProps, BasicToggleButtonProps, BasicTooltipProps, BasicTransferListProps, BasicTreeViewProps, BasicTriStateCheckboxProps, BoxWithConstraintsProps, ClickableOptions, ColumnProps, CombinedClickableOptions, DataTableStateOptions, DataTableView, DragAndDropSourceOptions, DragAndDropTargetOptions, DragGestures, Draggable2DOptions, DraggableOptions, DraggableSheetOptions, ElementProps, ErrorBoundaryProps, ExpandableContentProps, ExpansionOptions, Field, FocusGroupOptions, FocusProperties, FormOptions, GridProps, IconProps, ImageProps, LazyColumnProps, LazyComposableOptions, LazyRowProps, LazyVerticalGridProps, LinkProps, NestedScrollConnection, PageFormDefinition, PageFormOptions, PagerOptions, PagerProps, PaginationOptions, RememberFormOptions, RemoteOptionsConfig, ReorderableGridProps, ReorderableProps, RowProps, SaveableOptions, SelectableGroupOptions, SelectableOptions, SharedBoundsOptions, StaggeredGridProps, SubcomposeLayoutProps, SuggestionOptions, TapGestures, TextStyle, ToggleableOptions, TransformGestures, TransformableOptions, TreeNode, TriStateToggleableOptions, VideoProps

@@ -10,7 +10,7 @@ import {
 import { connectServiceWorker } from "../src/pwa/connect.ts";
 import { forgetSavedSubscription } from "../src/pwa/push-subscription.ts";
 import { workerState } from "../src/pwa/service-worker.ts";
-import type { Router } from "../src/router/router.ts";
+import type { AppRouter } from "../src/router/router.ts";
 import { collectListeners, settle } from "./fake-history.ts";
 
 class FakeWorker extends EventTarget {
@@ -195,7 +195,7 @@ describe("the service worker of an app", () => {
   const navigate = vi.fn();
   const connect = async () => {
     navigate.mockClear();
-    connectServiceWorker({ navigate } as unknown as Router);
+    connectServiceWorker({ navigate } as unknown as AppRouter);
     if (document.readyState !== "complete") dispatchEvent(new Event("load"));
     await settle();
   };
@@ -257,7 +257,7 @@ describe("rememberInstallPrompt", () => {
   const open = () => { show(() => { prompt = rememberInstallPrompt(); }); };
 
   it("keeps the question of the browser until it is wanted", async () => {
-    connectServiceWorker({} as Router);
+    connectServiceWorker({} as AppRouter);
     const event = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), { prompt: vi.fn(async () => {}), userChoice: Promise.resolve({ outcome: "accepted" }) });
     dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);

@@ -46,7 +46,8 @@ describe("add a modifier", () => {
   it("writes the options where the composable expects them", () => {
     expect(added('const P = () => Te|xt("a");')).toBe('const P = () => Text("a", { modifier: Modifier.padding(«16») });');
     expect(added('const P = () => Co|lumn(() => Text("a"));')).toBe('const P = () => Column({ modifier: Modifier.padding(«16») }, () => Text("a"));');
-    expect(added('const P = () => Animated|Visibility(a, () => Text("a"));')).toBe('const P = () => AnimatedVisibility(a, () => Text("a"), { modifier: Modifier.padding(«16») });');
+    expect(added('const P = () => Animated|Visibility(a, () => Text("a"));')).toBe('const P = () => AnimatedVisibility(a, { modifier: Modifier.padding(«16») }, () => Text("a"));');
+    expect(added('const P = () => Animated|Content(a, (b) => Text(b));')).toBe('const P = () => AnimatedContent(a, { modifier: Modifier.padding(«16») }, (b) => Text(b));');
   });
   it("goes on with what is there", () => {
     expect(added('const P = () => Te|xt("a", { modifier: Modifier.weight(1) });')).toBe('const P = () => Text("a", { modifier: Modifier.weight(1).padding(«16») });');

@@ -8,7 +8,7 @@ import { Modifier, px, type Size } from "../style/modifier.ts";
 import { Element, type WithModifier } from "../foundation/element.ts";
 import { Announcement } from "../foundation/announcement.ts";
 import type { PagerState } from "./pager-state.ts";
-import type { LazyItemKey } from "./types.ts";
+import type { ItemKey } from "./types.ts";
 
 export interface PagerProps extends WithModifier {
   state: PagerState;
@@ -24,7 +24,7 @@ export interface PagerProps extends WithModifier {
   /** false only changes pages from code. */
   userScrollEnabled?: boolean;
   /** Keeps the state of a page when pages are added or removed. Its number by default. */
-  pageKey?: (page: number) => LazyItemKey;
+  pageKey?: (page: number) => ItemKey;
 }
 
 const usePagerCss = widgetCss("pager", ["[data-k-pager]::-webkit-scrollbar{display:none}"]);

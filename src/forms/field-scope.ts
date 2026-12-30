@@ -38,7 +38,7 @@ type Item<V> = NonNullable<V> extends readonly (infer I)[] ? I : never;
 
 /** One part of a form: an object in it, or an item of a list. Paths begin there. */
 export class FieldScope<S> {
-  /** Not public: made by form.at() and form.list(). */
+  /** @internal Made by form.at() and form.list(). */
   constructor(protected readonly form: FormState<any, any>, protected readonly scopeKey: string) {}
 
   get value(): S { return this.form.valueOfKey(this.scopeKey) as S; }
@@ -62,7 +62,7 @@ export class FieldScope<S> {
 
 /** An item of a list. It stays the same object when it moves. */
 export class FormListItem<I> extends FieldScope<I> {
-  /** Not public. */
+  /** @internal */
   constructor(form: FormState<any, any>, private readonly listKey: string, /** For key(). */ readonly id: number) {
     super(form, `${listKey}.#${id}`);
   }
@@ -86,7 +86,7 @@ export class FormListItem<I> extends FieldScope<I> {
  *   for (const phone of phones.items) key(phone.id, () => TextField({ label: "Phone", ...phone.field("number") }));
  */
 export class FormList<I> {
-  /** Not public: made by form.list(). */
+  /** @internal Made by form.list(). */
   constructor(private readonly form: FormState<any, any>, private readonly key: string) {}
 
   /** Reading it runs again when items come, go, or move, but not when somebody types in one. */

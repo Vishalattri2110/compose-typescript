@@ -1,5 +1,5 @@
-import { touchTarget, emit, mix, Modifier, type Content, type ModifierChain, type Sides, type TextStyle } from "../../framework.ts";
-import { emitButton, emitLoadingLabel, textCss, type PressProps } from "../../building-blocks/index.ts";
+import { touchTarget, mix, Modifier, type Content, type ModifierChain, type Sides, type TextStyle } from "../../framework.ts";
+import { emitButton, emitLoadingLabel, textCss, type PressProps, emit } from "../../building-blocks/index.ts";
 import { useMotionCss } from "../theme/motion-css.ts";
 import { lookFor, lookModifier, withModifierColor, type Look } from "../look/customize.ts";
 import { PRESSED, quiet, raised } from "../look/relief.ts";
@@ -70,7 +70,7 @@ const SWITCHED_OFF = Modifier.css({ ...PRESSED, cursor: "not-allowed", opacity: 
 /** Down and still in full color: it was pressed, and works on it. */
 const LOADING = Modifier.css({ ...PRESSED, cursor: "progress", opacity: "1" });
 
-/** Button look. Can also be applied to a Link so it looks like a button. */
+/** @internal Button look. Can also be applied to a Link so it looks like a button. */
 export const ButtonDefaults = {
   modifier: (variant: ButtonVariant = "filled", enabled = true, size: ButtonSize = "medium", look: ButtonLook = {}): ModifierChain => {
     const m = lookOf(variant, size, look);

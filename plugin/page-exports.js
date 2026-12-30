@@ -25,7 +25,7 @@ export const readPageExports = async (file) => {
     if (node.type !== "ExportNamedDeclaration") continue;
     if (node.declaration?.type === "FunctionDeclaration" && node.declaration.id.name === "load") found.hasLoad = true;
     for (const { exported } of node.specifiers ?? []) {
-      if (["load", "staticPaths", "actions", "sitemap", "rendering"].includes(exported.name)) {
+      if (["load", "staticPaths", "actions", "sitemap", "shareImage", "rendering"].includes(exported.name)) {
         throw new Error(`${file}: write "export const ${exported.name} = ..." in the page itself, so the server part can be kept out of the browser.`);
       }
     }

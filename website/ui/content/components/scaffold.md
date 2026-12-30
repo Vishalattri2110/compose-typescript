@@ -10,6 +10,14 @@ A `Scaffold` puts the bars in their places and the content into a `<main>`. The 
 
 It also takes care of details that are easy to forget: links to a heading stop below the top bar, messages appear above the bottom bar, and `skipLinkLabel` adds a link that lets keyboard users jump over the menu.
 
+Something of yours can stay below the bar too, with the variables `--k-top-bar-height`, `--k-bottom-bar-height`, and `--k-side-top`:
+
+```ts
+const Filters = (content: Content) => Column({
+  modifier: Modifier.position("sticky", { top: "calc(var(--k-top-bar-height) + env(safe-area-inset-top))" }).background(Colors.background),
+}, content);
+```
+
 For one menu that fits all widths, use a [NavigationSuiteScaffold](/components/navigation-bar).
 
 ## Bars with actions

@@ -11,7 +11,7 @@ const Chips = () => {
   const kind = remember(() => mutableStateOf("All"));
   const guests = remember(() => mutableStateOf(["Ayu", "Budi", "Citra"]));
   Column({ verticalArrangement: Arrangement.spacedBy(16) }, () => {
-    ChipGroup({ label: "Kind of place", selection: "single" }, () => {
+    ChipGroup({ label: "Kind of place", selectionMode: "single" }, () => {
       for (const name of KINDS)
         key(name, () =>
           FilterChip({

@@ -16,7 +16,7 @@ export class LazyListState {
   private readonly moving = mutableStateOf(false);
   private readonly forward = mutableStateOf(false);
   private readonly backward = mutableStateOf(false);
-  /** Used by the list this belongs to. */
+  /** @internal Used by the list this belongs to. */
   readonly layout: LazyLayout;
 
   constructor(initialIndex = 0, initialOffset = 0) {
@@ -53,13 +53,16 @@ export class LazyListState {
     this.backward.value = report.canScrollBackward;
   }
 
+  /** @internal */
   save(): SavedPosition | null { return this.layout.save(); }
+  /** @internal */
   load(saved: SavedPosition): this {
     this.saved = saved;
     this.layout.restore(saved);
     return this;
   }
   private saved: SavedPosition | null = null;
+  /** @internal */
   [ADOPT](restored: LazyListState): void {
     if (restored.saved) this.load(restored.saved);
   }

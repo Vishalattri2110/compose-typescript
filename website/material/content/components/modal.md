@@ -18,7 +18,7 @@ For something to decide or to fill in, take a [Dialog](/components/dialog). It h
 
 ## How it closes
 
-Escape and a press on the shade call `onDismissRequest`. Set `open` to false there. With `closeOnBack`, the back button of a phone does it too.
+Escape and a press on the shade call `onDismissRequest`. Set `open` to false there. With `dismissOnBack`, the back button of a phone does it too.
 
 `dismissible: false` ignores all of them, such as while something is being saved. `dismissOnClickOutside: false` only ignores presses on the shade.
 

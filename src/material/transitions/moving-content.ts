@@ -2,6 +2,11 @@ import { AnimatedVisibility, Modifier, remember, rememberUpdatedState, type Anim
 import type { MotionOptions, Way } from "./theme-motion.ts";
 
 export interface TransitionProps extends WithModifier, MotionOptions {}
+/** `Fade(isOpen, { ... }, () => {})` and `Fade(isOpen, () => {})`. */
+export interface Transition<P> {
+  (open: boolean, props: P, content: Content): void;
+  (open: boolean, content: Content): void;
+}
 
 type SpecOf = (element: HTMLElement) => AnimationSpec;
 /** The theme and the size are only known when it starts to move, and AnimatedVisibility wants its numbers before. So this one is read late. */
@@ -16,7 +21,7 @@ export interface Movement {
   specOf: (way: Way) => SpecOf;
 }
 /** Internal: what the five transitions have in common. */
-export const MovingContent = (open: boolean, content: Content, { modifier = Modifier }: WithModifier, movement: Movement): void => {
+export const MovingContent = (open: boolean, { modifier = Modifier }: WithModifier, content: Content, movement: Movement): void => {
   const latest = rememberUpdatedState(movement);
   const held = remember(() => {
     const own: { element: HTMLElement | null } = { element: null };
@@ -26,8 +31,8 @@ export const MovingContent = (open: boolean, content: Content, { modifier = Modi
   });
   const { own, element, enter, exit } = held;
   const hold = remember(() => (el: HTMLElement) => { own.element = el; });
-  AnimatedVisibility(open, content, {
+  AnimatedVisibility(open, {
     enter: movement.enter(element, enter), exit: movement.exit(element, exit), animationSpec: enter,
     modifier: Modifier.attach({ name: "movingContent", key: held, value: null, setup: hold }).then(modifier),
-  });
+  }, content);
 };

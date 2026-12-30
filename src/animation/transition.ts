@@ -42,7 +42,7 @@ export class Transition<S> {
   get isRunning(): boolean { return this.active.value; }
   get segment(): TransitionSegment<S> { return this.change; }
 
-  /** Used by updateTransition(). */
+  /** @internal Used by updateTransition(). */
   updateTarget(targetState: S): void {
     const { targetState: previous } = this.change;
     if (Object.is(previous, targetState)) return;
@@ -50,7 +50,7 @@ export class Transition<S> {
     this.current.value = previous;
     this.target.value = targetState;
   }
-  /** Used by updateTransition(), before the effects of the values below it. */
+  /** @internal Used by updateTransition(), before the effects of the values below it. */
   begin(): void {
     if (Object.is(this.change.initialState, this.change.targetState)) return;
     this.active.value = true;

@@ -1,4 +1,5 @@
-import { scrollerOf, widgetCss, Modifier, px, Element, type Content, type ModifierChain, type Size, type WithModifier } from "../../framework.ts";
+import { widgetCss, Modifier, px, Element, type Content, type ModifierChain, type Size, type WithModifier } from "../../framework.ts";
+import { scrollerOf } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { raised } from "../look/relief.ts";
 import { Colors, Spacing } from "../theme/theme.ts";

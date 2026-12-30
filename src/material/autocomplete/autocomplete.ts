@@ -1,7 +1,8 @@
 import {
-  BasicCombobox, Element, findMatches, flushSync, FocusRequester, key, LocalSelectLabels, Modifier, mutableStateOf, onReached, remember, type Content, type ModifierChain, type OptionId, type OptionReaders, type OptionSource, type OptionState,
-  type SearchableOption,
+  BasicCombobox, Element, flushSync, FocusRequester, key, LocalSelectLabels, Modifier, mutableStateOf, remember, type Content, type ModifierChain, type OptionId,
+  type OptionReaders, type OptionSource, type OptionState, type SearchableOption,
 } from "../../framework.ts";
+import { findMatches, onReached } from "../../building-blocks/index.ts";
 import { Chip } from "../chip/index.ts";
 import { isEnabledHere } from "../form/enabled.ts";
 import { DROP_DOWN } from "../form/glyphs.ts";
@@ -226,7 +227,7 @@ export const Autocomplete: Autocomplete = <T, Id extends OptionId>(props: Autoco
       "padding-inline-end": `${buttons + (buttons ? 4 : 0) + (isStandard ? 0 : 9)}px`,
     });
     BasicCombobox<T>({
-      accepts: freeSolo ? "any" : "listed", chosenText, value: text, onValueChange: onType, options, optionText: read.optionLabel, optionKey: idOf, optionEnabled: read.optionEnabled, isSelected: isChosen, multiple,
+      accepts: freeSolo ? "any" : "listed", chosenText, value: text, onValueChange: onType, options, optionLabel: read.optionLabel, optionId: idOf, optionEnabled: read.optionEnabled, isSelected: isChosen, multiple,
       filter: filter === "contains" ? (option, query) => contains(read.optionSearchText?.(option) ?? `${read.optionLabel(option)} ${read.optionDescription(option) ?? ""}`, query) : filter, onQueryChange: p.onQueryChange,
       onSelect: (option) => {
         typed.value = null;

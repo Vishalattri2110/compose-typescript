@@ -8,7 +8,7 @@ import {
   MultiChoiceSegmentedButtonRow, SegmentedButton, SingleChoiceSegmentedButtonRow, SplitButton, Text, ToggleButton,
 } from "../src/ui/index.ts";
 import { matchRoute } from "../src/router/routes.ts";
-import { Router } from "../src/router/router.ts";
+import { AppRouter } from "../src/router/router.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;
@@ -22,7 +22,7 @@ afterEach(() => {
   app = undefined;
 });
 const i18n = { locales: ["id"] };
-const router = new Router({ routes: [], i18n }, matchRoute([], "/", i18n), { status: 200 });
+const router = new AppRouter({ routes: [], i18n }, matchRoute([], "/", i18n), { status: 200 });
 const routed = (content: Content): Content => () => CompositionLocalProvider([LocalRouter.provides(router)], content);
 const show = (content: Content) => (app = renderComposable(box, routed(content)));
 const html = (content: Content) => renderToString(routed(content));

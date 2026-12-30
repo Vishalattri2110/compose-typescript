@@ -76,14 +76,14 @@ export class SharedTransitionScope {
     });
   };
 
-  /** Internal: called when a shared element is on the page and visible. */
+  /** @internal Called when a shared element is on the page and visible. */
   arrive(key: SharedKey, member: Member): void {
     this.members.set(key, member);
     this.arrived.set(key, member);
     this.schedule();
   }
 
-  /** Internal: called while the element is still where it was. */
+  /** @internal Called while the element is still where it was. */
   depart(key: SharedKey, member: Member): void {
     if (this.members.get(key) === member) this.members.delete(key);
     if (this.arrived.get(key) === member) this.arrived.delete(key);
@@ -91,7 +91,7 @@ export class SharedTransitionScope {
     this.schedule();
   }
 
-  /** Internal. */
+  /** @internal */
   dispose(): void {
     this.run?.stop();
     for (const flight of [...this.flights.values()]) flight.end();

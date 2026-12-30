@@ -126,8 +126,8 @@ export class SwipeToDismissState {
     return result;
   }
 
-  // Internal, for SwipeToDismissBox
 
+  /** @internal */
   attach(element: HTMLElement, read: () => Latest): () => void {
     this.element = element;
     this.read = read;
@@ -141,14 +141,17 @@ export class SwipeToDismissState {
     const { startToEnd, endToStart } = this.read();
     return { startToEnd: Boolean(startToEnd), endToStart: Boolean(endToStart) };
   }
+  /** @internal */
   readonly onDragStarted = (): void => {
     this.sign = this.element && getComputedStyle(this.element).direction === "rtl" ? -1 : 1;
   };
+  /** @internal */
   readonly layer = () => ({ translationX: this.position.value * this.sign });
   private outcome(velocity: number): SwipeDirection | null {
     const { positionalThreshold = 0.4, velocityThreshold = 700 } = this.read();
     return releaseSwipe({ offset: this.offset, velocity, width: this.element?.offsetWidth ?? 0, positionalThreshold, velocityThreshold, allowed: this.allowed });
   }
+  /** @internal */
   readonly onDelta = (delta: number): void => {
     if (this.phase.value !== "resting" || !this.element) return;
     this.position.snapTo(limitSwipe(this.offset, delta * this.sign, this.element.offsetWidth, this.allowed));
@@ -156,6 +159,7 @@ export class SwipeToDismissState {
     if (isFar && !this.far.value) tick();
     this.far.value = isFar;
   };
+  /** @internal */
   readonly onDragStopped = (velocity: number): void => {
     if (this.phase.value !== "resting") return;
     const direction = this.outcome(velocity * this.sign);

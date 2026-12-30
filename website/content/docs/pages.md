@@ -86,6 +86,10 @@ export default ProjectPage;
 - `meta` is the title, the description, and what else belongs in the head. It is an object, or a function when it needs the data.
 - `actions` says what the server does with a [form of the page](/docs/forms#sent-to-the-page-itself).
 - `staticPaths()` lists the pages of a file with brackets in its name. Without it, the build does not know them and skips the file with a warning.
+- `rendering`, `cacheControl`, `streaming`, and `Placeholder()` say [where and when the page is made](/docs/rendering).
+- `sitemap` is about [search engines](/docs/pages#search-engines), and `shareImage` is the [picture of a shared link](/docs/share-images).
+
+Types can have any name. Other values belong in a file outside of `pages`: their names may get a meaning in a later version, and the build warns about them.
 
 ## Data at build time
 
@@ -110,7 +114,7 @@ So do not use the current time, a random number, or `window` while composing. Th
 
 ## Layout
 
-`layout` goes around every page and stays when the page changes. A menu keeps its state and scroll position.
+`layout` goes around every page and stays when a `Link` changes the page. A menu keeps its state and scroll position. After a full load it starts anew, so keep what must not get lost in [storage](/docs/state).
 
 ```ts src/main.ts
 import { Column, createApp } from "compose-typescript";
@@ -143,7 +147,7 @@ When a page is shown, the focus moves to the `<main>` of the page, so a screen r
 
 ## Search engines
 
-With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every page gets its canonical address and tags for sharing. `meta` takes `noindex` for pages that should not be found, and `jsonLd` for structured data. `export const sitemap = false` keeps a page out of `sitemap.xml`. Sites that show a shared page also want to know its language with a country (`og:locale`). `pt-BR` says both; for a language without one, name it with `site: { ogLocales: { ja: "ja_JP" } }`.
+With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every page gets its canonical address and tags for sharing. The picture for a shared link can be [drawn from a composable](/docs/share-images). `meta` takes `noindex` for pages that should not be found, and `jsonLd` for structured data. `export const sitemap = false` keeps a page out of `sitemap.xml`. Sites that show a shared page also want to know its language with a country (`og:locale`). `pt-BR` says both; for a language without one, name it with `site: { ogLocales: { ja: "ja_JP" } }`.
 
 By default `robots.txt` allows every path. To ask crawlers to skip some paths, add `robots: { disallow: ["/drafts/", "/search"] }` to `site`. Start each path with `/` and leave out the base. With a base of `/shop/`, the first rule becomes `Disallow: /shop/drafts/`. Crawlers look for `/robots.txt` at the root of the domain, so if your app lives in a subfolder, include the generated rules in the file at the root. These rules do not change the sitemap.
 

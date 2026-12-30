@@ -17,13 +17,13 @@ const Scoreboard = () => {
         // The new number comes from below and pushes the old one out.
         AnimatedContent(
           goals.value,
-          (count) => Text(count, { style: Typography.headline }),
           {
             transitionSpec: () =>
               slideInVertically((height) => height).togetherWith(
                 slideOutVertically((height) => -height),
               ),
           },
+          (count) => Text(count, { style: Typography.headline }),
         );
       },
     );

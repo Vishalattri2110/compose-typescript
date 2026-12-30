@@ -8,7 +8,7 @@ import { remember } from "../runtime/remember.ts";
 import { LocalSaveableStateRegistry } from "../saveable/registry.ts";
 import { LocalRetainedValuesStore } from "../saveable/retained-values.ts";
 import { Element } from "../foundation/element.ts";
-import { LocalRouter, type ActivePage, type Router } from "./router.ts";
+import { LocalRouter, type ActivePage, type AppRouter } from "./router.ts";
 
 export type Layout<D = any> = (page: Content, data: D) => void;
 export type ErrorScreen = (error: unknown, retry: () => void) => void;
@@ -28,7 +28,7 @@ const PageContent = (page: ActivePage) => {
 };
 
 /** The code or the data of a page did not arrive. */
-const LoadFailure = (error: unknown, router: Router, ErrorView: ErrorScreen): void => {
+const LoadFailure = (error: unknown, router: AppRouter, ErrorView: ErrorScreen): void => {
   DisposableEffect(error, () => {
     if (wasReported(error)) return;
     tell(null, error, "load", true);
@@ -38,7 +38,7 @@ const LoadFailure = (error: unknown, router: Router, ErrorView: ErrorScreen): vo
 };
 
 /** In place of a page or layout that cannot be composed. Trying again also fetches the data again. */
-const ComposeFailure = (error: unknown, retry: () => void, router: Router, ErrorView: ErrorScreen): void => {
+const ComposeFailure = (error: unknown, retry: () => void, router: AppRouter, ErrorView: ErrorScreen): void => {
   const page = router.match;
   const failed = remember(() => page);
   // Not a key of an effect: a page that was fetched again may look the same.
@@ -46,10 +46,10 @@ const ComposeFailure = (error: unknown, retry: () => void, router: Router, Error
   ErrorView(error, () => router.retry());
 };
 
-export const RouterHost = (router: Router, layout: Layout, ErrorView: ErrorScreen = DefaultErrorScreen): void => {
+export const RouterHost = (router: AppRouter, layout: Layout, ErrorView: ErrorScreen = DefaultErrorScreen): void => {
   CompositionLocalProvider([
     LocalRouter.provides(router),
-    LocalLocale.provides(router.locale.value),
+    LocalLocale.provides(router.locale),
     LocalSaveableStateRegistry.provides(router.entries.saveable),
     LocalRetainedValuesStore.provides(router.entries.retained),
   ], () => {
@@ -67,7 +67,7 @@ export const RouterHost = (router: Router, layout: Layout, ErrorView: ErrorScree
           if (page.error) LoadFailure(page.error, router, ErrorView);
           else AppErrorBoundary({ fallback: (error, retry) => ComposeFailure(error, retry, router, ErrorView) }, () => PageContent(page));
         });
-      }, router.layoutData.value);
+      }, router.layoutData);
     });
   });
 };

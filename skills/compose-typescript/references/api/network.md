@@ -24,7 +24,7 @@ type CacheLimits: maxEntries?: number; maxChars?: number
 type CachePolicy: ttlMillis: number; staleMillis?: number; tags?: readonly string[]
 type CacheTarget: prefix?: string; tag?: string
 type DownloadedFile: blob: Blob; fileName: string
-type EventStream: readonly isConnected: State<boolean>; connect(): void; disconnect(): void; on<T extends E["type"]>(type: T, listener: (event: Extract<E, { type: T }>) => void): () => void
+type EventStream: readonly isConnected: boolean; connect(): void; disconnect(): void; on<T extends E["type"]>(type: T, listener: (event: Extract<E, { type: T }>) => void): () => void
 type GetOptions: cache?: CachePolicy; onRevalidated?: (value: T) => void; merge?: boolean; query?: Query; headers?: Record<string, string>; signal?: AbortSignal; timeoutMillis?: number; skipInterceptors?: boolean; onUploadProgress?: ProgressListener; onDownloadProgress?: ProgressListener
 type HttpCache: invalidate(target: CacheTarget): void; clear(): void
 type HttpClient: readonly cache: HttpCache; get<T>(path: string, options?: GetOptions<T>): Promise<T>; post<T>(path: string, body: unknown, options?: RequestOptions): Promise<T>; put<T>(path: string, body: unknown, options?: RequestOptions): Promise<T>
@@ -33,7 +33,7 @@ type HttpErrorKind = "network" | "timeout" | "status" | "parse"
 type HttpRequest: method: string; url: string; headers: Readonly<Record<string, string>>; signal: AbortSignal; body?: BodyInit
 type Interceptor = (request: HttpRequest, next: SendRequest) => Promise<Response>
 type ProgressListener = (transferredBytes: number, totalBytes: number | null) => void
-type RealtimeClient: readonly isConnected: State<boolean>; connect(): void; disconnect(): void; on<T extends E["type"]>(type: T, listener: (event: Extract<E, { type: T }>) => void): () => void; send(event: Sent): void
+type RealtimeClient: readonly isConnected: boolean; connect(): void; disconnect(): void; on<T extends E["type"]>(type: T, listener: (event: Extract<E, { type: T }>) => void): () => void; send(event: Sent): void
 type RealtimeClientConfig: url: string; retryDelayMillis?: number; createSocket?: (url: string) => WebSocket
 type RealtimeEvent: type: string
 type RequestOptions: query?: Query; headers?: Record<string, string>; signal?: AbortSignal; timeoutMillis?: number; skipInterceptors?: boolean; onUploadProgress?: ProgressListener; onDownloadProgress?: ProgressListener

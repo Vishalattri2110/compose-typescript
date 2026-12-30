@@ -5,13 +5,17 @@ import type { PagePayload } from "../router/page.ts";
 import { withBase } from "../router/urls.ts";
 import { safeJson } from "./head.ts";
 import { askForData, readPayload } from "./load-observer.ts";
+import { SHARE_IMAGE_FILE } from "./share-image-address.ts";
 
 const ELEMENT_ID = "compose-typescript-data";
 /** Served by the Vite plugin in dev; in the build output every page has its own data.json. */
 const DEV_ENDPOINT = "/__compose-typescript/data";
 export const DATA_FILE = "/data.json";
-/** The page that data is asked for, or the page itself. */
-export const pageAddress = (path: string): string => (path.endsWith(DATA_FILE) ? path.slice(0, -DATA_FILE.length) || "/" : path);
+/** The page that data or its card is asked for, or the page itself. */
+export const pageAddress = (path: string): string => {
+  const file = [DATA_FILE, SHARE_IMAGE_FILE].find((name) => path.endsWith(name));
+  return file ? path.slice(0, -file.length) || "/" : path;
+};
 
 export interface EmbeddedPayload extends PagePayload {
   /** Which page the data belongs to, because some hosts answer unknown addresses with another page. */

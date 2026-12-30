@@ -1,4 +1,4 @@
-import type { ImageInfo, Orientation } from "../types";
+import type { ImageInfo, ExifOrientation } from "../types";
 import { asciiAt, joinBytes, viewOf } from "./bytes";
 import { orientationTiff, readExif, xmpHasLocation } from "./exif";
 import type { FileReaderWindow } from "./file-reader";
@@ -65,13 +65,13 @@ interface HeifMeta {
   width: number;
   height: number;
   /** What the decoder applies by itself. EXIF repeats it and has to be ignored. */
-  orientation: Orientation;
+  orientation: ExifOrientation;
   hasAlpha: boolean;
   privateItems: PrivateItem[];
 }
 
 /** Rotation (counterclockwise quarter turns) and then mirroring, as one EXIF value. */
-const heifOrientation = (turns: number, mirror: number | null): Orientation => {
+const heifOrientation = (turns: number, mirror: number | null): ExifOrientation => {
   if (mirror === null) return ([1, 8, 3, 6] as const)[turns];
   return (mirror ? ([2, 7, 4, 5] as const) : ([4, 5, 2, 7] as const))[turns];
 };

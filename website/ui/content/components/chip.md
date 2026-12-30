@@ -22,7 +22,7 @@ For the main action, use a [button](/components/button). For two to five fixed c
 | Key | What it does |
 |---|---|
 | Tab | Goes to the group, and then out of it |
-| Arrow keys, Home, End | Move in the group. With `selection: "single"` they choose too |
+| Arrow keys, Home, End | Move in the group. With `selectionMode: "single"` they choose too |
 | Enter, Space | Press a chip |
 | Delete, Backspace | Remove an `InputChip` |
 

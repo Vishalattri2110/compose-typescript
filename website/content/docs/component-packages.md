@@ -10,7 +10,7 @@ This makes a package with one component, a page to try it (`demo/`), tests, type
 
 ## A composable with options
 
-A package exports functions whose names start with a capital letter. Options come first, content comes last.
+A package exports functions whose names start with a capital letter. Options come first, content comes last. A value that decides what is shown comes before both: `AnimatedVisibility(isOpen, { enter }, content)`.
 
 ```ts src/plain-tag.ts
 import { BasicText, Modifier, type WithModifier } from "compose-typescript";
@@ -262,7 +262,7 @@ Pages are written as HTML before a browser sees them, so a component runs withou
 
 - Read the page in an effect, in an event handler, or in `Modifier.attach()`.
 - The first composition in the browser has to give the same HTML. No dates, random numbers, or sizes of the window while composing.
-- `rememberId()` makes ids that are the same on both sides.
+- `rememberId()` makes ids that are the same on both sides. Do not write what they look like into a style sheet or a test.
 - Files may only declare things. Nothing runs while they load, or `"sideEffects": false` is not true.
 
 ## Tests
@@ -319,6 +319,8 @@ Publish the JavaScript that `tsc` writes, one file per source file, together wit
   "peerDependencies": { "compose-typescript": "^0.3.1" }
 }
 ```
+
+A package that imports from [building blocks](/docs/building-blocks) writes `~` in place of `^`, because those names can change in the next `1.x`. [Versions](/docs/versions) has the rest of what is promised.
 
 The peer dependency is needed twice: the app brings the one copy of the framework, and the Vite plugin finds your package by it. People who install it have nothing to set up. That is also true for a package that is linked, from a workspace or with `npm link`.
 

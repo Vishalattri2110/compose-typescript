@@ -7,6 +7,7 @@ import {
   CircularProgressIndicator, LinearProgressIndicator, LoadingOverlay, LocalLoadingLabels, NavigationProgress, SkeletonAvatar, SkeletonCard,
   SkeletonListItem, SkeletonTable, SkeletonText, Table, Text, UiStateContent, type UiStateContentProps,
 } from "../src/ui/index.ts";
+import type { AppRouter } from "../src/router/router.ts";
 import { renderWithRouter } from "../src/testing/index.ts";
 
 let box: HTMLElement;
@@ -40,7 +41,7 @@ const labels = { loading: "Loading", loaded: "Loaded", empty: "Nothing here", fa
 describe("rememberDelayedVisible", () => {
   const setup = () => {
     const active = mutableStateOf(false);
-    show(() => { Text(rememberDelayedVisible(active.value).value ? "on" : "off"); });
+    show(() => { Text(rememberDelayedVisible(active.value) ? "on" : "off"); });
     const set = (value: boolean) => {
       active.value = value;
       flushSync();
@@ -203,10 +204,11 @@ it("NavigationProgress follows the router", async () => {
   const screen = renderWithRouter(() => NavigationProgress({ label: "Loading page" }));
   const line = () => screen.container.querySelector("[data-k-navigation]")!;
   expect(line().getAttribute("data-k-navigation")).toBe("done");
-  screen.router.isNavigating.value = true;
+  const navigating = (screen.router as AppRouter)["navigating"];
+  navigating.value = true;
   await wait(300);
   expect([line().getAttribute("data-k-navigation"), line().getAttribute("aria-label")]).toEqual(["loading", "Loading page"]);
-  screen.router.isNavigating.value = false;
+  navigating.value = false;
   await wait(300);
   expect([line().getAttribute("data-k-navigation"), line().getAttribute("aria-hidden")]).toEqual(["done", "true"]);
   screen.dispose();

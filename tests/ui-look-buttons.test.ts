@@ -4,18 +4,18 @@ import {
   type ModifierChain, type PagerState,
 } from "../src/framework.ts";
 import {
-  AssistChip, Badge, BulletList, Button, Card, Carousel, classicLook, Colors, ComposeUiTheme, composeUiTheme, Divider, ExtendedFloatingActionButton, FilterChip,
+  AssistChip, Badge, BulletList, Button, Card, Carousel, classicLook, Colors, ComposeUiTheme, composeUiTheme, ExtendedFloatingActionButton, FilterChip,
   FloatingActionButton, HorizontalDivider, IconButton, IconToggleButton, InputChip, LinkButton, ListItem, MultiChoiceSegmentedButtonRow, NumberedList, PagerIndicator,
   plate, SegmentedButton, SingleChoiceSegmentedButtonRow, Sizes, SplitButton, SuggestionChip, Surface, Text, ToggleButton, VerticalDivider, type ComponentName,
 } from "../src/ui/index.ts";
 import { matchRoute } from "../src/router/routes.ts";
-import { Router } from "../src/router/router.ts";
+import { AppRouter } from "../src/router/router.ts";
 
 let app: Composition | undefined;
 afterEach(() => app?.dispose());
 const none = () => {};
 const i18n = { locales: ["id"] };
-const router = new Router({ routes: [], i18n }, matchRoute([], "/", i18n), { status: 200 });
+const router = new AppRouter({ routes: [], i18n }, matchRoute([], "/", i18n), { status: 200 });
 const routed = (content: () => void) => () => CompositionLocalProvider([LocalRouter.provides(router)], content);
 const show = (content: () => void): HTMLElement => {
   const box = document.createElement("div");
@@ -81,7 +81,6 @@ const CASES: Record<string, Case> = {
   FilterChip: { name: "chip", draw: (p) => FilterChip({ label: "Tea", selected: true, onClick: none, ...p }), ...CHIP_ON },
   InputChip: { name: "chip", draw: (p) => InputChip({ label: "Ani", onClick: none, onRemove: none, removeLabel: "Remove", ...p }), colors: BUTTON, parts: ["text", "remove"] },
   Badge: { name: "badge", draw: (p) => Badge({ count: 3, ...p }), colors: ["container", "content"] },
-  Divider: { name: "divider", draw: (p) => Divider(p), colors: ["border"], without: ["shape", "textStyle", "contentPadding"] },
   HorizontalDivider: { name: "divider", draw: (p) => HorizontalDivider(p), colors: ["border"], without: ["shape", "textStyle", "contentPadding"] },
   VerticalDivider: { name: "divider", draw: (p) => VerticalDivider(p), colors: ["border"], without: ["shape", "textStyle", "contentPadding"] },
   BulletList: { name: "list", draw: (p) => BulletList(p, none), colors: ["content", "icon"] },

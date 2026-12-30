@@ -11,7 +11,7 @@ import { followKeyboard } from "./follow-keyboard.ts";
 import { isInLayerAbove, isPressForLayerAbove, pushLayer } from "./layers.ts";
 import { openerOf } from "./menu-keys.ts";
 import { lockPageScroll } from "./page-scroll.ts";
-import { AnimatedPart, Presence, type OverlaySpec } from "./presence.ts";
+import { AnimatedPart, PresenceState, type OverlaySpec } from "./presence.ts";
 
 /** What every dialog and sheet has in common. */
 export interface ModalProps extends WithModifier {
@@ -25,7 +25,7 @@ export interface ModalProps extends WithModifier {
    * Adds a step to the browser history, so the back button of a phone closes this instead of leaving the page.
    * Chrome on Android does that by itself; other browsers do not.
    */
-  closeOnBack?: boolean;
+  dismissOnBack?: boolean;
 }
 
 /** How one kind of dialog is built and behaves. */
@@ -65,7 +65,7 @@ export interface ModalParts {
  */
 export class ModalController {
   readonly dialog: ElementRef<HTMLDialogElement> = { current: null };
-  readonly presence = new Presence();
+  readonly presence = new PresenceState();
   readonly scrim = new AnimatedPart();
   readonly panel = new AnimatedPart();
   private showing = false;
@@ -78,7 +78,7 @@ export class ModalController {
 
   show(): () => void {
     const dialog = this.dialog.current!;
-    const { parts, closeOnBack } = this.latest.value;
+    const { parts, dismissOnBack } = this.latest.value;
     this.showing = true;
     this.presence.stay();
     this.stopLeaving(dialog);
@@ -100,7 +100,7 @@ export class ModalController {
       leaveHistory = addBackEntry(onBack);
       this.dismiss();
     };
-    let leaveHistory = closeOnBack ? addBackEntry(onBack) : undefined;
+    let leaveHistory = dismissOnBack ? addBackEntry(onBack) : undefined;
     return () => {
       this.showing = false;
       for (const end of stop) end?.();

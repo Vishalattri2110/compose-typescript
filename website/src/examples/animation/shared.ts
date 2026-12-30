@@ -16,6 +16,7 @@ const Swatches = () => {
   SharedTransitionLayout(() => {
     AnimatedContent(
       open.value,
+      { modifier: Modifier.fillMaxWidth() },
       (name) => {
         if (name) {
           Column(
@@ -54,7 +55,6 @@ const Swatches = () => {
             );
         });
       },
-      { modifier: Modifier.fillMaxWidth() },
     );
   });
 };

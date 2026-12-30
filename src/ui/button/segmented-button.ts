@@ -31,7 +31,7 @@ const row = (single: boolean, props: SegmentedButtonRowProps, content: Content):
   const p = { ...props, ...lookFor("segmentedButtonRow", props) };
   const corner = p.shape === undefined ? Shapes.small : `max(0px, ${px(p.shape)} - 3px)`;
   BasicToggleButtonGroup({
-    label: p.label, selection: single ? "single" : "multiple",
+    label: p.label, selectionMode: single ? "single" : "multiple",
     // Short words keep their width when there is little room, so a long one is the first to break.
     modifier: Modifier.css({ display: "inline-grid", "grid-auto-flow": "column", "grid-auto-columns": "auto", gap: "3px", "max-width": "100%" })
       .heightIn({ min: Sizes.control }).then(tray(p.colors?.container, p.shape)).overrideWith(lookModifier({ contentPadding: p.contentPadding, textStyle: p.textStyle }))

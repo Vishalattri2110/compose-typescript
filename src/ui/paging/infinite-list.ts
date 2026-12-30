@@ -1,9 +1,9 @@
 import {
   rememberLazyListState, DisposableEffect, remember, rememberSaveableStateHolder, Alignment, Arrangement, Modifier, Element, Column, Grid,
-  Announcement, visuallyHidden, rememberDelayedVisible, onReached, type LazyListState, type Content, type Size, type UiState,
-  type WithModifier, type GridProps, type ItemKey, type Pager,
+  Announcement, visuallyHidden, rememberDelayedVisible, type LazyListState, type Content, type Size, type UiState, type WithModifier, type GridProps,
+  type ItemKey, type Pager,
 } from "../../framework.ts";
-import { collectItems, lazyAttachment, flowPlacer, LazyRows, type LazyConfig, type LazyLayout } from "../../building-blocks/index.ts";
+import { collectItems, lazyAttachment, flowPlacer, LazyRows, type LazyConfig, type LazyLayout, onReached } from "../../building-blocks/index.ts";
 import { lookFor, type Look } from "../look/customize.ts";
 import { Colors, Spacing, Typography } from "../theme/theme.ts";
 import { Button } from "../button/button.ts";
@@ -117,7 +117,7 @@ const NextPage = <T>(p: InfiniteListProps<T>, items: readonly T[], list: LazyLay
   const { pager, autoLoad = true } = p;
   const labels = rememberLabels<InfiniteListLabels>("InfiniteList", p.labels, ["loading", "failed", "retry", "loadMore"]);
   const { appendState } = pager;
-  const isLoading = rememberDelayedVisible(appendState.status === "loading").value;
+  const isLoading = rememberDelayedVisible(appendState.status === "loading");
   const progress = remember(() => ({ from: -1, added: 0, times: 0, focusAt: -1 }));
   if (appendState.status === "loading") {
     if (progress.from < 0) progress.from = items.length;

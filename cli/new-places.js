@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const LIST = join(dirname(fileURLToPath(import.meta.url)), "moved-names.json");
 
-/** What was in an entry of 0.1 and is in another one now: `{ entry: Map(name -> new entry) }`. */
+/** What was in another entry in 0.1, 0.2, or 0.3, and where it is now: `{ entry: Map(name -> new entry) }`. */
 export const readNewPlaces = () => new Map(Object.entries(JSON.parse(readFileSync(LIST, "utf8")))
   .map(([from, places]) => [from, new Map(Object.entries(places).flatMap(([to, names]) => names.map((name) => [name, to])))]));
 

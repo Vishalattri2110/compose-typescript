@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createApp, notFound, redirect, type ServerLoadContext } from "../src/framework.ts";
-import { apiRoute, createServer, middleware, requestValueOf, type ApiMethods, type ApiOptions, type Middleware, type MiddlewareHandler } from "../src/server/index.ts";
+import { buildApp as createApp } from "../src/app/create-app.ts";
+import { notFound, redirect, type ServerLoadContext } from "../src/framework.ts";
+import { buildServer as createServer } from "../src/server/create-server.ts";
+import { apiRoute, middleware, requestValueOf, type ApiMethods, type ApiOptions, type Middleware, type MiddlewareHandler } from "../src/server/index.ts";
 import { covers, mayCover } from "../src/server/addresses.ts";
 import { Text } from "../src/ui/index.ts";
 

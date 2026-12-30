@@ -59,11 +59,12 @@ export class ScrollState {
   }
   animateScrollBy(delta: number): Promise<void> { return this.animateScrollTo(this.position.value + delta); }
 
+  /** @internal */
   attachment(orientation: Orientation): Attachment {
     return { name: "scrollState", key: this, value: null, setup: (el) => this.watch(el, orientation === "vertical") };
   }
 
-  /** The position from an earlier visit, once the exported HTML has been taken over. */
+  /** @internal The position from an earlier visit, once the exported HTML has been taken over. */
   [ADOPT](restored: ScrollState): void { this.scrollTo(restored.value); }
 
   private watch(el: HTMLElement, vertical: boolean): () => void {

@@ -1,18 +1,19 @@
+import type { ItemKey } from "../paging/pager.ts";
 import type { Content } from "../runtime/composer.ts";
 
-export type LazyItemKey = string | number;
+export type { ItemKey };
 /** How many columns an item takes. */
 export type LazySpan = number | "full";
 
 export interface LazyItemOptions {
   /** Keeps the state and the place of an item when the list changes. Unique within the list; its position by default. */
-  key?: LazyItemKey;
+  key?: ItemKey;
   /** Items with the same type use each other's elements again while scrolling. Without one, every item gets new elements. */
-  contentType?: LazyItemKey;
+  contentType?: ItemKey;
 }
 export interface LazyItemsOptions<T> {
-  key?: (item: T, index: number) => LazyItemKey;
-  contentType?: (item: T, index: number) => LazyItemKey | undefined;
+  key?: (item: T, index: number) => ItemKey;
+  contentType?: (item: T, index: number) => ItemKey | undefined;
 }
 export interface LazyGridItemOptions extends LazyItemOptions {
   span?: LazySpan;
@@ -46,7 +47,7 @@ export interface LazyGridScope extends LazyScope<LazyGridItemOptions, LazyGridIt
 
 export interface LazyListItemInfo {
   index: number;
-  key: LazyItemKey;
+  key: ItemKey;
   /** px from the start of the visible part. Negative when the item starts before it. */
   offset: number;
   size: number;

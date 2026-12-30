@@ -47,7 +47,7 @@
     },
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "\"Move from 0.1\" runs code of the project, so it waits until the folder is trusted."
+      "description": "\"Move to a new version\" runs code of the project, so it waits until the folder is trusted."
     }
   },
   "contributes": {
@@ -104,7 +104,7 @@
       },
       {
         "command": "composeTypescript.migrate",
-        "title": "Move from 0.1...",
+        "title": "Move to a new version...",
         "category": "compose-typescript"
       }
     ],

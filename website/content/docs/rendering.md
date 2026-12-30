@@ -76,7 +76,7 @@ Ignore `.vercel` and `.netlify` in git. A site whose pages are all exported does
 
 ## An app in the browser
 
-`createApp({ rendering: "app" })` writes one empty `index.html` for all addresses, and every page renders on the device. The host has to answer every address with that file. There is no `load()` here, because there is no server to run it; load data in a [ViewModel](/docs/architecture).
+`createApp({ rendering: "browser" })` writes one empty `index.html` for all addresses, and every page renders on the device. The host has to answer every address with that file. There is no `load()` here, because there is no server to run it; load data in a [ViewModel](/docs/architecture).
 
 Search engines and people without JavaScript see an empty page. Choose this for apps that need a sign-in anyway.
 
@@ -167,7 +167,7 @@ export default HomePage;
 
 ### Smaller ones, made by the build
 
-The framework has no encoder of its own. Give it one, and the same import also has smaller sizes and newer formats. This uses `sharp`, after `npm install --save-dev sharp`:
+Give the plugin an encoder, and the same import also has smaller sizes and newer formats. The easiest is [our own package](/docs/smaller-pictures), which has 1.5 MB. `sharp` is faster and larger. This uses it, after `npm install --save-dev sharp`:
 
 ```ts vite.config.ts
 import composeTs from "compose-typescript/vite";

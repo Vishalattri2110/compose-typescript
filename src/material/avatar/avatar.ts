@@ -1,4 +1,5 @@
-import { BasicAvatar, emit, initialsOf, Modifier, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
+import { BasicAvatar, initialsOf, Modifier, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
+import { emit } from "../../building-blocks/index.ts";
 import { PERSON } from "../icon/glyphs.ts";
 import { SvgIcon } from "../icon/svg-icon.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";

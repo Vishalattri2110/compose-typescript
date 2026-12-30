@@ -5,7 +5,7 @@ const tint = (percent: number) => `inset 0 0 0 999px color-mix(in srgb, currentC
 const TRANSITION = ["box-shadow", "background-color", "color"].map((what) => `${what} ${Motion.fast} ease-out`).join(", ");
 
 /**
- * Hover, focus, and pressed feedback: a tint of the text color, so it fits any background in both color modes.
+ * @internal Hover, focus, and pressed feedback: a tint of the text color, so it fits any background in both color modes.
  * It is an inset shadow, because that lies above the background and below the content without another element.
  * Pass the shadow of the element, if it has one, so it stays while hovering.
  *

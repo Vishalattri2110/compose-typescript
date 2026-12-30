@@ -52,7 +52,7 @@ export class PagerState {
   /** false in exported HTML and during the first run in the browser. */
   get isAttached(): boolean { return this.attached.value; }
 
-  /** Used by rememberPagerState(), whose page count can change. */
+  /** @internal Used by rememberPagerState(), whose page count can change. */
   setPageCount(pageCount: number): void { this.count.value = pageCount; }
 
   scrollToPage(page: number): void {
@@ -83,11 +83,12 @@ export class PagerState {
     });
   }
 
-  /** Pages were added, removed, or loaded only now: the browser may be somewhere else. */
+  /** @internal Pages were added, removed, or loaded only now: the browser may be somewhere else. */
   align(): void {
     if (!this.moving.value) this.move(this.currentPage, "instant");
   }
 
+  /** @internal */
   attachment(isVertical: boolean): Attachment {
     return { name: "pagerState", key: this, value: null, setup: (el) => this.watch(el, isVertical) };
   }
@@ -163,6 +164,7 @@ export class PagerState {
     for (const resolve of this.waiting.splice(0)) resolve();
   }
 
+  /** @internal */
   [ADOPT](restored: PagerState): void {
     this.page.value = this.settled.value = restored.page.value;
     this.move(this.page.value, "instant");

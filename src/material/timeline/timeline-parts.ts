@@ -1,4 +1,5 @@
 import { Element, Modifier, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
+import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { forcedEdge } from "../look/forced-edge.ts";
 import { colorRole, type ColorName } from "../theme/color-roles.ts";
@@ -22,8 +23,10 @@ export interface TimelineConnectorProps extends WithModifier, TimelineConnectorD
 export interface TimelineContentProps extends TypographyProps {}
 
 /** The dot, and the line to the next one. */
-export const TimelineSeparator = (content: Content, { modifier }: WithModifier = {}): void =>
+export const TimelineSeparator: ContainerWidget<WithModifier> = (a: WithModifier | Content, b?: Content): void => {
+  const [{ modifier }, content] = splitArgs(a, b);
   Element("div", { modifier: Modifier.css({ display: "flex", "flex-direction": "column", flex: "0", "align-items": "center" }).overrideWith(modifier) }, content);
+};
 
 const dotLook = (p: TimelineDotDefaults): ModifierChain => {
   const { variant = "filled", color = "grey", colors = {} } = p;

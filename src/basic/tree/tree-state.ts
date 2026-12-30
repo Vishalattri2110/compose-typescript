@@ -71,20 +71,20 @@ export class TreeState<T = unknown> {
   }
   /** Puts a field in the place of the name. Needs `onRename`. */
   startRename(id: string): void { this.renaming.value = id; }
-  /** Internal. */
+  /** @internal */
   endRename(): void { this.renaming.value = null; }
 
-  /** Internal: all nodes that are known. Made anew when they change. */
+  /** @internal All nodes that are known. Made anew when they change. */
   get index(): TreeIndex<T> {
     const [nodes, loaded] = [this.tree.nodes, this.loaded.value];
     if (this.known?.nodes !== nodes || this.known.loaded !== loaded) this.known = { nodes, loaded, index: new TreeIndex(nodes, this.childrenOf) };
     return this.known.index;
   }
-  /** Internal: called by the tree while composing. */
+  /** @internal Called by the tree while composing. */
   belongTo(tree: Tree<T>): void { this.tree = tree; }
-  /** Internal: for branches that are open from the start. */
+  /** @internal For branches that are open from the start. */
   loadMissing(): void { for (const id of this.expanded) this.loadInto(id); }
-  /** Internal. */
+  /** @internal */
   stopAll(): void { for (const id of [...this.requests.keys()]) this.stopLoading(id); }
 
   private setStatus(id: string, status: BranchStatus): void {
@@ -123,12 +123,13 @@ export class TreeState<T = unknown> {
   }
 
   private saved: string[] | null = null;
-  /** Internal, for the saver. */
+  /** @internal For the saver. */
   static restored(expanded: string[]): TreeState {
     const state = new TreeState(expanded);
     state.saved = expanded;
     return state;
   }
+  /** @internal */
   [ADOPT](restored: TreeState<T>): void {
     if (!restored.saved) return;
     this.open.value = new Set(restored.saved);

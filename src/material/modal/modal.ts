@@ -26,7 +26,7 @@ export interface ModalProps extends BasicModalProps, ModalDefaults {
 export const Modal = (props: ModalProps, content: Content): void => {
   const p = { ...props, ...lookFor("modal", props) };
   BasicDialog({
-    open: p.open, onDismissRequest: p.onDismissRequest, dismissOnClickOutside: p.dismissOnClickOutside, closeOnBack: p.closeOnBack, dismissible: p.dismissible, label: p.contentDescription,
+    open: p.open, onDismissRequest: p.onDismissRequest, dismissOnClickOutside: p.dismissOnClickOutside, dismissOnBack: p.dismissOnBack, dismissible: p.dismissible, label: p.contentDescription,
     enter: fadeIn(), exit: fadeOut(), scrimEnter: fadeIn(), scrimExit: fadeOut(), animationSpec: screenMotion,
     scrimModifier: Modifier.css({ "background-color": p.hideBackdrop ? "transparent" : "rgb(0 0 0/.5)" }).overrideWith(p.parts?.backdrop),
     panelModifier: lookModifier(p).overrideWith(p.modifier),

@@ -104,7 +104,7 @@ export const BasicCalendar = (p: BasicCalendarProps): void => {
   const locale = p.locale ?? rememberLocale();
   const firstDay = p.firstDay ?? firstDayOfWeek(locale);
   const labels = rememberDateLabels("BasicCalendar", p.labels, ["previousMonth", "nextMonth", "chooseMonth", "year", "month", ...(p.showWeekNumbers ? ["week" as const] : [])]);
-  const today = p.today === undefined ? rememberToday(p.timeZone).value : p.today;
+  const today = p.today === undefined ? rememberToday(p.timeZone) : p.today;
 
   const shown = display.displayedMonth ?? marks.selected[0] ?? today;
   const month = shown && startOfMonth(coerceDateIn(shown, startOfMonth(min), max));

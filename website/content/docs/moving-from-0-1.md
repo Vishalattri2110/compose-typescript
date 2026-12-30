@@ -13,7 +13,7 @@ npx compose-typescript migrate --check
 npx compose-typescript migrate
 ```
 
-The first line only says what would change. The second one changes the imports, and the CSS variables in style sheets. It touches nothing else in your files, and prints what is left to do by hand.
+The first line only says what would change. The second one changes the imports, and the CSS variables in style sheets. It prints what is left to do by hand. In the same step it does what changed [from 0.3 to 1.0](/docs/moving-from-0-3).
 
 ```ts
 // before: import { Button, Column, Text } from "compose-typescript";

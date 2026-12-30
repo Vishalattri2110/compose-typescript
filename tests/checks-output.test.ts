@@ -32,13 +32,24 @@ const listen = () => {
   const warnings: string[] = [];
   const customLogger = createLogger("silent");
   customLogger.warn = (message) => void warnings.push(message);
-  return { customLogger, ours: () => warnings.filter((w) => w.includes("(composable-in-callback)")) };
+  return { customLogger, warnings, ours: () => warnings.filter((w) => w.includes("(composable-in-callback)")) };
 };
 const EXPECTED = `
 src/pages/about.ts:4:44  Text() is called in onClick, which runs after composing has ended.
   4 | const Page = () => Button({ onClick: () => Text("b") }, () => Text("a"));
   Change a state there instead, and show the composable while composing: if (isOpen.value) Dialog(...). (composable-in-callback)
 `;
+
+it("warns about a name that a page exports for nothing, and only in the folder for pages", { timeout: 60_000 }, async () => {
+  const code = "export const metadata = {};\nexport default () => {};";
+  await write(code);
+  await writeFile(join(root, "src/elsewhere.ts"), code);
+  const { customLogger, warnings } = listen();
+  await build({ root, configFile: false, customLogger, plugins: [composeTs()], build: { outDir: join(root, "out"), emptyOutDir: true } });
+  const ours = warnings.filter((each) => each.includes("(unknown-page-export)"));
+  expect(ours).toHaveLength(1);
+  expect(ours[0]).toContain("src/pages/about.ts:1:14  A page exports metadata");
+});
 
 describe("warnings about composables", { timeout: 60_000 }, () => {
   it("show once in a build, although the file is built for the browser and for the server", async () => {

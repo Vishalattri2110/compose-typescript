@@ -2,7 +2,7 @@ import { SCROLLS_SIDEWAYS } from "../style/modifier/scroll-sideways.ts";
 import type { Attachment } from "../host/types.ts";
 import { remember } from "../runtime/remember.ts";
 import { rememberSaveableStateHolder } from "../saveable/state-holder.ts";
-import type { Arrangement } from "../style/arrangement.ts";
+import type { Arrangement, VerticalAlignment } from "../style/arrangement.ts";
 import { Modifier, px, type ModifierChain, type Sides, type Size } from "../style/modifier.ts";
 import { Element, type WithModifier } from "../foundation/element.ts";
 import type { Content } from "../runtime/composer.ts";
@@ -43,7 +43,7 @@ export interface LazyColumnProps extends LazyLayoutProps {
 }
 export interface LazyRowProps extends LazyLayoutProps {
   horizontalArrangement?: Arrangement;
-  verticalAlignment?: string;
+  verticalAlignment?: VerticalAlignment;
 }
 
 export const DEFAULT_ITEM_COUNT = 20;

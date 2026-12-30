@@ -69,14 +69,14 @@ export class ImageCropperState {
   readonly rotateRight = (): void => this.change((rules, crop) => turnCrop(rules, crop, 1));
   readonly reset = (): void => this.change((rules) => startCrop(rules));
 
-  /** Called by ImageCropper once the size is known. The same picture shown again keeps what was chosen. */
+  /** @internal Called by ImageCropper once the size is known. The same picture shown again keeps what was chosen. */
   onPictureLoaded(source: unknown, size: ImageSize): void {
     if (this.source === source && this.current.value) return;
     this.source = source;
     this.picture.value = size;
     this.current.value = startCrop(this.rulesFor(size));
   }
-  /** Another picture is loading, so the old choice no longer means anything. */
+  /** @internal Another picture is loading, so the old choice no longer means anything. */
   onPictureChanged(source: unknown): void {
     if (this.source === source) return;
     this.source = null;

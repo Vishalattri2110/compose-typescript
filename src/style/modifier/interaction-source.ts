@@ -22,6 +22,7 @@ export class MutableInteractionSource {
     hover: mutableStateOf(false), focus: mutableStateOf(false), press: mutableStateOf(false), drag: mutableStateOf(false),
   };
   private readonly listeners = new Set<(i: Interaction) => void>();
+  /** @internal */
   readonly attachment: Attachment = { name: "interactionSource+", key: this, value: null, setup: (el) => this.watch(el) };
 
   collectIsHoveredAsState(): State<boolean> { return this.states.hover; }

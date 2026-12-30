@@ -88,7 +88,7 @@ describe("AnimatedVisibility", () => {
 
   it("continues from the current look when interrupted, and stays", async () => {
     const visible = mutableStateOf(true);
-    const box = mount(() => AnimatedVisibility(visible.value, () => Text("a"), { exit: fadeOut(), enter: fadeIn().plus(scaleIn()), label: "note" }));
+    const box = mount(() => AnimatedVisibility(visible.value, { exit: fadeOut(), enter: fadeIn().plus(scaleIn()), label: "note" }, () => Text("a")));
     visible.value = false;
     flushSync();
     const [leaving] = animations;
@@ -108,10 +108,10 @@ describe("AnimatedVisibility", () => {
   it("combines effects, each with its own timing, and lets the first of a kind win", () => {
     const visible = mutableStateOf(false);
     vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
-    mount(() => AnimatedVisibility(visible.value, () => Text("a"), {
+    mount(() => AnimatedVisibility(visible.value, {
       enter: fadeIn({ initialAlpha: 0.3, animationSpec: tween(100, { easing: LinearEasing }) }).plus(slideInHorizontally()).plus(fadeIn()),
       animationSpec: tween(400),
-    }));
+    }, () => Text("a")));
     visible.value = true;
     flushSync();
     expect(on("opacity").map((a) => [a.frames[0].opacity, a.options.duration])).toEqual([["0.3", 100]]);
@@ -121,7 +121,7 @@ describe("AnimatedVisibility", () => {
   it("adds a slide to an offset the element already has", () => {
     const visible = mutableStateOf(false);
     pretendStyle(() => ({ translate: "calc(10% + 2px) 5px" }));
-    mount(() => AnimatedVisibility(visible.value, () => Text("a"), { enter: slideInHorizontally(() => 30) }));
+    mount(() => AnimatedVisibility(visible.value, { enter: slideInHorizontally(() => 30) }, () => Text("a")));
     visible.value = true;
     flushSync();
     expect(animations[0].frames).toEqual([{ translate: "calc(calc(10% + 2px) + 30px) calc(5px + 0px)" }, { translate: "calc(10% + 2px) 5px" }]);
@@ -130,7 +130,7 @@ describe("AnimatedVisibility", () => {
   it("expands with its padding and keeps the chosen edge of the content in view", () => {
     const visible = mutableStateOf(true);
     pretendStyle(() => ({ height: "100px", paddingTop: "10px", paddingBottom: "10px" }));
-    mount(() => AnimatedVisibility(visible.value, () => Text("a"), { exit: shrinkVertically(), enter: expandVertically({ expandFrom: "Top" }) }));
+    mount(() => AnimatedVisibility(visible.value, { exit: shrinkVertically(), enter: expandVertically({ expandFrom: "Top" }) }, () => Text("a")));
     visible.value = false;
     flushSync();
     const [container, content] = animations;
@@ -145,7 +145,7 @@ describe("AnimatedVisibility", () => {
   it("only fades with reduced motion", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener: () => {} }));
     const visible = mutableStateOf(false);
-    mount(() => AnimatedVisibility(visible.value, () => Text("a"), { enter: fadeIn({ animationSpec: tween(900, { delayMillis: 90 }) }).plus(scaleIn()) }));
+    mount(() => AnimatedVisibility(visible.value, { enter: fadeIn({ animationSpec: tween(900, { delayMillis: 90 }) }).plus(scaleIn()) }, () => Text("a")));
     visible.value = true;
     flushSync();
     expect(animations.map((a) => [Object.keys(a.frames[0]), a.options.duration, a.options.delay])).toEqual([[["opacity"], 150, 0]]);
@@ -168,7 +168,7 @@ describe("AnimatedVisibility", () => {
 
   it("removes at once without an exit", async () => {
     const visible = mutableStateOf(true);
-    const box = mount(() => AnimatedVisibility(visible.value, () => Text("a"), { exit: ExitTransition.None }));
+    const box = mount(() => AnimatedVisibility(visible.value, { exit: ExitTransition.None }, () => Text("a")));
     visible.value = false;
     flushSync();
     await settle();
@@ -185,7 +185,7 @@ describe("AnimatedContent", () => {
       const side = targetState > initialState ? 1 : -1;
       return slideInHorizontally(() => 50 * side).togetherWith(slideOutHorizontally(() => -50 * side));
     });
-    const box = mount(() => AnimatedContent(page.value, (n) => Text(`p${n}`), { transitionSpec }));
+    const box = mount(() => AnimatedContent(page.value, { transitionSpec }, (n) => Text(`p${n}`)));
     expect([parts(box), animations.length]).toEqual([["p1"], 0]);
     page.value = 2;
     flushSync();
@@ -217,7 +217,7 @@ describe("AnimatedContent", () => {
 
   it("updates in place while the content key stays the same", () => {
     const state = mutableStateOf({ step: 1, text: "x" });
-    const box = mount(() => AnimatedContent(state.value, (s) => Text(s.text), { contentKey: (s) => s.step }));
+    const box = mount(() => AnimatedContent(state.value, { contentKey: (s) => s.step }, (s) => Text(s.text)));
     state.value = { step: 1, text: "y" };
     flushSync();
     expect([parts(box), animations.length]).toEqual([["y"], 0]);
@@ -237,7 +237,7 @@ describe("AnimatedContent", () => {
 
   it("Crossfade only fades", () => {
     const tab = mutableStateOf("a");
-    mount(() => Crossfade(tab.value, (t) => Text(t), { animationSpec: tween(120) }));
+    mount(() => Crossfade(tab.value, { animationSpec: tween(120) }, (t) => Text(t)));
     tab.value = "b";
     flushSync();
     expect(animations.map((a) => [Object.keys(a.frames[0]), a.options.duration])).toEqual([[["opacity"], 120], [["opacity"], 120]]);

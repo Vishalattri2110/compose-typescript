@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { readImageInfo } from "../src/image";
-import type { Orientation } from "../src/image";
+import type { ExifOrientation } from "../src/image";
 import { bytes, gif, heif, jpeg, jpegSegment, png, pngChunk, tiff, vp8, vp8l, vp8x, webp, webpChunk, XMP_WITH_GPS } from "./image-fixtures/pictures";
 
 const plain = { orientation: 1, animated: false, hasLocation: false, hasAlpha: false };
@@ -8,7 +8,7 @@ const plain = { orientation: 1, animated: false, hasLocation: false, hasAlpha: f
 describe("readImageInfo", () => {
   it("reads the size of a JPEG the way it is shown", async () => {
     expect(await readImageInfo(jpeg({ width: 4000, height: 3000 }))).toEqual({ ...plain, type: "jpeg", width: 4000, height: 3000 });
-    for (const orientation of [2, 3, 4, 5, 6, 7, 8] as Orientation[]) {
+    for (const orientation of [2, 3, 4, 5, 6, 7, 8] as ExifOrientation[]) {
       const info = await readImageInfo(jpeg({ width: 4000, height: 3000, orientation, little: orientation % 2 === 0 }));
       expect(info).toMatchObject(orientation >= 5 ? { width: 3000, height: 4000, orientation } : { width: 4000, height: 3000, orientation });
     }

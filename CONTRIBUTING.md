@@ -57,7 +57,7 @@ bun run dev:material   # Compose Material
 
 happy-dom, in which the tests run, has no layout. Look at anything that can be seen in a real browser too: light and dark, wide and narrow.
 
-After changing a public name or option, run `node scripts/make-skill-api.mjs`, which writes the list of names for AI assistants.
+After changing a public name or option, run `node scripts/make-skill-api.mjs`, which writes the list of names for AI assistants, and `node scripts/public-names.mjs`, which writes down what is promised until 2.0. A test fails when something of that list is gone. What is public only because another part of the framework needs it begins its description with `@internal`.
 
 ## Pull requests
 

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
+import { buildApp as createApp } from "../src/app/create-app.ts";
 import {
-  Column, DisposableEffect, ErrorBoundary, LaunchedEffect, Link, createApp, flushSync, mutableStateOf, remember,
+  Column, DisposableEffect, ErrorBoundary, LaunchedEffect, Link, flushSync, mutableStateOf, remember,
   type AppOptions, type Content, type ErrorReport,
 } from "../src/framework.ts";
 import { Button, Text } from "../src/ui/index.ts";

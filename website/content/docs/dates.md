@@ -65,7 +65,7 @@ The page may have been built yesterday, so today is not known while it is export
 ```ts
 const Deadline = (day: LocalDate) => {
   const today = rememberToday();
-  Text(today.value ? `${daysBetween(today.value, day)} days left` : formatDate(day, "en"));
+  Text(today ? `${daysBetween(today, day)} days left` : formatDate(day, "en"));
 };
 ```
 

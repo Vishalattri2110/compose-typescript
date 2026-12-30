@@ -6,7 +6,7 @@ import {
 } from "../src/framework.ts";
 import { clearStoredState } from "../src/storage/index.ts";
 import { Text } from "../src/ui/index.ts";
-import type { Router } from "../src/router/router.ts";
+import type { AppRouter } from "../src/router/router.ts";
 import { EntryStorage, newEntryId } from "../src/saveable/entry-storage.ts";
 
 type Pages = Record<string, () => void>;
@@ -47,8 +47,8 @@ const root = () => document.getElementById("app")!;
 const text = () => root().textContent;
 
 /** The router of the running app, taken from its layout. */
-let router: Router | undefined;
-const withRouter = (page: () => void) => { router = LocalRouter.current; page(); };
+let router: AppRouter | undefined;
+const withRouter = (page: () => void) => { router = LocalRouter.current as AppRouter; page(); };
 
 let nav: ReturnType<typeof createHistory>;
 let listeners: [EventTarget, string, any][];
@@ -80,7 +80,7 @@ afterEach(() => {
 const start = async (pages: Pages, { html = "", layout }: { html?: string; layout?: (page: () => void) => void } = {}) => {
   document.body.innerHTML = `<div id="app">${html}</div>`;
   const modules = Object.fromEntries(Object.entries(pages).map(([name, page]) => [`./pages/${name}.ts`, { default: page }]));
-  createApp({ pages: modules, layout, rendering: html ? "pages" : "app" });
+  createApp({ pages: modules, layout, rendering: html ? "export" : "browser" });
   await settle();
 };
 const reload = async (...args: Parameters<typeof start>) => {

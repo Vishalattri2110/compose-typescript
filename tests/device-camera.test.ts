@@ -84,7 +84,7 @@ describe("rememberCamera", () => {
     expect([await camera.takePhoto(), camera.error?.message]).toEqual([null, "The camera is not on yet."]);
     await camera.start();
     await settle();
-    const photo = (await camera.takePhoto({ name: "profile" }))!;
+    const photo = (await camera.takePhoto({ fileName: "profile" }))!;
     expect([photo.name, photo.type, camera.error]).toEqual(["profile.jpg", "image/jpeg", null]);
     video.srcObject = null;
     expect((await camera.takePhoto({ type: "image/webp" }))!.name).toMatch(/^photo-\d+\.webp$/);

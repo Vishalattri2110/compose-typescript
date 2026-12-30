@@ -50,9 +50,9 @@ export class CarouselState {
   /** Starts again after the last one. */
   readonly advance = (): void => this.scrollToItem(this.currentItem + 1 >= this.stops.length ? 0 : this.currentItem + 1);
 
-  /** Internal: the list that scrolls. */
+  /** @internal The list that scrolls. */
   get element(): HTMLElement | null { return this.track; }
-  /** Internal. */
+  /** @internal */
   attach(track: HTMLElement, read: () => TrackOptions): () => void {
     this.track = track;
     this.read = read;
@@ -75,7 +75,7 @@ export class CarouselState {
     };
   }
 
-  /** Internal: sizes, items, or options have changed. */
+  /** @internal Sizes, items, or options have changed. */
   readonly measure = (): void => {
     const { track } = this;
     if (!track || !track.clientWidth) return;

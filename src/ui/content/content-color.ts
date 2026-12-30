@@ -7,7 +7,7 @@ const ON: Partial<Record<ColorRole, ColorRole>> = {
   primaryContainer: "onPrimaryContainer", secondaryContainer: "onSecondaryContainer",
   errorContainer: "onErrorContainer", successContainer: "onSuccessContainer", warningContainer: "onWarningContainer",
 };
-/** The text color that belongs on a theme color. Undefined for a color from outside the theme. */
+/** @internal The text color that belongs on a theme color. Undefined for a color from outside the theme. */
 export const contentColorFor = (color: string): string | undefined => {
   const role = (Object.keys(ON) as ColorRole[]).find((r) => Colors[r] === color);
   return role && Colors[ON[role]!];

@@ -15,6 +15,10 @@ const Details = () => {
       );
       AnimatedVisibility(
         isOpen.value,
+        {
+          enter: fadeIn().plus(expandVertically()),
+          exit: fadeOut().plus(shrinkVertically()),
+        },
         () => {
           Text(
             "It pushes what is below. Press again halfway, and it turns around.",
@@ -26,10 +30,6 @@ const Details = () => {
                 .borderRadius(Shapes.small),
             },
           );
-        },
-        {
-          enter: fadeIn().plus(expandVertically()),
-          exit: fadeOut().plus(shrinkVertically()),
         },
       );
       Text("Below", { modifier: Modifier.padding({ top: 12 }) });

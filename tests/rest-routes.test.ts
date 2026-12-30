@@ -1,11 +1,13 @@
 // @vitest-environment node
 import { resolve, sep } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { createApp, type AppOptions } from "../src/framework.ts";
+import { buildApp as createApp } from "../src/app/create-app.ts";
+import { type AppOptions } from "../src/framework.ts";
 import { patternSource } from "../src/app/template.ts";
 import { buildRoutes, fillPattern, matchRoute } from "../src/router/routes.ts";
 import { covers, mayCover } from "../src/server/addresses.ts";
-import { apiRoute, createServer, middleware } from "../src/server/index.ts";
+import { buildServer as createServer } from "../src/server/create-server.ts";
+import { apiRoute, middleware } from "../src/server/index.ts";
 import { Text } from "../src/ui/index.ts";
 
 const i18n = { locales: ["en", "id"] };

@@ -15,7 +15,7 @@ const Marble = () => {
       modifier: Modifier.size(56).background(Colors.primary).borderRadius(Shapes.small)
         .graphicsLayer(() => ({ translationX: x.value, rotationZ: turn.value })),
     });
-    Slider({ label: "Bounce", value: bounce.value, valueText: `${bounce.value}%`, onValueChange: (value) => { bounce.value = value; } });
+    Slider({ label: "Bounce", value: bounce.value, valueText: (value) => `${value}%`, onValueChange: (value) => { bounce.value = value; } });
     Button({ onClick: () => { isRight.value = !isRight.value; } }, () => Text("Push it"));
   });
 };

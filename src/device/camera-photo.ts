@@ -5,7 +5,7 @@ export interface PhotoOptions {
   /** Keep the mirrored look of the preview. Default: false, so text stays readable. */
   mirrored?: boolean;
   /** Without extension. Default: "photo-" and the time. */
-  name?: string;
+  fileName?: string;
 }
 const FRAME_TIMEOUT_MILLIS = 5000;
 
@@ -48,7 +48,7 @@ const draw = (video: HTMLVideoElement, mirrored: boolean): HTMLCanvasElement => 
 /** Takes what the camera sees now, at the resolution of the stream. Uses a running preview when there is one. */
 export const photographStream = async (
   stream: MediaStream, previews: Iterable<HTMLVideoElement>,
-  { type = "image/jpeg", quality = 0.92, mirrored = false, name = `photo-${Date.now()}` }: PhotoOptions,
+  { type = "image/jpeg", quality = 0.92, mirrored = false, fileName = `photo-${Date.now()}` }: PhotoOptions,
 ): Promise<File> => {
   const preview = [...previews].find((video) => video.srcObject === stream && hasFrame(video));
   const video = preview ?? await openVideo(stream);
@@ -58,7 +58,7 @@ export const photographStream = async (
     if (!blob) throw new Error("Could not make a photo from the camera picture.");
     // Safari cannot write WebP and gives PNG instead, so the extension follows the result.
     const extension = blob.type.split("/")[1]?.replace("jpeg", "jpg") ?? "jpg";
-    return new File([blob], `${name}.${extension}`, { type: blob.type });
+    return new File([blob], `${fileName}.${extension}`, { type: blob.type });
   } finally {
     if (!preview) video.srcObject = null;
   }

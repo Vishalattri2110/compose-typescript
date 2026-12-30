@@ -290,7 +290,7 @@ const SearchPage = () => {
 
 ### Back is the history of the browser
 
-There is no `BackHandler`. Overlays have `closeOnBack`, and `rememberNavigationBlocker()` asks before a page with changes is left.
+There is no `BackHandler`. Overlays have `dismissOnBack`, and `rememberNavigationBlocker()` asks before a page with changes is left.
 
 ## In place of the libraries you know
 

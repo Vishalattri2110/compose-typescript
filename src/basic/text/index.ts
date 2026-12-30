@@ -1,4 +1,4 @@
-export { BasicRichText, BasicText, textProps, type BasicTextProps } from "./basic-text.ts";
+export { BasicRichText, BasicText, type BasicTextProps } from "./basic-text.ts";
 export { BasicTextField, type BasicFieldProps, type BasicTextFieldProps } from "./basic-text-field.ts";
 export { BasicTextArea, type BasicTextAreaProps } from "./basic-text-area.ts";
 export { BasicSecureTextField, type BasicSecureTextFieldProps, type SecureTextFieldState } from "./basic-secure-text-field.ts";

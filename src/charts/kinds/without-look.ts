@@ -37,7 +37,7 @@ export interface DressedDataChartProps extends DressedChartProps {
   seriesColor?: (series: ChartSeriesInfo) => string | undefined;
 }
 
-/** The name of a chart with a look. */
+/** @internal The name of a chart with a look. */
 export const chartName = ({ title, contentDescription }: DressedChartProps): string => {
   const name = contentDescription ?? title;
   if (!name) throw new Error('A chart needs a name for people who cannot see it: title: "Sales", or contentDescription: "Sales" when there is no title.');

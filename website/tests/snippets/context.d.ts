@@ -138,7 +138,7 @@ declare const isOpen: import("compose-typescript").MutableState<boolean>;
 declare const onDismissRequest: () => void;
 declare const people: { id: number; name: string; age: string }[];
 declare const average: string;
-declare const sort: import("compose-typescript").MutableState<import("compose-typescript").TableSort | null>;
+declare const sort: import("compose-typescript").MutableState<import("compose-typescript").SortOrder | null>;
 declare const emailError: string | undefined;
 declare const city: import("compose-typescript").MutableState<string>;
 /** The page about forms. */
@@ -163,3 +163,15 @@ declare const TOOLS: string;
 declare const PEOPLE: string;
 declare const PEN: string;
 declare const CROSS: string;
+declare module "*/data/articles.ts" {
+  export const articleOf: (slug: string) => Promise<{ title: string; author: string }>;
+}
+declare module "*/server/storage.ts" {
+  export const savePicture: (name: string, bytes: Uint8Array) => Promise<void>;
+}
+declare module "*/title-card.ts" {
+  export const TitleCard: (title: string) => void;
+}
+declare module "*/pictures.ts" {
+  export const avatar: import("compose-typescript/image").UploadPictureOptions;
+}

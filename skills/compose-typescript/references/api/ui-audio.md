@@ -22,8 +22,8 @@ AudioPlayerDefaults: labels
 
 ```text
 type AudioPlayerColors = "container" | "content" | "label" | "track" | "indicator" | "error"
-type AudioPlayerLabels: play: string; pause: string; replay: string; seek: string; position: (position: string, duration: string) => string; mute: string; unmute: string; volume: string; speed: string; next: string; previous: string; shuffle: string; repeat: Record<RepeatMode, string>; error: string
-type AudioPlayerLabels: retry: string
+type AudioPlayerLabels: play: string; pause: string; replay: string; seek: string; position: (position: string, duration: string) => string; mute: string; unmute: string; volume: string; speed: string; next: string; previous: string; shuffle: string; repeat: Record<PlaylistRepeat, string>
+type AudioPlayerLabels: error: string; retry: string
 type AudioPlayerParts = "button" | "playButton" | "seekBar" | "time" | "controls" | "artwork" | "title" | "text"
 type WaveformProps: peaks: readonly number[]; color?: string; modifier?
 ```

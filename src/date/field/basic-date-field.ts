@@ -57,7 +57,7 @@ export const BasicDateField = (p: BasicDateFieldProps, content: (field: DateFiel
   const state = p.state ?? own;
   const locale = p.locale ?? rememberLocale();
   const labels = rememberDateLabels("BasicDateField", p.labels, ["openCalendar", "problem"]);
-  const today = p.today ?? rememberToday(p.timeZone).value;
+  const today = p.today ?? rememberToday(p.timeZone);
   const value = p.value === undefined ? state.selectedDate : p.value;
   const { min, max, isSelectable, format = "numeric", initialMonth } = p;
   const long = (date: LocalDate) => formatDate(date, locale, "long");

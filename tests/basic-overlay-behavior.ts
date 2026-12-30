@@ -48,11 +48,11 @@ export const wait = (ms: number) => {
 export const Trigger = (text: string, onClick: () => void, attrs: Record<string, string> = {}) =>
   Element("button", { modifier: Modifier.attrs(attrs), text, on: { click: onClick } });
 
-type DialogLike = (p: { open: boolean; onDismissRequest: () => void; label: string; dismissOnClickOutside?: boolean; closeOnBack?: boolean }, content: Content) => void;
+type DialogLike = (p: { open: boolean; onDismissRequest: () => void; label: string; dismissOnClickOutside?: boolean; dismissOnBack?: boolean }, content: Content) => void;
 
 export const dialogBehavior = (name: string, Dialog: DialogLike) => describe(`${name} as a dialog`, () => {
   useScreen();
-  const setup = (more: { dismissOnClickOutside?: boolean; closeOnBack?: boolean } = {}, content: Content = () => Element("input")) => {
+  const setup = (more: { dismissOnClickOutside?: boolean; dismissOnBack?: boolean } = {}, content: Content = () => Element("input")) => {
     const open = mutableStateOf(false);
     show(() => {
       Trigger("Open", () => { open.value = true; });
@@ -132,7 +132,7 @@ export const dialogBehavior = (name: string, Dialog: DialogLike) => describe(`${
   it("the back button closes it", () => {
     vi.useFakeTimers();
     history.replaceState({}, "");
-    const { open, openIt } = setup({ closeOnBack: true });
+    const { open, openIt } = setup({ dismissOnBack: true });
     openIt();
     expect(history.state.overlays).toHaveLength(1);
     history.replaceState({}, "");

@@ -53,7 +53,7 @@ AvatarGroup(props, content: (item: T, index: number) => void)
 AvatarGroup props: contentDescription: string; items: readonly T[]; itemKey?: (item: T, index: number) => string | number; total?: number; surplus?: (rest: number) => void; modifier?; max?: number; spacing?: "small" | "medium" | number; variant?: "circular" | "rounded" | "square"
 AvatarGroup props: surplusLabel?: (rest: number) => string; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: { surplus? }
 Backdrop(props, content?: Content)
-Backdrop props: open: boolean; onClick?: () => void; modifier?; invisible?: boolean; shape?; textStyle?; contentPadding?; colors?: { container?, content? }; timeout?: Timeout; easing?: TimeoutEasing
+Backdrop props: open: boolean; onClick?: () => void; modifier?; invisible?: boolean; shape?; textStyle?; contentPadding?; colors?: { container?, content? }; timeout?: TransitionTimeout; easing?: TransitionEasing
 Badge(props, content: Content)
 Badge props: badgeContent?: number | string | Content; invisible?: boolean; contentDescription?: string; modifier?; variant?: "standard" | "dot"; color?: "default" | ColorName; max?: number; overlap?: "rectangular" | "circular"
 Badge props: anchorOrigin?: { vertical?: "top" | "bottom"; horizontal?: "start" | "end" }; showZero?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: { badge? }
@@ -96,8 +96,8 @@ Chip props: color?: "default" | ColorName; deleteLabel?: string | ((label: strin
 CircularProgress(props)
 CircularProgress props: contentDescription: string; variant?: "determinate" | "indeterminate"; modifier?; size?: Size; thickness?: number; color?: ColorName | "inherit"; enableTrackSlot?: boolean; disableShrink?: boolean; colors?: { indicator?, track? }; parts?: { circle?, svg?, track? }
 CircularProgress props: value?: number; min?: number; max?: number; valueText?: string
-Collapse(open: boolean, content: Content, p?)
-Collapse p: timeout?: number | "auto"; easing?: string; orientation?: "vertical" | "horizontal"; as?: TagName; modifier?
+Collapse(open: boolean, props?, content: Content)
+Collapse props: timeout?: number | "auto"; easing?: string; orientation?: "vertical" | "horizontal"; as?: TagName; modifier?
 Container(props?, content: Content)
 Container props: as?: TagName; modifier?; maxWidth?: ContainerWidth | false | (string & {}); fixed?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?
 ContextMenu(p, content: Content)
@@ -105,13 +105,13 @@ ContextMenu p: contentDescription: string; menu: (target: ContextMenuTarget<T>) 
 ContextMenu p: textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: {  }; menuModifier?: ModifierChain; onlyItems?: true or false
 CssBaseline()
 DataGrid(props)
-DataGrid props: caption: string; columns: readonly DataColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => LazyItemKey; showCaption?: boolean; pagination?: Partial<LocalPaging> | (Omit<ServerPaging, "labels"> & Partial<Pick<ServerPaging, "labels">>); toolbar?: Content
+DataGrid props: caption: string; columns: readonly DataColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => ItemKey; showCaption?: boolean; pagination?: Partial<LocalPaging> | (Omit<ServerPaging, "labels"> & Partial<Pick<ServerPaging, "labels">>); toolbar?: Content
 DataGrid props: selectionActions?: (selection: DataTableSelection<T>) => void; onRetry?: () => void; rowModifier?: (row: T, state: { isSelected: boolean }) => ModifierChain | undefined; animationSpec?; state?: DataTableState; onQueryChange?: (query: DataTableQuery) => void; selectable?: boolean
 DataGrid props: rowDetails?: (row: T) => void; rowLabel?: (row: T) => string; exportFileName?: string; onExport?: (query: DataTableQuery) => void; loading?: boolean; loadingRows?: number; empty?: string | Content; failed?: string | Content | null; maxHeight?: Size; cardsBelow?: number | false
 DataGrid props: navigation?: "table" | "grid"; lazyFrom?: number; modifier?; showToolbar?: boolean; disableColumnSelector?: boolean; disableDensitySelector?: boolean; disableQuickFilter?: boolean; disableColumnMenu?: boolean; rowHeight?: number | "auto"; labels?: Partial<DataGridLabels>; shape?
 DataGrid props: textStyle?; contentPadding?; colors?: { border?, container?, content?, header?, selected? }; parts?: { cell?, columnHeader?, columnHeaders?, footerContainer?, groupRow?, main?, panel?, row?, selectionBar?, summary?, toolbar? }
 Dialog(props, content: Content)
-Dialog props: open: boolean; onDismissRequest: () => void; contentDescription?: string; role?: "dialog" | "alertdialog"; initialFocus?: () => HTMLElement | null | undefined; dismissible?: boolean; dismissOnClickOutside?: boolean; closeOnBack?: boolean; modifier?
+Dialog props: open: boolean; onDismissRequest: () => void; contentDescription?: string; role?: "dialog" | "alertdialog"; initialFocus?: () => HTMLElement | null | undefined; dismissible?: boolean; dismissOnClickOutside?: boolean; dismissOnBack?: boolean; modifier?
 Dialog props: maxWidth?: ContainerWidth | false | (string & {}); fullWidth?: boolean; fullScreen?: Responsive<boolean>; scroll?: "paper" | "body"; transition?: "fade" | "grow" | "slide" | "zoom"; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: { backdrop? }
 DialogActions(props?, content: Content)
 DialogActions props: disableSpacing?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }; as?: TagName; modifier?
@@ -129,7 +129,7 @@ Drawer props: textStyle?; contentPadding?; colors?: { backdrop?, border?, contai
 Fab(props, content: Content)
 Fab props: variant?: "circular" or "extended"; contentDescription?: string; href?: string; newTab?: boolean; locale?: string; onClick?: () => void; enabled?: boolean; type?: "button" | "submit"; loading?: boolean; loadingLabel?: string; modifier?; size?: "large" | "medium" | "small"
 Fab props: color?: "default" | "inherit" | ColorName; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: { loadingIndicator? }; disableRipple?: boolean
-Fade(open: boolean, content: Content, p?: { modifier?; timeout?: Timeout; easing?: TimeoutEasing })
+Fade(open: boolean, props?: { modifier?; timeout?: TransitionTimeout; easing?: TransitionEasing }, content: Content)
 FormControlLabel(props, control: Content)
 FormControlLabel props: label: string | Content; enabled?: boolean; required?: boolean; invalid?: boolean; modifier?; labelPlacement?: "bottom" | "end" | "start" | "top"; shape?; textStyle?; contentPadding?; colors?: { content?, error? }; parts?: { label? }
 FormGroup(props?, content: Content)
@@ -142,8 +142,8 @@ FormLabel props: as?: "label" | "legend" | "span"; field?: FieldIds; required?: 
 Grid(props?, content: Content)
 Grid props: container?: boolean; size?: Responsive<number | "auto" | "grow">; offset?: Responsive<number | "auto">; direction?: Responsive<"row" | "row-reverse" | "column" | "column-reverse">; wrap?: "wrap" | "nowrap" | "wrap-reverse"; justifyContent?: Responsive<string>
 Grid props: alignItems?: Responsive<string>; as?: TagName; modifier?; spacing?: Responsive<number | string>; rowSpacing?: Responsive<number | string>; columnSpacing?: Responsive<number | string>; columns?: Responsive<number>
-Grow(open: boolean, content: Content, p?)
-Grow p: timeout?: MotionOptions["timeout"] | "auto"; transformOrigin?: string; modifier?; easing?: TimeoutEasing
+Grow(open: boolean, props?, content: Content)
+Grow props: timeout?: MotionOptions["timeout"] | "auto"; transformOrigin?: string; modifier?; easing?: TransitionEasing
 IconButton(props, content: Content)
 IconButton props: contentDescription: string; modifier?; onClick?: () => void; enabled?: boolean; type?: "button" | "submit"; loading?: boolean; loadingLabel?: string; href?: string; newTab?: boolean; locale?: string; size?: "large" | "medium" | "small"; color?: "default" | "inherit" | ColorName
 IconButton props: edge?: "start" | "end"; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: { loadingIndicator? }; disableRipple?: boolean
@@ -181,17 +181,17 @@ Menu(p, content: Content)
 Menu p: open: boolean; onDismissRequest: () => void; contentDescription: string; anchor?: PopupAnchor; placement?: "bottom" | "bottom-end" | "bottom-start" | "end" | "end-end" | "end-start" | "start" | "start-end" | "start-start" | "top" | "top-end" | "top-start"; maxHeight?: number; modifier?
 Menu p: dense?: boolean; elevation?: Elevation; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }
 MenuCheckboxItem(props, content: Content)
-MenuCheckboxItem props: checked: boolean; onCheckedChange: (checked: boolean) => void; enabled?: boolean; hint?: string; modifier?; dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }
-MenuCheckboxItem props: parts?: { arrow?, check?, hint? }; disableRipple?: boolean
+MenuCheckboxItem props: checked: boolean; onCheckedChange: (checked: boolean) => void; enabled?: boolean; shortcut?: string; modifier?; dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }
+MenuCheckboxItem props: parts?: { arrow?, check?, shortcut? }; disableRipple?: boolean
 MenuGroup(options: { label: string; hideLabel?: boolean; modifier? }, content: Content)
 MenuItem(props, content: Content)
-MenuItem props: enabled?: boolean; hint?: string; modifier?; dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { arrow?, check?, hint? }; disableRipple?: boolean; selected?: boolean
-MenuItem props: onClick?: () => void; href?: undefined or string; newTab?: boolean
+MenuItem props: enabled?: boolean; shortcut?: string; modifier?; dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { arrow?, check?, shortcut? }; disableRipple?: boolean
+MenuItem props: selected?: boolean; onClick?: () => void; href?: undefined or string; newTab?: boolean
 MenuList(p, content: Content)
 MenuList p: contentDescription: string; modifier?; dense?: boolean; elevation?: Elevation; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }
 MenuRadioItem(props, content: Content)
-MenuRadioItem props: selected: boolean; onClick: () => void; enabled?: boolean; hint?: string; modifier?; dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { arrow?, check?, hint? }
-MenuRadioItem props: disableRipple?: boolean
+MenuRadioItem props: selected: boolean; onClick: () => void; enabled?: boolean; shortcut?: string; modifier?; dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }
+MenuRadioItem props: parts?: { arrow?, check?, shortcut? }; disableRipple?: boolean
 Menubar(props, content: Content)
 Menubar props: contentDescription: string; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }
 MenubarItem(props, content: Content)
@@ -202,7 +202,7 @@ MobileStepper(props)
 MobileStepper props: steps: number; activeStep: number; backButton?: Content; nextButton?: Content; modifier?; variant?: "dots" | "text" | "progress"; position?: "bottom" | "top" | "static"; stepLabel?: (step: number, steps: number) => string; shape?; textStyle?; contentPadding?
 MobileStepper props: colors?: { active?, container?, content?, icon? }; parts?: { dot?, dots?, progress? }
 Modal(props, content: Content)
-Modal props: contentDescription: string; open: boolean; onDismissRequest: () => void; dismissible?: boolean; dismissOnClickOutside?: boolean; closeOnBack?: boolean; modifier?; hideBackdrop?: boolean; shape?; textStyle?; contentPadding?; parts?: { backdrop? }
+Modal props: contentDescription: string; open: boolean; onDismissRequest: () => void; dismissible?: boolean; dismissOnClickOutside?: boolean; dismissOnBack?: boolean; modifier?; hideBackdrop?: boolean; shape?; textStyle?; contentPadding?; parts?: { backdrop? }
 NumberField(props)
 NumberField props: label: string; value: number; onValueChange: (value: number) => void; modifier?; shape?; textStyle?; contentPadding?; error?: string | null; helperText?: string; animationSpec?; variant?: "filled" | "outlined" | "standard"; size?: "medium" | "small"
 NumberField props: color?: "error" | "info" | "primary" | "secondary" | "success" | "warning"; margin?: "none" | "dense" | "normal"; fullWidth?: boolean; disableUnderline?: boolean; hiddenLabel?: boolean; required?: boolean; enabled?: boolean; startAdornment?: string | Content
@@ -246,8 +246,8 @@ Select props: required?: boolean; enabled?: boolean; startAdornment?: string | C
 Select props: parts?: { arrow?, endAdornment?, field?, group?, helperText?, input?, label?, list?, option?, outline?, startAdornment? }
 Skeleton(props?, content?: Content)
 Skeleton props: width?: Size; height?: Size; modifier?; variant?: "text" | "circular" | "rectangular" | "rounded"; animation?: "pulse" | "wave" | false; shape?; textStyle?; contentPadding?; colors?: { container? }
-Slide(open: boolean, content: Content, p?)
-Slide p: direction?: "up" | "down" | "left" | "right"; container?: () => HTMLElement | null; modifier?; timeout?: Timeout; easing?: TimeoutEasing
+Slide(open: boolean, props?, content: Content)
+Slide props: direction?: "up" | "down" | "left" | "right"; container?: () => HTMLElement | null; modifier?; timeout?: TransitionTimeout; easing?: TransitionEasing
 Slider(p)
 Slider p: value: number; onValueChange: (value: number) => void; onValueChangeFinished?: (value: number) => void; label?: string; contentDescription?: string; min?: number; max?: number; step?: number; marks?: boolean | readonly (number | SliderMarkOption)[]; orientation?: "horizontal" | "vertical"
 Slider p: valueText?: (value: number) => string; enabled?: boolean; name?: string; modifier?; size?: "small" | "medium"; color?: "error" | "info" | "primary" | "secondary" | "success" | "warning"; valueLabelDisplay?: "off" | "auto" | "on"; track?: "normal" | "inverted" | false; shape?; textStyle?
@@ -269,14 +269,14 @@ SpeedDialIcon(options?: { icon?: Content; openIcon?: Content; modifier? })
 Stack(props?, content: Content)
 Stack props: justifyContent?: Responsive<string>; alignItems?: Responsive<string>; wrap?: boolean; as?: TagName; modifier?; direction?: Responsive<StackDirection>; spacing?: Responsive<number | string>
 StepButton(label?: string | Content, p?: { optional?: string | Content; icon?: Content; modifier? })
-StepContent(content: Content, options?: { modifier? })
+StepContent(props?: { modifier? }, content: Content)
 StepIcon(options?: { text?: string; modifier? })
 StepLabel(label?: string | Content, p?: { optional?: string | Content; icon?: Content; modifier? })
 Stepper(props, content?: (step: T, state: StepState) => void)
 Stepper props: steps: readonly T[]; activeStep: number; contentDescription: string; onStepClick?: (index: number, step: T) => void; nonLinear?: boolean; connector?: Content | null; modifier?; orientation?: "horizontal" | "vertical"; alternativeLabel?: boolean; labels?: Partial<StepLabels>; shape?
 Stepper props: textStyle?; contentPadding?; colors?: { active?, activeContent?, container?, content?, error?, icon?, label?, line? }; parts?: { connector?, content?, iconContainer?, label?, labelContainer?, optional?, step?, stepIcon? }
 SubMenu(props, content: Content)
-SubMenu props: label: string; item?: Content; enabled?: boolean; hint?: string; modifier?; dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { arrow?, check?, hint? }
+SubMenu props: label: string; item?: Content; enabled?: boolean; shortcut?: string; modifier?; dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { arrow?, check?, shortcut? }
 SubMenu props: disableRipple?: boolean
 SvgIcon(icon: string | Content, props?)
 SvgIcon props: titleAccess?: string; viewBox?: string; modifier?; fontSize?: "inherit" | "large" | "medium" | "small"; color?: "inherit" | "action" | "disabled" | ColorName | (string & {}); colors?: { content? }
@@ -293,8 +293,8 @@ TabPanel props: value: string; keep?: "never" | "visited" | "always"; modifier?;
 Table(props?, content?: Content)
 Table props: caption?: string; modifier?; size?: "medium" | "small"; padding?: "checkbox" | "none" | "normal"; stickyHeader?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: { caption? }
 Table(props)
-Table props (shape 2): caption: string; columns: readonly TableColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => string | number; onSortChange?: (sort: TableSort) => void; hover?: boolean; modifier?; size?: "medium" | "small"; padding?: "checkbox" | "none" | "normal"; stickyHeader?: boolean; shape?
-Table props (shape 2): textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: { caption? }; sort?: TableSort | null; initialSort?: TableSort | null; rowHeader?: string | null; isSelected?: (row: T) => boolean; onRowClick?: (row: T) => void; empty?: string | Content
+Table props (shape 2): caption: string; columns: readonly TableColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => string | number; onSortChange?: (sort: SortOrder) => void; hover?: boolean; modifier?; size?: "medium" | "small"; padding?: "checkbox" | "none" | "normal"; stickyHeader?: boolean; shape?
+Table props (shape 2): textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: { caption? }; sort?: SortOrder | null; initialSort?: SortOrder | null; rowHeader?: string | null; isSelected?: (row: T) => boolean; onRowClick?: (row: T) => void; empty?: string | Content
 Table props (shape 2): moreRows?: Content; rowModifier?: ModifierChain | ((row: T, state: RowState) => ModifierChain)
 TableBody(props?: { modifier? }, content: Content)
 TableCell(text?: string | number, props?)
@@ -336,7 +336,7 @@ TimelineItem(props?, content: Content)
 TimelineItem props: as?: TagName; modifier?; position?: "alternate" | "alternate-reverse" | "end" | "start"; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }
 TimelineOppositeContent(text: string | Content, props?)
 TimelineOppositeContent props: color?: TextColor; align?: "left" | "center" | "right" | "justify" | "start" | "end" | "inherit"; noWrap?: boolean; gutterBottom?: boolean; as?: TagName; modifier?; variant?: TypographyVariant; shape?; textStyle?; contentPadding?; colors?: { content? }
-TimelineSeparator(content: Content, options?: { modifier? })
+TimelineSeparator(props?: { modifier? }, content: Content)
 ToggleButton(props, content: Content)
 ToggleButton props: value?: string; checked?: boolean; onCheckedChange?: (checked: boolean) => void; contentDescription?: string; enabled?: boolean; modifier?; size?: "small" | "medium" | "large"; color?: "standard" | ColorName; fullWidth?: boolean; shape?; textStyle?; contentPadding?
 ToggleButton props: colors?: { border?, container?, content?, selected? }; disableRipple?: boolean
@@ -362,7 +362,7 @@ Typography(text?: string | number, props?)
 Typography props: color?: TextColor; align?: "left" | "center" | "right" | "justify" | "start" | "end" | "inherit"; noWrap?: boolean; gutterBottom?: boolean; as?: TagName; modifier?; variant?: TypographyVariant; shape?; textStyle?; contentPadding?; colors?: { content? }
 Typography(props, content: Content)
 Typography(content: Content)
-Zoom(open: boolean, content: Content, p?: { modifier?; timeout?: Timeout; easing?: TimeoutEasing })
+Zoom(open: boolean, props?: { modifier?; timeout?: TransitionTimeout; easing?: TransitionEasing }, content: Content)
 ```
 
 ## Functions, classes, and constants
@@ -483,7 +483,7 @@ type Duration = keyof typeof DURATIONS
 type EasingName = Exclude<keyof typeof theme.motion, Duration>
 type Elevation = 0 | Height
 type FabDefaults: variant?: "circular" | "extended"; size?: "large" | "medium" | "small"; color?: "default" | "inherit" | ColorName; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: { loadingIndicator? }; disableRipple?: boolean
-type FadeProps: modifier?; timeout?: Timeout; easing?: TimeoutEasing
+type FadeProps: modifier?; timeout?: TransitionTimeout; easing?: TransitionEasing
 type FieldColors = "container" | "content" | "border" | "focused" | "label" | "icon" | "error" | "helperText"
 type FieldDefaults: variant?: "filled" | "outlined" | "standard"; size?: "medium" | "small"; color?: "error" | "info" | "primary" | "secondary" | "success" | "warning"; margin?: "none" | "dense" | "normal"; fullWidth?: boolean; disableUnderline?: boolean
 type FieldOptions: label: string; hiddenLabel?: boolean; required?: boolean; enabled?: boolean; error?: string | null; helperText?: string; animationSpec?
@@ -517,6 +517,7 @@ type ImageListVariant = "standard" | "quilted" | "woven" | "masonry"
 type LabelPlacement = "end" | "start" | "top" | "bottom"
 type LinearProgressDefaults: color?: ColorName | "inherit"; shape?; textStyle?; contentPadding?; colors?: { indicator?, track? }; parts?: { bar1?, bar2?, dashed? }
 type LinkDefaults: underline?: "always" | "hover" | "none"; color?: TextColor; variant?: TypographyVariant; shape?; textStyle?; contentPadding?; colors?: { content? }
+type ListAlign = "center" | "flex-start"
 type ListDefaults: dense?: boolean; disablePadding?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }
 type ListItemButtonDefaults: shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { expandIcon? }; alignItems?: "center" | "flex-start"; dense?: boolean; disableGutters?: boolean; divider?: boolean; disableRipple?: boolean
 type ListItemDefaults: disablePadding?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }; parts?: { secondaryAction? }; alignItems?: "center" | "flex-start"; dense?: boolean; disableGutters?: boolean; divider?: boolean
@@ -544,8 +545,8 @@ type MaterialComponents: pickersToolbar: PickersToolbarDefaults; timeClock: Time
 type MaterialComponents: markdown: MarkdownDefaults
 type MenuDefaults: dense?: boolean; elevation?: Elevation; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }
 type MenuGroupProps: label: string; hideLabel?: boolean; modifier?
-type MenuItemDefaults: dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { arrow?, check?, hint? }; disableRipple?: boolean
-type MenuItemOptions: enabled?: boolean; hint?: string; modifier?; dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { arrow?, check?, hint? }; disableRipple?: boolean
+type MenuItemDefaults: dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { arrow?, check?, shortcut? }; disableRipple?: boolean
+type MenuItemOptions: enabled?: boolean; shortcut?: string; modifier?; dense?: boolean; divider?: boolean; disableGutters?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, selected? }; parts?: { arrow?, check?, shortcut? }; disableRipple?: boolean
 type MenubarDefaults: shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }
 type MenubarItemDefaults: shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }; disableRipple?: boolean
 type MobileStepperDefaults: variant?: "dots" | "text" | "progress"; position?: "bottom" | "top" | "static"; stepLabel?: (step: number, steps: number) => string; shape?; textStyle?; contentPadding?; colors?: { active?, container?, content?, icon? }; parts?: { dot?, dots?, progress? }
@@ -629,6 +630,7 @@ type TableDefaults: size?: "medium" | "small"; padding?: "checkbox" | "none" | "
 type TablePaginationDefaults: rowsPerPageOptions?: readonly number[]; showFirstButton?: boolean; showLastButton?: boolean; labelRowsPerPage?: string; labelDisplayedRows?: (rows: DisplayedRows) => string; pageLabel?: PageLabel; shape?; textStyle?; contentPadding?
 type TablePaginationDefaults: colors?: { border?, container?, content? }; parts?: { actions?, displayedRows?, select?, selectLabel?, toolbar? }
 type TableRowDefaults: hover?: boolean; shape?; textStyle?; contentPadding?; colors?: { container?, content?, selected? }
+type TableSize = "small" | "medium"
 type TableSortLabelDefaults: hideSortIcon?: boolean; shape?; textStyle?; contentPadding?; colors?: { content? }; parts?: { icon? }
 type TabsDefaults: variant?: "standard" | "fullWidth" | "scrollable"; orientation?: "horizontal" | "vertical"; centered?: boolean; textColor?: "primary" | "secondary" | "inherit"; indicatorColor?: "error" | "info" | "primary" | "secondary" | "success" | "warning"; scrollButtons?: "auto" | boolean
 type TabsDefaults: allowScrollButtonsMobile?: boolean; selectionFollowsFocus?: boolean; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, indicator?, selected? }; parts?: { indicator?, list?, scrollButtons?, scroller? }
@@ -653,10 +655,12 @@ type TooltipDefaults: colors?: { border?, container?, content? }; parts?: { arro
 type TooltipPlacement = PopupSide | `${PopupSide}-${"start" | "end"}`
 type TransferListDefaults: showSelectAll?: boolean; shape?; textStyle?; contentPadding?; colors?: { checked?, container?, content?, error?, helperText? }; parts?: { button?, header?, helperText?, list?, option? }
 type TransferListLabels: available: string; chosen: string; count?: (marked: number, all: number) => string; move?: (to: string, all: boolean) => string; moved?: (count: number, to: string) => string
+type TransitionEasing = string | { readonly enter?: string; readonly exit?: string }
+type TransitionTimeout = number | { readonly enter?: number; readonly exit?: number }
 type TreeViewLabels: rename: (name: string) => string; loading: string; loaded: (name: string, count: number) => string; failed: (name: string) => string; cut: (names: readonly string[]) => string; moved: (names: readonly string[], target: string | null) => string
 type TypographyDefaults: variant?: TypographyVariant; shape?; textStyle?; contentPadding?; colors?: { content? }
 type TypographyVariant = keyof typeof TextStyles | "inherit"
-type ZoomProps: modifier?; timeout?: Timeout; easing?: TimeoutEasing
+type ZoomProps: modifier?; timeout?: TransitionTimeout; easing?: TransitionEasing
 ```
 
 Types of options that are written out above: AccordionActionsDefaults, AccordionDetailsDefaults, AccordionProps, AccordionSummaryProps, AlertProps, AlertTitleProps, AppBarProps, AutocompleteProps, AvatarGroupProps, AvatarProps, BackdropProps, BadgeProps, BottomNavigationActionProps, BottomNavigationProps, BreadcrumbsProps, ButtonGroupProps, ButtonLook, ButtonProps, CardActionAreaProps, CardActionsDefaults, CardContentDefaults, CardHeaderProps, CardMediaProps, CardProps, CheckboxProps, ChipProps, CircularProgressProps, CollapseProps, ColumnTableProps, ContainerProps, ContextMenuProps, DataGridProps, DialogActionsDefaults, DialogContentDefaults, DialogContentTextProps, DialogProps, DialogTitleProps, DividerProps, DrawerProps, ExclusiveToggleButtonGroupProps, FabProps, FieldLook, FormControlLabelProps, FormGroupProps, FormHelperTextProps, FormLabelProps, GridProps, GrowProps, IconButtonProps, ImageListItemBarProps, ImageListItemProps, ImageListProps, LinearProgressProps, LinkProps, ListItemButtonProps, ListItemProps, ListItemTextProps, ListProps, ListSubheaderProps, MasonryProps, MaterialThemeChanges, MaterialThemeProps, MenuCheckboxItemProps, MenuItemProps, MenuListProps, MenuProps, MenuRadioItemProps, MenubarItemProps, MenubarMenuProps, MenubarProps, MobileStepperProps, ModalProps, NumberFieldProps, OneValueSliderProps, PaginationItemProps, PaginationProps, PaperProps, PopoverProps, RadioGroupProps, RadioProps, RatingProps, RequiredToggleButtonGroupProps, RichTreeViewProps, ScaffoldProps, SelectProps, SeveralChoicesProps, SeveralToggleButtonGroupProps, SkeletonProps, SlideProps, SliderProps, SnackbarContentProps, SnackbarProps, SpeedDialActionProps, SpeedDialProps, StackProps, StepperProps, SubMenuProps, SvgIconProps, SwitchProps, TabPanelProps, TabProps, TableCellProps, TableContainerProps, TablePaginationProps, TableProps, TableRowProps, TableSortLabelProps, TabsProps, TextFieldProps, TimelineContentProps, TimelineDotProps, TimelineItemProps, TimelineProps, ToggleButtonProps, ToolbarProps, TooltipProps, TransferListProps, TwoValuesSliderProps, TypographyProps

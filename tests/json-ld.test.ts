@@ -3,7 +3,7 @@ import { execFile } from "node:child_process";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { createApp } from "../src/framework.ts";
+import { buildApp as createApp } from "../src/app/create-app.ts";
 import type { ArticleJsonLd, BreadcrumbListJsonLd, EventJsonLd, FaqPageJsonLd, JsonLd, LocalBusinessJsonLd, OrganizationJsonLd, PageMeta, ProductJsonLd, WebSiteJsonLd } from "../src/framework.ts";
 
 const at = { "@context": "https://schema.org" } as const;

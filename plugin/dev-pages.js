@@ -54,7 +54,7 @@ export const serveDevPages = (server, entry, serverEntry, addFailure) => {
       const template = isPretended ? html.replace(/<head[^>]*>/i, (head) => head + PRETENDED_MARK) : html;
       const { request, abort } = toRequest(req, { url });
       const [files, own] = [{ template, pages: {}, texts: {}, lazy: {} }, await loadServer()];
-      const from = { clientAddress: clientAddressOf(req) };
+      const from = { clientAddress: clientAddressOf(req), readFile: readFromHere };
       let response = await (own ? own.handle(app, request, files, onError, from) : app.handle(request, files, onError, from));
       // The page asks for the reason as soon as it has the answer.
       await Promise.all(failing);
@@ -65,6 +65,15 @@ export const serveDevPages = (server, entry, serverEntry, addFailure) => {
     } finally {
       stop();
     }
+  };
+
+  /** Whatever the dev server would give a browser, for the pictures in share images. */
+  const readFromHere = async (address) => {
+    const [own] = server.resolvedUrls?.local ?? [];
+    if (!own || !/^\/(?!\/)/.test(address)) throw new Error("it is not a file of this site");
+    const answer = await fetch(new URL(address, own));
+    if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+    return new Uint8Array(await answer.arrayBuffer());
   };
 
   /** With notes for the developer panel, when that is on. */
@@ -102,6 +111,8 @@ export const serveDevPages = (server, entry, serverEntry, addFailure) => {
         await answerWatched(req, res, `${base}${page.pathname.slice(1).replace(/\/$/, "")}/data.json${page.search}`.replace(/^\/\/+/, "/"), page.pathname + page.search, "load");
       } else if (isApiAddress(url.pathname) && (await loadServer())?.hasApi) {
         await answerWatched(req, res, req.url, url.pathname + url.search, "api");
+      } else if (req.method === "GET" && url.pathname.endsWith("/share-image.png") && !(await isPublicFile(url.pathname))) {
+        await answer(req, res, req.url, url.pathname + url.search, "card");
       } else if ((req.method === "POST" || (req.method === "GET" && req.headers.accept?.includes("text/html"))) && (await isServerPage(url.pathname))) {
         await answerWatched(req, res, req.url, url.pathname + url.search, "page");
       } else next();

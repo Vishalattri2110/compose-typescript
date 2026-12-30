@@ -116,7 +116,11 @@ const defaultTransform = (): ContentTransform => {
  *
  *   AnimatedContent(step, (step) => { if (step === 1) Address(); else Payment(); });
  */
-export const AnimatedContent = <S>(targetState: S, content: (state: S) => void, p: AnimatedContentProps<S> = {}): void => {
+export const AnimatedContent: {
+  <S>(targetState: S, props: AnimatedContentProps<S>, content: (state: S) => void): void;
+  <S>(targetState: S, content: (state: S) => void): void;
+} = <S>(targetState: S, a: AnimatedContentProps<S> | ((state: S) => void), b?: (state: S) => void): void => {
+  const [p, content] = typeof a === "function" ? [{}, a] : [a, b!];
   const entries = remember(() => new ContentEntries<S>(p.label));
   entries.show(targetState, p.contentKey ? p.contentKey(targetState) : targetState, p.transitionSpec ?? defaultTransform);
   // Taken out of the mutable objects, because a lambda only counts as changed when a variable it captures did.
@@ -151,11 +155,15 @@ export interface CrossfadeProps extends WithModifier {
   label?: string;
 }
 /** Fades from the old content to the new one. */
-export const Crossfade = <S>(targetState: S, content: (state: S) => void, p: CrossfadeProps = {}): void => {
+export const Crossfade: {
+  <S>(targetState: S, props: CrossfadeProps, content: (state: S) => void): void;
+  <S>(targetState: S, content: (state: S) => void): void;
+} = <S>(targetState: S, a: CrossfadeProps | ((state: S) => void), b?: (state: S) => void): void => {
+  const [p, content] = typeof a === "function" ? [{}, a] : [a, b!];
   const { animationSpec = tween() } = p;
-  AnimatedContent(targetState, content, {
+  AnimatedContent(targetState, {
     modifier: p.modifier,
     label: p.label,
     transitionSpec: () => fadeIn({ animationSpec }).togetherWith(fadeOut({ animationSpec }), null),
-  });
+  }, content);
 };

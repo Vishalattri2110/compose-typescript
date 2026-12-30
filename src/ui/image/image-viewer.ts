@@ -226,7 +226,7 @@ const Picture = (
   labels: ImageViewerLabels, item: ViewerItem, isCurrent: boolean, zoom: ViewerZoom, onSize: (size: ImageSize) => void, extra?: () => ModifierChain | undefined,
 ): void => {
   const status = remember(item.src, () => mutableStateOf<"loading" | "ready" | "failed">("loading"));
-  const isSlow = rememberDelayedVisible(status.value === "loading").value;
+  const isSlow = rememberDelayedVisible(status.value === "loading");
   if (status.value === "failed") {
     Text(labels.failed, { textAlign: "center", modifier: Modifier.padding(24) });
     return;

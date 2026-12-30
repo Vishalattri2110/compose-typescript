@@ -5,11 +5,11 @@ import type { State } from "../../../runtime/state.ts";
 import type { PointerOffset } from "../../../style/modifier/pointer-input.ts";
 import type { ReorderController } from "./reorder-controller.ts";
 
-export type ListId = string | number;
+export type ReorderListId = string | number;
 export interface ReorderTransfer<T> {
   item: T;
-  from: { list: ListId; index: number };
-  to: { list: ListId; index: number };
+  from: { list: ReorderListId; index: number };
+  to: { list: ReorderListId; index: number };
 }
 interface Ends<T> {
   item: T;
@@ -19,26 +19,30 @@ interface Ends<T> {
 
 /** Lists that items can move between. Create it with rememberReorderGroup(). */
 export class ReorderGroup<T> {
-  private readonly lists = new Map<ReorderController<T>, ListId>();
+  private readonly lists = new Map<ReorderController<T>, ReorderListId>();
   constructor(private readonly onTransfer: State<(transfer: ReorderTransfer<T>) => void>) {}
 
-  /** Internal, like everything below. */
-  add(list: ReorderController<T>, id: ListId): () => void {
+  /** @internal Like everything below. */
+  add(list: ReorderController<T>, id: ReorderListId): () => void {
     this.lists.set(list, id);
     return () => void this.lists.delete(list);
   }
+  /** @internal */
   get all(): ReorderController<T>[] { return [...this.lists.keys()]; }
+  /** @internal */
   listAt({ x, y }: PointerOffset): ReorderController<T> | undefined {
     return [...this.lists.keys()].find(({ container }) => {
       const box = container.current?.getBoundingClientRect();
       return box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
     });
   }
+  /** @internal */
   listBeside(list: ReorderController<T>, direction: ArrowDirection): ReorderController<T> | undefined {
     const others = [...this.lists.keys()].filter((other) => other !== list && other.container.current);
     if (!list.container.current) return undefined;
     return others[nearestInDirection(boundsOf(list.container.current), others.map((other) => boundsOf(other.container.current!)), direction)];
   }
+  /** @internal */
   transfer({ item, from, to }: Ends<T>): void {
     const [source, target] = [this.lists.get(from.list), this.lists.get(to.list)];
     if (source === undefined || target === undefined) return;
