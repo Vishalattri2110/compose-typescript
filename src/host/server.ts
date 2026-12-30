@@ -67,6 +67,9 @@ export class ServerHost implements Host {
   update(node: HostNode, props: HostProps): void {
     (node as ServerNode).props = props;
   }
+  append(parent: HostNode, node: HostNode): void {
+    (parent as ServerNode).children.push(node as ServerNode);
+  }
   place(parent: HostNode, children: HostNode[]): void {
     (parent as ServerNode).children = children as ServerNode[];
   }

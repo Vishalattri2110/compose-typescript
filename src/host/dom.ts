@@ -4,9 +4,54 @@ import { isAria, type Host, type HostNode, type HostProps } from "./types.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 
-interface Meta {
-  props: HostProps;
-  handlers: Record<string, ((e: any) => void) | undefined>;
+const NONE: Record<string, any> = {};
+
+const syncValue = (el: Element, value: string | undefined): void => {
+  const input = el as HTMLInputElement;
+  if (value !== undefined && input.value !== value) input.value = value;
+};
+
+/** The error goes on to the browser, as from any listener. An async handler fails in its promise. */
+const run = (el: Element, handler: () => unknown): void => {
+  const fail = (error: unknown): never => {
+    tellAboutEvent(el, error);
+    throw error;
+  };
+  let result: unknown;
+  try {
+    result = handler();
+  } catch (error) {
+    fail(error);
+  }
+  if (result instanceof Promise) result.catch(fail);
+};
+
+/** On the element itself, because looking up thousands of them in a map takes longer than making them. */
+const META = Symbol("props");
+type Owned = Element & { [META]?: Meta };
+
+/** What is known about an element. It listens to the events itself: the latest handler is looked up when one fires. */
+class Meta implements EventListenerObject {
+  props: HostProps = NONE;
+  /** `isFinished`: it was in the HTML already, so what it has is not known yet. */
+  constructor(private readonly element: HTMLElement, readonly isSvg: boolean, public isFinished: boolean) {
+    (element as Owned)[META] = this;
+  }
+
+  handleEvent(e: Event): void {
+    const { element: el } = this;
+    const { type } = e;
+    const handler = this.props.on?.[type];
+    if (!handler) return;
+    run(el, () => handler(e));
+    if (type !== "input" && type !== "change") return;
+    // Controlled input: if state rejects the change (e.g. a digits filter), the view follows state.
+    flushSync();
+    const input = el as HTMLInputElement;
+    const { value, checked } = this.props;
+    syncValue(input, value);
+    if (checked !== undefined && input.checked !== checked) input.checked = checked;
+  }
 }
 
 /**
@@ -33,13 +78,60 @@ const longestRun = (positions: number[]): Set<number> => {
   return run;
 };
 
+/** Makes `wanted` the children of an element. What is right already is not touched. */
+const putInOrder = (parent: Element, wanted: Element[]): void => {
+  if (!wanted.length) {
+    if (parent.firstChild) parent.textContent = "";
+    return;
+  }
+  let from = 0;
+  let to = wanted.length;
+  let first: ChildNode | null = parent.firstChild;
+  let last: ChildNode | null = parent.lastChild;
+  while (first && first === wanted[from]) {
+    first = first.nextSibling;
+    from++;
+  }
+  while (from < to && last === wanted[to - 1]) {
+    last = last.previousSibling;
+    to--;
+  }
+  // Between the two is everything that came, went, or moved.
+  const middle = new Set<ChildNode>(wanted.slice(from, to));
+  let next: Element | null = wanted[to] ?? null;
+  const at = new Map<ChildNode, number>();
+  for (let child = first; child && child !== next;) {
+    const following: ChildNode | null = child.nextSibling;
+    if (middle.has(child)) at.set(child, at.size);
+    else child.remove();
+    child = following;
+  }
+  const stays = longestRun([...middle].map((child) => at.get(child) ?? -1));
+  while (to-- > from) {
+    if (!stays.has(to - from)) parent.insertBefore(wanted[to], next);
+    next = wanted[to];
+  }
+};
+
+/** A text that is there already is changed, which is less work for the browser than another one in its place. */
+const setText = (el: Element, text: string): void => {
+  const only = el.firstChild;
+  if (text && only?.nodeType === 3 && !only.nextSibling) (only as Text).data = text;
+  else el.textContent = text;
+};
+
+/** What an element was last given. For tools. */
+export const propsOf = (element: Element): HostProps | undefined => (element as Owned)[META]?.props;
+
+const isSvg = (tag: string, parent: HostNode): boolean =>
+  tag === "svg" || (((parent as Owned)[META]?.isSvg ?? (parent as Element).namespaceURI === SVG) && (parent as Element).localName !== "foreignObject");
+
 export class DomHost implements Host {
   readonly interactive = true;
-  private meta = new WeakMap<Element, Meta>();
   /** The next child not yet claimed during hydration. */
   private cursors: Map<Element, Element | null> | null;
 
-  constructor(container: Element, hydrate: boolean) {
+  constructor(private readonly container: Element, hydrate: boolean) {
     this.cursors = hydrate ? new Map([[container, container.firstElementChild]]) : null;
   }
 
@@ -58,119 +150,77 @@ export class DomHost implements Host {
     this.cursors?.set(parent as Element, null);
   }
 
+  adopt(tag: string, parent: HostNode): HostNode | null {
+    const { cursors } = this;
+    if (!cursors) return null;
+    const existing = cursors.get(parent as Element);
+    // HTML mismatch: from here on new elements are made, and place() cleans up the leftovers.
+    if (existing?.localName !== tag) return cursors.set(parent as Element, null), null;
+    cursors.set(parent as Element, existing.nextElementSibling);
+    cursors.set(existing, existing.firstElementChild);
+    new Meta(existing as HTMLElement, isSvg(tag, parent), true);
+    return existing;
+  }
+
   create(tag: string, parent: HostNode): HostNode {
-    const existing = this.cursors?.get(parent as Element);
-    let el: Element;
-    if (existing && existing.localName === tag) {
-      this.cursors!.set(parent as Element, existing.nextElementSibling);
-      this.cursors!.set(existing, existing.firstElementChild);
-      el = existing;
-    } else {
-      // HTML mismatch: create a new element; place() cleans up the leftovers.
-      this.cursors?.set(parent as Element, null);
-      const svg = tag === "svg" || ((parent as Element).namespaceURI === SVG && (parent as Element).localName !== "foreignObject");
-      el = svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
-    }
-    this.meta.set(el, { props: {}, handlers: {} });
+    const svg = isSvg(tag, parent);
+    const el = svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
+    new Meta(el as HTMLElement, svg, false);
     return el;
+  }
+
+  append(parent: HostNode, node: HostNode): void {
+    (parent as Element).appendChild(node as Element);
   }
 
   update(node: HostNode, next: HostProps): void {
     const el = node as HTMLElement;
-    const meta = this.meta.get(el)!;
-    const prev = meta.props;
+    const meta = (el as Owned)[META]!;
+    const { isFinished, props } = meta;
+    const { attrs: oldAttrs = NONE, style: oldStyle = NONE, classes: oldClasses = [] } = props;
+    const { attrs = NONE, style = NONE, classes = [], text, value, checked } = next;
 
-    const prevAttrs = prev.attrs ?? {};
-    const nextAttrs = next.attrs ?? {};
-    for (const name in prevAttrs) if (!(name in nextAttrs)) el.removeAttribute(name);
-    for (const name in nextAttrs) {
-      const v = nextAttrs[name];
-      if (v === prevAttrs[name]) continue;
+    for (const name in oldAttrs) if (!(name in attrs)) el.removeAttribute(name);
+    for (const name in attrs) {
+      const v = attrs[name];
+      if (v === oldAttrs[name]) continue;
       if (v == null || v === false) el.removeAttribute(name);
       else el.setAttribute(name, v === true && !isAria(name) ? "" : String(v));
       // The muted attribute is only an initial value; without the property, browsers block autoplay.
       if (name === "muted") (el as HTMLMediaElement).muted = Boolean(v);
     }
 
-    const cls = next.classes?.join(" ") ?? "";
-    if (cls !== (el.getAttribute("class") ?? "")) {
-      if (cls) el.setAttribute("class", cls);
+    const names = classes.join(" ");
+    if (names !== (isFinished ? (el.getAttribute("class") ?? "") : oldClasses.join(" "))) {
+      if (names) el.setAttribute("class", names);
       else el.removeAttribute("class");
     }
 
-    const prevStyle = prev.style ?? {};
-    const nextStyle = next.style ?? {};
-    for (const p in prevStyle) if (!(p in nextStyle)) el.style.removeProperty(p);
-    for (const p in nextStyle) if (nextStyle[p] !== prevStyle[p]) el.style.setProperty(p, nextStyle[p]);
+    for (const p in oldStyle) if (!(p in style)) el.style.removeProperty(p);
+    for (const p in style) if (style[p] !== oldStyle[p]) el.style.setProperty(p, style[p]);
 
-    if (next.text !== undefined && el.textContent !== next.text) el.textContent = next.text;
-    this.syncValue(el, next.value);
-    if (next.checked !== undefined) (el as HTMLInputElement).checked = next.checked;
+    // What people write into an element is not in its props.
+    if (text !== undefined && (isFinished || "contenteditable" in attrs ? el.textContent : props.text) !== text) setText(el, text);
+    syncValue(el, value);
+    if (checked !== undefined) (el as HTMLInputElement).checked = checked;
 
-    // One listener per event type; the latest handler is looked up when the event fires.
-    const on = next.on ?? {};
-    for (const type in on) {
-      if (!(type in meta.handlers)) el.addEventListener(type, (e) => this.dispatch(el, meta, type, e));
-    }
-    for (const type in meta.handlers) if (!(type in on)) meta.handlers[type] = undefined;
-    Object.assign(meta.handlers, on);
+    // The browser ignores a listener that it has already.
+    for (const type in next.on) if (!props.on?.[type]) el.addEventListener(type, meta);
 
     if (next.ref) next.ref.current = el;
     meta.props = next;
-  }
-
-  private syncValue(el: Element, value: string | undefined): void {
-    const input = el as HTMLInputElement;
-    if (value !== undefined && input.value !== value) input.value = value;
-  }
-
-  /** The error goes on to the browser, as from any listener. An async handler fails in its promise. */
-  private run(el: Element, handler: () => unknown): void {
-    const fail = (error: unknown): never => {
-      tellAboutEvent(el, error);
-      throw error;
-    };
-    let result: unknown;
-    try {
-      result = handler();
-    } catch (error) {
-      fail(error);
-    }
-    if (result instanceof Promise) result.catch(fail);
-  }
-
-  private dispatch(el: HTMLElement, meta: Meta, type: string, e: Event): void {
-    const handler = meta.handlers[type];
-    if (!handler) return;
-    this.run(el, () => handler(e));
-    if (type !== "input" && type !== "change") return;
-    // Controlled input: if state rejects the change (e.g. a digits filter), the view follows state.
-    flushSync();
-    const input = el as HTMLInputElement;
-    const { value, checked } = meta.props;
-    this.syncValue(input, value);
-    if (checked !== undefined && input.checked !== checked) input.checked = checked;
+    meta.isFinished = false;
   }
 
   place(parentNode: HostNode, children: HostNode[]): void {
     const parent = parentNode as Element;
-    const props = this.meta.get(parent)?.props;
+    // The element that all of this is in may belong to another page.
+    const props = parent === this.container ? undefined : (parent as Owned)[META]?.props;
     // textarea and text-only elements are managed by update(), not by the child list.
     if (children.length === 0 && (props?.text !== undefined || parent.localName === "textarea")) return;
-    const wanted = new Set(children as Element[]);
-    for (const child of [...parent.childNodes]) {
-      if (!wanted.has(child as Element)) child.remove();
-    }
-    const at = new Map([...parent.childNodes].map((child, i) => [child as Element, i]));
-    const stays = longestRun((children as Element[]).map((child) => at.get(child) ?? -1));
-    let next: Element | null = null;
-    for (let i = children.length - 1; i >= 0; i--) {
-      const child = children[i] as Element;
-      if (!stays.has(i)) parent.insertBefore(child, next);
-      next = child;
-    }
+    putInOrder(parent, children as Element[]);
     // A <select> value can only be applied once its <option>s exist, which may be in a group.
     const select = parent.localName === "select" ? parent : parent.localName === "optgroup" ? parent.closest("select") : null;
-    if (select) this.syncValue(select, this.meta.get(select)?.props.value);
+    if (select) syncValue(select, (select as Owned)[META]?.props.value);
   }
 }

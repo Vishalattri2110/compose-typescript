@@ -25,6 +25,8 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Changed
 
+- Faster and smaller while it runs: creating 1,000 rows takes about 40 % less time, a server renders long tables several times as fast, and a page with many elements needs about a quarter less memory. The smallest app is 0.9 kB larger.
+- What `toProps()` of a modifier gives is shared by all elements with the same chain. Spread it instead of changing it; the dev server refuses changes.
 - A name in brackets no longer takes a part with a hidden slash: `/files/secret%2Fa` is not found by `files/[id].ts`. Middleware on `/files/secret/**` did not see such an address. For values with a slash, name the file `[...id].ts`.
 
 ### Fixed
