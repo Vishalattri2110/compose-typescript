@@ -36,6 +36,8 @@ export { addBackEntry } from "../basic/overlay/back-entry.ts";
 export { isTopLayer, pushLayer } from "../basic/overlay/layers.ts";
 export { lockPageScroll } from "../basic/overlay/page-scroll.ts";
 export { scrollStop } from "../basic/overlay/scroll-stop.ts";
+/** For what covers the whole screen without being a dialog. */
+export { followKeyboard } from "../basic/overlay/follow-keyboard.ts";
 export { closeWhenLeft, holdFocus } from "../basic/overlay/hold-focus.ts";
 export type { ModalParts, ModalProps } from "../basic/overlay/modal-controller.ts";
 export { ModalSurface } from "../basic/overlay/modal-surface.ts";
