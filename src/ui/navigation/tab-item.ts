@@ -5,6 +5,7 @@ import { tray } from "../look/relief.ts";
 import { Text } from "../text/text.ts";
 import { Shapes, Sizes } from "../theme/theme.ts";
 import { PlaceIcon, placeLook, type PlaceColors } from "./chosen-key.ts";
+import { hint } from "./hint.ts";
 import { moreSideways } from "./more-sideways.ts";
 
 export type TabsVariant = "primary" | "secondary";
@@ -65,7 +66,8 @@ export const tabContent = (tab: TabContent, active: boolean, { iconPosition = "s
     const onIcon = icon && badge && (top || hideLabels);
     if (onIcon) BadgedBox({ badge }, icon);
     else icon?.();
-    if (!hideLabels) label();
+    if (hideLabels) hint(tab.label);
+    else label();
     if (!onIcon) badge?.();
   });
 };

@@ -34,10 +34,9 @@ export const Tabs = <Id extends string>(props: TabsProps<Id>, panel: (id: Id) =>
     BasicTabList({ label: p.label, modifier: ROW.then(trayLook(p, p.tabs.length)).ref(listRef).overrideWith(p.modifier) }, () => {
       for (const tab of p.tabs) {
         const { enabled = true } = tab;
-        const title = p.hideLabels ? tab.label : undefined;
         key(tab.id, () => BasicTab({
-          id: tab.id, enabled, contentDescription: tab.contentDescription ?? title,
-          modifier: tabLook(tab.id === p.selected, p).attrs({ title, "aria-controls": `${id}-panel` }),
+          id: tab.id, enabled, contentDescription: tab.contentDescription ?? (p.hideLabels ? tab.label : undefined),
+          modifier: tabLook(tab.id === p.selected, p).attrs({ "aria-controls": `${id}-panel` }),
         }, ({ isSelected }) => tabContent(tab, isSelected, p)));
       }
     });

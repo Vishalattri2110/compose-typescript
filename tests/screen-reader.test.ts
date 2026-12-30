@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompositionLocalProvider, Element, flushSync, mutableStateOf, renderComposable, type Composition, type Content } from "../src/framework.ts";
-import { Checkbox, RadioGroup, Switch } from "../src/ui/index.ts";
+import { Checkbox, NavigationBarItem, RadioGroup, Switch, Tabs } from "../src/ui/index.ts";
 import { Checkbox as MaterialCheckbox, TransferList } from "../src/material/index.ts";
 import { DatePicker } from "../src/ui/date/index.ts";
 import { DateCalendar } from "../src/material/date/index.ts";
@@ -91,4 +91,21 @@ it("TransferList says its helper text on the lists, because its frame has no nam
   for (const list of all("[role=listbox]")) expect(document.getElementById(list.getAttribute("aria-describedby")!)!.textContent).toBe("Until Friday");
   expect(all("[role=listbox]")).toHaveLength(2);
   expect($("[role=group]")).toBeNull();
+});
+
+describe("a place that is only an icon", () => {
+  const icon = () => Element("i");
+  const tabs = [{ id: "a", label: "Home", icon }];
+  const kinds: [string, Content][] = [
+    ["Tabs", () => Tabs({ label: "Pages", tabs, selected: "a", onSelect: () => {}, hideLabels: true }, () => {})],
+    ["NavigationBarItem", () => NavigationBarItem({ label: "Home", icon, onClick: () => {}, labelVisibility: "never" })],
+  ];
+  for (const [name, draw] of kinds) {
+    it(`is not described with its own name: ${name}`, () => {
+      show(draw);
+      const place = $("[aria-label=Home]");
+      expect(place.hasAttribute("title")).toBe(false);
+      expect(place.querySelector("[title=Home]")!.getAttribute("aria-hidden")).toBe("true");
+    });
+  }
 });

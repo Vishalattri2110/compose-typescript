@@ -33,7 +33,7 @@ export const NavigationTabs = (props: NavigationTabsProps): void => {
       key(href, () => Pressable({
         href, enabled, contentDescription: tab.contentDescription ?? (p.hideLabels ? tab.label : undefined),
         modifier: tabLook(active, p)
-          .attrs({ "aria-current": active ? "true" : "false", "data-k-current": active ? "" : undefined, title: p.hideLabels ? tab.label : undefined }),
+          .attrs({ "aria-current": active ? "true" : "false", "data-k-current": active ? "" : undefined }),
       }, () => tabContent(tab, active, p)));
     }
   });
