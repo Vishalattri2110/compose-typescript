@@ -32,7 +32,7 @@ export const useEditorBoxCss = widgetCss("material-editor", [
   `@supports selector(:has(*)){${BOX} ${TEXT}:focus-visible{outline:none}}[data-m-control]:has(${TEXT}:focus)>[data-m-label]{color:var(--m-accent)}`,
   // On a narrow screen the buttons are one row that scrolls, because several rows would leave no room for the text.
   "[data-m-editor-bar]{scrollbar-width:none}[data-m-editor-bar]::-webkit-scrollbar{display:none}",
-  `${TEXT} [data-state]{position:absolute;inset-inline:8px;bottom:8px}`,
+  "@media (forced-colors:active){[data-m-editor-bar] [aria-disabled=true]{color:GrayText!important}}",
 ]);
 
 const cell = Modifier.css({ "border-bottom": `1px solid ${Colors.divider}`, padding: "6px 16px", "text-align": "start", "vertical-align": "top" }).then(variantModifier("body2"));
@@ -50,7 +50,7 @@ export const textLook = (): EditorModifiers => {
     task: Modifier.css({ gap: spacing(1) }), checkbox: Modifier.size(18).css({ margin: "0", "margin-top": "calc((1lh - 18px) / 2)", "accent-color": Colors.primary, cursor: "pointer" }),
     code: under.then(paperModifier({ variant: "outlined" })).padding(16).css({ "margin-inline": "0", "font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", "font-size": "0.875rem", "line-height": "1.6", "tab-size": "2" }),
     divider: under.css({ border: "0", "border-bottom": `thin solid ${Colors.divider}`, "margin-inline": "0" }), picture: under.css({ "margin-inline": "0" }),
-    pictureStatus: paperModifier({ elevation: 2 }).then(variantModifier("caption")).css({ display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: spacing(1), width: "fit-content", "max-width": "calc(100% - 16px)" }).padding({ horizontal: 12, vertical: 6 }),
+    pictureStatus: paperModifier({ elevation: 2 }).then(variantModifier("caption")).css({ display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: spacing(1), margin: spacing(1) }).padding({ horizontal: 12, vertical: 6 }),
     pictureButton: variantModifier("button").css({ appearance: "none", border: "0", "background-color": "transparent", cursor: "pointer", "font-size": "0.8125rem" }).padding({ horizontal: 4, vertical: 4 }).color(Colors.primaryText).borderRadius(Shape.borderRadius),
     tableFrame: under.then(paperModifier({ variant: "outlined" })).css({ width: "fit-content", "max-width": "100%" }), table: Modifier.css({ "border-collapse": "collapse" }), headCell: cell.css({ "font-weight": String(FontWeights.medium) }), cell,
   };

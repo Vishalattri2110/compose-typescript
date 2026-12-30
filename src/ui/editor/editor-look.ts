@@ -24,7 +24,6 @@ export const useEditorBoxCss = widgetCss("editor-box", [
   "@media (forced-colors:active){[data-k-editor-box]:has([aria-invalid=true]){border-width:3px!important}}",
   // On a narrow screen the buttons are one row that scrolls, because several rows would leave no room for the text.
   "[data-k-editor-bar]{scrollbar-width:none}[data-k-editor-bar]::-webkit-scrollbar{display:none}",
-  `[data-k-editor-text] [data-state]{position:absolute;inset-inline:8px;bottom:8px}`,
 ]);
 
 const MONOSPACE = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
@@ -45,7 +44,7 @@ export const textLook = (): EditorModifiers => {
     code: under.css({ "margin-bottom": "0", "margin-inline": "0", "font-family": MONOSPACE, "font-size": "0.875rem", "line-height": "1.6", "tab-size": "2" }).padding({ horizontal: 14, vertical: 12 }).background(Colors.surfaceContainer).border(1, Colors.outline).borderRadius(Shapes.small),
     divider: under.css({ border: "0", "border-top": line, "margin-inline": "0", "margin-bottom": "0" }),
     picture: under.css({ "margin-inline": "0", "margin-bottom": "0" }), image: of("image"),
-    pictureStatus: Modifier.css({ display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: "8px", width: "fit-content", "max-width": "calc(100% - 16px)" }).css(textCss({ style: Typography.labelSmall })).padding({ horizontal: 10, vertical: 6 })
+    pictureStatus: Modifier.css({ display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: "8px", margin: "8px" }).css(textCss({ style: Typography.labelSmall })).padding({ horizontal: 10, vertical: 6 })
       .background(Colors.surfaceRaised).color(Colors.onSurface).border(1, Colors.outline).borderRadius(Shapes.small),
     pictureButton: Modifier.css({ appearance: "none", border: "0", "background-color": "transparent", cursor: "pointer", font: "inherit", "text-decoration": "underline", "text-underline-offset": "3px" }).padding({ horizontal: 2, vertical: 4 }).color(Colors.primaryText),
     tableFrame: under, table: Modifier.css({ "border-collapse": "collapse" }), headCell: cell.css({ "font-weight": "600" }).background(Colors.surfaceContainer), cell,
