@@ -33,6 +33,14 @@ export default DashboardPage;
 
 Write the value as a plain text. The plugin reads it from the source, without running the file.
 
+### Before the code is there
+
+On a slow line people see the page a second or two before its code has arrived. What they type or choose in that time stays: the component hears about it as soon as the page has come to life, and can refuse it as always. Of the buttons they press, the last press is done then, unless more than three seconds have passed, or they have scrolled away or typed since.
+
+- Links, and forms with an action of the page, work right away, because the browser does that alone. Any other `Form` waits for the code.
+- The repeated press comes from a script. Browsers may refuse it what needs a real one, such as a passkey, so handle that refusal in your code.
+- After "back" and "reload" a browser may fill in what a field had. A text is taken over, unless the state has a value of its own from the address or from storage. A choice is not, because `onCheckedChange` may do something. For that there is [`rememberSaveable`](/docs/state).
+
 ## Pages per request
 
 On a `"server"` page, `load()` also gets the `request`, its `cookies`, and the `response`, whose status and headers you can set.
