@@ -58,7 +58,7 @@ rememberSubMenu(enabled: boolean): SubMenu
 ```text
 ADOPT: unique symbol
 ComboboxState = class (listId: string)
-ComboboxState: active, listId
+ComboboxState: active, near, listId
 ComboboxState.reset()
 ComboboxState.move(step: -1 | 1)
 ComboboxState.highlight(id: string)
@@ -110,6 +110,7 @@ emitLoadingLabel options: onClick?: () => void; enabled?: boolean; type?: "butto
 findMatches(text: string, query: string): [start: number, end: number][]
 flowPlacer(list: HTMLElement, placement, slots: readonly LazySlot[])
 flowPlacer placement: model: LazyModel; slots: readonly LazySlot[]; axis: "horizontal" | "vertical"; holeBefore: (slot: LazySlot) => number; tail: number; drift: number
+focusedNear(el: Node | null | undefined): Element | null
 followKeyboard(dialog: HTMLElement): () => void
 forcedShape(kind: "fill" | "rest" | "knob"): ModifierChain
 fractionOf(value: number, options: { min: number; max: number; step: number }): number
@@ -128,6 +129,7 @@ prepareLiveRegion(near: Element): HTMLElement
 pressReset(): ModifierChain
 pressedState(checked: boolean): ModifierChain
 pushLayer(layer: Layer, closesOnPress?: boolean): () => void
+rootOf(el: Node | null | undefined): Document | ShadowRoot
 rowPlacer(tail: { current: HTMLElement | null }): LazyPlacer
 scrollStop(): ModifierChain
 scrollTabs(row: HTMLElement | null, to: "start" | "end", options?: { orientation?: "horizontal" | "vertical" })
@@ -140,6 +142,7 @@ specFor(element: HTMLElement, spec?: ElementAnimationSpec | null): AnimationSpec
 splitArgs(a: P | Content, b?: Content): [P, Content | undefined]
 tableNameOf(options): string
 tableNameOf options: type: "table"; align: MarkdownAlign[]; head: MarkdownInline[][]; rows: MarkdownInline[][][]
+targetNear(e: Event, el: Node): Node
 textCss(p): Record<string, string>
 textCss p: style?: TextStyle; color?: string; fontStyle?: "normal" | "italic"; textDecoration?: string; textAlign?: "start" | "center" | "end"; maxLines?: number; minLines?: number; overflow?: "clip" | "ellipsis" | "visible"; softWrap?: boolean; breakWords?: boolean; selectable?: boolean
 textProps(p): ModifierProps

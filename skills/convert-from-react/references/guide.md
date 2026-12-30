@@ -73,6 +73,10 @@ Read [State and effects](https://ahmadnathanfirdaus.github.io/compose-typescript
 
 There are no Server Components. The code of a composable is part of the download, unless the page is in a file of its own. See [Pages and data](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/pages) and [Styling](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/styling).
 
+## One screen at a time
+
+A React app does not have to move in one go. A composable can be a component in it, and a React component can be a part of a composable. [Inside other sites](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/embed#moving-a-react-app-over-piece-by-piece) has both, and an order that works.
+
 ## When to stick with React
 
 Keep React when an existing app depends on React components, framework conventions, or tools your team already knows. React is also a better fit when a library you need ships only a React integration. Compose TypeScript is an option for a new DOM-based app when your team wants the Compose style of state, layout, and content callbacks.

@@ -1,6 +1,7 @@
 ---
 title: Inside other sites
 description: A composable as an element of its own, for WordPress, React, and plain HTML.
+components: Slot
 ---
 A page that was made with something else can have parts made with composables. Every part gets a shadow root: the styles of the page stay out, its own stay in, and it is found in the HTML as one element.
 
@@ -265,3 +266,7 @@ export function useStateValue<T>(read: () => T): T {
 **You are finished** when no file in `src` imports `react`. Take `react`, `react-dom`, their plugin, and the three helpers on this page out, and see in the [report of the build](/docs/rendering#see-what-a-page-downloads) what a page downloads now. Until then people download both, so do not stop halfway.
 
 [Coming from React](/docs/react) has the same screen in both, and what each idea is called here.
+
+## Options
+
+::components

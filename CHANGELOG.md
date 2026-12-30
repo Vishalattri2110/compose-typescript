@@ -6,6 +6,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- `compose-typescript/embed`: a composable as a custom element for WordPress, React, and plain HTML, with attributes, events, slots, and form fields. `renderIsolated()` does the same without an element. Styles get neither in nor out, and two versions can share a page. The page [Inside other sites](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/embed) also has a way to move a React app over piece by piece.
 - The page [Project structure](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/structure): where each file goes, and a test that keeps it that way.
 - Types that could not be imported, such as `Router`, `HorizontalAlignment`, and `ErrorScreen`.
 - A hint for a page that exports a name without a meaning.
@@ -45,6 +46,8 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Fixed
 
+- Links of `BasicPagination` refuse `javascript:` addresses, like all others.
+- A device in `en-GB` finds the texts of `en`.
 - `Image`: `sizes` also counts for `sources`.
 - The service worker treats pages in the order of the router.
 - `hover(() => Modifier.background(...))`, and the same for `md()` and the others, is an error while developing. It dropped the modifiers before it without a word. Go on from the modifier that you get: `hover((m) => m.background(...))`.
