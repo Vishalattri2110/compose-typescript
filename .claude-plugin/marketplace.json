@@ -35,6 +35,50 @@
       "category": "development",
       "keywords": ["compose-typescript", "migration", "react"],
       "skills": ["./"]
+    },
+    {
+      "name": "convert-from-vue",
+      "source": "./skills/convert-from-vue",
+      "description": "Converts components and pages from Vue and Nuxt to compose-typescript, one at a time. Needs the plugin compose-typescript.",
+      "homepage": "https://ahmadnathanfirdaus.github.io/compose-typescript/docs/ai-assistants",
+      "repository": "https://github.com/ahmadnathanfirdaus/compose-typescript",
+      "license": "Apache-2.0",
+      "category": "development",
+      "keywords": ["compose-typescript", "migration", "vue", "nuxt"],
+      "skills": ["./"]
+    },
+    {
+      "name": "convert-from-svelte",
+      "source": "./skills/convert-from-svelte",
+      "description": "Converts components and pages from Svelte and SvelteKit to compose-typescript, one at a time. Needs the plugin compose-typescript.",
+      "homepage": "https://ahmadnathanfirdaus.github.io/compose-typescript/docs/ai-assistants",
+      "repository": "https://github.com/ahmadnathanfirdaus/compose-typescript",
+      "license": "Apache-2.0",
+      "category": "development",
+      "keywords": ["compose-typescript", "migration", "svelte", "sveltekit"],
+      "skills": ["./"]
+    },
+    {
+      "name": "convert-from-astro",
+      "source": "./skills/convert-from-astro",
+      "description": "Converts the pages and the content of an Astro site to compose-typescript, one at a time. Needs the plugin compose-typescript.",
+      "homepage": "https://ahmadnathanfirdaus.github.io/compose-typescript/docs/ai-assistants",
+      "repository": "https://github.com/ahmadnathanfirdaus/compose-typescript",
+      "license": "Apache-2.0",
+      "category": "development",
+      "keywords": ["compose-typescript", "migration", "astro"],
+      "skills": ["./"]
+    },
+    {
+      "name": "convert-to-compose-typescript",
+      "source": "./skills/convert-to-compose-typescript",
+      "description": "Converts a page from anything else to compose-typescript, by what it does and how it looks. Needs the plugin compose-typescript.",
+      "homepage": "https://ahmadnathanfirdaus.github.io/compose-typescript/docs/ai-assistants",
+      "repository": "https://github.com/ahmadnathanfirdaus/compose-typescript",
+      "license": "Apache-2.0",
+      "category": "development",
+      "keywords": ["compose-typescript", "migration"],
+      "skills": ["./"]
     }
   ]
 }
