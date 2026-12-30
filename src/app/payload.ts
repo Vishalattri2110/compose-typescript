@@ -4,6 +4,7 @@ import { loadsPerRequest } from "../router/page-code.ts";
 import type { PagePayload } from "../router/page.ts";
 import { withBase } from "../router/urls.ts";
 import { safeJson } from "./head.ts";
+import { askForData, readPayload } from "./load-observer.ts";
 
 const ELEMENT_ID = "compose-typescript-data";
 /** Served by the Vite plugin in dev; in the build output every page has its own data.json. */
@@ -24,7 +25,7 @@ export const embedPayload = (payload: EmbeddedPayload): string =>
 
 export const readEmbeddedPayload = (): EmbeddedPayload | null => {
   const el = document.getElementById(ELEMENT_ID);
-  return el ? (JSON.parse(el.textContent ?? "null") as EmbeddedPayload | null) : null;
+  return el ? ((import.meta.env.DEV ? readPayload(el.textContent ?? "null") : JSON.parse(el.textContent ?? "null")) as EmbeddedPayload | null) : null;
 };
 
 export const createPayloadFetcher = (i18n: I18nConfig): NonNullable<RouterConfig["fetchPayload"]> => async (match, signal) => {
@@ -33,10 +34,10 @@ export const createPayloadFetcher = (i18n: I18nConfig): NonNullable<RouterConfig
   const url = import.meta.env.DEV
     ? `${withBase(DEV_ENDPOINT)}?path=${encodeURIComponent(path + query)}`
     : withBase(`${path === "/" ? "" : path}${DATA_FILE}${query}`);
-  const response = await fetch(url, { signal });
+  const response = await (import.meta.env.DEV ? askForData(url, { signal }) : fetch(url, { signal }));
   // Some hosts answer missing files with index.html.
   const isJson = response.headers.get("content-type")?.includes("json");
   if (response.status === 404 || (response.ok && !isJson)) return { status: 404 };
   if (!response.ok) throw new Error(`Could not fetch the page data (HTTP ${response.status}).`);
-  return (await response.json()) as PagePayload;
+  return (import.meta.env.DEV ? readPayload(await response.text()) : await response.json()) as PagePayload;
 };

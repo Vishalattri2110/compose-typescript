@@ -51,7 +51,7 @@ dialog.away { visibility: hidden; }
 .tools { display: flex; align-items: center; gap: 2px; padding: 6px 6px 0 10px; border-bottom: 1px solid var(--line); }
 .tabs { display: flex; flex: 1; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tabs button { padding: 0 10px; border-radius: 6px 6px 0 0; border-bottom: 2px solid transparent; color: var(--muted); }
-@container panel (max-width: 360px) { .tabs button { padding: 0 5px; } }
+@container panel (max-width: 480px) { .tabs button { padding: 0 5px; } }
 .tabs button[aria-selected="true"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
 
 button { min-height: 28px; margin: 0; padding: 0 8px; font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap; }

@@ -4,6 +4,7 @@ import { fetchDetails } from "./error-details.ts";
 import { createErrorLog, isForeign, type CaughtError, type LoggedError } from "./error-log.ts";
 import { loopOf } from "./findings/endless-loops.ts";
 import { describeLoop } from "./findings/loop-words.ts";
+import { isPretendedFailure } from "./network/pretend.ts";
 import { createErrorOverlay, type ShownError } from "./overlay.ts";
 import { whenServerFailed } from "./server-failure.ts";
 
@@ -37,7 +38,7 @@ const withLoop = async (entry: LoggedError): Promise<LoggedError> => {
 const show = async (caught: CaughtError): Promise<void> => {
   if (isLeaving) return;
   const entry = log.add(caught);
-  if (!entry) return;
+  if (!entry || isPretendedFailure(entry.message)) return;
   if (entry.during === "load" || (entry.during === "compose" && !entry.isHandled)) isBroken = true;
   if (entry.during === "load") isWithoutData = true;
   const startedAt = version;

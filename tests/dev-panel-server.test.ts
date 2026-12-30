@@ -132,6 +132,16 @@ describe("the dev server and the developer panel", { timeout: 60_000 }, () => {
     expect([response.status, await response.text()]).toEqual([400, ""]);
   });
 
+  it("refuses other pages at every address, also those of this computer, and does not wait for a question that is none", async () => {
+    const post = (name: string, headers: Record<string, string>, body = "{}") =>
+      fetch(`${origin}/__compose-typescript/${name}`, { method: "POST", headers: { "content-type": "application/json", ...headers }, body }).then(({ status }) => status);
+    for (const name of ["inspect", "error", "network"]) {
+      expect(await post(name, { origin: "http://127.0.0.1:1" }), name).toBe(403);
+      expect(await post(name, { "sec-fetch-site": "same-site", origin }), name).toBe(403);
+      expect(await post(name, { origin }, "null"), name).toBe(400);
+    }
+  });
+
   it("can be turned off", async () => {
     const { started, at } = await start({ devPanel: false });
     try {

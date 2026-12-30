@@ -20,6 +20,7 @@ interface Answers {
   definitions: (Place | null)[];
   stacks: (StackPlace | null)[];
   locals: (string | null)[];
+  chains: Place[][];
 }
 const ASK = `${import.meta.env.BASE_URL}__compose-typescript/inspect`;
 export interface Questions {
@@ -28,6 +29,8 @@ export interface Questions {
   definitions?: { file: string; name: string }[];
   stacks?: string[];
   locals?: string[];
+  /** Stacks as well, but with every line of the app in them. */
+  chains?: string[];
 }
 /** One question, without keeping the answer. */
 export const askServer = async (question: Questions): Promise<Answers | null> => {
@@ -39,7 +42,7 @@ export const askServer = async (question: Questions): Promise<Answers | null> =>
   }
 };
 
-type Kind = "calls" | "definitions" | "stacks" | "locals";
+type Kind = "calls" | "definitions" | "stacks" | "locals" | "chains";
 /** Questions of one moment go out together, and the answers are kept. */
 const createQuestions = <Q, A>(kind: Kind, idOf: (question: Q) => string, onAnswer: () => void) => {
   const answers = new Map<string, A | null>();
@@ -49,7 +52,7 @@ const createQuestions = <Q, A>(kind: Kind, idOf: (question: Q) => string, onAnsw
     const found = await askServer({ [kind]: asked.map(([, question]) => question) });
     asked.forEach(([id], i) => {
       waiting.delete(id);
-      answers.set(id, (found?.[kind][i] as A | null | undefined) ?? null);
+      answers.set(id, (found?.[kind]?.[i] as A | null | undefined) ?? null);
     });
     onAnswer();
   };
@@ -73,6 +76,8 @@ export interface SourcePlaces {
   definition(definition: { file: string; name: string }): Place | null | undefined;
   stack(stack: string): Place | null | undefined;
   local(stack: string): string | null | undefined;
+  /** The lines of the app in a stack, the innermost first. */
+  chain(stack: string): Place[] | null | undefined;
   loadFiles(): Promise<void>;
   /** After an edit, lines are somewhere else. */
   forget(): void;
@@ -95,6 +100,8 @@ export const createSourcePlaces = (onAnswer: () => void): SourcePlaces => {
   const stacks = createQuestions<string, Place>("stacks", (stack) => stack, onAnswer);
   const locals = createQuestions<string, string>("locals", (stack) => stack, onAnswer);
 
+  const chains = createQuestions<string, Place[]>("chains", (stack) => stack, onAnswer);
+
   return {
     file(key) {
       if (!key) return undefined;
@@ -110,9 +117,10 @@ export const createSourcePlaces = (onAnswer: () => void): SourcePlaces => {
     definition: definitions.find,
     stack: stacks.find,
     local: locals.find,
+    chain: chains.find,
     loadFiles,
     forget() {
-      for (const questions of [calls, definitions, stacks]) questions.forget();
+      for (const questions of [calls, definitions, stacks, chains]) questions.forget();
       unknown.clear();
     },
   };

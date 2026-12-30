@@ -11,6 +11,7 @@ import { watchEndlessLoops } from "../findings/endless-loops.ts";
 import { findings } from "../findings/finding-store.ts";
 import { watchRepeatedWork } from "../findings/repeated-work.ts";
 import { watchWastedRuns } from "../findings/wasted-runs.ts";
+import { watchNetwork, withoutPretended } from "../network/watch-network.ts";
 import { isSidePage } from "../stage/link.ts";
 import { keepLines } from "./kept-lines.ts";
 import type { DevPanel } from "./panel.ts";
@@ -18,15 +19,16 @@ import { readSaved } from "./saved.ts";
 import { isShortcut } from "./shortcut.ts";
 
 const lines = keepLines();
-const forgetErrors = collectErrors(findings);
+const forgetErrors = collectErrors(withoutPretended(findings));
 watchEndlessLoops();
 const repeated = watchRepeatedWork(findings);
 const wasted = watchWastedRuns(findings);
+const network = watchNetwork(findings);
 
 let loading: Promise<DevPanel> | null = null;
 let isPanelOpen = false;
 const load = (): Promise<DevPanel> =>
-  (loading ??= import("./panel.ts").then(({ createPanel }) => createPanel({ lines, onOpenChange: (isOpen) => { isPanelOpen = isOpen; } })));
+  (loading ??= import("./panel.ts").then(({ createPanel }) => createPanel({ lines, network, onOpenChange: (isOpen) => { isPanelOpen = isOpen; } })));
 const failed = (error: unknown): void => console.error("The developer panel could not be opened.", error);
 const run = (action: (panel: DevPanel) => void): void => {
   load().then(action).catch((error) => {
@@ -83,7 +85,11 @@ if (import.meta.hot) {
   import.meta.hot.on("vite:beforeUpdate", ({ updates }) => {
     if (!updates.some(({ type }) => type === "js-update")) return;
     // What is still wrong with the new code shows up again.
-    for (const forget of [forgetErrors, repeated.forget, wasted.forget, findings.clear]) forget();
+    for (const forget of [forgetErrors, repeated.forget, wasted.forget, network.forget, findings.clear]) forget();
+  });
+  // While the panel is closed, only what may be a finding is worth a question.
+  import.meta.hot.on("compose-typescript:network", ({ isWorthALook }: { isWorthALook: boolean }) => {
+    if ((isWorthALook && !isSidePage()) || isPanelOpen) void network.server.ask();
   });
 }
 
