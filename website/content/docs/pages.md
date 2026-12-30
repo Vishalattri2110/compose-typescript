@@ -12,9 +12,50 @@ The place of a file is its address.
 | `pages/about.ts` | `/about` |
 | `pages/projects/index.ts` | `/projects` |
 | `pages/projects/[slug].ts` | `/projects/anything` |
+| `pages/docs/[...slug].ts` | `/docs/a`, `/docs/a/b`, and so on |
 | `pages/404.ts` | shown for unknown addresses, in the language of the address |
 
-A fixed name wins over one in brackets. The folder must be called `pages`, and the glob in `createApp()` decides which files count.
+A fixed name wins over one in brackets, and `[one]` wins over `[...rest]`. This is decided part by part, from the left. The folder must be called `pages`, and the glob in `createApp()` decides which files count.
+
+### The rest of an address
+
+`[...slug]` takes every part up to the end of the address, so nothing can come after it. `params.slug` is a text with slashes: `"guides/first-steps"` at `/docs/guides/first-steps`. For a list, write `params.slug.split("/")`.
+
+```ts src/pages/docs/[...slug].ts
+import { notFound, type LoadContext, type PageProps } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
+import { findDocument, listDocuments } from "../../data/documents.ts";
+
+export const staticPaths = async () => (await listDocuments()).map(({ path }) => ({ slug: path }));
+
+export const load = async ({ params }: LoadContext) => (await findDocument(params.slug)) ?? notFound();
+
+const DocumentPage = ({ data }: PageProps<typeof load>) => {
+  Text(data.title, { as: "h1" });
+};
+export default DocumentPage;
+```
+
+- `/docs` itself is not one of its addresses. Add `pages/docs/index.ts` for it. So `params.slug` is never empty.
+- A file `pages/[...all].ts` gets every address that no other page has, also those of files that are gone, such as `/old.js`. Call `notFound()` for what it does not know.
+- An address cannot end in `data.json` or `index.html`. Those are files of the framework.
+
+An address is written by whoever visits it. For `[...slug]` the framework checks this, and shows the page for missing addresses otherwise:
+
+- no part is empty, `.`, or `..`. Several slashes in a row count as one
+- no part has a slash, a backslash, or a zero character in it, also when it was written as `%2F`, `%5C`, or `%00`
+
+So on Linux and macOS, `join(folder, params.slug)` is always something inside of `folder`. What is **not** checked:
+
+- whether it exists, and how long it is
+- hidden files such as `.env`, and links that lead out of the folder
+- names with a meaning on Windows, such as `C:` or `NUL`
+- `%2e%2e`, when the address had `%252e%252e`. It is a plain text, so do not decode it again
+- `?` and `#`, which matter when you put the value into another address. Encode each part: `params.slug.split("/").map(encodeURIComponent).join("/")`
+
+> The value of `[one]` is not checked. It can have slashes and `..` in it, when somebody writes them as `%2F`. Look it up in a list or a database, and do not make the name of a file out of it.
+
+The safest is to look for the value among those that you know, as `findDocument()` does here.
 
 ## What a page exports
 

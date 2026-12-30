@@ -7,6 +7,11 @@ declare module "*/data/projects.ts" {
   export const listProjects: () => Promise<Project[]>;
   export const findProject: (slug: string, signal: AbortSignal) => Promise<Project | null>;
 }
+declare module "*/data/documents.ts" {
+  interface Document { path: string; title: string }
+  export const listDocuments: () => Promise<Document[]>;
+  export const findDocument: (path: string) => Promise<Document | null>;
+}
 declare module "*/data/products.ts" {
   export const listProducts: () => Promise<{ slug: string; changedAt: string }[]>;
 }
