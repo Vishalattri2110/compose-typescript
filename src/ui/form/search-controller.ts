@@ -1,5 +1,5 @@
 import { flushSync, screenFrom, type ElementRef, type State } from "../../framework.ts";
-import { addBackEntry, isTopLayer, pushLayer, lockPageScroll } from "../../building-blocks/index.ts";
+import { addBackEntry, followKeyboard, isTopLayer, pushLayer, lockPageScroll } from "../../building-blocks/index.ts";
 
 /** Screens from this width on, named like the methods of Modifier. */
 export type SearchWidth = "sm" | "md" | "lg";
@@ -43,7 +43,7 @@ export class SearchController {
     const stop: (() => void)[] = [() => controller.abort(), pushLayer(root)];
     if (this.isCovering) {
       root.showPopover?.();
-      stop.push(() => root.hidePopover?.(), lockPageScroll());
+      stop.push(() => root.hidePopover?.(), lockPageScroll(), followKeyboard(root));
       if (this.latest.value.closeOnBack) stop.push(addBackEntry(this.close));
     }
     document.addEventListener("keydown", (e) => {
