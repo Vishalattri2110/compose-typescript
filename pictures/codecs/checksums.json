@@ -1,0 +1,34 @@
+{
+  "avif-write.wasm": {
+    "bytes": 3572990,
+    "sha256": "0b989401c8e41430fd7a707eeb03108ce2e1a9f5fe8de8380a0f14fe7a6fb35c",
+    "packed": "avif-write.wasm.br",
+    "packedBytes": 867291,
+    "packedSha256": "617be12d2b4cd917e1b85371a74cef354434bea5191f622bc2a09893dab586d6"
+  },
+  "jpeg-read.wasm": {
+    "bytes": 157984,
+    "sha256": "9148bf3b5dca26b35c5db4d15d1ad82581071b72995a4ebffbffa5182269e5e5",
+    "packed": "jpeg-read.wasm.br",
+    "packedBytes": 49399,
+    "packedSha256": "6d5cd17a396395df249b82e0f774bc155149b824070292f87cdcbfa26ce1e891"
+  },
+  "jpeg-write.wasm": {
+    "bytes": 248838,
+    "sha256": "7cac1fc18f7bcf053632921fcae226461988d1d8207630834c7dba3d27689822",
+    "packed": "jpeg-write.wasm.br",
+    "packedBytes": 45328,
+    "packedSha256": "43d4f4ef6e023d66f98424648a9df0e013a544f1574c84bb7647bba8f902caea"
+  },
+  "webp-read.wasm": {
+    "bytes": 193275,
+    "sha256": "b57c4eb6e457a23c69703378cfabb675e6f525c179dca1ce369e2dc8292e60da",
+    "packed": "webp-read.wasm.br",
+    "packedBytes": 44850,
+    "packedSha256": "d28134fca3fb47b3ad6325efd8d1f940a8a9943fcb63ad166cf88dd6ca38d51a"
+  },
+  "webp-write.wasm": {
+    "bytes": 311545,
+    "sha256": "2c1e9764110896380828dd0fc486d9f30f222b5cfcf20cc8a3ce44c6084a6e64"
+  }
+}

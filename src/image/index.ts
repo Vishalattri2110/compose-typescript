@@ -1,6 +1,8 @@
 export { readImageInfo } from "./read-image-info";
 export { removeMetadata } from "./remove-metadata";
 export { processImage } from "./process-image";
+export { picturesForUpload, type UploadPictureHooks, type UploadPictureOptions, type UploadPictures } from "./pictures-for-upload";
+export type { EncodeOn, UploadPictureFormat, UploadReason } from "./upload-place";
 export { estimateSize, type EstimateOptions } from "./estimate-size";
 export type { SizeEstimate } from "./processing/size-estimate";
 export { IMAGE_PRESETS, type ImagePresetName } from "./presets";

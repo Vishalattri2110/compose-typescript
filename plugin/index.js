@@ -14,6 +14,7 @@ import { analyzeModule, hotFooter } from "./hot-modules.js";
 import { createLazyCode } from "./lazy-code.js";
 import { isPageFile } from "./page-exports.js";
 import { pictureFiles } from "./pictures/index.js";
+import { picturesPackage } from "./pictures/pictures-package.js";
 import { servePreviewPages } from "./preview-pages.js";
 import { createPwa } from "./pwa/index.js";
 import { createKeyTracker, createLambdaKeys, hash } from "./stable-keys.js";
@@ -79,6 +80,7 @@ const composeTs = ({ entry = "/src/main.ts", server: givenServerEntry = "/src/se
     stripLogs({ keep: debugLogs }),
     fontImports(),
     pictureFiles(pictures),
+    picturesPackage(),
     checkSources({ isChecked: (file) => isSource(file) && !isFramework(file) && !file.includes("/node_modules/") }),
     errorOverlay.plugin,
     devPanel && createDevPanel(),
@@ -135,7 +137,8 @@ const composeTs = ({ entry = "/src/main.ts", server: givenServerEntry = "/src/se
         const packages = ["compose-typescript", ...findComponentPackages(resolve(root))];
         return {
           // This plugin has to see every composable, so Vite must not bundle or skip the framework and packages made with it.
-          optimizeDeps: { exclude: packages },
+          // The other one starts a worker from a file next to it, which bundling would leave behind.
+          optimizeDeps: { exclude: [...packages, "compose-typescript-pictures"] },
           ssr: { noExternal: packages },
           // A linked package has a copy of its own to be tested with. Two runtimes on one page do not know each other.
           resolve: { dedupe: ["compose-typescript"] },

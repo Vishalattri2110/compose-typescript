@@ -1,6 +1,6 @@
 import MagicString from "magic-string";
 
-const SERVER_ONLY = new Set(["load", "staticPaths", "actions", "sitemap"]);
+const SERVER_ONLY = new Set(["load", "staticPaths", "actions", "sitemap", "shareImage"]);
 
 /** What only the types know, and what only wraps a value for them. The same code reads TypeScript and JavaScript. */
 const TYPES_ONLY = new Set(["typeAnnotation", "returnType", "typeParameters", "typeArguments", "superTypeArguments", "implements"]);
@@ -122,7 +122,7 @@ const rangesLeftOver = (ast, ranges) => {
 };
 
 /**
- * load(), staticPaths(), actions, and sitemap of a page are server-only, and so is loadLayout() of the app. In the browser bundle they
+ * load(), staticPaths(), actions, sitemap, and shareImage of a page are server-only, and so is loadLayout() of the app. In the browser bundle they
  * become `true`, and what only they have used is taken out with them.
  */
 export const findServerCode = (ast, { file, isPage }) => {

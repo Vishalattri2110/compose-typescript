@@ -48,6 +48,7 @@ export default apiRoute({
 - The functions get `params`, `request`, `cookies`, `signal`, and `response`, whose status and headers you can set.
 - `src/api/files/[...path].ts` answers at `/api/files/a/b` with `params.path` as `"a/b"`, but not at `/api/files`. See [what is checked in it](/docs/pages#the-rest-of-an-address).
 - `readBody()` takes a function as above, or a schema of Zod, Valibot, or ArkType. What does not fit is answered with 422, and with a schema also with the errors by path. Use one of them always, because anyone can send anything.
+- `readForm()` gives the form that was sent, also one with files. `request.formData()` would read it whatever size it has.
 - A body may have 1 MB. For more: `apiRoute({ ... }, { maxBytes: 5_000_000 })`.
 - For types in the browser, keep them in a file that both sides import, and call the route with the [network client](/docs/networking).
 

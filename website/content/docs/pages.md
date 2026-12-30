@@ -143,7 +143,7 @@ When a page is shown, the focus moves to the `<main>` of the page, so a screen r
 
 ## Search engines
 
-With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every page gets its canonical address and tags for sharing. `meta` takes `noindex` for pages that should not be found, and `jsonLd` for structured data. `export const sitemap = false` keeps a page out of `sitemap.xml`. Sites that show a shared page also want to know its language with a country (`og:locale`). `pt-BR` says both; for a language without one, name it with `site: { ogLocales: { ja: "ja_JP" } }`.
+With `site.url` set, the build writes `sitemap.xml` and `robots.txt`, and every page gets its canonical address and tags for sharing. The picture for a shared link can be [drawn from a composable](/docs/share-images). `meta` takes `noindex` for pages that should not be found, and `jsonLd` for structured data. `export const sitemap = false` keeps a page out of `sitemap.xml`. Sites that show a shared page also want to know its language with a country (`og:locale`). `pt-BR` says both; for a language without one, name it with `site: { ogLocales: { ja: "ja_JP" } }`.
 
 By default `robots.txt` allows every path. To ask crawlers to skip some paths, add `robots: { disallow: ["/drafts/", "/search"] }` to `site`. Start each path with `/` and leave out the base. With a base of `/shop/`, the first rule becomes `Disallow: /shop/drafts/`. Crawlers look for `/robots.txt` at the root of the domain, so if your app lives in a subfolder, include the generated rules in the file at the root. These rules do not change the sitemap.
 

@@ -1,0 +1,55 @@
+{
+  "name": "compose-typescript-pictures",
+  "version": "0.3.1",
+  "description": "Smaller pictures for compose-typescript: while building, on a server, or in the browser. No native code.",
+  "keywords": [
+    "compose-typescript",
+    "webp",
+    "avif",
+    "image",
+    "resize",
+    "wasm"
+  ],
+  "license": "Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND IJG AND MIT AND Apache-2.0 WITH LLVM-exception",
+  "homepage": "https://ahmadnathanfirdaus.github.io/compose-typescript/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmadnathanfirdaus/compose-typescript.git",
+    "directory": "pictures"
+  },
+  "bugs": "https://github.com/ahmadnathanfirdaus/compose-typescript/issues",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "core",
+    "node",
+    "browser",
+    "single",
+    "codecs",
+    "index.d.ts",
+    "webp.d.ts",
+    "NOTICE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "workerd": "./single/index.js",
+      "default": "./node/index.js"
+    },
+    "./single": {
+      "types": "./index.d.ts",
+      "default": "./single/index.js"
+    },
+    "./vite": {
+      "types": "./index.d.ts",
+      "default": "./node/vite.js"
+    },
+    "./webp": {
+      "types": "./webp.d.ts",
+      "default": "./browser/webp.js"
+    }
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}

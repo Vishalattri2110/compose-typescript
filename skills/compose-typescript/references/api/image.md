@@ -30,6 +30,8 @@ canEncode(type: "avif" | "jpeg" | "png" | "webp"): Promise<boolean>
 estimateSize(file: Blob, options?: { choices?: Record<K, ProcessImageOptions>; signal?: AbortSignal }): Promise<Record<K, SizeEstimate>>
 fitView(rect: { x: number; y: number; width: number; height: number }, area: { width: number; height: number }, padding: number): CropView
 pictureTransform(options: { rotate: 0 | 90 | 180 | 270; rect: ImageRect }, options: { scale: number; left: number; top: number }, picture: { width: number; height: number }, base: { width: number; height: number }): string
+picturesForUpload(file: File, options?, options?: { signal?: AbortSignal; onProgress?: (fraction: number) => void; timeoutMs?: number }): Promise<UploadPictures>
+picturesForUpload options: widths?: readonly number[]; formats?: readonly UploadPictureFormat[]; quality?: number | Partial<Record<UploadPictureFormat, number>>; encodeOn?: "auto" | "browser" | "server"
 processImage(file: Blob, options?): Promise<ProcessedImage>
 processImage options: flip?: "horizontal" | "vertical" | "both"; rotate?: number; crop?: ImageRect; resize?: ResizeWithin | ResizeExact; format?: EncodableType | "keep" | "auto"; quality?: number; targetBytes?: number; minQuality?: number; background?: string; signal?: AbortSignal
 processImage options: onProgress?: (fraction: number) => void
@@ -48,6 +50,7 @@ type CropOptions: crop: ImageRect; rotate?: number
 type CropPoint: x: number; y: number
 type CropView: scale: number; left: number; top: number
 type EncodableType = "jpeg" | "png" | "webp" | "avif"
+type EncodeOn = "browser" | "server" | "auto"
 type EstimateOptions: choices?: Record<K, ProcessImageOptions>; signal?: AbortSignal
 type ImageChange = "flipped" | "rotated" | "cropped" | "resized" | "converted" | "compressed" | "metadata-removed"
 type ImageCropperOptions: aspectRatio?: number; minSide?: number
@@ -65,6 +68,10 @@ type ProcessedImage: file: File; before: ImageSummary; after: ImageSummary; appl
 type ResizeExact: fit: "cover" | "contain"; width: number; height: number; enlarge?: boolean
 type ResizeWithin: maxWidth?: number; maxHeight?: number; enlarge?: boolean
 type SizeEstimate: bytes: number; width: number; height: number; type: "avif" | "gif" | "heic" | "jpeg" | "png" | "webp"
+type UploadPictureFormat = "avif" | "webp" | "jpeg" | "png"
+type UploadPictureHooks: signal?: AbortSignal; onProgress?: (fraction: number) => void; timeoutMs?: number
+type UploadPictures: files: File[]; madeIn: "browser" | "server"; reason: "able" | "asked" | "download" | "failed" | "format" | "memory" | "time"
+type UploadReason = "asked" | "able" | "format" | "memory" | "download" | "time" | "failed"
 ```
 
-Types of options that are written out above: ProcessImageOptions
+Types of options that are written out above: ProcessImageOptions, UploadPictureOptions

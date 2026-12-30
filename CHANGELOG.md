@@ -6,6 +6,9 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- A package of its own for smaller pictures, `compose-typescript-pictures`: WebP and AVIF while building, on a server, or in the browser of the visitor, without native code. `picturesForUpload()` in `compose-typescript/image` chooses the place.
+- Pictures for shared links, drawn from composables: `export const shareImage = shareCard(...)` from `compose-typescript/share-image`. Exported pages get a file, and a server draws the others when somebody asks.
+- `readForm()` in API routes reads a form with files, and no more than `maxBytes`.
 - The dev server shows a round button in place of the handle: errors, waste, and compiling at a glance, and a menu with findings, the route, and how it is rendered.
 - The developer panel no longer covers the page: the page gets a frame next to it, with the breakpoints of the app, sizes of devices, several sizes at once, and a QR code for a real phone.
 - Pages and API routes can take the rest of an address: `pages/docs/[...slug].ts` answers `/docs/a/b` with `params.slug` `"a/b"`.

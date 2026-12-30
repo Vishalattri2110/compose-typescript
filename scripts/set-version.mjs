@@ -1,5 +1,5 @@
 /**
- * Writes one version into both packages, and into everything that names it: the templates, "Getting started", and the skill.
+ * Writes one version into the three packages, and into everything that names it: the templates, "Getting started", and the skill.
  *
  *   node scripts/set-version.mjs 0.2.0          writes it
  *   node scripts/set-version.mjs v0.2.0 --check only says whether everything has this version, for a release
@@ -18,7 +18,7 @@ const USED = /("compose-typescript": "\^)\d[^"]*/g;
 const templates = await readdir(join(root, "create/templates"));
 const [major, minor] = version.split(".");
 const files = [
-  ["package.json", OWN], ["create/package.json", OWN], ["website/content/docs/getting-started.md", USED], ["website/content/docs/component-packages.md", USED],
+  ["package.json", OWN], ["create/package.json", OWN], ["pictures/package.json", OWN], ["website/content/docs/getting-started.md", USED], ["website/content/docs/component-packages.md", USED],
   ["skills/compose-typescript/SKILL.md", /^( {2}version: ")[^"]+/m], ["skills/compose-typescript/SKILL.md", /^(For version )\d+\.\d+/m, `${major}.${minor}`],
   // Most folders in templates/ are parts of a project and have no package.json.
   ...templates.map((name) => `create/templates/${name}/package.json`).filter((file) => existsSync(join(root, file))).map((file) => [file, USED]),

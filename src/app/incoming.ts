@@ -26,7 +26,7 @@ export const redirectToOneSlash = (request: Request): Response | null => {
 };
 
 /** Reads no more than it may, also when the sender does not say how much there is. */
-export const readBody = async (request: Request, maxBytes: number): Promise<Blob> => {
+export const readBody = async (request: Request | Response, maxBytes: number): Promise<Blob> => {
   const tooLarge = () => new Refusal(413, "This is too large.");
   if (Number(request.headers.get("content-length") ?? 0) > maxBytes) throw tooLarge();
   const parts: Uint8Array<ArrayBuffer>[] = [];
@@ -43,4 +43,13 @@ export const readBody = async (request: Request, maxBytes: number): Promise<Blob
     }
     parts.push(value as Uint8Array<ArrayBuffer>);
   }
+};
+
+/** The same for a form, with or without files. */
+export const readFormData = async (request: Request, maxBytes: number): Promise<{ data: FormData; bytes: number }> => {
+  const type = request.headers.get("content-type") ?? "";
+  if (!/^(multipart\/form-data|application\/x-www-form-urlencoded)\b/i.test(type)) throw new Refusal(415, "Send a form.");
+  const body = await readBody(request, maxBytes);
+  const data = await new Response(body, { headers: { "Content-Type": type } }).formData().catch(() => { throw new Refusal(400, "This form cannot be read."); });
+  return { data, bytes: body.size };
 };

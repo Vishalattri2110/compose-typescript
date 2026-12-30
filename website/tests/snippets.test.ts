@@ -12,6 +12,9 @@ import { plainCode } from "../shared/content/highlight.ts";
 import { parsePage } from "../shared/content/markdown.ts";
 import type { SiteId } from "../shared/site.ts";
 
+/** Not installed here, so its types come from its folder. */
+const PICTURES = [`${FRAMEWORK}pictures/index.d.ts`];
+
 let folder = "";
 beforeAll(async () => { folder = await mkdtemp(join(ROOT, "node_modules/.snippets-")); });
 afterAll(() => rm(folder, { recursive: true, force: true }));
@@ -59,7 +62,7 @@ test("TypeScript accepts every piece of code on the pages", async () => {
 
   await copyFile(join(ROOT, "tests/snippets/context.d.ts"), join(folder, "context.d.ts"));
   const { compilerOptions } = JSON.parse(await readFile(join(ROOT, "tsconfig.json"), "utf8"));
-  await writeFile(join(folder, "tsconfig.json"), JSON.stringify({ compilerOptions: { ...compilerOptions, noUnusedLocals: false }, files: [...files, join(folder, "context.d.ts")] }));
+  await writeFile(join(folder, "tsconfig.json"), JSON.stringify({ compilerOptions: { ...compilerOptions, noUnusedLocals: false, paths: { "compose-typescript-pictures": PICTURES, "compose-typescript-pictures/vite": PICTURES } }, files: [...files, join(folder, "context.d.ts")] }));
   const errors = await promisify(execFile)(join(ROOT, "node_modules/.bin/tsc"), ["-p", folder, "--pretty", "false"], { cwd: folder }).then(() => "", (error) => error.stdout);
   expect(errors).toBe("");
 }, 120_000);

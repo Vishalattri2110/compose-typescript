@@ -45,6 +45,8 @@ export const prepare = async (photo: File, signal: AbortSignal) => {
 
 `rememberObjectUrl(file)` gives an address for a file that is still on the device, for a preview before the upload. It is `null` at first, and is given back to the browser when nobody shows it.
 
+To send small pictures and still check them on the server, use `picturesForUpload()`: see [Smaller pictures](/docs/smaller-pictures#pictures-of-people).
+
 HEIC photos from an iPhone mostly open in Safari only. `canDecode("heic")` tells whether this browser can.
 
 ## Uploads

@@ -2,6 +2,7 @@ import type { ComposeApp, RequestOrigin } from "../app/create-app.ts";
 import { setCaching } from "../app/caching.ts";
 import { RequestCookies } from "../app/cookies.ts";
 import { isFromThisSite, redirectToOneSlash } from "../app/incoming.ts";
+import { SHARE_IMAGE_FILE } from "../app/share-image-address.ts";
 import type { BuiltFiles } from "../app/template.ts";
 import { NotFoundError, RedirectError, type Params } from "../router/page.ts";
 import { RequestValues } from "../router/request-values.ts";
@@ -79,7 +80,7 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
   return {
     hasApi,
 
-    async handle(app, given, files, onError, { clientAddress = null } = {}) {
+    async handle(app, given, files, onError, { clientAddress = null, readFile } = {}) {
       const moved = redirectToOneSlash(given);
       if (moved) return moved;
       const url = new URL(given.url);
@@ -96,8 +97,8 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
         const route = found && (await found.route.load());
         const isForeign = isApi && !isFromThisSite(given, url);
         if (isForeign && !route?.options.crossSite && UNSAFE.has(given.method)) return jsonAnswer({ error: "This came from another website." }, 403);
-        // Before anybody asks who that is.
-        const request = isForeign ? withoutCookies(given) : given;
+        // Before anybody asks who that is. A share image is kept and shown to everybody, so nobody's name may get into it.
+        const request = url.pathname.endsWith(SHARE_IMAGE_FILE) && !isApi ? new Request(given.url, { method: given.method, signal: given.signal }) : isForeign ? withoutCookies(given) : given;
 
         const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TIMEOUT_MS)]);
         const cookies = new RequestCookies(request);
@@ -105,7 +106,7 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
         const context: MiddlewareContext = { request, cookies, signal, get, set, clientAddress, path: isApi ? bare : app.pathOf(url.pathname), kind: isApi ? "api" : "page" };
 
         const answer = async (): Promise<Response> => {
-          if (!isApi) return app.handle(request, files, onError, { cookies, get, clientAddress });
+          if (!isApi) return app.handle(request, files, onError, { cookies, get, clientAddress, readFile });
           if (!route) return jsonAnswer({ error: "Not found" }, 404);
           return answerApi(route, { request, cookies, signal, get, clientAddress, params: found!.params }).catch(fail);
         };

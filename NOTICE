@@ -83,3 +83,10 @@ texts that grow besides. Each one says so at its top.
 
 The names of entities in src/markdown/entities are data of the HTML Standard, https://html.spec.whatwg.org/entities.json,
 Copyright WHATWG (Apple, Google, Mozilla, Microsoft).
+
+Share images (src/share-image) come with the font Roboto, for text that asks for no font in particular. The files in
+src/share-image/default-font are unchanged from the npm package @fontsource-variable/roboto 6.0.0.
+
+  Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
+  Licensed under the SIL Open Font License, Version 1.1
+  License text: src/share-image/default-font/OFL.txt

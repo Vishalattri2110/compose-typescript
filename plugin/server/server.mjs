@@ -1,6 +1,6 @@
 /** A small server for the whole site: files of the browser build, and pages from handler.mjs. For Node and Bun. */
 import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
 import { pipeline } from "node:stream";
@@ -71,13 +71,20 @@ const sendFile = ({ file, info }, req, res) => {
   pipeline(content, res, () => {});
 };
 
+/** For share images: only files that everybody can ask for. */
+const readPublicFile = async (address) => {
+  const found = await findFile(address);
+  if (!found) throw new Error("there is no such file");
+  return new Uint8Array(await readFile(found.file));
+};
+
 const server = createServer(async (req, res) => {
   try {
     const isReading = req.method === "GET" || req.method === "HEAD";
     const found = isReading && (await findFile(req.url));
     if (found) return sendFile(found, req, res);
     const { request, abort } = toRequest(req, { origin: process.env.ORIGIN });
-    await sendResponse(await handler(request, { clientAddress: clientAddressOf(req, PROXIES) }), res, abort);
+    await sendResponse(await handler(request, { clientAddress: clientAddressOf(req, PROXIES), readFile: readPublicFile }), res, abort);
   } catch (error) {
     console.error(error);
     if (!res.headersSent) res.statusCode = error instanceof TypeError ? 400 : 500;

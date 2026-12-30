@@ -59,6 +59,8 @@ export interface PageInfo {
 export interface RequestOrigin {
   /** The IP address of the visitor. */
   clientAddress?: string | null;
+  /** The bytes of a file of the site, for pictures and fonts in share images. By default they are asked for at the public address of the site. */
+  readFile?: (address: string) => Promise<Uint8Array>;
 }
 export interface AroundRequest extends RequestOrigin {
   cookies?: RequestCookies;
@@ -79,6 +81,12 @@ export interface ComposeApp {
   listPages(): Promise<{ urls: string[]; skipped: string[] }>;
   loadPayload(url: string): Promise<PagePayload>;
   renderPage(url: string, payload: PagePayload, files?: BuiltFiles): Promise<RenderedPage & { hasData: boolean; noindex: boolean }>;
+  /** The public address of the site, if it was said. */
+  readonly siteUrl: string | undefined;
+  /** Whether a page has a card that somebody has to draw. */
+  readonly hasShareImages: boolean;
+  /** The card of an exported page as a PNG, or null when it has none. */
+  drawShareImage(url: string, payload: PagePayload, readFile: (address: string) => Promise<Uint8Array>): Promise<{ picture: Uint8Array; width: number; height: number } | null>;
   /**
    * Companion files at the site root. `urls` are the exported pages that may be found. Omit them for a browser-only app, which can
    * have RSS but no crawler files.

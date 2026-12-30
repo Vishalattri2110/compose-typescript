@@ -2,27 +2,32 @@ import { escapeHtml } from "../host/server.ts";
 import { joinLocale } from "../i18n/locale.ts";
 import { downloadPageAndTexts, type ActivePage } from "../router/load-page.ts";
 import { downloadPage } from "../router/page-code.ts";
-import { NotFoundError, RedirectError, type PageAction, type PagePayload, type Params, type ServerLoadContext } from "../router/page.ts";
+import { NotFoundError, RedirectError, type PageAction, type PagePayload, type Params, type ServerLoadContext, type ShareCard } from "../router/page.ts";
 import { RouterHost } from "../router/router-host.ts";
 import { Router } from "../router/router.ts";
 import { fillPattern, isDynamic, matchRoute, renderingOf, type RouteMatch } from "../router/routes.ts";
 import { stripBase, withBase } from "../router/urls.ts";
+import { tell } from "../runtime/failures.ts";
 import { COLOR_MODE_SCRIPT } from "../style/color-mode.ts";
 import { LAYER_ORDER, STYLE_ID } from "../style/css-registry.ts";
 import { addDesignSystems, buildPageCss, createRegistry } from "../style/page-css.ts";
 import { barColorsOf } from "./bar-colors.ts";
 import type { AppParts, ComposeApp } from "./create-app.ts";
 import { buildHead, metaOf, renderHead } from "./head.ts";
-import { redirectToOneSlash } from "./incoming.ts";
+import { readBody, redirectToOneSlash } from "./incoming.ts";
 import { watchLoad } from "./load-observer.ts";
 import { embedPayload, pageAddress } from "./payload.ts";
 import { renderWhenReady } from "./render.ts";
 import { createRequestHandler } from "./request-handler.ts";
+import { SHARE_IMAGE_FILE, liveShareImage } from "./share-image-address.ts";
+import { createShareImageAnswer } from "./share-image-answer.ts";
 import { renderRss, rssLink } from "./rss.ts";
 import { renderRobots, renderSitemap, type SitemapEntry } from "./sitemap.ts";
 import { fillTemplate, patternSource, preloadFonts, preloadScript, preloadTags, type BuiltFiles, type RenderedPage } from "./template.ts";
 
 const LOAD_TIMEOUT_MS = 30_000;
+const FILE_TIMEOUT_MS = 10_000;
+const MOST_FILE_BYTES = 20_000_000;
 
 /** Extra for load() on pages made per request. */
 export type RequestContext = Pick<ServerLoadContext, "request" | "cookies" | "response" | "get" | "clientAddress">;
@@ -106,7 +111,11 @@ export const createServerApp = (app: AppParts): ComposeApp => {
       }
     },
 
-    async render(match, payload, files, state = {}) {
+    async render(match, given, files, state = {}) {
+      const card = given.status === 200 && !given.shareImage && match.status === 200 ? await cardOf(match) : null;
+      // An exported page has its card already, as a file.
+      const isLive = card && site?.url && (import.meta.env.DEV || renderingOf(match.route!) === "server");
+      const payload = isLive ? { ...given, shareImage: await liveShareImage(joinLocale(match.path, match.locale, i18n), card, files?.shareKey) } : given;
       const router = new Router(config, match, payload, state);
       const page = router.match;
       const url = joinLocale(match.path, match.locale, i18n);
@@ -144,6 +153,29 @@ export const createServerApp = (app: AppParts): ComposeApp => {
 
   const answer = createRequestHandler(parts);
 
+  const cardOf = async ({ route }: RouteMatch): Promise<ShareCard | null> => {
+    const card = route && (await downloadPage(route)).shareImage;
+    if (!card) return null;
+    if (typeof card !== "object" || typeof card.draw !== "function") throw new Error(`${route.file}: shareImage has to be made with shareCard() of "compose-typescript/share-image".`);
+    return card;
+  };
+  const draw = async (card: ShareCard, match: RouteMatch, data: unknown, readFile: (address: string) => Promise<Uint8Array>): Promise<Uint8Array> => {
+    await downloadPageAndTexts(match.route, match.locale);
+    return card.draw({ params: match.params, locale: match.locale, data }, { style, readFile });
+  };
+  /** For hosts where the function does not have the files of the site next to it. The address comes from the settings, and never from a visitor. */
+  const readFromSite = async (address: string): Promise<Uint8Array> => {
+    if (!site?.url || !/^\/(?!\/)/.test(address)) throw new Error("it is not a file of this site");
+    const response = await fetch(new URL(address, site.url), { signal: AbortSignal.timeout(FILE_TIMEOUT_MS), redirect: "error" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return new Uint8Array(await (await readBody(response, MOST_FILE_BYTES)).arrayBuffer());
+  };
+  const answerShareImage = createShareImageAnswer(app, parts, i18n, async (match, load, readFile) => {
+    const card = await cardOf(match);
+    const loaded = card && ((await load(AbortSignal.timeout(LOAD_TIMEOUT_MS))) as { data: unknown } | null);
+    return loaded ? draw(card, match, loaded.data, readFile) : null;
+  }, readFromSite);
+
   const hasLiveSitemap = () => routes.some((r) => typeof r.module?.sitemap === "function" && renderingOf(r) === "server");
   const entriesOf = (exported: string[]): SitemapEntry[] => {
     const onServer = routes.filter((r) => renderingOf(r) === "server" && !isDynamic(r)).flatMap((r) => localized(r.pattern).map((l) => l.url));
@@ -176,6 +208,9 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     async listRoutes() {
       await downloadAll();
       for (const route of routes) {
+        if (route.module?.shareImage && renderingOf(route) === "browser") {
+          throw new Error(`${route.file} has a shareImage, but is made in the browser, and nobody draws it there. Give it another rendering, or say image in meta().`);
+        }
         if (route.module?.actions && renderingOf(route) !== "server") {
           throw new Error(`${route.file} has actions, but is not made per request. Hosts do not take a form for a finished file. Add: export const rendering = "server";`);
         }
@@ -183,6 +218,15 @@ export const createServerApp = (app: AppParts): ComposeApp => {
       return routes.map((route) => ({
         pattern: route.pattern, file: route.file, rendering: renderingOf(route), addresses: patternSource(route, i18n),
       }));
+    },
+
+    siteUrl: site?.url,
+    get hasShareImages() { return routes.some((route) => typeof route.module?.shareImage === "object"); },
+
+    async drawShareImage(url, payload, readFile) {
+      const match = resolve(url);
+      const card = match.status === 200 && payload.status === 200 ? await cardOf(match) : null;
+      return card && { picture: await draw(card, match, payload.data, readFile), width: card.width, height: card.height };
     },
 
     renderShell(files) {
@@ -245,6 +289,11 @@ export const createServerApp = (app: AppParts): ComposeApp => {
             headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" },
           });
         }
+      }
+      const path = stripBase(new URL(request.url).pathname);
+      if (path.endsWith(SHARE_IMAGE_FILE)) {
+        const report = (error: unknown) => (onError ? tell(null, error, "compose", true, onError) : console.error(`${path} could not be drawn:`, error));
+        return answerShareImage(request, resolve(pageAddress(path)), files, report, around);
       }
       return answer(request, files, onError, around);
     },
