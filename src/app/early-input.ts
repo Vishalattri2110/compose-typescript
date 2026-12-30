@@ -1,6 +1,6 @@
-import { earlyEvents, stopEarlyEvents } from "./early-events.ts";
-import { followState } from "./field-value.ts";
-import type { HostProps } from "./types.ts";
+import { earlyEvents, stopEarlyEvents } from "../host/early-events.ts";
+import { followState } from "../host/field-value.ts";
+import type { EarlyChanges, HostProps } from "../host/types.ts";
 
 type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 type PropsOf = (el: Element) => HostProps | undefined;
@@ -74,23 +74,19 @@ interface Kept {
  * Fields that somebody, or a password manager, has changed while the page was on its way. They keep what they have while the finished HTML
  * is taken over, and then the components hear about it.
  */
-export class EarlyInput {
+export class EarlyInput implements EarlyChanges {
   private readonly kept = new Map<Element, Kept>();
 
   constructor(private readonly container: Element, private readonly propsOf: PropsOf) {
     for (const el of fieldsIn(container)) if (isChanged(el)) this.kept.set(el, { value: el.value, checked: (el as HTMLInputElement).checked });
+    // What such an element had before is only known to its component.
+    for (const el of container.querySelectorAll("[contenteditable]")) if (isByPerson(el)) this.kept.set(el, { value: "", checked: false });
   }
 
-  /** Whether the page must not touch it yet. */
   has(el: Element): boolean {
     return this.kept.has(el);
   }
-  /** For an element that people write in, of which only the component knows what it had. */
-  keep(el: Element): void {
-    this.kept.set(el, { value: "", checked: false });
-  }
 
-  /** Once everything is on the page, and what was stored is back. */
   tell(): void {
     stopEarlyEvents();
     const all = [...this.kept];
@@ -103,16 +99,15 @@ export class EarlyInput {
       // Of several radio buttons, the one that is on now says it all.
       if ((field as HTMLInputElement).type === "radio" && !was.checked) continue;
       this.kept.delete(el);
-      if ("contenteditable" in (props.attrs ?? {})) tell(field);
+      if ("contenteditable" in (props.attrs ?? {})) props.text !== field.textContent && tell(field);
       else settle(field as Field, props, returned && !isByPerson(el));
     }
     this.kept.clear();
     for (const [el] of all) if ((el as HTMLInputElement).type === "radio") followState(el, this.propsOf(el) ?? {});
-    // Chrome only puts them back when it has read the page to its end, which is after the code of the page has begun.
-    if (returned && document.readyState !== "complete") addEventListener("pageshow", () => this.lookAgain(), { once: true });
   }
 
-  private lookAgain(): void {
+  /** For fields that the browser has put back after the page was taken over. */
+  lookAgain(): void {
     for (const el of fieldsIn(this.container)) {
       const props = this.propsOf(el);
       if (props && (el as HTMLInputElement).type !== "file" && (props.value !== undefined || props.checked !== undefined)) settle(el, props, !isByPerson(el));

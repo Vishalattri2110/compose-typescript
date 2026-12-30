@@ -1,8 +1,7 @@
 import { flushSync } from "../runtime/composer.ts";
 import { tellAboutEvent } from "../runtime/failures.ts";
-import type { EarlyInput } from "./early-input.ts";
 import { followState, syncValue } from "./field-value.ts";
-import { isAria, type Host, type HostNode, type HostProps } from "./types.ts";
+import { isAria, type EarlyChanges, type Host, type HostNode, type HostProps } from "./types.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -125,18 +124,13 @@ export class DomHost implements Host {
   /** The next child not yet claimed during hydration. */
   private cursors: Map<Element, Element | null> | null;
 
-  /** `early`: what people did before the page was taken over, until tellEarlyInput(). From outside, so that parts in other sites come without its code. */
-  constructor(private readonly container: Element, hydrate: boolean, private early: EarlyInput | null = null) {
+  /** `early`: what people did before the page was taken over. */
+  constructor(private readonly container: Element, hydrate: boolean, private readonly early?: EarlyChanges | null) {
     this.cursors = hydrate ? new Map([[container, container.firstElementChild]]) : null;
   }
 
   finishHydration(): void {
     this.cursors = null;
-  }
-  /** Hands over what was typed and chosen in the finished HTML. */
-  tellEarlyInput(): void {
-    this.early?.tell();
-    this.early = null;
   }
 
   /** Whether the next element of the finished HTML inside `parent` has this mark. */
@@ -178,7 +172,7 @@ export class DomHost implements Host {
     const meta = (el as Owned)[META]!;
     const { isFinished, props } = meta;
     const { attrs: oldAttrs = NONE, style: oldStyle = NONE, classes: oldClasses = [] } = props;
-    const { attrs = NONE, style = NONE, classes = [], text, value, checked } = next;
+    const { attrs = NONE, style = NONE, classes = [], text } = next;
 
     for (const name in oldAttrs) if (!(name in attrs)) el.removeAttribute(name);
     for (const name in attrs) {
@@ -200,13 +194,9 @@ export class DomHost implements Host {
     for (const p in style) if (style[p] !== oldStyle[p]) el.style.setProperty(p, style[p]);
 
     // What people write into an element is not in its props.
-    if (text !== undefined && (isFinished || "contenteditable" in attrs ? el.textContent : props.text) !== text) {
-      if (isFinished && "contenteditable" in attrs) this.early?.keep(el);
-      if (!this.early?.has(el)) setText(el, text);
-    }
     if (!this.early?.has(el)) {
-      syncValue(el, value);
-      if (checked !== undefined) (el as HTMLInputElement).checked = checked;
+      if (text !== undefined && (isFinished || "contenteditable" in attrs ? el.textContent : props.text) !== text) setText(el, text);
+      followState(el, next);
     }
 
     // The browser ignores a listener that it has already.

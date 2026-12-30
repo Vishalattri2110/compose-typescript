@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { cp, readFile } from "node:fs/promises";
+import { cp, readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Window } from "happy-dom";
@@ -68,6 +68,7 @@ const visit = async (path: string, html: string) => {
   }).observe(document.head, { childList: true });
   return {
     root, removed,
+    lose: async (name: string) => { for (const file of await readdir(copy)) if (file.startsWith(name)) await rm(join(copy, file)); },
     start: async () => {
       await import(/* @vite-ignore */ pathToFileURL(join(copy, start)).href);
       // The last thing it does when the page is ready.
@@ -102,6 +103,33 @@ describe("exported HTML and its split code", { timeout: 30_000 }, () => {
     button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
     await page.start();
     expect(button.textContent).toBe("Click 1");
+    expect(window).not.toHaveProperty("composeTypescriptEarly");
+  });
+
+  it("only downloads the code for that when somebody did something", async () => {
+    const early = (await readdir(join(site.dir, "dist/assets"))).filter((file) => file.startsWith("early-"));
+    expect(early).toHaveLength(1);
+    expect(await site.read("index.html")).not.toContain(early[0]);
+    const quiet = await visit("/", await site.read("index.html"));
+    await quiet.lose("early-");
+    const failed = vi.spyOn(console, "error");
+    await quiet.start();
+    click("button", "Click");
+    await settle();
+    expect(document.querySelector("button")!.textContent).toBe("Click 1");
+    expect(failed).not.toHaveBeenCalled();
+  });
+
+  it("starts without that code when it does not arrive", async () => {
+    const page = await visit("/", await site.read("index.html"));
+    await page.lose("early-");
+    new Function([...document.head.querySelectorAll("script:not([type])")].map((script) => script.textContent).join(";"))();
+    document.querySelector("button")!.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+    await page.start();
+    expect(document.querySelector("button")!.textContent).toBe("Click 0");
+    click("button", "Click");
+    await settle();
+    expect(document.querySelector("button")!.textContent).toBe("Click 1");
     expect(window).not.toHaveProperty("composeTypescriptEarly");
   });
 

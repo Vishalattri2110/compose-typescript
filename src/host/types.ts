@@ -32,6 +32,14 @@ export interface HostProps {
   attachments?: Attachment[];
 }
 
+/** What people did with finished HTML before it was taken over. */
+export interface EarlyChanges {
+  /** Whether the page must not touch the text or the value of this element yet. Never after tell(). */
+  has(el: Element): boolean;
+  /** Once everything is on the page, and what was stored is back. */
+  tell(): void;
+}
+
 /** Render target. There are two: the browser DOM and an HTML string for export. */
 export interface Host {
   /** false during export: effects do not run. */
