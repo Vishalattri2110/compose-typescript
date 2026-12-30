@@ -4,7 +4,7 @@ const TEXT = "[data-k-editor-text]";
 /** What the engine needs to work, and nothing about how it looks. It is the same before the engine is there, so nothing moves. */
 export const useEditorCss = widgetCss("editor", [
   `${TEXT}{position:relative;overflow-wrap:break-word;white-space:pre-wrap;white-space:break-spaces;font-variant-ligatures:none;min-width:0}${TEXT}:focus-visible{outline-offset:2px}`,
-  `${TEXT} pre{white-space:pre;overflow-x:auto}${TEXT} [data-k-table]{overflow-x:auto;white-space:normal}`,
+  `${TEXT} pre{white-space:pre;overflow-x:auto}${TEXT} pre code{font:inherit}${TEXT} [data-k-table]{overflow-x:auto;white-space:normal}`,
   // Before the first letter. The line below it is empty, so it takes no room of its own.
   `${TEXT}[data-k-empty]>:first-child::before{content:var(--k-editor-placeholder);color:var(--k-placeholder,GrayText);float:inline-start;height:0;pointer-events:none}`,
   `${TEXT} img.ProseMirror-separator{display:inline!important;border:none!important;margin:0!important;width:0!important;height:0!important}`,

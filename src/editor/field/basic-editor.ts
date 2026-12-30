@@ -179,7 +179,7 @@ export const BasicEditor = (p: BasicEditorProps): void => {
     onFocusChange: (hasFocus) => (hasFocus ? latest.value.onFocus?.() : latest.value.onBlur?.()),
   }));
 
-  Element("div", { modifier: p.modifier, ref: box }, () => {
+  Element("div", { modifier: Modifier.fillMaxWidth().then(p.modifier), ref: box }, () => {
     const create = engine.value;
     if (typeof create === "function") {
       key("live", () => Element("div", { modifier: Modifier.attr("data-k-needs-script", "").attach<EngineConfig>({

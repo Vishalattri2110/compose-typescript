@@ -39,8 +39,8 @@ export const textLook = (): EditorModifiers => {
   const heading = markdown.heading as (node: { level: number }) => ModifierChain;
   const under = Modifier.css({ "margin-top": "var(--k-markdown-top,0px)" });
   return {
-    heading: (level) => heading({ level }), paragraph: of("paragraph"), quote: of("quote")?.css({ "margin-inline": "0" }), item: of("item"), codeSpan: of("codeSpan"), link: of("link"),
-    list: (kind) => listSpacing(false).css({ "margin-bottom": "0", ...(kind === "task" ? { "list-style-type": "none", "padding-inline-start": "0" } : { "list-style-type": kind === "number" ? "decimal" : "disc", "padding-inline-start": "1.25em" }) }),
+    heading: (level) => heading({ level }), paragraph: of("paragraph"), quote: of("quote")?.css({ "margin-inline": "0" }), item: of("item"), codeSpan: of("codeSpan"), link: Modifier.color("var(--k-link)").then(of("link")),
+    list: (kind) => listSpacing(false).css({ "margin-bottom": "0", display: "grid", gap: Spacing.extraSmall, ...(kind === "task" ? { "list-style-type": "none", "padding-inline-start": "0" } : { "list-style-type": kind === "number" ? "decimal" : "disc", "padding-inline-start": "1.25em" }) }),
     task: Modifier.css({ gap: "10px" }), checkbox: boxLook(lookFor("checkbox", {})).css({ cursor: "pointer" }),
     code: under.css({ "margin-bottom": "0", "margin-inline": "0", "font-family": MONOSPACE, "font-size": "0.875rem", "line-height": "1.6", "tab-size": "2" }).padding({ horizontal: 14, vertical: 12 }).background(Colors.surfaceContainer).border(1, Colors.outline).borderRadius(Shapes.small),
     divider: under.css({ border: "0", "border-top": line, "margin-inline": "0", "margin-bottom": "0" }),

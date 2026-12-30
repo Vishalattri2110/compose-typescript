@@ -53,10 +53,10 @@ const readOwn = (json: string, options: PasteOptions): Slice | null => {
     if (!read.children.length) return null;
     // Another website can write this too. Only what was copied on this page may bring pictures that are then loaded from elsewhere.
     const isOurs = json === lastWritten || options.remotePictures;
-    const { content } = sliceOf(read.children, isOurs ? options : { ...options, features: { ...options.features, picture: false } });
+    const { content, ...ends } = sliceOf(read.children, isOurs ? options : { ...options, features: { ...options.features, picture: false } });
     const depth = (open: unknown, most: number) => (Number.isInteger(open) ? Math.max(0, Math.min(most, open as number)) : 0);
     const most = Slice.maxOpen(content);
-    return new Slice(content, depth(openStart, most.openStart), depth(openEnd, most.openEnd));
+    return new Slice(content, Math.max(ends.openStart, depth(openStart, most.openStart)), Math.max(ends.openEnd, depth(openEnd, most.openEnd)));
   } catch {
     return null;
   }

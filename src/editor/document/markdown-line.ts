@@ -121,7 +121,7 @@ export const markdownLine = (nodes: readonly EditorInline[], newLine: string): s
       const last = text ? edge({ ...token, text }, "last")! : "";
       const inside = tokens[i + 2];
       // A single letter may be written as a number itself, and then begins with a sign.
-      const isAlone = inside?.type === "text" && [...inside.text].length === 1;
+      const isAlone = inside?.type === "text" && [...inside.text].length === 1 && tokens[i + 3]?.type === "open";
       if (after?.type === "open" && isLetter(last || undefined) && (isAlone || needsSign(after, edge(inside, "first")))) {
         end = numberOf(last);
         text = text.slice(0, -last.length);
