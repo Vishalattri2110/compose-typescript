@@ -1,6 +1,6 @@
 import type { Attachment, ElementRef, HostProps } from "../../host/types.ts";
 import { withObserver } from "../../runtime/state.ts";
-import { currentRegistry, type Condition } from "../css-registry.ts";
+import { currentRegistry, type Condition, type StyleRegistry } from "../css-registry.ts";
 import { SCROLLS_SIDEWAYS, SIDEWAYS_CSS } from "./scroll-sideways.ts";
 import { includesProperty, isShorthand } from "../shorthands.ts";
 
@@ -21,6 +21,12 @@ interface Data {
   attachments: ReadonlyMap<string, Attachment>;
   condition: Condition;
   ref: ElementRef<any> | undefined;
+}
+interface ModifierProps extends Pick<HostProps, "ref" | "attachments"> {
+  classes: string[];
+  style: Readonly<Record<string, string>>;
+  attrs: Readonly<NonNullable<HostProps["attrs"]>>;
+  on: Readonly<NonNullable<HostProps["on"]>>;
 }
 const EMPTY: Data = {
   decls: new Map(), inline: new Map(), live: new Map(), attributes: new Map(), events: new Map(), attachments: new Map(), condition: "base", ref: undefined,
@@ -53,6 +59,11 @@ const NESTED = "Modifier conditions (hover, md, ...) cannot be nested.";
 
 /** What every modifier is built from: CSS, attributes, events, and attached behavior. Layers add the named methods. */
 export class ModifierCore {
+  /** What toProps() gave for the styles of this page. A chain never changes. */
+  private made: ModifierProps | null = null;
+  /** Its number, because a chain that lives on would keep the styles of a page that is over. */
+  private madeFor = 0;
+
   constructor(private readonly data: Data = EMPTY) {}
 
   private copy(change: Partial<Data>): this {
@@ -61,7 +72,9 @@ export class ModifierCore {
 
   /** Escape hatch for any CSS property. */
   css(declarations: Record<string, string>): this {
-    return this.copy({ decls: merge(this.data.decls, Object.entries(declarations).map(([p, v]) => [`${this.data.condition}|${p}`, v] as const)) });
+    const added = Object.entries(declarations);
+    if (!added.length) return this;
+    return this.copy({ decls: merge(this.data.decls, added.map(([p, v]) => [`${this.data.condition}|${p}`, v] as const)) });
   }
 
   private when(condition: Condition, block: (m: this) => this): this {
@@ -154,8 +167,10 @@ export class ModifierCore {
 
   /** Combine; the `other` modifier wins on conflicts. */
   then(other?: ModifierCore): this {
-    if (!other) return this;
+    if (!other || other.data === EMPTY) return this;
     const { data } = other;
+    // The methods of extendModifier() must not get lost.
+    if (this.data === EMPTY && data.condition === "base" && other.constructor === this.constructor) return other as this;
     return this.copy({
       decls: merge(this.data.decls, this.declsOf(data)),
       inline: new Map([...this.data.inline, ...data.inline]),
@@ -189,14 +204,27 @@ export class ModifierCore {
   equals(other: unknown): boolean {
     if (!(other instanceof ModifierCore)) return false;
     const [a, b] = [this.data, other.data];
-    return a.ref === b.ref && sameMap(a.decls, b.decls) && sameMap(a.inline, b.inline) && sameMap(a.attributes, b.attributes) &&
+    return a === b || a.ref === b.ref && sameMap(a.decls, b.decls) && sameMap(a.inline, b.inline) && sameMap(a.attributes, b.attributes) &&
       sameMap(a.live, b.live, (x, y) => x.source === y.source) &&
       sameMap(a.events, b.events) && sameMap(a.attachments, b.attachments, sameAttachment);
   }
 
-  toProps(): Required<Pick<HostProps, "classes" | "style" | "attrs" | "on">> & Pick<HostProps, "ref" | "attachments"> {
+  /** Only the list of classes is a new one every time. The others are shared, so nobody may change them. */
+  toProps(): ModifierProps {
     const registry = currentRegistry();
-    const { decls, inline, live, attributes, events, attachments, ref } = this.data;
+    if (this.madeFor !== registry.id) {
+      this.made = this.make(registry);
+      this.madeFor = registry.id;
+    }
+    const { live } = this.data;
+    const props = { ...this.made!, classes: this.made!.classes.slice() };
+    if (live.size) props.style = Object.assign({ ...props.style }, ...[...live.values()].map((s) => withObserver(null, s.read)));
+    for (const name in props.style) registry.addThemesOf(props.style[name]);
+    return props;
+  }
+
+  private make(registry: StyleRegistry): ModifierProps {
+    const { decls, inline, attributes, events, attachments, ref } = this.data;
     if (attributes.has(SCROLLS_SIDEWAYS)) registry.addWidgetCss("scroll-x", SIDEWAYS_CSS);
     const classes: string[] = [];
     let hasDisabledLook = false;
@@ -205,16 +233,16 @@ export class ModifierCore {
       const i = k.indexOf("|");
       classes.push(registry.classFor(k.slice(0, i) as Condition, k.slice(i + 1), value, hasDisabledLook));
     }
-    const style: Record<string, string> = Object.assign(Object.fromEntries(inline), ...[...live.values()].map((s) => withObserver(null, s.read)));
-    for (const name in style) registry.addThemesOf(style[name]);
-    return {
+    const made: ModifierProps = {
       classes,
-      style,
+      style: Object.fromEntries(inline),
       attrs: Object.fromEntries(attributes),
       on: Object.fromEntries(events),
       ...(ref && { ref }),
       ...(attachments.size && { attachments: [...attachments.values()] }),
     };
+    if (import.meta.env.DEV) for (const part of [made.style, made.attrs, made.on]) Object.freeze(part);
+    return made;
   }
 }
 
@@ -224,6 +252,7 @@ const sameValue = (a: unknown, b: unknown): boolean =>
 const isPlain = (v: unknown): v is object => typeof v === "object" && v !== null && Object.getPrototypeOf(v) === Object.prototype;
 const sameAttachment = (a: Attachment, b: Attachment): boolean => Object.is(a.key, b.key) && sameValue(a.value, b.value);
 const sameMap = <V>(a: ReadonlyMap<string, V>, b: ReadonlyMap<string, V>, same: (a: V, b: V) => boolean = Object.is): boolean => {
+  if (a === b) return true;
   if (a.size !== b.size) return false;
   for (const [k, v] of a) if (!b.has(k) || !same(b.get(k)!, v)) return false;
   return true;

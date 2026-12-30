@@ -94,6 +94,15 @@ const makeRoom = (): void => {
   for (const layout of attached) layout.makeRoom();
 };
 
+/** The first of the sorted places from which on at least a third of them is within `reach`. All that are, or none for places all over the list. */
+const clusterOf = (places: number[], reach: number): number[] => {
+  for (let i = 0, end = 0; i < places.length; i++) {
+    while (end < places.length && places[end] <= places[i] + reach) end++;
+    if ((end - i) * 3 >= places.length) return places.slice(i, end);
+  }
+  return [];
+};
+
 const sizeIn = (scroller: Scroller, axis: Axis, el: HTMLElement): number => {
   const { start, end } = scroller.stretchOf(el);
   const plain = axis === "vertical" ? el.offsetHeight : el.offsetWidth;
@@ -209,6 +218,7 @@ export class LazyLayout {
     if (!oldModel || !oldWindow || !this.isLazy) return;
     this.buildModel();
     const model = this.model!;
+    const length = oldWindow[1] - oldWindow[0];
     const inWindow: number[] = [];
     const others: number[] = [];
     for (const slot of this.slots.shown) {
@@ -217,11 +227,11 @@ export class LazyLayout {
       const unit = oldModel.unitOf(slot.place);
       (unit >= oldWindow[0] && unit <= oldWindow[1] ? inWindow : others).push(model.unitOf(place));
     }
-    const length = oldWindow[1] - oldWindow[0];
+    // A row that went far away does not take the others along, so the window is where a good part of them is.
+    const near = clusterOf(inWindow.sort((a, b) => a - b), length * 2);
     // Without any of the old rows, stay at the same position in the list.
-    const from = inWindow.length ? Math.min(...inWindow) : Math.max(0, Math.min(oldWindow[0], model.count - 1 - length));
-    const to = inWindow.length ? Math.max(...inWindow) : from;
-    this.window = [from, Math.min(model.count - 1, Math.max(from + length, Math.min(to, from + length * 2)))];
+    const from = near[0] ?? Math.max(0, Math.min(oldWindow[0], model.count - 1 - length));
+    this.window = [from, Math.min(model.count - 1, Math.max(from + length, near.at(-1) ?? 0))];
     this.extra = others;
   }
 

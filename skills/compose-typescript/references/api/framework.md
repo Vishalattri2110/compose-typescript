@@ -608,7 +608,7 @@ Modifier.then(other?: ModifierCore)
 Modifier.declared(property: string): string | undefined
 Modifier.overrideWith(other?: ModifierCore)
 Modifier.equals(other: unknown): boolean
-Modifier.toProps(): Required<Pick<HostProps, "attrs" | "classes" | "on" | "style">> & Pick<HostProps, "attachments" | "ref">
+Modifier.toProps(): ModifierProps
 ModifierChain = class with the methods of Modifier
 MutableInteractionSource = class ()
 MutableInteractionSource: attachment
@@ -948,7 +948,7 @@ sortRowsBy(rows: readonly T[], orders: readonly RowOrder<T>[], locale: string): 
 spring(options?: { dampingRatio?: number; stiffness?: number; visibilityThreshold?: number }): AnimationSpec
 staticCompositionLocalOf(fallback: () => T): CompositionLocal<T>
 structuralEqualityPolicy(): SnapshotMutationPolicy<T>
-textProps(p): Required<Pick<HostProps, "attrs" | "classes" | "on" | "style">> & Pick<HostProps, "attachments" | "ref">
+textProps(p): ModifierProps
 textProps p: as?: TagName; modifier?; style?: TextStyle; color?: string; fontStyle?: "normal" | "italic"; textDecoration?: string; textAlign?: "start" | "center" | "end"; maxLines?: number; minLines?: number; overflow?: "clip" | "ellipsis" | "visible"; softWrap?: boolean; breakWords?: boolean
 textProps p: selectable?: boolean
 toCsv(rows: readonly T[], columns: readonly DataColumn<T>[], locale: string): string
