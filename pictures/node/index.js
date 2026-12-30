@@ -39,11 +39,11 @@ const createDoor = (atOnce, maxWaiting) => {
 /**
  * Makes pictures smaller in threads of their own, so a server goes on answering. The limits are for files of strangers:
  *
- *   const pictures = createPictures({ atOnce: 2, timeoutMs: 20_000 });
+ *   const pictures = createPictures({ atOnce: 2, timeoutMillis: 20_000 });
  *   const made = await pictures.make(file, { widths: [480, 1200], formats: ["webp"] });
  */
 export const createPictures = ({
-  threads = Math.max(1, availableParallelism() - 1), atOnce = 2, maxWaiting = 20, timeoutMs = 30_000, maxMemory = 1_073_741_824, ...given
+  threads = Math.max(1, availableParallelism() - 1), atOnce = 2, maxWaiting = 20, timeoutMillis = 30_000, maxMemory = 1_073_741_824, ...given
 } = {}) => {
   const limits = { ...LIMITS, ...given };
   const pool = createPool({ threads, maxMemory });
@@ -51,7 +51,7 @@ export const createPictures = ({
 
   const within = (given, work) => {
     const control = new AbortController();
-    const timer = setTimeout(() => control.abort(new PictureError("time", `The picture took longer than ${timeoutMs / 1000} s.`)), timeoutMs);
+    const timer = setTimeout(() => control.abort(new PictureError("time", `The picture took longer than ${timeoutMillis / 1000} s.`)), timeoutMillis);
     const signal = given ? AbortSignal.any([control.signal, given]) : control.signal;
     // One part that fails ends the others, which nobody needs any more.
     return enter(signal, () => work(signal)).catch((error) => { control.abort(error); throw error; }).finally(() => clearTimeout(timer));

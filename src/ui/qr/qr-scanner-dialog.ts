@@ -12,16 +12,16 @@ export interface QrScannerDialogProps extends Omit<QrScannerProps, "autoStart"> 
   /** The close button, Escape, or the back button. */
   onDismissRequest: () => void;
   /** Lets the back button of a phone close it, by a step in the history. Chrome on Android does that by itself. */
-  closeOnBack?: boolean;
+  dismissOnBack?: boolean;
 }
 
 /** The scanner over the whole screen. Open it from a click: the camera starts right away, and is off again as soon as `open` is false. */
-export const QrScannerDialog = ({ open, onDismissRequest, closeOnBack, ...p }: QrScannerDialogProps): void => {
+export const QrScannerDialog = ({ open, onDismissRequest, dismissOnBack, ...p }: QrScannerDialogProps): void => {
   const labels = { ...QrScannerDefaults.labels, ...p.labels };
   const { scanner } = p;
   // The dialog fades out for a moment, and the camera should not wait for that.
   DisposableEffect(open, () => (open ? scanner.stop : undefined));
-  FullScreenDialog({ open, onDismissRequest, closeOnBack, label: labels.scanner, modifier: Modifier.css({ overflow: "hidden" }) }, () => {
+  FullScreenDialog({ open, onDismissRequest, dismissOnBack, label: labels.scanner, modifier: Modifier.css({ overflow: "hidden" }) }, () => {
     // First, so it is where the focus starts.
     IconButton({
       contentDescription: labels.close, onClick: onDismissRequest, variant: "outlined",

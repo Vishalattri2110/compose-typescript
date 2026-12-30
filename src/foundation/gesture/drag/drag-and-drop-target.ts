@@ -13,7 +13,7 @@ export class DropTargetState {
   /** It is held right above. */
   get isOver(): boolean { return this.over.value; }
 
-  /** Internal. */
+  /** @internal */
   update(change: { possible?: boolean; over?: boolean }): void {
     if (change.possible !== undefined) this.possible.value = change.possible;
     if (change.over !== undefined) this.over.value = change.over;

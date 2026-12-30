@@ -1,4 +1,4 @@
-import type { ImageInfo, Orientation } from "../types";
+import type { ImageInfo, ExifOrientation } from "../types";
 import { asciiAt, asciiBytes, joinBytes, viewOf } from "./bytes";
 import { orientationTiff, readPrefixedExif, xmpHasLocation } from "./exif";
 import type { FileReaderWindow } from "./file-reader";
@@ -14,7 +14,7 @@ const padded = (length: number) => length + (length % 2);
 export const readWebp = async (file: FileReaderWindow): Promise<Omit<ImageInfo, "type"> | null> => {
   const head = await file.read(12, 18);
   const view = viewOf(head);
-  const plain = { orientation: 1 as Orientation, animated: false, hasLocation: false };
+  const plain = { orientation: 1 as ExifOrientation, animated: false, hasLocation: false };
   const uint24 = (offset: number) => view.getUint16(offset, true) | (head[offset + 2] << 16);
   switch (asciiAt(head, 0, 4)) {
     case "VP8 ":
@@ -62,7 +62,7 @@ export const stripWebp = (bytes: Uint8Array, keepOrientation: boolean): Uint8Arr
   const header = bytes.slice(0, 12);
   const parts: Uint8Array[] = [header];
   let extended: Uint8Array | null = null;
-  let orientation: Orientation = 1;
+  let orientation: ExifOrientation = 1;
   for (let offset = 12; offset + 8 <= bytes.length;) {
     const name = asciiAt(bytes, offset, 4);
     const end = offset + 8 + padded(view.getUint32(offset + 4, true));

@@ -18,11 +18,11 @@ const Hint = () => {
       { variant: "outlined", onClick: toggle },
       () => Text(text ? "Hide the hint" : "Show a hint"),
     );
-    ExpandableContent(text !== null, () => Text(text!), {
+    ExpandableContent(text !== null, {
       modifier: Modifier.padding(16)
         .background(Colors.surfaceVariant)
         .borderRadius(Shapes.small),
-    });
+    }, () => Text(text!));
     Text("What is below moves along.");
   });
 };

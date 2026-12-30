@@ -16,12 +16,12 @@ export interface AudioTrack {
   waveform?: readonly number[];
 }
 /** "one" plays the same track again and again. */
-export type RepeatMode = "off" | "all" | "one";
+export type PlaylistRepeat = "off" | "all" | "one";
 
 export interface PlaylistOptions {
   startIndex?: number;
   /** Default: "off" */
-  repeat?: RepeatMode;
+  repeat?: PlaylistRepeat;
 }
 
 const shuffled = (ids: AudioTrack["id"][]): AudioTrack["id"][] => {
@@ -36,7 +36,7 @@ const shuffled = (ids: AudioTrack["id"][]): AudioTrack["id"][] => {
 class PlaylistState {
   private readonly list: { value: readonly AudioTrack[] };
   private readonly currentId: { value: AudioTrack["id"] | null };
-  private readonly repeatMode: { value: RepeatMode };
+  private readonly repeatMode: { value: PlaylistRepeat };
   /** Ids in playing order while shuffling, or null. */
   private readonly order = mutableStateOf<AudioTrack["id"][] | null>(null);
 
@@ -49,7 +49,7 @@ class PlaylistState {
   get tracks(): readonly AudioTrack[] { return this.list.value; }
   /** null only for an empty list. */
   get current(): AudioTrack | null { return this.tracks.find((t) => t.id === this.currentId.value) ?? null; }
-  get repeat(): RepeatMode { return this.repeatMode.value; }
+  get repeat(): PlaylistRepeat { return this.repeatMode.value; }
   get isShuffled(): boolean { return this.order.value !== null; }
   get hasNext(): boolean { return this.neighbor(1) !== null; }
   get hasPrevious(): boolean { return this.neighbor(-1) !== null; }
@@ -72,7 +72,7 @@ class PlaylistState {
   };
   readonly next = (): boolean => this.go(this.neighbor(1));
   readonly previous = (): boolean => this.go(this.neighbor(-1));
-  readonly setRepeat = (mode: RepeatMode): void => { this.repeatMode.value = mode; };
+  readonly setRepeat = (mode: PlaylistRepeat): void => { this.repeatMode.value = mode; };
   /** off, all, one, and off again. */
   readonly cycleRepeat = (): void =>
     this.setRepeat(({ off: "all", all: "one", one: "off" } as const)[this.repeatMode.value]);

@@ -24,12 +24,12 @@ describe("BasicSnackbarHost", () => {
     expect(layer().textContent).toBe("Saved");
     layer().dispatchEvent(new PointerEvent("pointerenter"));
     wait(20_000);
-    expect(state.visible.value).toBe(true);
+    expect(state.visible).toBe(true);
     layer().dispatchEvent(new PointerEvent("pointerleave"));
     wait(4900);
-    expect(state.visible.value).toBe(true);
+    expect(state.visible).toBe(true);
     wait(200);
-    expect(state.visible.value).toBe(false);
+    expect(state.visible).toBe(false);
   });
 
   it("keeps a message with an action, does what its button says, and gives the focus back", () => {
@@ -39,15 +39,15 @@ describe("BasicSnackbarHost", () => {
     button("Delete").focus();
     state.show({ text: "Deleted", action: { label: "Undo", onClick: undo }, dismissLabel: "Close" });
     wait(60_000);
-    expect(state.visible.value).toBe(true);
+    expect(state.visible).toBe(true);
     button("Undo").focus();
     button("Undo").click();
     press(document.body, "Shift");
-    expect([undo.mock.calls.length, state.visible.value, focused()]).toEqual([1, false, "Delete"]);
+    expect([undo.mock.calls.length, state.visible, focused()]).toEqual([1, false, "Delete"]);
     state.show({ text: "Deleted", dismissLabel: "Close" });
     wait(0);
     pointer(document.body, "move");
     button("Close").click();
-    expect(state.visible.value).toBe(false);
+    expect(state.visible).toBe(false);
   });
 });

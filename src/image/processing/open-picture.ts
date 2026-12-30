@@ -2,7 +2,7 @@ import type { ImageBackend, Picture } from "../canvas/backend";
 import { ImageError } from "../image-error";
 import { mimeOf } from "../mime-types";
 import { stripImage } from "../remove-metadata";
-import type { ImageInfo, ImageSize, Orientation } from "../types";
+import type { ImageInfo, ImageSize, ExifOrientation } from "../types";
 import { reducedDecodeSize } from "./downscale-steps";
 import { isSideways, swapped, type Matrix } from "./matrix";
 import type { CanvasLimits } from "./plan";
@@ -15,14 +15,14 @@ export interface OpenedPicture {
   /** Size of the stored pixels, also when `picture` was opened at a reduced size. */
   stored: ImageSize;
   /** What still has to be applied to `picture`. */
-  orientation: Orientation;
+  orientation: ExifOrientation;
 }
 
 const isHeif = (type: ImageInfo["type"]) => type === "avif" || type === "heic";
 
 /** `matrixFor` gives the planned matrix, to know how many pixels the result needs. */
 export const openPicture = async (
-  backend: ImageBackend, file: Blob, info: ImageInfo, limits: CanvasLimits, matrixFor: (stored: ImageSize, orientation: Orientation) => Matrix,
+  backend: ImageBackend, file: Blob, info: ImageInfo, limits: CanvasLimits, matrixFor: (stored: ImageSize, orientation: ExifOrientation) => Matrix,
 ): Promise<OpenedPicture> => {
   if (info.width * info.height > limits.maxSourcePixels) throw new ImageError("too-large");
   const heif = isHeif(info.type);

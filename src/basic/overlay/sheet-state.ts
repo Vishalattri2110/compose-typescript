@@ -18,8 +18,9 @@ export type SheetEdge = "top" | "right" | "bottom" | "left";
 
 /** How far a sheet is open. Keep it in remember(() => new SheetState()) to open and close it from code. */
 export class SheetState {
+  /** @internal */
   readonly edge: SheetEdge;
-  /** The offset is how much of the sheet is below the edge of the screen, in px. */
+  /** @internal The offset is how much of the sheet is below the edge of the screen, in px. */
   readonly drag: AnchoredDraggableState<SheetValue>;
   private readonly fullHeight = mutableStateOf(0);
 
@@ -47,7 +48,7 @@ export class SheetState {
   /** Goes there without moving, e.g. before it is shown. */
   snapTo(value: SheetValue): void { this.drag.snapTo(this.available(value)); }
 
-  /** Called by the sheet itself whenever its size changes. */
+  /** @internal Called by the sheet itself whenever its size changes. */
   measure({ full, partial, canHide }: SheetHeights): void {
     this.fullHeight.value = full;
     this.drag.updateAnchors({

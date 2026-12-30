@@ -24,7 +24,7 @@ export interface ShareImageOptions {
   /** Default: "light" */
   mode?: "light" | "dark";
   /** For letters in upper case. Default: "en" */
-  language?: string;
+  locale?: string;
   /**
    * Font files besides those of the theme. A name such as "sans-serif" stands for what a device would have. The first is for text that names none.
    * Without one, "system-ui" and "sans-serif" are drawn with Roboto, for Latin letters.
@@ -68,10 +68,10 @@ const inBackgrounds = (css: string): string[] => [...css.matchAll(/background[\w
  * It needs no browser. What it cannot draw is an error that names it, and never a picture that is wrong.
  */
 export const renderShareImage = async (content: Content, options: ShareImageOptions = {}): Promise<Uint8Array> => {
-  const { mode = "light", language = "en", readFile } = options;
+  const { mode = "light", locale = "en", readFile } = options;
   const { width, height } = checkedSize(options);
   const { root, css } = compose(content, options.style);
-  const page = pageOf(root, { mode, language });
+  const page = pageOf(root, { mode, language: locale });
   const screen: Screen = { width, height, mode };
   const cascade = new Cascade(css, screen);
 

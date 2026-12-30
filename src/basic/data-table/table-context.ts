@@ -2,7 +2,7 @@ import { copyText } from "../../device/copy-text.ts";
 import { rememberLocale } from "../../i18n/locale.ts";
 import type { LazyLayout } from "../../lazy/lazy-layout.ts";
 import { rememberLazyListState } from "../../lazy/lazy-list-state.ts";
-import type { LazyItemKey } from "../../lazy/types.ts";
+import type { ItemKey } from "../../lazy/types.ts";
 import { saveBlob } from "../../network/download.ts";
 import { pageCountOf } from "../../paging/page-numbers.ts";
 import type { SortOrder } from "../../paging/remember-pagination.ts";
@@ -32,7 +32,7 @@ export interface TableContext<T> extends DataTableScope<T> {
   p: BasicDataTableProps<T>;
   layout: LazyLayout;
   fading: FadingGroups;
-  keys: readonly LazyItemKey[];
+  keys: readonly ItemKey[];
   /** Rows before this page. */
   before: number;
   isGrid: boolean;

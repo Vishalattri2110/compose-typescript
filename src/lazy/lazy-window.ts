@@ -1,4 +1,4 @@
-import type { LazyItemKey } from "./types.ts";
+import type { ItemKey } from "./types.ts";
 import type { LazyModel } from "./lazy-model.ts";
 
 export interface Stretch {
@@ -38,7 +38,7 @@ export const needsWindow = (model: LazyModel, view: Stretch, overscan: { before:
 };
 
 export interface Anchor {
-  key: LazyItemKey;
+  key: ItemKey;
   /** Something inside the item, when its start is far above the visible part. */
   element?: Element;
   /** From the start of the visible part to the start of the item, or of that element. */

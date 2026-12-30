@@ -27,8 +27,8 @@ export const FormHelperText = (text: string | null | undefined, props: FormHelpe
   const { colors = {}, invalid, enabled = true, contained, field } = p;
   const color = invalid ? colors.error ?? Colors.errorText : colors.content ?? (enabled ? Colors.textSecondary : Colors.textDisabled);
   const look = variantModifier("caption").css({ "text-align": "start" }).color(color).attrs({ id: field?.messageId ?? undefined });
-  ExpandableContent(Boolean(text), () => Element("p", {
+  ExpandableContent(Boolean(text), { modifier: look.overrideWith(lookModifier(p)).overrideWith(p.modifier), animationSpec: messageMotion(p.animationSpec) }, () => Element("p", {
     // Inside, so the room above it comes and goes with the text.
     modifier: Modifier.margin({ top: p.size === "small" ? 4 : 3, horizontal: contained ? 14 : 0 }), text: text!,
-  }), { modifier: look.overrideWith(lookModifier(p)).overrideWith(p.modifier), animationSpec: messageMotion(p.animationSpec) });
+  }));
 };

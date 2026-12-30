@@ -1,4 +1,4 @@
-import type { ImageInfo, Orientation } from "../types";
+import type { ImageInfo, ExifOrientation } from "../types";
 import { asciiAt, asciiBytes, joinBytes, viewOf } from "./bytes";
 import { orientationTiff, readPrefixedExif, xmpHasLocation } from "./exif";
 import type { FileReaderWindow } from "./file-reader";
@@ -13,7 +13,7 @@ export const readPng = async (file: FileReaderWindow): Promise<Omit<ImageInfo, "
   const view = viewOf(header);
   const colorType = header[17];
   const info = {
-    width: view.getUint32(8), height: view.getUint32(12), orientation: 1 as Orientation,
+    width: view.getUint32(8), height: view.getUint32(12), orientation: 1 as ExifOrientation,
     animated: false, hasLocation: false, hasAlpha: colorType === 4 || colorType === 6,
   };
   try {
@@ -69,7 +69,7 @@ export const stripPng = (bytes: Uint8Array, keepOrientation: boolean): Uint8Arra
   const view = viewOf(bytes);
   const parts = [bytes.subarray(0, SIGNATURE_LENGTH)];
   let end: Uint8Array | null = null;
-  let orientation: Orientation = 1;
+  let orientation: ExifOrientation = 1;
   for (let offset = SIGNATURE_LENGTH; offset + 12 <= bytes.length && !end;) {
     const length = view.getUint32(offset);
     const name = asciiAt(bytes, offset + 4, 4);

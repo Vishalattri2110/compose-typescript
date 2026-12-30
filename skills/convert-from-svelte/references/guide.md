@@ -99,7 +99,7 @@ The script of a Svelte component runs once, and its runes keep the rest up to da
 | `class={["card", { active }]}`, `class:active` | `card.then(isActive ? active : undefined)` |
 | `style:width` | `Modifier.style({ width: "40%" })` |
 | `use:tooltip`, `{@attach tooltip}` | A function that returns `Modifier.attach({ name, value, setup })`. An action of a library is a plain function too: `setup: (element) => confetti(element, options)?.destroy` |
-| `transition:fade`, `in:`, `out:` | `AnimatedVisibility(isOpen, content, { enter, exit })` |
+| `transition:fade`, `in:`, `out:` | `AnimatedVisibility(isOpen, { enter, exit }, content)` |
 | `animate:flip` | `AnimatedItems(items, { key }, content)` |
 | `Spring`, `Tween`, `spring()`, `tweened()` | `animateFloatAsState(target)`, or `Animatable` when a handler moves it |
 | `prefersReducedMotion` | Nothing for animations of the framework, they follow it. For your own `rememberMediaQuery("(prefers-reduced-motion: reduce)")` |

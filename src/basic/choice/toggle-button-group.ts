@@ -14,13 +14,13 @@ export interface BasicToggleButtonGroupProps extends WithModifier {
    * "single" for exactly one: its buttons are radio buttons then, and the arrow keys choose. "multiple" for any number, and also for
    * one that can be switched off again, where the app switches the others off.
    */
-  selection: "single" | "multiple";
+  selectionMode: "single" | "multiple";
   /** Which arrow keys move between the buttons. All of them by default. */
   orientation?: "horizontal" | "vertical" | "both";
 }
 /** BasicToggleButton()s that belong together, without a look: one stop for Tab, and arrow keys move between them. */
 export const BasicToggleButtonGroup = (p: BasicToggleButtonGroupProps, content: Content): void => {
-  const isSingle = p.selection === "single";
+  const isSingle = p.selectionMode === "single";
   Element("div", {
     modifier: Modifier.semantics({ role: isSingle ? "radiogroup" : "group", label: p.label })
       .then(focusGroup({ selectOnFocus: isSingle, ...(p.orientation && { orientation: p.orientation }) })).then(p.modifier),

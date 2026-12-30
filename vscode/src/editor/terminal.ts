@@ -69,12 +69,12 @@ const migrate = (projects: Projects) => async (): Promise<void> => {
   // The command is a part of 0.2, so with 0.1 the terminal would only say that it is not there.
   if (!project.hasUi) return void vscode.window.showInformationMessage("This project still has compose-typescript 0.1. Install the new version first: npm install compose-typescript@latest");
   const [check, change] = ["Only show what would change", "Change the files"];
-  const chosen = await vscode.window.showInformationMessage("Move from 0.1 to the imports and CSS variables of 0.2?", {
-    modal: true, detail: `${project.root.fsPath}\n\nInstall compose-typescript 0.2 first, and commit your work, so you can look at the difference.`,
+  const chosen = await vscode.window.showInformationMessage("Move this project to the names of the version that it has installed?", {
+    modal: true, detail: `${project.root.fsPath}\n\nInstall the new compose-typescript first, and commit your work, so you can look at the difference.`,
   }, check, change);
   if (!chosen) return;
   await vscode.workspace.saveAll(false);
-  await run("Move from 0.1", "npx", ["compose-typescript", "migrate", ...(chosen === check ? ["--check"] : [])], project.root);
+  await run("Move to the new version", "npx", ["compose-typescript", "migrate", ...(chosen === check ? ["--check"] : [])], project.root);
 };
 
 export const createTerminalCommands = (projects: Projects): vscode.Disposable => vscode.Disposable.from(

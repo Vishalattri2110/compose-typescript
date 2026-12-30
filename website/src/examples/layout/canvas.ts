@@ -23,7 +23,7 @@ const Tank = () => {
     Slider({
       label: "Level",
       value: level.value,
-      valueText: `${level.value}%`,
+      valueText: (value) => `${value}%`,
       onValueChange: (v) => (level.value = v),
     });
   });

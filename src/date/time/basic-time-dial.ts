@@ -111,7 +111,7 @@ export const BasicTimeDial = (p: BasicTimeDialProps = {}): void => {
   });
 };
 
-/** From the middle of the dial to where the hand points. For a hand of your own, start with this. */
+/** @internal From the middle of the dial to where the hand points. For a hand of your own, start with this. */
 export const dialHandLine = ({ angle, length }: Pick<DialHand, "angle" | "length">, width: number): ModifierChain =>
   Modifier.position("absolute").width(width).css({ left: `calc(50% - ${width / 2}px)`, bottom: "50%", "transform-origin": "50% 100%", "pointer-events": "none" })
     .style({ height: `${length * 100}%`, rotate: `${angle}deg` });

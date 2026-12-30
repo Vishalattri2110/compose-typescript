@@ -16,7 +16,7 @@ export interface SeekableOptions {
   valueText: string;
 }
 
-/** The same steps as the keyboard shortcuts of the player. */
+/** @internal The same steps as the keyboard shortcuts of the player. */
 export const SEEK_STEP_MILLIS = 5000;
 const toSeconds = (millis: number) => Math.floor(millis / 1000);
 
@@ -83,7 +83,7 @@ const startSeeking = (el: HTMLElement, read: () => SeekableOptions): (() => void
   return () => controller.abort();
 };
 
-/** Turns an element into a slider for time: press or drag to a point, or use the arrow keys, Page Up and Down, Home, and End. */
+/** @internal Turns an element into a slider for time: press or drag to a point, or use the arrow keys, Page Up and Down, Home, and End. */
 export const seekable = (o: SeekableOptions): ModifierChain => {
   const isKnown = o.durationMs !== null;
   const slider = Modifier.attrs({

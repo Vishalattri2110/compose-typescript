@@ -128,7 +128,7 @@ const PasskeyButton = () => {
       await signInWithPasskey("/api/passkeys");
       router.navigate(router.href("/account"));
     } catch (error) {
-      const isCancelled = error instanceof PasskeyError && error.problem === "cancelled";
+      const isCancelled = error instanceof PasskeyError && error.kind === "cancelled";
       problem.value = isCancelled ? "" : "That did not work. Please use your password.";
     }
   }) }, () => Text("Sign in with a passkey"));

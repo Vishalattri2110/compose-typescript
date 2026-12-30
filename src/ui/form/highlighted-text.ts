@@ -1,4 +1,5 @@
-import { Modifier, findMatches } from "../../framework.ts";
+import { Modifier } from "../../framework.ts";
+import { findMatches } from "../../building-blocks/index.ts";
 import { lookFor, type Look } from "../look/customize.ts";
 import { RichText, Text, type TextProps } from "../text/text.ts";
 

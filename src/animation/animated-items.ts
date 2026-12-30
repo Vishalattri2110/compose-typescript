@@ -75,5 +75,5 @@ interface AnimatedItemProps extends Omit<AnimatedItemsProps<never>, "key">, Omit
   onGone: (id: ItemKey) => void;
 }
 const AnimatedItem = <T>({ id, isNew, isLeaving, onGone, ...rest }: AnimatedItemProps, item: T, content: (item: T) => void): void => {
-  ExpandableContent(!isLeaving, () => content(item), { ...rest, initiallyExpanded: !isNew, onGone: () => onGone(id) });
+  ExpandableContent(!isLeaving, { ...rest, initiallyExpanded: !isNew, onGone: () => onGone(id) }, () => content(item));
 };

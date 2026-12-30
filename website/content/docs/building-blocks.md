@@ -9,15 +9,17 @@ A look of your own does not need this page. A [Basic component](/components/basi
 | For | Names |
 |---|---|
 | The look of a design system | `defineLooks`, `lookModifier`, `Look`, `tweenFromTheme` |
-| Options and content in one call | `splitArgs`, `ContainerWidget`, `textCss` |
-| Buttons | `emitButton`, `emitLoadingLabel`, `pressReset`, `pressedState` |
+| One element, and options and content in one call | `emit`, `splitArgs`, `ContainerWidget`, `textCss`, `textProps` |
+| Buttons | `emitButton`, `emitLoadingLabel`, `pressReset`, `pressedState`, `holdToRepeat` |
+| Bars and rows of tabs that move or scroll | `barScroll`, `scrollerOf`, `onScrollEnds`, `scrollTabs`, `scrollToOpenTab` |
 | Text fields | `TextInput`, `isTextEntry` |
 | Sliders | `rememberRangeControl`, `fractionOf`, `turnedArrows` |
 | Dialogs and sheets | `ModalSurface`, `rememberPresence`, `lockPageScroll`, `addBackEntry`, `dragsSheet`, `measureSheet` |
 | Menus, popups, tooltips | `MenuSurface`, `PopupSurface`, `TooltipSurface`, `rememberSubMenu`, `holdFocus`, `closeWhenLeft` |
-| Fields with suggestions | `rememberCombobox`, `ComboboxState` |
-| Long lists | `LazyRows`, `lazyAttachment`, `rowPlacer`, `flowPlacer` |
-| Tables and calendars | `rememberDataTableLabels`, `FormValue` |
+| Fields with suggestions | `rememberCombobox`, `ComboboxState`, `findMatches` |
+| Long lists | `onReached`, `LazyRows`, `lazyAttachment`, `rowPlacer`, `flowPlacer` |
+| Tables and calendars | `rememberDataTableLabels`, `sortRowsBy`, `columnDrag`, `FormValue` |
+| Pictures of people | `numberOfName` |
 | Screen readers and contrast themes | `announce`, `forcedShape`, `useForcedColors` |
 
 ## A button from its parts
@@ -85,4 +87,8 @@ export const shopTheme = ({ components, ...changes }: Parameters<typeof copyThem
 - CSS that cannot be a class, such as `@keyframes`, goes through `widgetCss()`.
 - Colors come from a theme. Make it with [defineTheme](/docs/themes) and a `name` of its own. A page then adds it as soon as something uses one of its values.
 
-[Write a component package](/docs/component-packages) shows a package from start to end. The names on this page can change more often than the rest of the framework.
+[Write a component package](/docs/component-packages) shows a package from start to end.
+
+## What may change
+
+The names of `compose-typescript/building-blocks` can change from `1.0` to `1.1`, but not from `1.0.1` to `1.0.2`. The list of changes names what did. A package that uses them asks for `"compose-typescript": "~1.0.0"`, and gets a new version of its own for `1.1`. [Versions](/docs/versions) says what stays.

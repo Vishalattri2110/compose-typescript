@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Box, Element, LinearEasing, Modifier, animateColorAsState, animateDpAsState, animateFloatAsState, animateIntAsState, animateValueAsState,
-  OffsetConverter, animatedStyle, createManualFrameClock, flushSync, mutableStateOf, rememberInfiniteTransition, renderComposable, renderToString,
-  setFrameClock, tween, infiniteRepeatable, updateTransition, type Composition, type ManualFrameClock, type State, type Transition,
+  OffsetConverter, animatedStyle, flushSync, mutableStateOf, rememberInfiniteTransition, renderComposable, renderToString, tween, infiniteRepeatable,
+  updateTransition, type Composition, type State, type Transition,
 } from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
-import { countRuns } from "../src/testing/index.ts";
+import { countRuns, createManualFrameClock, setFrameClock, type ManualFrameClock } from "../src/testing/index.ts";
 
 let clock: ManualFrameClock;
 let app: Composition | undefined;

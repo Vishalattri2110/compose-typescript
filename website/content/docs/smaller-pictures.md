@@ -108,7 +108,7 @@ The host decides about the time too. AVIF takes about four times as long as WebP
 |---|---|---|
 | `maxBytes` | of a file | 20 MB |
 | `maxPixels` | of a picture. One pixel takes 4 bytes once it is unpacked, however small the file is | 40 million |
-| `timeoutMs` | for one picture, waiting included | 30 s |
+| `timeoutMillis` | for one picture, waiting included | 30 s |
 | `maxMemory` | of one encoder or decoder | 1 GB, and 100 MB on Cloudflare |
 | `atOnce` | pictures at the same time | 2 |
 | `maxWaiting` | pictures that wait. More are refused with `"busy"` | 20 |

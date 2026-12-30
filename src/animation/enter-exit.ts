@@ -41,7 +41,7 @@ export class EnterTransition {
 /** How content leaves. Combine with plus(): fadeOut().plus(shrinkVertically()). */
 export class ExitTransition {
   static readonly None = new ExitTransition({});
-  /** Keeps TypeScript from accepting an EnterTransition here. */
+  /** @internal Keeps TypeScript from accepting an EnterTransition here. */
   readonly leaves = true;
   constructor(readonly effects: Effects) {}
 

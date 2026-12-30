@@ -9,7 +9,7 @@ export interface UploadRecordStore {
 }
 
 /**
- * A browser gives no path or id for a picked file, so name, size, and date have to do.
+ * @internal A browser gives no path or id for a picked file, so name, size, and date have to do.
  * `scope` keeps apart what may not continue each other, such as two accounts or purposes.
  */
 export const uploadRecordKey = (file: File, scope = ""): string =>

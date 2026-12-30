@@ -1,10 +1,11 @@
 import { matchesAccept } from "./file-checks.ts";
 import { checkFiles, isHiddenFile, type PickedFiles, type PickLimits } from "./picked-files.ts";
 
+/** @internal */
 export const hasFiles = (data: DataTransfer | null): boolean => [...(data?.types ?? [])].includes("Files");
 
 /**
- * While dragging, browsers only tell the types, and not always those. So this is only true when nothing in there can
+ * @internal While dragging, browsers only tell the types, and not always those. So this is only true when nothing in there can
  * be right. Rules by extension cannot be checked before the drop.
  */
 export const isSurelyRefused = (data: DataTransfer, accept: PickLimits["accept"]): boolean => {
@@ -40,7 +41,7 @@ const filesIn = async (entry: FileSystemEntry): Promise<File[]> => {
   return files;
 };
 
-/** Call it directly in the drop event: afterwards the browser empties `data`. */
+/** @internal Call it directly in the drop event: afterwards the browser empties `data`. */
 export const readDrop = async (data: DataTransfer, limits: PickLimits & { folder?: boolean }): Promise<PickedFiles> => {
   const dropped = [...(data.items ?? [])].filter((item) => item.kind === "file")
     .map((item) => ({ entry: item.webkitGetAsEntry?.() ?? null, file: item.getAsFile() }));

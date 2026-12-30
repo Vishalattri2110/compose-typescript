@@ -74,10 +74,10 @@ export const chartBox = (p: ChartLook & { modifier?: ModifierChain }): ModifierC
 
 const LEGEND_KEY = Modifier.css({ gap: "6px", "min-height": "30px", "white-space": "nowrap" }).padding({ horizontal: 10, vertical: 2 });
 /** A key that is up shows its series. Pressed down, the series is hidden. */
-const legendKey = (p: ChartLook & { isInteractive?: boolean }) => ({ isHidden }: ChartLegendItem): ModifierChain => {
+const legendKey = (p: ChartLook & { interactive?: boolean }) => ({ isHidden }: ChartLegendItem): ModifierChain => {
   const { colors = {}, parts = {} } = p;
   const text = Modifier.css({ "font-size": "inherit", "font-weight": "500", "line-height": "1.35", "font-family": "inherit" });
-  if (p.isInteractive === false) return text.color(colors.legendContent ?? "inherit").css({ display: "inline-flex", "align-items": "center", gap: "6px" }).overrideWith(parts.legendItem);
+  if (p.interactive === false) return text.color(colors.legendContent ?? "inherit").css({ display: "inline-flex", "align-items": "center", gap: "6px" }).overrideWith(parts.legendItem);
   const face = raised({ color: colors.legend, contentColor: colors.legendContent, height: Sizes.edgeSmall, shape: Shapes.extraSmall });
   return pressReset().then(LEGEND_KEY).then(text).then(face).overrideWith(isHidden ? heldDown(Colors.tray, Colors.muted) : undefined).overrideWith(parts.legendItem);
 };
@@ -111,7 +111,7 @@ const useCells = ({ colors = {}, parts = {} }: ChartLook) => ({
 });
 
 /** Everything that all charts with data have in common, as options of their Basic chart. */
-export const dress = <T>(p: ChartLook & DressedDataChartProps & Pick<ChartProps<T>, "modifier" | "isInteractive" | "legendItem" | "tooltip" | "animationSpec">, kind: ChartPlaceholderProps["kind"], hasData: boolean) => {
+export const dress = <T>(p: ChartLook & DressedDataChartProps & Pick<ChartProps<T>, "modifier" | "interactive" | "legendItem" | "tooltip" | "animationSpec">, kind: ChartPlaceholderProps["kind"], hasData: boolean) => {
   const { colors = {}, parts = {}, empty, loading } = p;
   const isWaiting = loading && !hasData;
   const colorCount = p.palette?.length || chartColors.length;

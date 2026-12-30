@@ -1,6 +1,6 @@
 import { downloadPage } from "../router/page-code.ts";
 import type { PagePayload } from "../router/page.ts";
-import { renderingOf, type RouteMatch } from "../router/routes.ts";
+import { renderingOf, type MatchedRoute } from "../router/routes.ts";
 import { RequestValues, ScriptNonce } from "../router/request-values.ts";
 import { stripBase, withBase } from "../router/urls.ts";
 import type { ErrorMoment } from "../runtime/error-report.ts";
@@ -30,7 +30,7 @@ type Report = (error: unknown, during: ErrorMoment, isHandled: boolean) => void;
 export const createRequestHandler = ({ resolve, loadLayout, loadData, leaving, runAction, render }: ServerParts) => {
   /** load() of the page next to that of the layout. A failure becomes a payload with status 500. */
   const loadAll = async (
-    match: RouteMatch, shared: Promise<Pick<PagePayload, "layout">>, signal: AbortSignal, context: RequestContext | undefined, onError: Report,
+    match: MatchedRoute, shared: Promise<Pick<PagePayload, "layout">>, signal: AbortSignal, context: RequestContext | undefined, onError: Report,
   ): Promise<PagePayload> => {
     const page = loadData(match, signal, context).catch((error): PagePayload => {
       onError(error, "load", true);
@@ -42,7 +42,7 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, leaving, r
 
   const notAllowed = () => new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
 
-  const document = async (match: RouteMatch, payload: PagePayload, files: BuiltFiles, onError: Report) => {
+  const document = async (match: MatchedRoute, payload: PagePayload, files: BuiltFiles, onError: Report) => {
     try {
       return { page: await render(match, payload, files), payload };
     } catch (error) {
@@ -54,7 +54,7 @@ export const createRequestHandler = ({ resolve, loadLayout, loadData, leaving, r
   };
 
   /** Sends the layout at once, and the page in the same answer when load() is done. */
-  const stream = async (match: RouteMatch, files: BuiltFiles, context: RequestContext, controller: AbortController, onError: Report) => {
+  const stream = async (match: MatchedRoute, files: BuiltFiles, context: RequestContext, controller: AbortController, onError: Report) => {
     const nonce = context.get(ScriptNonce);
     const mark = nonce && ` nonce="${nonce}"`;
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(LOAD_TIMEOUT_MS)]);

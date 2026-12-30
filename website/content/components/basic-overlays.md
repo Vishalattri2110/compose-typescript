@@ -10,7 +10,7 @@ These components bring the keyboard, the focus, and what screen readers need. Th
 `contentAlignment` puts the panel in the middle or at an edge. For another place on wide screens, use `panelModifier: Modifier.md((m) => m.align(Alignment.Center))`.
 
 - `enter`, `exit`, `scrimEnter`, `scrimExit`: the content stays until it has left. Without them nothing moves.
-- `closeOnBack`: the back button of a phone closes it.
+- `dismissOnBack`: the back button of a phone closes it.
 - `dismissible: false`: nothing closes it, for example while something is being saved.
 - `modal: false`: the page stays usable. Escape closes it from inside. A press outside closes it only with `dismissOnClickOutside: true`.
 

@@ -2,8 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   Element, ErrorBoundary, Modifier, ReusableContent, flushSync, key, movableContentOf, mutableStateOf, remember, renderComposable, renderToString, type Composition, type Content,
 } from "../src/framework.ts";
-import { emit } from "../src/runtime/index.ts";
-import { currentGroup, type Group } from "../src/runtime/composer.ts";
+import { currentGroup, emit, type Group } from "../src/runtime/composer.ts";
 import { compositionPath } from "../src/saveable/composition-path.ts";
 
 let box: HTMLElement;

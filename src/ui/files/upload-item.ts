@@ -28,7 +28,7 @@ export interface UploadItemProps<R = unknown> extends WithModifier, UploadItemLo
   thumbnail?: (upload: UploadHandle<R>) => void;
   /** false hides the pause button, e.g. for uploads in one request, which would start over. */
   canPause?: boolean;
-  isOffline?: boolean;
+  offline?: boolean;
 }
 
 const ICONS = {
@@ -76,7 +76,7 @@ export const UploadItem = <R>(props: UploadItemProps<R>): void => {
         modifier: Modifier.css({ "font-variant-numeric": "tabular-nums" }).overrideWith(parts.text),
       });
       // Everything is sent, and now the server is busy with it for an unknown time.
-      ExpandableContent(isOpen, () => LinearProgressIndicator({ label: file.name, colors: { track: colors.track, indicator: colors.indicator }, modifier: parts.progress, progress: status === "uploading" && upload.progress >= 1 ? undefined : upload.progress }), { animationSpec: motionOf(p, "fast") });
+      ExpandableContent(isOpen, { animationSpec: motionOf(p, "fast") }, () => LinearProgressIndicator({ label: file.name, colors: { track: colors.track, indicator: colors.indicator }, modifier: parts.progress, progress: status === "uploading" && upload.progress >= 1 ? undefined : upload.progress }));
     });
     // One button that changes, so it keeps the focus when pause turns into resume.
     if (main) ActionButton(main, parts.button);
@@ -89,12 +89,12 @@ const ActionButton = ({ icon, label, onClick }: Action, modifier?: ModifierChain
   IconButton({ contentDescription: label, onClick, modifier }, () => Icon(icon));
 };
 
-const rememberStatusText = <R>({ upload, labels, isOffline }: UploadItemProps<R>): string => {
+const rememberStatusText = <R>({ upload, labels, offline }: UploadItemProps<R>): string => {
   const locale = rememberLocale();
   const { file, status, sentBytes } = upload;
   const speed = rememberTransferRate(sentBytes, status === "uploading" && sentBytes < file.size);
   switch (status) {
-    case "waiting": return isOffline ? labels.offline ?? labels.waiting : labels.waiting;
+    case "waiting": return offline ? labels.offline ?? labels.waiting : labels.waiting;
     case "done": return labels.done;
     case "cancelled": return labels.cancelled;
     case "failed": return labels.failed(upload.error, file);

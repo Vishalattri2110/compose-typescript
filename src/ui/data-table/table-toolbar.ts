@@ -45,7 +45,7 @@ export const TableToolbar = <T>(p: DataTableProps<T>, table: DataTableScope<T>):
       if (exportRows) Button({ variant: "outlined", leadingIcon: () => Icon(ICONS.export, { size: 18 }), onClick: exportRows }, () => Text(labels.export));
     });
   }
-  ExpandableContent(isOpen.value, () => {
+  ExpandableContent(isOpen.value, { animationSpec: motionOf(p, "medium") }, () => {
     Column({
       modifier: plate().id(panelId).fillMaxWidth().padding(16).semantics({ role: "group", label: labels.filters }).overrideWith(p.parts?.filters),
       verticalArrangement: Arrangement.spacedBy(16),
@@ -60,7 +60,7 @@ export const TableToolbar = <T>(p: DataTableProps<T>, table: DataTableScope<T>):
       // Always there, so it does not take the focus with it once nothing is filtered.
       Button({ variant: "text", onClick: () => state.clearFilters(), modifier: Modifier.css({ "margin-inline-start": "-16px" }) }, () => Text(labels.clearFilters));
     });
-  }, { animationSpec: motionOf(p, "medium") });
+  });
 };
 
 const ViewMenu = <T>({ columnChoices, state, labels }: DataTableScope<T>): void => {

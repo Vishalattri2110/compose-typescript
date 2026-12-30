@@ -20,7 +20,7 @@ export const DataTable = (): void => {
   const { props, model } = LocalChart.current;
   const { texts, cellModifier, table = "hidden", contentDescription } = props;
   if (table === "none" || model.isEmpty) return;
-  const { header, rows, total } = model.table(props.mostTableRows ?? 100);
+  const { header, rows, total } = model.table(props.maxTableRows ?? 100);
   const shortened = rows.length < total && texts?.shortened?.(rows.length, total);
   const draw = () => Element("table", { modifier: props.tableModifier }, () => {
     Element("caption", { text: shortened ? `${contentDescription}. ${shortened}` : contentDescription });

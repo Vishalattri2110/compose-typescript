@@ -3,9 +3,8 @@ import {
   BasicAreaChart, BasicBarChart, BasicChart, BasicGauge, BasicLineChart, BasicPieChart, BasicRadarChart, BasicScatterChart, BasicSparkline, ChartBars, ChartGrid, ChartLayer, ChartPlaceholder,
   ChartState, rememberChartPlaces, rememberChartState, type BasicBarChartProps, type ChartItem, type ChartTooltip,
 } from "../src/charts/index.ts";
-import {
-  CompositionLocalProvider, createManualFrameClock, Element, flushSync, Modifier, mutableStateOf, renderComposable, renderToString, setFrameClock, type Composition, type ManualFrameClock,
-} from "../src/framework.ts";
+import { CompositionLocalProvider, Element, flushSync, Modifier, mutableStateOf, renderComposable, renderToString, type Composition } from "../src/framework.ts";
+import { createManualFrameClock, setFrameClock, type ManualFrameClock } from "../src/testing/index.ts";
 import { LocalLocale } from "../src/i18n/locale.ts";
 
 let app: Composition | undefined;
@@ -312,7 +311,7 @@ describe("the pointer", () => {
   });
 
   it("does nothing on a chart that is only looked at", () => {
-    const box = show(() => bars({ isInteractive: false }));
+    const box = show(() => bars({ interactive: false }));
     expect([plotOf(box).getAttribute("role"), plotOf(box).hasAttribute("tabindex"), box.querySelector("button")]).toEqual(["img", false, null]);
     expect(tableOf(box)).toHaveLength(4);
   });
@@ -377,7 +376,7 @@ describe("the table", () => {
   });
   it("says that it is shortened", () => {
     const data = Array.from({ length: 500 }, (_, i) => ({ month: `m${i}`, sold: i, back: null }));
-    const box = show(() => bars({ data, mostTableRows: 20, texts: { shortened: (shown, all) => `${shown} of ${all} rows` } }));
+    const box = show(() => bars({ data, maxTableRows: 20, texts: { shortened: (shown, all) => `${shown} of ${all} rows` } }));
     expect(box.querySelector("caption")!.textContent).toMatch(/^Sales\. \d+ of 500 rows$/);
   });
 });

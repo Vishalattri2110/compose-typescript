@@ -158,7 +158,7 @@ A store at the top of a file is shared by all visitors when a page is made per r
 | `error.vue` | `src/pages/404.ts`, and `error` in `createApp()` |
 | `<NuxtImg>` | `Image`, with `sizes` and `srcSet` |
 
-An app of Vue Router without Nuxt is made in the browser. That is `createApp({ rendering: "app" })`, and it has no `load()`.
+An app of Vue Router without Nuxt is made in the browser. That is `createApp({ rendering: "browser" })`, and it has no `load()`.
 
 ## When to stick with Vue
 

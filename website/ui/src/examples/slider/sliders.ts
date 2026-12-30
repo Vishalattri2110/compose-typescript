@@ -16,7 +16,7 @@ const Sliders = () => {
       Slider({
         label: "Volume",
         value: volume.value,
-        valueText: `${volume.value}%`,
+        valueText: (v) => `${v}%`,
         onValueChange: (v) => (volume.value = v),
       });
       RangeSlider({
@@ -34,7 +34,7 @@ const Sliders = () => {
         label: "The same volume, upwards",
         height: 140,
         value: volume.value,
-        valueText: `${volume.value}%`,
+        valueText: (v) => `${v}%`,
         onValueChange: (v) => (volume.value = v),
       });
     },

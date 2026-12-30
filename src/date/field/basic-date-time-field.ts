@@ -70,7 +70,7 @@ export const BasicDateTimeField = (p: BasicDateTimeFieldProps, content: (field: 
   const own = remember(() => mutableStateOf<LocalDateTime | null>(null));
   const locale = p.locale ?? rememberLocale();
   const labels = rememberDateLabels("BasicDateTimeField", p.labels, ["openCalendar", "problem"]);
-  const today = p.today ?? rememberToday(p.timeZone).value;
+  const today = p.today ?? rememberToday(p.timeZone);
   const value = p.value === undefined ? own.value : p.value;
   const { min, max, minuteStep, hour12, format = "numeric", timeZone, isSelectable } = p;
   const long = (at: LocalDateTime) => formatDateTime(at, locale, { hour12 });

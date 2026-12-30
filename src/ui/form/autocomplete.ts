@@ -38,7 +38,7 @@ const note = Modifier.css({ display: "flex", "align-items": "center", gap: "10px
 export const Autocomplete = <T>(props: AutocompleteProps<T>): void => {
   const p = { ...props, ...lookFor("autocomplete", props) };
   const { colors = {}, parts = {} } = p;
-  const { accepts = "any", optionText = String, enabled = true } = p;
+  const { accepts = "any", optionLabel = String, enabled = true } = p;
   const messageId = rememberId("field");
   const inputId = rememberId("field");
   const labelId = rememberId("field");
@@ -87,7 +87,7 @@ export const Autocomplete = <T>(props: AutocompleteProps<T>): void => {
       for (const { option, id, isActive, isSelected, isEnabled, choose } of options) {
         key(id, () => OptionRow({ id, active: isActive, enabled: isEnabled, selected: isSelected, selectedColor: colors.selected, modifier: parts.option, onClick: choose }, () => {
           if (p.optionContent) p.optionContent(option, query);
-          else HighlightedText(optionText(option), { query });
+          else HighlightedText(optionLabel(option), { query });
           if (isSelected) Icon("M5 12.5l4.5 4.5L19 7.5", { size: 18, modifier: Modifier.color(Colors.primaryText).css({ "margin-inline-start": "auto", "flex-shrink": "0" }).overrideWith(parts.check) });
         }));
       }

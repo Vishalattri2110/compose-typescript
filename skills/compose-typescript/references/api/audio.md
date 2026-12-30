@@ -48,7 +48,7 @@ type AudioRecording: file: File; durationMs: number; waveform: number[]
 type AudioTrack: id: string | number; src: string; title: string; artist?: string; album?: string; artwork?: string; durationMs?: number | null; waveform?: readonly number[]
 type PlaySoundOptions: volume?: number; rate?: number
 type PlaylistOptions: startIndex?: number; repeat?: "all" | "off" | "one"
-type RepeatMode = "off" | "all" | "one"
+type PlaylistRepeat = "off" | "all" | "one"
 type SoundEffectsOptions: volume?: number; enabled?: boolean
 type WaveformOptions: bars?: number; signal?: AbortSignal
 ```

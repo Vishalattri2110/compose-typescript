@@ -45,7 +45,7 @@ export interface SearchBarProps extends WithModifier, SearchBarLook {
   /** On narrow screens, only a button until someone presses it. For headers without room. */
   collapsedToIcon?: boolean;
   /** The back button of a phone leaves the search instead of the page. */
-  closeOnBack?: boolean;
+  dismissOnBack?: boolean;
 }
 
 const LENS = ["M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14", "M16 16l4.5 4.5"];

@@ -29,7 +29,7 @@ const Actions = () => {
         open: isOpen.value, contentDescription: "Desk lamp",
         onDismissRequest: () => { isOpen.value = false; },
       }, () => {
-        MenuItem({ onClick: choose("Rename"), hint: "F2" }, () => {
+        MenuItem({ onClick: choose("Rename"), shortcut: "F2" }, () => {
           ListItemIcon(() => SvgIcon(PEN, { fontSize: "small" }));
           ListItemText("Rename");
         });

@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { createApp, type AppOptions } from "../src/framework.ts";
+import { buildApp as createApp } from "../src/app/create-app.ts";
+import { type AppOptions } from "../src/framework.ts";
 
 describe("a sitemap that is made when somebody asks", () => {
   const files = { template: '<html><head></head><body><div id="app"></div></body></html>', pages: {}, texts: {}, lazy: {}, exported: ["/about", "/en/about"] };

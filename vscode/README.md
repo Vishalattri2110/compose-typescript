@@ -65,7 +65,7 @@ Type the first letters at the beginning of a line. The imports come along.
 Both are in the command palette.
 
 - **compose-typescript: New Project** asks for a folder and a template, and runs `npm create compose-typescript`.
-- **compose-typescript: Move from 0.1** runs `npx compose-typescript migrate`. It can also only show what would change.
+- **compose-typescript: Move to a new version** runs `npx compose-typescript migrate`. It can also only show what would change.
 
 ## Settings
 

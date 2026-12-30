@@ -166,9 +166,9 @@ export const Stepper = (props: StepperProps, content?: (index: number) => void):
         if (!isLast) Element("span", { modifier: line(state), attrs: { "aria-hidden": "true" } });
         // The last step has no line, so there is no row, and no gap before it, without its content.
         if (isVertical && content) {
-          ExpandableContent(state.isCurrent, () => content(state.index), {
+          ExpandableContent(state.isCurrent, {
             modifier: Modifier.css({ "grid-column": "2", "min-width": "0" }).padding({ top: isLast ? 8 : 4, bottom: isLast ? 0 : 16 }), animationSpec: motionOf(p, "medium"),
-          });
+          }, () => content(state.index));
         }
       },
     }, (step, state) => {

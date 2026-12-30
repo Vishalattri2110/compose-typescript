@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { IMAGE_PRESETS, readImageInfo } from "../src/image";
-import type { Orientation, ProcessImageHooks, ProcessImageOptions } from "../src/image";
+import type { ExifOrientation, ProcessImageHooks, ProcessImageOptions } from "../src/image";
 import { createSizeEstimator } from "../src/image/estimate-size";
 import { createImageProcessor } from "../src/image/process-image";
 import { runJob } from "../src/image/worker/run-job";
@@ -22,7 +22,7 @@ const heavy = (bytes: number) => Array.from({ length: Math.ceil(bytes / 60_000) 
 
 describe("processImage", () => {
   /** How the same scene, ABC over DEF, is stored for each orientation. */
-  const STORED: Record<Orientation, string[]> = {
+  const STORED: Record<ExifOrientation, string[]> = {
     1: ["ABC", "DEF"], 2: ["CBA", "FED"], 3: ["FED", "CBA"], 4: ["DEF", "ABC"],
     5: ["AD", "BE", "CF"], 6: ["CF", "BE", "AD"], 7: ["FC", "EB", "DA"], 8: ["DA", "EB", "FC"],
   };
@@ -30,7 +30,7 @@ describe("processImage", () => {
   it("shows every orientation upright", async () => {
     for (const [key, rows] of Object.entries(STORED)) {
       const { backend, process } = setup();
-      const photo = jpeg({ width: rows[0].length, height: rows.length, pixels: paint(...rows), orientation: Number(key) as Orientation });
+      const photo = jpeg({ width: rows[0].length, height: rows.length, pixels: paint(...rows), orientation: Number(key) as ExifOrientation });
       const result = await process(photo, { format: "png" });
       expect([key, ...show(backend)]).toEqual([key, "ABC", "DEF"]);
       expect(result.after).toMatchObject({ width: 3, height: 2, type: "png" });

@@ -29,7 +29,7 @@ export interface BasicBreadcrumbsProps<T extends Breadcrumb = Breadcrumb> extend
   /** How many at the start stay when some have to go. They are the last to leave. Default: 1 */
   keepAtStart?: number;
   /** Goes on in another line instead of leaving any out. */
-  wraps?: boolean;
+  wrap?: boolean;
   /** Tells search engines about the steps, so they can show them instead of the address. On by default. */
   structuredData?: boolean;
   /** For every link, and for the texts without one. */
@@ -44,11 +44,11 @@ const TYPES = { list: "https://schema.org/BreadcrumbList", item: "https://schema
  */
 export const BasicBreadcrumbs = <T extends Breadcrumb>(p: BasicBreadcrumbsProps<T>, content: (item: T, state: BreadcrumbState) => void): void => {
   useCrumbsCss();
-  const { items, structuredData = true, itemModifier, wraps = false } = p;
+  const { items, structuredData = true, itemModifier, wrap = false } = p;
   const last = items.length - 1;
   const keepAtStart = Math.max(1, Math.min(p.keepAtStart ?? 1, last));
-  const atLeast = p.maxItems && !wraps ? Math.max(0, items.length - Math.max(1, p.maxItems)) : 0;
-  const { hidden, attachment } = rememberHiddenCrumbs(items.map((item) => item.label).join("\n"), Math.min(atLeast, Math.max(0, last)), keepAtStart, wraps);
+  const atLeast = p.maxItems && !wrap ? Math.max(0, items.length - Math.max(1, p.maxItems)) : 0;
+  const { hidden, attachment } = rememberHiddenCrumbs(items.map((item) => item.label).join("\n"), Math.min(atLeast, Math.max(0, last)), keepAtStart, wrap);
   const away = new Set(hiddenPlaces(items.length, hidden, keepAtStart));
   const separated = (index: number) => { if (index < last) Element("span", { modifier: SEPARATOR }, p.separator); };
 
@@ -71,7 +71,7 @@ export const BasicBreadcrumbs = <T extends Breadcrumb>(p: BasicBreadcrumbsProps<
   Element("nav", { modifier: Modifier.attr("aria-label", p.label).then(p.modifier) }, () => {
     Element("ol", {
       modifier: Modifier.attr("role", "list").attach(attachment),
-      attrs: { "data-k-crumbs": wraps ? "wrap" : "", ...(structuredData && { itemscope: true, itemtype: TYPES.list }) },
+      attrs: { "data-k-crumbs": wrap ? "wrap" : "", ...(structuredData && { itemscope: true, itemtype: TYPES.list }) },
     }, () => {
       items.forEach((item, index) => {
         key(`${index} ${item.href ?? item.label}`, () => Crumb(item, index));

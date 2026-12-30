@@ -75,7 +75,7 @@ export const ToggleButtonGroup: ToggleButtonGroup = (props: ToggleButtonGroupPro
   let m = Modifier.css({ display: "inline-flex", "border-radius": px(shape ?? Shape.borderRadius) }).attr(GROUP, orientation);
   if (orientation === "vertical") m = m.css({ "flex-direction": "column" });
   if (fullWidth) m = m.fillMaxWidth();
-  BasicToggleButtonGroup({ label: p.contentDescription, selection: p.exclusive && p.required ? "single" : "multiple", modifier: m.overrideWith(p.modifier) }, () => {
+  BasicToggleButtonGroup({ label: p.contentDescription, selectionMode: p.exclusive && p.required ? "single" : "multiple", modifier: m.overrideWith(p.modifier) }, () => {
     const looks = { toggleButton: { size, color, fullWidth, disableRipple, shape, textStyle, contentPadding, colors } };
     CompositionLocalProvider([LocalGroup.provides(orientation), LocalToggleScope.provides(scopeOf(p))], () => provideEnabled(enabled, () => provideLooks(looks, content)));
   });

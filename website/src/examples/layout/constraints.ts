@@ -11,7 +11,7 @@ const Panel = () => {
       value: width.value,
       min: 30,
       max: 100,
-      valueText: `${width.value}%`,
+      valueText: (value) => `${value}%`,
       onValueChange: (v) => (width.value = v),
     });
     BoxWithConstraints(

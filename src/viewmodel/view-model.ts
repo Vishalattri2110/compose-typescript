@@ -38,7 +38,7 @@ export class ViewModelScope {
     return { cancel: () => job.abort() };
   }
 
-  /** Called by rememberViewModel once the screen is visible in the browser. */
+  /** @internal Called by rememberViewModel once the screen is visible in the browser. */
   activate(): void {
     const waiting = this.waiting ?? [];
     this.waiting = null;

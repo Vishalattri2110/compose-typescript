@@ -87,9 +87,9 @@ export default ProjectPage;
 
 | `createApp({ rendering })`, or `export const rendering` of a page | The HTML is made | Data |
 |---|---|---|
-| nothing, or `"export"` of a page | once, while building | `load()` while building |
+| nothing, or `"export"` | once, while building | `load()` while building |
 | `"server"` | for every request, with `node dist-server/server.mjs` | `load({ request, cookies, response })` |
-| `"app"` in `createApp`, `"browser"` in a page | on the device | no `load()`: a ViewModel |
+| `"browser"` | on the device | no `load()`: a ViewModel |
 
 Look into `src/main.ts` which one the project uses before you write `load()`.
 

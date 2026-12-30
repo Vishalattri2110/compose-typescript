@@ -87,7 +87,7 @@ export const Dialog = (props: DialogProps, content: Content): void => {
     .on("click", (e: MouseEvent) => { if (e.target === e.currentTarget && press.target === e.target && p.dismissOnClickOutside !== false && p.dismissible !== false) p.onDismissRequest(); });
   const inside = () => CompositionLocalProvider([LocalDialog.provides(ids)], content);
   BasicDialog({
-    open: p.open, onDismissRequest: p.onDismissRequest, dismissOnClickOutside: p.dismissOnClickOutside, closeOnBack: p.closeOnBack, dismissible: p.dismissible, initialFocus: p.initialFocus,
+    open: p.open, onDismissRequest: p.onDismissRequest, dismissOnClickOutside: p.dismissOnClickOutside, dismissOnBack: p.dismissOnBack, dismissible: p.dismissible, initialFocus: p.initialFocus,
     label: contentDescription, labelledBy: contentDescription ? undefined : ids.titleId, role: p.role, describedBy: p.role === "alertdialog" ? ids.textId : undefined,
     ...TRANSITIONS[transition], scrimEnter: fadeIn(), scrimExit: fadeOut(), animationSpec: screenMotion, scrimModifier: SCRIM.overrideWith(parts.backdrop),
     panelModifier: isWhole ? around : paper,

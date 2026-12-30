@@ -31,7 +31,7 @@ export interface AlertDialogProps extends ModalProps, AlertDialogLook {
   /** For what cannot be undone: the confirm button gets the color of errors. */
   destructive?: boolean;
   /** true while the action runs. The dialog then stays open and its buttons wait. */
-  pending?: boolean;
+  loading?: boolean;
   confirmEnabled?: boolean;
 }
 
@@ -47,7 +47,7 @@ export const AlertDialog = (props: AlertDialogProps, content?: Content): void =>
   const dismiss = rememberElementRef();
   BasicDialog({
     ...modalOf(p), ...inTheMiddle(p, "min(420px, calc(100vw - 32px))"), role: "alertdialog", labelledBy: `${id}-title`, describedBy: p.text ? `${id}-text` : undefined,
-    initialFocus: () => dismiss.current ?? confirm.current, dismissible: !p.pending,
+    initialFocus: () => dismiss.current ?? confirm.current, dismissible: !p.loading,
   }, () => {
     Column({ modifier: Modifier.fillMaxWidth(), verticalArrangement: Arrangement.spacedBy(Spacing.medium) }, () => {
       if (p.icon) {
@@ -62,10 +62,10 @@ export const AlertDialog = (props: AlertDialogProps, content?: Content): void =>
         horizontalArrangement: Arrangement.spacedBy(Spacing.medium, Arrangement.End),
       }, () => {
         if (p.dismissLabel) {
-          Choice({ label: p.dismissLabel, onClick: p.onDismiss ?? p.onDismissRequest, ref: dismiss, waiting: p.pending });
+          Choice({ label: p.dismissLabel, onClick: p.onDismiss ?? p.onDismissRequest, ref: dismiss, waiting: p.loading });
         }
         Choice({
-          label: p.confirmLabel, onClick: p.onConfirm, ref: confirm, waiting: p.pending, showProgress: p.pending, primary: true,
+          label: p.confirmLabel, onClick: p.onConfirm, ref: confirm, waiting: p.loading, showProgress: p.loading, primary: true,
           destructive: p.destructive, enabled: p.confirmEnabled,
         });
       });

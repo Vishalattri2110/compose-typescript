@@ -52,7 +52,7 @@ export interface ChartProps<T> extends WithModifier {
   /** Height of the part with the shapes. A number is in px. The chart grows with a larger height in `modifier`. */
   height?: Size;
   /** false for a chart that is only looked at: no pointer, no keyboard, no tooltip. It is a picture for screen readers then, and the table stays. */
-  isInteractive?: boolean;
+  interactive?: boolean;
   /** By default there is one above the chart when there is more than one series. */
   legend?: "top" | "bottom" | "none";
   /** What is in one button of the legend. The default is a sample of the color and the name. */
@@ -68,7 +68,7 @@ export interface ChartProps<T> extends WithModifier {
   /** The values as a table: only for screen readers, below the chart for everybody, or not at all. */
   table?: "hidden" | "visible" | "none";
   /** A table with more rows than this gets a choice of them, with the highest and lowest values. The default is 100. */
-  mostTableRows?: number;
+  maxTableRows?: number;
   /** Words for screen readers and for the table that you write yourself, in place of those that the chart makes. */
   texts?: ChartTexts<T>;
   /** Shown in the place of the shapes when there is no data. */

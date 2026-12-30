@@ -25,7 +25,7 @@ const Places = () => {
   const none = () => {};
   const above = { open: isOpen.value, onDismissRequest: () => { isOpen.value = false; } };
   const Items = () => {
-    MenuItem({ onClick: none, hint: "Ctrl+C" }, words);
+    MenuItem({ onClick: none, shortcut: "Ctrl+C" }, words);
     MenuCheckboxItem({ checked: true, onCheckedChange: none }, words);
     MenuGroup({ label: "Size" }, () => MenuRadioItem({ selected: true, onClick: none }, words));
     SubMenu({ label: "More" }, () => MenuItem({ href: "/" }, words));

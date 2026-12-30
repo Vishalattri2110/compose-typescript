@@ -54,14 +54,16 @@ export class PullToRefreshState {
   get distanceFraction(): number { return this.position.value / this.limit.value; }
   get isPulling(): boolean { return this.pulling.value; }
 
-  // Internal, for PullToRefreshBox
+  /** @internal */
   setThreshold(px: number): void { this.limit.value = px; }
+  /** @internal */
   pullTo(distance: number): void {
     const before = this.distanceFraction;
     this.pulling.value = true;
     this.position.snapTo(pullOffset(distance, this.limit.value));
     if (before < 1 && this.distanceFraction >= 1) tick();
   }
+  /** @internal */
   settle(isRefreshing: boolean): void {
     this.pulling.value = false;
     const target = isRefreshing ? this.limit.value : 0;

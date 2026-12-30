@@ -4,8 +4,8 @@ import { downloadPageAndTexts, type ActivePage } from "../router/load-page.ts";
 import { downloadPage } from "../router/page-code.ts";
 import { NotFoundError, RedirectError, type PageAction, type PagePayload, type Params, type ServerLoadContext, type ShareCard } from "../router/page.ts";
 import { RouterHost } from "../router/router-host.ts";
-import { Router } from "../router/router.ts";
-import { fillPattern, isDynamic, matchRoute, renderingOf, type RouteMatch } from "../router/routes.ts";
+import { AppRouter } from "../router/router.ts";
+import { fillPattern, isDynamic, matchRoute, renderingOf, type MatchedRoute } from "../router/routes.ts";
 import { stripBase, withBase } from "../router/urls.ts";
 import { tell } from "../runtime/failures.ts";
 import { COLOR_MODE_SCRIPT } from "../style/color-mode.ts";
@@ -42,15 +42,15 @@ export interface ServerPage extends RenderedPage {
 }
 /** What the request handler needs from the app. */
 export interface ServerParts {
-  resolve(path: string): RouteMatch;
+  resolve(path: string): MatchedRoute;
   loadLayout(locale: string, signal: AbortSignal): Promise<Pick<PagePayload, "layout">>;
   /** What notFound() and redirect() mean. Throws anything else again. */
-  leaving(error: unknown, match: RouteMatch): PagePayload;
+  leaving(error: unknown, match: MatchedRoute): PagePayload;
   /** load() of the page only. Throws what load() throws, except for notFound() and redirect(). */
-  loadData(match: RouteMatch, signal: AbortSignal, context?: RequestContext): Promise<PagePayload>;
+  loadData(match: MatchedRoute, signal: AbortSignal, context?: RequestContext): Promise<PagePayload>;
   /** An action of the page. Throws what it throws, except for notFound() and redirect(). */
-  runAction(match: RouteMatch, name: string, data: FormData, signal: AbortSignal, context: RequestContext): Promise<PagePayload>;
-  render(match: RouteMatch, payload: PagePayload, files?: BuiltFiles, state?: Pick<ActivePage, "isWaiting">): Promise<ServerPage>;
+  runAction(match: MatchedRoute, name: string, data: FormData, signal: AbortSignal, context: RequestContext): Promise<PagePayload>;
+  render(match: MatchedRoute, payload: PagePayload, files?: BuiltFiles, state?: Pick<ActivePage, "isWaiting">): Promise<ServerPage>;
 }
 
 const START_SCRIPT = `<script>${COLOR_MODE_SCRIPT}</script>`;
@@ -116,7 +116,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
       // An exported page has its card already, as a file.
       const isLive = card && site?.url && (import.meta.env.DEV || renderingOf(match.route!) === "server");
       const payload = isLive ? { ...given, shareImage: await liveShareImage(joinLocale(match.path, match.locale, i18n), card, files?.shareKey) } : given;
-      const router = new Router(config, match, payload, state);
+      const router = new AppRouter(config, match, payload, state);
       const page = router.match;
       const url = joinLocale(match.path, match.locale, i18n);
       await downloadPageAndTexts(page.route, page.locale);
@@ -138,7 +138,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
   };
 
   /** What notFound() and redirect() mean. Anything else is an error. */
-  const leaving = (e: unknown, match: RouteMatch): PagePayload => {
+  const leaving = (e: unknown, match: MatchedRoute): PagePayload => {
     if (e instanceof NotFoundError) return { status: 404 };
     if (!(e instanceof RedirectError)) throw e;
     return { status: 200, redirect: e.href.startsWith("/") ? inSite(e.href, match.locale) : e.href, redirectStatus: e.status };
@@ -153,13 +153,13 @@ export const createServerApp = (app: AppParts): ComposeApp => {
 
   const answer = createRequestHandler(parts);
 
-  const cardOf = async ({ route }: RouteMatch): Promise<ShareCard | null> => {
+  const cardOf = async ({ route }: MatchedRoute): Promise<ShareCard | null> => {
     const card = route && (await downloadPage(route)).shareImage;
     if (!card) return null;
     if (typeof card !== "object" || typeof card.draw !== "function") throw new Error(`${route.file}: shareImage has to be made with shareCard() of "compose-typescript/share-image".`);
     return card;
   };
-  const draw = async (card: ShareCard, match: RouteMatch, data: unknown, readFile: (address: string) => Promise<Uint8Array>): Promise<Uint8Array> => {
+  const draw = async (card: ShareCard, match: MatchedRoute, data: unknown, readFile: (address: string) => Promise<Uint8Array>): Promise<Uint8Array> => {
     await downloadPageAndTexts(match.route, match.locale);
     return card.draw({ params: match.params, locale: match.locale, data }, { style, readFile });
   };

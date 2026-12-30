@@ -41,8 +41,8 @@ export const Dialog = (props: DialogProps, content: Content): void => {
 };
 
 /** What the basic dialog needs of the options. The look and the modifier are for its panel. */
-export const modalOf = ({ open, onDismissRequest, dismissOnClickOutside, closeOnBack }: ModalProps): ModalProps =>
-  ({ open, onDismissRequest, dismissOnClickOutside, closeOnBack });
+export const modalOf = ({ open, onDismissRequest, dismissOnClickOutside, dismissOnBack }: ModalProps): ModalProps =>
+  ({ open, onDismissRequest, dismissOnClickOutside, dismissOnBack });
 
 /** Fully past the end of the line: right, or left in languages written from right to left. */
 const pastEnd = (panel: HTMLElement) => ({ width }: { width: number }) =>

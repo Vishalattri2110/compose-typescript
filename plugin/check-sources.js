@@ -1,6 +1,8 @@
 import { relative } from "node:path";
 import { parseAst } from "vite";
 import { checkComposables } from "./checks/index.js";
+import { checkPageExports } from "./checks/unknown-page-export.js";
+import { isPageFile } from "./page-exports.js";
 
 /** `src/pages/index.ts:4:28`, the line itself, and what to do instead. */
 const describe = (file, code, { rule, name, message, help }) => {
@@ -43,7 +45,7 @@ export const checkSources = ({ isChecked }) => {
         const name = relative(config.root, file).replaceAll("\\", "/");
         let found = [];
         try {
-          found = checkComposables(ast, code);
+          found = [...(isPageFile(file) ? checkPageExports(ast, code) : []), ...checkComposables(ast, code)].sort((a, b) => a.start - b.start);
         } catch (error) {
           // A hint is never worth a failed build.
           config.logger.warn(`Could not look for mistakes with composables in ${name}: ${error.message}`);

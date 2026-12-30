@@ -149,25 +149,30 @@ export class FormState<T, Out = T> {
   /** The values of now are the new beginning, so nothing counts as changed. Sending does this by itself. */
   markSaved(): void { this.change({ start: this.data.value.values }); }
 
-  /** Another language, or rules that depend on something else. */
+  /** @internal Another language, or rules that depend on something else. */
   updateOptions(options: Omit<FormOptions<T, Out>, "initial" | "scope">): void {
     // Also called while composing, which must not count as reading them.
     withObserver(null, () => { this.options.value = { ...this.options.value, ...options }; });
   }
 
+  /** @internal */
   save(): SavedForm<T> {
     const { values, touched, ids } = this.data.value;
     return { values, touched: [...touched].flatMap((key) => pathOfKey(values, ids, key) ?? []) };
   }
+  /** @internal */
   load({ values, touched }: SavedForm<T>): this {
     this.change({ values, ids: {}, touched: new Set(touched.flatMap((path) => keyOfPath(values, {}, path) ?? [])) });
     return this;
   }
+  /** @internal */
   [ADOPT](restored: FormState<T, Out>): void { this.load(restored.save()); }
 
   // For Form
 
+  /** @internal */
   get wrongPaths(): readonly string[] { return Object.keys(this.errors); }
+  /** @internal */
   get errorSummary(): string | null {
     const errors = Object.entries(this.errors).map(([path, message]) => ({ path, message }));
     return errors.length ? this.options.value.errorSummary?.(errors) ?? null : null;
@@ -175,7 +180,7 @@ export class FormState<T, Out = T> {
 
   // For the fields. Everything below goes by keys, see item-ids.ts.
 
-  /** Not public. */
+  /** @internal */
   keyIn(scope: string, path: string): string {
     return this.memo(`key:${scope}|${path}`, () => {
       const { values, ids } = this.data.value;
@@ -183,14 +188,14 @@ export class FormState<T, Out = T> {
       return (before === null ? null : keyOfPath(values, ids, joinPath(before, path))) ?? joinPath(scope, path);
     });
   }
-  /** Not public. */
+  /** @internal */
   valueOfKey(key: string): unknown {
     return this.memo(`value:${key}`, () => {
       const path = this.pathNow(key);
       return path === null ? undefined : readAt(this.data.value.values, segmentsOf(path));
     });
   }
-  /** Not public. The same object for as long as nothing about the field changes, so the others can be skipped. */
+  /** @internal The same object for as long as nothing about the field changes, so the others can be skipped. */
   propsOf(key: string): object {
     let last: object | null = null;
     return this.memo(`props:${key}`, () => {
@@ -207,7 +212,7 @@ export class FormState<T, Out = T> {
       });
     });
   }
-  /** Not public. */
+  /** @internal */
   infoOf(key: string): FormFieldInfo<unknown> {
     return this.memo(`info:${key}`, () => {
       const { values, start, touched, checks } = this.data.value;
@@ -217,18 +222,18 @@ export class FormState<T, Out = T> {
       return { value, error: this.shownError(key), isTouched: touched.has(key), isChanged: !equivalent(value, readAt(start, segments)), isChecking: checks.get(key)?.isPending ?? false };
     });
   }
-  /** Not public. */
+  /** @internal */
   scopeOf(key: string): FieldScope<unknown> { return this.object(`scope:${key}`, () => new FieldScope(this, key)); }
-  /** Not public. */
+  /** @internal */
   listOf(key: string): FormList<unknown> { return this.object(`list:${key}`, () => new FormList(this, key)); }
-  /** Not public. */
+  /** @internal */
   itemsOf(listKey: string): readonly FormListItem<unknown>[] {
     return this.memo(`items:${listKey}`, () => this.idsIn(listKey).map((id) => this.object(`item:${listKey}.#${id}`, () => new FormListItem(this, listKey, id))));
   }
-  /** Not public. */
+  /** @internal */
   indexIn(listKey: string, id: number): number { return this.memo(`index:${listKey}.#${id}`, () => this.idsIn(listKey).indexOf(id)); }
 
-  /** Not public. */
+  /** @internal */
   addItem(listKey: string, item: unknown, index: number): void {
     this.editList(listKey, (items, ids) => {
       // Never the number of an item that was there before, so nothing of that one is found here.
@@ -237,7 +242,7 @@ export class FormState<T, Out = T> {
     });
   }
   private lastId = -1;
-  /** Not public. */
+  /** @internal */
   removeItem(listKey: string, index: number): void {
     const id = this.idsIn(listKey)[index];
     if (id === undefined) return;
@@ -251,7 +256,7 @@ export class FormState<T, Out = T> {
       touched: new Set([...touched].filter((key) => !isGone(key))), said: without(said, isGone), ids: Object.fromEntries(Object.entries(ids).filter(([key]) => !isGone(key))),
     });
   }
-  /** Not public. */
+  /** @internal */
   moveItem(listKey: string, from: number, to: number): void {
     const count = this.idsIn(listKey).length;
     const target = Math.max(0, Math.min(count - 1, to));

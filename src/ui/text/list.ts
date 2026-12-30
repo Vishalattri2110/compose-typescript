@@ -1,5 +1,5 @@
-import { emit, Modifier, px, widgetCss, type Content, type Size, type WithModifier } from "../../framework.ts";
-import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
+import { Modifier, px, widgetCss, type Content, type Size, type WithModifier } from "../../framework.ts";
+import { splitArgs, type ContainerWidget, emit } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Colors, Spacing } from "../theme/theme.ts";
 

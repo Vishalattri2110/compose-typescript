@@ -23,7 +23,7 @@ Compose TypeScript has the names of Jetpack Compose, so much of a screen can be 
 ## What to decide with the person
 
 - **The look.** Compose UI has the component names of Material 3 and a look of its own. Compose Material looks like Material Design and has the names that it has on the web. Neither is a copy of Material 3 on Android. Ask when the project does not use one yet.
-- **Pages or an app.** Content that everybody sees the same becomes pages that are exported to HTML. An app behind a sign-in uses `rendering: "app"` in `createApp()`.
+- **Pages or an app.** Content that everybody sees the same becomes pages that are exported to HTML. An app behind a sign-in uses `rendering: "browser"` in `createApp()`.
 - **Wide windows.** A phone screen that is only stretched looks empty on a computer. The source rarely says what should happen there.
 
 ## What bites

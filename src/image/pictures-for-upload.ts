@@ -23,8 +23,8 @@ export interface UploadPictures {
   madeIn: "browser" | "server";
   reason: UploadReason;
 }
-/** `timeoutMs`: how long the browser may take before "auto" sends the original. Default: 10 s */
-export type UploadPictureHooks = ProcessImageHooks & { timeoutMs?: number };
+/** `timeoutMillis`: how long the browser may take before "auto" sends the original. Default: 10 s */
+export type UploadPictureHooks = ProcessImageHooks & { timeoutMillis?: number };
 
 const QUALITY = 80;
 /** The server opens those. */
@@ -37,7 +37,7 @@ interface Tools {
 }
 
 export const createPicturesForUpload = ({ process, writesWebp, encodeWebp }: Tools) =>
-  async (file: File, options: UploadPictureOptions = {}, { signal, onProgress, timeoutMs = 10_000 }: UploadPictureHooks = {}): Promise<UploadPictures> => {
+  async (file: File, options: UploadPictureOptions = {}, { signal, onProgress, timeoutMillis = 10_000 }: UploadPictureHooks = {}): Promise<UploadPictures> => {
     const { widths, formats = ["webp"], quality: given, encodeOn } = options;
     if (widths && !(widths.length && widths.every((width) => Number.isInteger(width) && width > 0))) throw new TypeError("widths has to be a list of whole numbers above 0.");
     const quality = (typeof given === "number" ? given : given?.webp) ?? QUALITY;
@@ -49,7 +49,7 @@ export const createPicturesForUpload = ({ process, writesWebp, encodeWebp }: Too
     const original = (why: UploadReason): UploadPictures => ({ files: [file], madeIn: "server", reason: why });
     if (place === "server") return original(reason);
 
-    const limit = AbortSignal.timeout(timeoutMs);
+    const limit = AbortSignal.timeout(timeoutMillis);
     const either = signal ? AbortSignal.any([signal, limit]) : limit;
     const sizes = [...new Set((widths ?? [info.width]).map((width) => Math.min(width, info.width)))].sort((a, b) => a - b);
     try {

@@ -4,8 +4,9 @@ import type { IncomingMessage } from "node:http";
 import { afterEach, describe, expect, it, vi } from "vitest";
 // @ts-expect-error plain JS module
 import { sendResponse, toRequest } from "../plugin/server/node-http.mjs";
-import { Element, Embed, Link, LocalRouter, Modifier, createApp, formAction, redirect, renderToString } from "../src/framework.ts";
-import { createServer } from "../src/server/index.ts";
+import { buildApp as createApp } from "../src/app/create-app.ts";
+import { Element, Embed, Link, LocalRouter, Modifier, formAction, redirect, renderToString } from "../src/framework.ts";
+import { buildServer as createServer } from "../src/server/create-server.ts";
 import { isSingleValue } from "../src/style/css-value.ts";
 import { Text } from "../src/ui/index.ts";
 

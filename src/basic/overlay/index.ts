@@ -22,7 +22,6 @@ export { BasicTooltip, type BasicTooltipProps } from "./basic-tooltip.ts";
 export { BasicCombobox, type BasicComboboxProps, type ComboboxFieldState } from "./basic-combobox.ts";
 export type { OptionState } from "./combobox-list.ts";
 export { rememberSuggestions, type SuggestionOptions, type Suggestions } from "./suggestions.ts";
-export { findMatches } from "./search-text.ts";
 export {
   BasicSearchableSelect, type BasicPickerProps, type BasicSearchableSelectProps, type PickerFieldBox, type PickerFieldState, type SingleChoice,
 } from "./basic-searchable-select.ts";
