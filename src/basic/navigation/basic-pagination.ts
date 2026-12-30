@@ -3,6 +3,7 @@ import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/comp
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import { Element, type WithModifier } from "../../foundation/element.ts";
 import { LocalRouter } from "../../router/router.ts";
+import { safeAddress } from "../../router/urls.ts";
 import { pressReset } from "../choice/press-reset.ts";
 
 export interface BasicPaginationProps extends WithModifier {
@@ -92,7 +93,7 @@ const PageLink = (path: string | null, modifier: ModifierChain, attrs: Record<`a
   Element("a", {
     modifier,
     // Without an address it is no longer a stop for Tab, but it can keep the focus it had.
-    attrs: { href: path === null ? null : router.href(path), role: path === null ? "link" : null, tabindex: path === null ? -1 : null, ...attrs },
+    attrs: { href: path === null ? null : safeAddress(router.href(path), "BasicPagination"), role: path === null ? "link" : null, tabindex: path === null ? -1 : null, ...attrs },
     on: {
       click: (e) => {
         if (path === null || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
