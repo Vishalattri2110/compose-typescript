@@ -48,7 +48,7 @@ const ArticleBlock = (block: Block) => {
     case "note": return Note(block.content);
     case "list": return List(block.isOrdered, block.items);
     case "table": return SimpleTable(block.head, block.rows);
-    case "example": return LiveExample(block.id, block.tokens);
+    case "example": return LiveExample(block);
     case "advice": return Advice(block.dos, block.donts);
     case "looks": return Looks(block.looks);
     case "moved": return Moved(block.components);
