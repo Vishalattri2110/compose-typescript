@@ -20,6 +20,20 @@ let nextOrder = 0;
 const NONE: any[] = [];
 if (import.meta.env.DEV) Object.freeze(NONE);
 
+/**
+ * Most composables only make one element, such as a Text or a Column. Their group has that element itself, instead of a second group
+ * for it. Once something else comes next to the element, it gets its own group after all: see setApart(). These say how far it is.
+ */
+const NEVER = 0;
+/** Nothing was made yet. */
+const FREE = 1;
+/** It has the element from the last time, and it is not known yet whether that stays the only one. */
+const KEPT = 2;
+/** The content of the element runs now. */
+const OPEN = 3;
+/** The content has run. */
+const DONE = 4;
+
 export class Group implements Observer {
   deps: Set<any> = NO_DEPS;
   /** While it runs, still the list of the last time for as long as nothing is different. */
@@ -60,6 +74,9 @@ export class Group implements Observer {
   isNew = false;
 
   depth = 0;
+  /** NEVER for groups that are no composables. `tag` is the key that a group for the element would have. */
+  own: number = NEVER;
+  tag = "";
 
   constructor(
     readonly key: unknown,
@@ -102,6 +119,7 @@ let lambdaAt = 0;
 
 /** Find the first group with the same key that is left from the last time, or create a new one. `parent` is the group that runs. */
 export const takeChild = (parent: Group, key: unknown, restartable: boolean): Group => {
+  if (parent.own === KEPT || parent.own === DONE) setApart(parent);
   const { old } = parent;
   let found: Group | undefined;
   if (!left && at < old.length) {
@@ -141,6 +159,28 @@ const sweep = (g: Group, end: number, isMoved: boolean): void => {
     old[i].taken = false;
   }
   if (isMoved) g.root.markPlacement(g);
+};
+
+/** Gives the element of the group that runs a group of its own, with everything that is inside. */
+const setApart = (g: Group): void => {
+  const apart = new Group(g.tag, g, g.root, false);
+  const isOver = g.own === DONE;
+  if (isOver) sweep(g, at, left !== null);
+  apart.children = g.children;
+  for (const child of apart.children) child.parent = apart;
+  apart.node = g.node;
+  apart.slot = g.slot;
+  apart.onDispose = g.onDispose;
+  apart.fn = noop;
+  g.node = g.slot = g.onDispose = null;
+  g.own = NEVER;
+  g.children = [apart];
+  // What is not over is something from the last time, and may be found again.
+  g.old = isOver ? NONE : g.children;
+  at = 0;
+  left = null;
+  g.root.markPlacement(apart);
+  if (import.meta.env.DEV) noteMaker(apart.node!, apart);
 };
 
 /** In dev, hot reload swaps old functions for their latest version. Set by hot.ts. */
@@ -197,6 +237,7 @@ export const compose = (g: Group, fn: Fn, args: unknown[]): unknown => {
   g.fn = fn;
   g.args = args;
   g.old = g.children;
+  if (g.own > FREE) g.own = KEPT;
   oldLambdas = g.lambdas;
   g.lambdas = null;
   current = g;
@@ -213,6 +254,7 @@ export const compose = (g: Group, fn: Fn, args: unknown[]): unknown => {
     throw error;
   } finally {
     if (g.restartable) swapObserver(outerObserver);
+    if (g.own === KEPT) setApart(g);
     const end = at;
     const isMoved = left !== null;
     current = outer;
@@ -306,7 +348,9 @@ export const composeUnlessSame = (g: Group, fn: Fn, args: unknown[]): unknown =>
 export const $c = (key: unknown, fn: Fn, ...args: unknown[]): unknown => {
   fn = latest(fn);
   if (!current) return fn(...args);
-  return composeUnlessSame(takeChild(current, key, true), fn, args);
+  const g = takeChild(current, key, true);
+  if (!g.fn) g.own = FREE;
+  return composeUnlessSame(g, fn, args);
 };
 
 interface KeptLambda {
@@ -362,12 +406,24 @@ export const emit = (tag: string, props: HostProps, content?: Content): void => 
     throw new Error(`<${tag}>: "text" and content cannot be used together. Use Text() inside the content.`);
   }
   const key = (tagKeys[tag] ??= `<${tag}>`);
-  const g = takeChild(parent, key, false);
+  const isMerged = parent.own === FREE ? !parent.children.length : parent.own === KEPT && parent.tag === key;
+  const g = isMerged ? parent : takeChild(parent, key, false);
   const { host } = g.root;
   if (!g.node) makeNode(g, tag, content !== undefined);
   host.update(g.node!, props);
   if (host.interactive && (props.attachments || g.slot)) syncAttachments(g, g.node!, props.attachments);
-  if (content || g.fn) compose(g, content ?? noop, NONE);
+  if (!isMerged) {
+    if (content || g.fn) compose(g, content ?? noop, NONE);
+    return;
+  }
+  g.tag = key;
+  g.own = OPEN;
+  try {
+    content?.();
+  } finally {
+    g.own = DONE;
+    g.isNew = false;
+  }
 };
 const noop = () => {};
 
@@ -400,6 +456,15 @@ const collectNodes = (g: Group, out: HostNode[]): void => {
     if (c.hidden) continue;
     if (c.node) out.push(c.node);
     else collectNodes(c, out);
+  }
+};
+
+/** The keys of a group on the way up, the innermost first. An element without a group of its own has its place there too. */
+export const keysOf = function* (g: Group | null): Generator<unknown> {
+  // Next to the element, not in it.
+  for (let isInside = g?.own === OPEN; g; g = g.parent, isInside = true) {
+    if (isInside && g.own > FREE) yield g.tag;
+    yield g.key;
   }
 };
 
