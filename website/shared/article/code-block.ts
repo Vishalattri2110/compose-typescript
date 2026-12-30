@@ -1,5 +1,5 @@
 import {
-  Element, Modifier, Row, key, mutableStateOf, remember, rememberCoroutineScope, type ModifierChain,
+  Element, Modifier, Row, key, mutableStateOf, remember, rememberCoroutineScope, type Content, type ModifierChain,
 } from "compose-typescript";
 import { rememberClipboard } from "compose-typescript/device";
 import { plainCode, type Token, type TokenKind } from "../content/highlight.ts";
@@ -56,13 +56,15 @@ export const hiddenText: ModifierChain = Modifier.css({
 
 export const codeFrame: ModifierChain = Modifier.fillMaxWidth().background(DocsColors.code).border(1, DocsColors.frame).borderRadius(Corners.frame).css({ overflow: "clip", position: "relative" });
 
-/** The line above a piece of code: the name of its file, and the button that copies it. */
-export const CodeHeader = (title: string, tokens: readonly Token[], what: string) => {
+/** The line above a piece of code: the name of its file, and the button that copies it. `action` goes in between. */
+export const CodeHeader = (title: string, tokens: readonly Token[], what: string, action?: Content) => {
   Row({
-    modifier: Modifier.fillMaxWidth().padding({ left: 16, right: 4 }).heightIn({ min: 44 }).css({ "border-bottom": `1px solid ${DocsColors.line}`, "justify-content": "space-between", gap: "12px" }),
-    verticalAlignment: "center",
+    modifier: Modifier.fillMaxWidth().padding({ left: 16, right: 4 }).heightIn({ min: 44 }).css({ "border-bottom": `1px solid ${DocsColors.line}`, "justify-content": "space-between", gap: "0 12px" }),
+    // On a phone there is no room for the name and two actions in one line.
+    verticalAlignment: "center", wrap: Boolean(action),
   }, () => {
-    Text(title, { fontFamily: Type.code.fontFamily, fontSize: "0.8125rem", color: DocsColors.quiet });
+    Text(title, { fontFamily: Type.code.fontFamily, fontSize: "0.8125rem", color: DocsColors.quiet, modifier: Modifier.padding({ vertical: 10 }) });
+    action?.();
     CopyButton(() => plainCode(tokens), what);
   });
 };

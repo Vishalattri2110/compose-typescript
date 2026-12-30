@@ -3,6 +3,7 @@ import type { Article, Block, LookReference, MovedComponent } from "./blocks.ts"
 import { highlight } from "./highlight.ts";
 import { parseInline, parsePage } from "./markdown.ts";
 import { describeComponent, summaryOf } from "./reference.ts";
+import { standsAlone } from "./stands-alone.ts";
 
 export interface Sources {
   /** Source of a live example by its name, e.g. "button/variants". */
@@ -59,7 +60,7 @@ export const compileArticle = (source: string, { example, api, looks, lookWord, 
         case "example": {
           const code = example(block.value);
           if (code === undefined) throw new Error(`There is no example "${block.value}"`);
-          return [{ kind: "example", id: block.value, tokens: highlight(code.trimEnd(), "ts") }];
+          return [{ kind: "example", id: block.value, tokens: highlight(code.trimEnd(), "ts"), ...(standsAlone(code) && { runsAlone: true }) }];
         }
         default: throw new Error(`Unknown directive "::${block.name}"`);
       }

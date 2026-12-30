@@ -10,6 +10,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 - The developer panel no longer covers the page: the page gets a frame next to it, with the breakpoints of the app, sizes of devices, several sizes at once, and a QR code for a real phone.
 - The tree of the developer panel shows runs and skips, counted from the start of the page.
 - "Recomposition does not stop" names who writes and who reads the state. Slower loops are reported as findings.
+- The documentation has a [playground](https://ahmadnathanfirdaus.github.io/compose-typescript/playground): write a composable in the browser, see it run, and share it as a link. Live examples open in it.
 - Four more skills for AI assistants: `convert-from-vue`, `convert-from-svelte`, `convert-from-astro`, and `convert-to-compose-typescript` for everything else.
 - New projects have `.vscode/launch.json`: F5 starts the dev server and Chrome, and breakpoints stop in composables and in `load()`. The page [Debugging](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/debugging) says how.
 

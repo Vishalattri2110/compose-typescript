@@ -8,6 +8,7 @@ import { entriesOf, type SearchEntry } from "../shared/search/entries.ts";
 import type { SiteId } from "../shared/site.ts";
 import { lookWord as materialWord } from "../material/src/look-words.ts";
 import { OWN_PAGES as MATERIAL_PAGES } from "../material/src/own-pages.ts";
+import { OWN_PAGES as FRAMEWORK_PAGES } from "../src/own-pages.ts";
 import { lookWord as uiWord } from "../ui/src/look-words.ts";
 import { OWN_PAGES as UI_PAGES } from "../ui/src/own-pages.ts";
 import { FRAMEWORK, readApi, type Api } from "./api-reference.ts";
@@ -21,7 +22,7 @@ const textsOf = (site: SiteFiles): { path: string; text: string }[] => {
 };
 
 /** Pages that are made of code. */
-const codeEntries = (site: SiteId): SearchEntry[] => Object.entries({ framework: {}, ui: UI_PAGES, material: MATERIAL_PAGES }[site] as Record<string, { title: string; description: string }>).map(([href, { title, description }]) => ({ href, page: title, heading: "", text: description }));
+const codeEntries = (site: SiteId): SearchEntry[] => Object.entries({ framework: FRAMEWORK_PAGES, ui: UI_PAGES, material: MATERIAL_PAGES }[site] as Record<string, { title: string; description: string }>).map(([href, { title, description }]) => ({ href, page: title, heading: "", text: description }));
 
 /** Text and headings of all pages of a site, in the order of the navigation. */
 const ownEntries = (site: SiteFiles, { entries, looks }: Api): SearchEntry[] => {

@@ -52,7 +52,8 @@ export type Block =
   | { kind: "note"; content: Inline[] }
   | { kind: "list"; isOrdered: boolean; items: Inline[][] }
   | { kind: "table"; head: Inline[][]; rows: Inline[][][] }
-  | { kind: "example"; id: string; tokens: Token[] }
+  /** `runsAlone`: the playground can open it. */
+  | { kind: "example"; id: string; tokens: Token[]; runsAlone?: boolean }
   | { kind: "advice"; dos: Inline[][]; donts: Inline[][] }
   | { kind: "looks"; looks: LookReference[] }
   | { kind: "moved"; components: MovedComponent[] }

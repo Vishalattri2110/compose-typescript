@@ -16,3 +16,16 @@ declare module "virtual:search" {
   const entries: import("../shared/search/entries.ts").SearchEntry[];
   export default entries;
 }
+/** Not there while pages are exported. */
+declare module "virtual:playground-files" {
+  const files: import("../shared/playground/files.ts").FrameworkFiles;
+  export default files;
+  export const members: import("../shared/playground/editor/names.ts").Names["members"];
+}
+declare module "virtual:playground-names" {
+  const names: import("../shared/playground/editor/names.ts").CompletionNames;
+  export default names;
+}
+declare module "*/plugin/transform-composables.js" {
+  export const transformComposables: (code: string, ast: object, fileKey: string, options?: { memoize?: boolean }) => { code: string } | null;
+}

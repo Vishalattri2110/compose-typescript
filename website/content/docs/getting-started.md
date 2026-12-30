@@ -2,7 +2,9 @@
 title: Getting started
 description: One command starts a project. This page also shows what is in it, file by file.
 ---
-You need [Node](https://nodejs.org) 22.12 or newer.
+To try it first, open the [playground](/playground). It runs in the browser, so there is nothing to install.
+
+For a project of your own you need [Node](https://nodejs.org) 22.12 or newer.
 
 ```bash
 npm create compose-typescript@latest
