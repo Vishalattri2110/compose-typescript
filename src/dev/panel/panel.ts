@@ -8,6 +8,9 @@
  * outside of it. See ../stage/stage.ts.
  */
 import type { Group } from "../../runtime/composer.ts";
+import { createNetworkView } from "../network/network-view.ts";
+import { keepSignClear } from "../network/pretend-sign.ts";
+import type { NetworkNotes } from "../network/watch-network.ts";
 import { handOver, takeOver, whatWouldBeLost } from "../stage/hand-over.ts";
 import { frameBan } from "../stage/frame-rules.ts";
 import { mayHaveStage, stageLink, type StageLink } from "../stage/link.ts";
@@ -33,6 +36,8 @@ import { treeRows } from "./tree-rows.ts";
 
 export interface PanelOptions {
   lines: KeptLines;
+  /** Without it, there is no tab for requests. */
+  network?: NetworkNotes;
   onOpenChange(isOpen: boolean): void;
 }
 export interface DevPanel {
@@ -71,7 +76,7 @@ const createSidePanel = (link: StageLink): DevPanel => ({
 
 const focusedOnPage = (): HTMLElement | null => (document.activeElement === document.body ? null : (document.activeElement as HTMLElement | null));
 
-export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => {
+export const createPanel = ({ lines, network, onOpenChange }: PanelOptions): DevPanel => {
   const link = stageLink();
   if (link && !link.isMain) return createSidePanel(link);
   /** Where the panel is: around the page, or on it. */
@@ -166,11 +171,13 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
   });
   const log = createLogView(lines, places);
   const page = createPageView();
+  const requests = network && createNetworkView(network, places, refresh);
   /** In this order. A new tab is one more line here. */
   const views: readonly PanelTab[] = [
     { name: "tree", label: "Composables", element: treeView, update: drawTree },
     { name: "runs", label: "Runs", ...runs },
     { name: "log", label: "Log", ...log },
+    ...(requests ? [{ name: "network", label: "Network", ...requests }] : []),
     { name: "page", label: "Page", ...page },
   ];
   /** The first one, when a tab that was saved is gone. */
@@ -207,6 +214,7 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
       const own = root.getElementById(`tab-${name}`)!;
       own.setAttribute("aria-selected", String(isActive));
       own.tabIndex = isActive ? 0 : -1;
+      if (isActive) own.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     }
     current.update();
   };
@@ -294,7 +302,10 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
     const { width: wide, height: high } = dialog.getBoundingClientRect();
     const room = { [currentDock()]: currentDock() === "bottom" ? high : wide };
     if (link) link.leaveRoom(room);
-    else marks.leaveOut(picking ? {} : room);
+    else {
+      marks.leaveOut(picking ? {} : room);
+      keepSignClear(picking ? {} : room);
+    }
   };
   const resize = (size: number): void => {
     if (currentDock() === "bottom") height = Math.round(Math.max(MIN.height, Math.min(outside.innerHeight - 40, size)));
@@ -447,6 +458,7 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
     timer = null;
     recorder.stop();
     marks.clear();
+    keepSignClear({});
     lines.onChange = null;
     outside.removeEventListener("resize", layOut);
     // The page keeps its frame, only without anything around it. Without one it would have to load again.

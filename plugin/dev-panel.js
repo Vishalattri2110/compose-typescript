@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { browserPlace } from "./browser-place.js";
+import { createDevNetwork } from "./dev-network.js";
 import { isFrameworkFile, mapPlace, packageOf, readFrames } from "./error-place.js";
 import { readReport } from "./page-report.js";
 import { hash } from "./stable-keys.js";
@@ -17,6 +18,8 @@ const BOOT_FILE = fileURLToPath(new URL("../src/dev/stage/boot.ts", import.meta.
 /** Draws QR codes. The dev server does that, so the page does not need the library for it. */
 const CODES_FILE = fileURLToPath(new URL("../src/qr/code/qr-layout.ts", import.meta.url)).replaceAll("\\", "/");
 const LOCALS_FILE = "/src/runtime/composition-local.ts";
+/** Whoever wants to know more looks at the first of them in an editor. */
+const MAX_CHAIN = 4;
 /** Another one with every start, for what lasts until then. */
 const START = Date.now().toString(36);
 
@@ -41,6 +44,7 @@ const variableBefore = (code, offset) => {
 /** Finds composables, state, and lines of the log in the source, for the developer panel. Only in the dev server. */
 export const createDevPanel = () => {
   let server;
+  let network;
 
   /** As people know a file: from the folder of the app on, or with the name of its package. */
   const nameOf = (file) => {
@@ -89,6 +93,18 @@ export const createDevPanel = () => {
     return null;
   };
 
+  /** All lines of the app in a stack, the innermost first: whoever asked, and who asked them. */
+  const stackChain = async (stack) => {
+    const places = [];
+    for (const frame of readFrames(stack)) {
+      const place = await browserPlace(server, frame);
+      if (!place || originOf(place.file) !== "app") continue;
+      if (places.at(-1)?.file !== place.file || places.at(-1)?.line !== place.line) places.push(place);
+      if (places.length === MAX_CHAIN) break;
+    }
+    return places.map(named);
+  };
+
   /** A CompositionLocal does not know its own name, but the line that makes it does. */
   const localName = async (stack) => {
     for (const frame of readFrames(stack)) {
@@ -120,7 +136,7 @@ export const createDevPanel = () => {
   const answer = async (req, res) => {
     const report = await readReport(req, res);
     if (!report) return;
-    const { files = false, calls = [], definitions = [], stacks = [], locals = [], network } = report;
+    const { files = false, calls = [], definitions = [], stacks = [], locals = [], chains = [], network } = report;
     const modules = modulesByKey();
     const body = {
       ...(network && { network: await networkAddresses(String(network)) }),
@@ -129,6 +145,7 @@ export const createDevPanel = () => {
       definitions: definitions.map((definition) => definitionPlace(modules, definition)),
       stacks: await Promise.all(stacks.map(stackPlace)),
       locals: await Promise.all(locals.map(localName)),
+      ...(chains.length && { chains: await Promise.all(chains.map(stackChain)) }),
     };
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify(body));
@@ -141,11 +158,13 @@ export const createDevPanel = () => {
     load: (id) => (id === CLIENT ? `import ${JSON.stringify(CLIENT_FILE)};` : undefined),
     configureServer(devServer) {
       server = devServer;
+      network = createDevNetwork(server);
       server.middlewares.use((req, res, next) => {
         if (!req.url?.split("?")[0].endsWith(ENDPOINT)) return next();
         answer(req, res).catch(next);
       });
     },
+    closeBundle: () => network?.stop(),
     transformIndexHtml: () => [{ tag: "script", attrs: { type: "module", src: `${server.config.base}${CLIENT.slice(1)}`, "data-start": START }, injectTo: "head-prepend" }],
   }, {
     name: "compose-typescript:dev-stage",
