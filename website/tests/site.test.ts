@@ -47,6 +47,7 @@ const read = (html: string): Page => {
 const facts = new Map<string, Page>();
 const siteOf = (path: string) => (/^\/(ui|material)(?:\/|$)/.exec(path)?.[1] ?? "framework") as SiteId;
 const DESIGN_SYSTEMS = ["ui", "material"] as const;
+const FRAME_FILES = "playground/files/";
 const addressOf = (path: string) => `${HOST}${BASE}${path.slice(1)}${/^\/(ui|material)$/.test(path) ? "/" : ""}`;
 
 describe("the exported sites", () => {
@@ -120,9 +121,34 @@ describe("the exported sites", () => {
 
   test("each site only downloads the design system that it is drawn with", async () => {
     const wrong = { framework: /--material-/, ui: /--material-/, material: /--ui-/ };
-    for (const file of files.filter((name) => /\.(js|css)$/.test(name) && !name.includes("search"))) {
+    // The files of the playground are for its frame, and nothing on a page loads them as code.
+    for (const file of files.filter((name) => /\.(js|css)$/.test(name) && !name.includes("search") && !name.startsWith(FRAME_FILES))) {
       expect(await readFile(join(outDir, file), "utf8"), file).not.toMatch(wrong[siteOf(`/${file}`)]);
     }
+  });
+
+  test("the editor and the compiler of the playground are downloaded by its page alone, and not before it is there", async () => {
+    const large = new Set<string>();
+    for (const file of files.filter((name) => /^assets\/.*\.js$/.test(name))) {
+      if (/cm-scroller|BABEL_/.test(await readFile(join(outDir, file), "utf8"))) large.add(BASE + file);
+    }
+    expect(large.size).toBeGreaterThanOrEqual(2);
+    for (const [path, html] of pages) for (const [, address] of html.matchAll(/(?:src|href)="([^"]+\.js)"/g)) expect(large.has(address), `${path}: ${address}`).toBe(false);
+    // Neither does another file bring them along.
+    for (const file of files.filter((name) => /^(?:ui\/|material\/)?assets\/.*\.js$/.test(name))) {
+      const code = await readFile(join(outDir, file), "utf8");
+      for (const address of large) if (!large.has(BASE + file)) expect(code, file).not.toMatch(new RegExp(`(?:from|import)["'\`]\\./${address.split("/").at(-1)!.replaceAll(".", "\\.")}`));
+    }
+  });
+
+  test("the playground has every file that it asks for, and the examples that run alone", async () => {
+    const [listing] = await Promise.all(files.filter((name) => /^assets\/.*\.js$/.test(name)).map((name) => readFile(join(outDir, name), "utf8"))).then((all) => all.filter((code) => code.includes("#start")));
+    const named = [...new Set(listing.match(/[\w.-]+-[\w-]{8}\.js(?=\\?")/g))];
+    expect(named.length).toBeGreaterThan(20);
+    for (const name of named) expect(files).toContain(FRAME_FILES + name);
+    const linked = [...pages.values()].flatMap((html) => [...html.matchAll(/playground\?example=([\w/-]+)"/g)].map((match) => match[1]));
+    expect(new Set(linked).size).toBeGreaterThan(200);
+    for (const example of linked) expect(files, example).toContain(`${FRAME_FILES}examples/${example}.txt`);
   });
 
   test("only the site of Compose Material downloads Roboto", () => {
