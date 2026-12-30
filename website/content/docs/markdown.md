@@ -67,8 +67,9 @@ A text can be made to be a lot of work. Reading takes a time that grows with its
 | `maxDepth` | 100 quotes, lists, or marks inside of each other | The rest is plain text |
 | `maxCells` | 50,000 cells in all tables | More rows are plain text |
 | `maxReferenceLength` | 200,000 letters from definitions such as `[a]: /address` | More of those links are plain text |
+| `maxNodes` | 50,000 paragraphs, items, cells, links, and the like. Code counts for 20, and tables, columns, and tasks for 10 | The rest is one plain paragraph |
 
-Showing a text takes much longer than reading it, because each item, cell, and block of code becomes elements. For comments and the like, set a `maxLength` that fits, such as 10,000.
+An article of 100,000 letters has about 12,000 nodes. For comments and the like, a smaller `maxLength` keeps the page short as well.
 
 ## Replace an element
 
