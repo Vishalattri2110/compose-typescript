@@ -8,12 +8,13 @@ import { AppRouter } from "../router/router.ts";
 import { noteTakenOver } from "../saveable/page-takeover.ts";
 import { matchRoute, notFoundMatch } from "../router/routes.ts";
 import { stripBase } from "../router/urls.ts";
+import { forgetEarlyEvents } from "../host/early-events.ts";
 import { flushSync } from "../runtime/composer.ts";
 import { tell } from "../runtime/failures.ts";
 import { showSavedColorMode } from "../style/color-mode.ts";
 import { buildPageCss, installPageStyles, type PageStyle } from "../style/page-css.ts";
 import type { AppParts } from "./create-app.ts";
-import { repeatEarlyPress } from "./early-press.ts";
+import { hasEarly, loadEarly, watchForReturned } from "./find-early.ts";
 import { applyHead, buildHead } from "./head.ts";
 import { preloadLazy } from "./lazy-composable.ts";
 import { createPayloadFetcher, readEmbeddedPayload } from "./payload.ts";
@@ -65,12 +66,14 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
   }
   // Missing pages come without layout data; the page that was served instead has it.
   payload.layout ??= embedded?.layout;
+  // The last thing to wait for: from here on the page is taken over in one go.
+  const early = isHydrating && hasEarly(container) ? await loadEarly(container) : null;
   const router = new AppRouter(config, match, payload, failure);
 
   installPageStyles(style, pageCss(style));
   router.entries.open(isHydrating);
   router.readPosition();
-  mount(container, () => RouterHost(router, layout, ErrorView), () => {
+  mount(container, () => RouterHost(router, layout, ErrorView), early?.input, () => {
     onPageShown(router.match);
     router.readQuery();
     router.entries.finishHydration();
@@ -86,6 +89,8 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
     if (document.visibilityState === "hidden") router.entries.leave();
   });
   if (history.state?.scroll != null || location.hash) router.restoreScroll();
-  if (isHydrating) repeatEarlyPress(container);
+  early?.repeatPress();
+  forgetEarlyEvents();
+  if (isHydrating) watchForReturned(container);
   if (import.meta.env.COMPOSE_TS_PWA) connectServiceWorker(router);
 };

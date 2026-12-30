@@ -136,7 +136,9 @@ describe("what was typed before the page is taken over", () => {
       Element("div", { text: text.value, attrs: { contenteditable: "true" }, on: { input: (e) => { heard(e.currentTarget.textContent!); text.value = e.currentTarget.textContent!; } } });
     };
     receive(() => Page());
+    new Function(EARLY_EVENTS_SCRIPT)();
     $("div").textContent = "before and after";
+    $("div").dispatchEvent(new Event("input", { bubbles: true }));
     takeOver(() => Page());
     expect($("div").textContent).toBe("before and after");
     expect(heard.mock.calls).toEqual([["before and after"]]);
@@ -213,13 +215,14 @@ describe("what the browser puts back after going back", () => {
     expect([$("input").value, $("output").textContent]).toEqual(["from storage", "from storage"]);
   });
 
-  it("is noticed as well when it only comes once the page is read to its end", () => {
+  it("is noticed as well when it only comes once the page is read to its end", async () => {
     visitBy("back_forward");
     vi.spyOn(document, "readyState", "get").mockReturnValue("interactive");
     receive(() => Page({ known: "" }));
     takeOver(() => Page({ known: "" }));
     $("input").value = "late";
     dispatchEvent(new Event("pageshow"));
+    await vi.waitFor(() => expect($("output").textContent).toBe("late"));
     expect([$("input").value, $("output").textContent]).toEqual(["late", "late"]);
   });
 });

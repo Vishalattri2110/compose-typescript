@@ -26,6 +26,7 @@ const takeOver = () => {
     });
   }
   repeatEarlyPress(box);
+  forgetEarlyEvents();
 };
 
 beforeEach(() => {

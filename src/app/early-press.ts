@@ -1,4 +1,4 @@
-import { earlyEvents, forgetEarlyEvents } from "../host/early-events.ts";
+import { earlyEvents } from "../host/early-events.ts";
 
 /**
  * After this long people have given up and look at something else, and a menu that opens then is a surprise. Slow phones on a slow line
@@ -23,7 +23,6 @@ const isStillThere = (el: Element, press: Event): boolean => {
 /** Of whoever presses again and again because nothing happens, one press counts. After anything else, the person is somewhere else already. */
 export const repeatEarlyPress = (container: Element): void => {
   const press = earlyEvents().at(-1);
-  forgetEarlyEvents();
   if (!press || performance.now() - press.timeStamp > LIMIT_MS || !(press.target instanceof Element) || !container.contains(press.target)) return;
   const { target } = press;
   if (press.type === "submit") {
