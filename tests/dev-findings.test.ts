@@ -24,6 +24,10 @@ afterEach(() => {
   app = wasted = null;
   vi.restoreAllMocks();
 });
+/** A computer that is busy takes longer, and gets the same result. */
+const PATIENCE = { timeout: 20_000, interval: 20 };
+/** Comparing takes no time then, so the budget lasts. */
+const standingStill = () => 0;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const finding = (more: Partial<Finding>): Finding => ({ id: "a", kind: "waste", cost: 0, words: "", place: null, ...more });
 
@@ -67,36 +71,55 @@ describe("runs for nothing", () => {
 
   it("are told with their number and what to do, once there are enough of them", async () => {
     const store = createFindingStore();
-    wasted = watchWastedRuns(store);
+    wasted = watchWastedRuns(store, standingStill);
     show(() => 1);
     change(9);
-    await wait(600);
-    expect(store.all).toEqual([]);
+    // The place is asked for as soon as there is something to tell.
+    expect(fetch).not.toHaveBeenCalled();
     change(3);
-    await wait(600);
+    await vi.waitFor(() => expect(store.all).toHaveLength(1), PATIENCE);
     expect(store.all).toEqual([expect.objectContaining({
       kind: "waste", words: "Card ran 12 times for nothing: tags is another object with the same content.",
       advice: "Keep tags with remember(), or make it outside of the composable, and these runs go away.", place: expect.objectContaining({ line: 7 }),
     })]);
+    const asked = vi.mocked(fetch).mock.calls.length;
     wasted.forget();
     store.clear();
-    change(5);
-    await wait(600);
+    change(9);
+    expect(vi.mocked(fetch).mock.calls.length).toBe(asked);
     expect(store.all).toEqual([]);
+  });
+
+  it("are only told later when comparing takes too long, and the number says that it may be higher", async () => {
+    const store = createFindingStore();
+    let time = 0;
+    // Every look at the clock takes a millisecond, so the budget is gone after a few runs.
+    wasted = watchWastedRuns(store, () => time++);
+    show(() => 1);
+    change(15);
+    expect(fetch).not.toHaveBeenCalled();
+    await vi.waitFor(() => {
+      change(1);
+      expect(store.all).toHaveLength(1);
+    }, { ...PATIENCE, interval: 100 });
+    expect(store.all[0].words).toMatch(/^Card ran at least \d+ times for nothing: tags is another object/);
   });
 
   it("are not those with another reason, and not those that the app cannot repair", async () => {
     const store = createFindingStore();
-    wasted = watchWastedRuns(store);
+    wasted = watchWastedRuns(store, standingStill);
     show((now) => now);
     change(15);
-    await wait(600);
     expect([store.all, vi.mocked(fetch).mock.calls.length]).toEqual([[], 0]);
     app!.dispose();
     origin = "package";
     show(() => 1);
     change(15);
-    await wait(600);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1), PATIENCE);
+    await vi.mocked(fetch).mock.results[0].value;
+    await wait(0);
+    // Now it is known that nobody here can repair it, so nobody asks again.
+    change(15);
     expect([store.all, vi.mocked(fetch).mock.calls.length]).toEqual([[], 1]);
   });
 });
@@ -111,21 +134,19 @@ describe("errors", () => {
     dispatchEvent(new ErrorEvent("error", { error }));
     dispatchEvent(new ErrorEvent("error", { error }));
     dispatchEvent(new ErrorEvent("error", { error: Object.assign(new Error("not ours"), { stack: "at chrome-extension://abc/x.js:1:1" }) }));
-    await wait(30);
-    expect(places).toEqual([null, "src/page.ts:7:3"]);
+    await vi.waitFor(() => expect(places).toEqual([null, "src/page.ts:7:3"]), PATIENCE);
     expect(store.all).toEqual([expect.objectContaining({ kind: "error", words: "TypeError: no such thing" })]);
     forget();
     store.clear();
     dispatchEvent(new ErrorEvent("error", { error }));
-    await wait(30);
-    expect(store.all).toHaveLength(1);
+    await vi.waitFor(() => expect(store.all).toHaveLength(1), PATIENCE);
   });
 
   it("has one for a page that the server could not load, also when nothing is on it", async () => {
     const data = document.body.appendChild(Object.assign(document.createElement("script"), { id: "compose-typescript-data", type: "application/json", textContent: '{"status":500}' }));
     const store = createFindingStore();
     collectErrors(store);
-    await wait(1100);
+    await vi.waitFor(() => expect(store.all).toHaveLength(1), PATIENCE);
     data.remove();
     expect(store.all).toEqual([expect.objectContaining({ words: "The server could not load this page.", place: null })]);
   });

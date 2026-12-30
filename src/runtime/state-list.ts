@@ -177,6 +177,7 @@ class ListHandler implements ProxyHandler<unknown[]> {
 export const toMutableStateList = <T>(items: Iterable<T>): SnapshotStateList<T> => {
   const target = [...items];
   const source = new Source();
+  if (import.meta.env.DEV) source.sizeOf = () => target.length;
   const list = new Proxy(target, new ListHandler(source)) as SnapshotStateList<T>;
   internals.set(list, { items: target, source });
   return list;

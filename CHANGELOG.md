@@ -8,6 +8,8 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 - The dev server shows a round button in place of the handle: errors, waste, and compiling at a glance, and a menu with findings, the route, and how it is rendered.
 - The developer panel no longer covers the page: the page gets a frame next to it, with the breakpoints of the app, sizes of devices, several sizes at once, and a QR code for a real phone.
+- The developer panel has the tabs "Findings" and "Recording": waste, growing state, work that goes on after its page is gone, and what a machine can tell about accessibility, each with its line and what to do; what ran after a click, as a file that can be compared with another. It also shows who reads and who writes a state.
+- `expectRuns()` and `expectNoLeaks()` in `compose-typescript/testing` keep repairs repaired.
 - The developer panel has a tab "Network": what `load()`, actions, and `src/api` did on the server and what they fetched, who asked for what in the browser, realtime messages, the size of the page data, and a form to try a route.
 - The developer panel can pretend that requests and `load()` are slow, offline, failed, or empty, for one address or for all.
 - New findings: the same request twice at once, a request that waits for another without need, and data of `load()` that nobody reads.

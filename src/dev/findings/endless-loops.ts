@@ -14,6 +14,7 @@ export const loopOf = (message: string): { start: string; steps: LoopStep[] } | 
 export const watchEndlessLoops = (): (() => void) => {
   const trace = createLoopTrace();
   return watchRuntime({
+    isNeeded: true,
     pass(_batch, left) {
       if (left !== NOTED_PASSES) return;
       trace.start();

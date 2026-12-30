@@ -88,6 +88,59 @@ test("a like does not run the whole page", async () => {
 });
 ```
 
+`expectRuns()` says it in one line, and names what ran when it fails. A number is exact, `atMost` is a limit, and `total` is everything together. Names that you leave out are not looked at.
+
+```ts tests/total-runs.test.ts
+import { Column, mutableStateOf } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
+import { expectRuns, renderWithRouter } from "compose-typescript/testing";
+import { test } from "vitest";
+
+test("a new total runs one text", async () => {
+  const total = mutableStateOf(0);
+  const Total = () => Text(`Total ${total.value}`);
+  const screen = renderWithRouter(() => Column(() => {
+    Text("Cart");
+    Total();
+  }));
+  await expectRuns(() => { total.value = 5; }, { Total: 1, Column: 0, total: { atMost: 3 } });
+  screen.dispose();
+});
+```
+
+Write one after you have repaired something slow, so that it stays repaired.
+
+## Nothing stays behind
+
+`expectNoLeaks()` opens a page and leaves it five times. It fails when timers, listeners on the window, requests, or connections go on afterwards, with the line that started them. In Node, it also fails when ViewModels stay in memory.
+
+```ts tests/leaks.test.ts
+import { DisposableEffect } from "compose-typescript";
+import { Text } from "compose-typescript/ui";
+import { expectNoLeaks } from "compose-typescript/testing";
+import { test } from "vitest";
+
+const Clock = () => {
+  DisposableEffect("tick", () => {
+    const timer = setInterval(() => {}, 1000);
+    return () => clearInterval(timer);
+  });
+  Text("Clock");
+};
+
+test("the clock stops", async () => {
+  await expectNoLeaks(() => Clock(), { url: "/clock" });
+});
+```
+
+| Option | What it does |
+|---|---|
+| `url` | The address of the page |
+| `times` | How often it is opened, at least 3. The default is 5 |
+| `use` | What somebody does before leaving, such as `({ container }) => container.querySelector("button")!.click()` |
+
+Something that is started once for the whole app does not count. What is about to end gets a second. Use real timers for it, and not `vi.useFakeTimers()`. The [developer panel](/docs/dev-panel#stays-in-memory) finds the same while you work.
+
 ## A ViewModel
 
 It is a class, so make one and call its functions. Give it a repository that answers from memory.

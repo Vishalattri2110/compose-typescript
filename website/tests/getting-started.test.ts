@@ -1,4 +1,5 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -51,11 +52,18 @@ test("the files of the page make a project that is right for TypeScript and buil
 }, 60_000);
 
 test("the tests on the page about testing pass", async () => {
-  const names = await writeFiles("testing", project);
-  expect(names.filter((name) => name.endsWith(".test.ts"))).toHaveLength(4);
-  const report = join(project, "report.json");
-  await run(join(ROOT, "node_modules/.bin/vitest"), ["run", "--reporter=json", `--outputFile=${report}`], { cwd: project, env: { ...env, NODE_ENV: "test" } });
-  expect(JSON.parse(await readFile(report, "utf8"))).toMatchObject({ success: true, numPassedTests: 4 });
+  // Not inside node_modules: composables there are taken for finished ones, and nobody would count their runs.
+  const folder = await realpath(await mkdtemp(join(tmpdir(), "testing-page-")));
+  try {
+    await symlink(join(ROOT, "node_modules"), join(folder, "node_modules"), "junction");
+    const names = await writeFiles("testing", folder);
+    expect(names.filter((name) => name.endsWith(".test.ts"))).toHaveLength(6);
+    const report = join(folder, "report.json");
+    await run(join(ROOT, "node_modules/.bin/vitest"), ["run", "--reporter=json", `--outputFile=${report}`], { cwd: folder, env: { ...env, NODE_ENV: "test" } });
+    expect(JSON.parse(await readFile(report, "utf8"))).toMatchObject({ success: true, numPassedTests: 6 });
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
 }, 60_000);
 
 test("the package that the guide builds is right for TypeScript, and its test passes", async () => {

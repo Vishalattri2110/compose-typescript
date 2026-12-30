@@ -23,7 +23,7 @@ export interface Menu {
 
 const MAX_SHOWN = 6;
 const REFRESH_MS = 500;
-const KINDS = { error: "Error", loop: "Loop", waste: "Waste" } as const;
+const KINDS = { error: "Error", loop: "Loop", memory: "Memory", waste: "Waste", access: "Accessibility" } as const;
 const number = new Intl.NumberFormat("en");
 const amount = (value: number, one: string): string => `${number.format(value)} ${one}${value === 1 ? "" : "s"}`;
 
