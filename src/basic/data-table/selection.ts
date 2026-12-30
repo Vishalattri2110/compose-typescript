@@ -1,16 +1,16 @@
-import type { LazyItemKey } from "../../lazy/types.ts";
+import type { ItemKey } from "../../lazy/types.ts";
 
 export interface Selection {
-  readonly keys: ReadonlySet<LazyItemKey>;
+  readonly keys: ReadonlySet<ItemKey>;
   /** Also rows on a server that were never loaded. */
   readonly isAll: boolean;
 }
 export const NOTHING: Selection = { keys: new Set(), isAll: false };
 
-export const isSelected = (s: Selection, key: LazyItemKey): boolean => s.isAll || s.keys.has(key);
+export const isSelected = (s: Selection, key: ItemKey): boolean => s.isAll || s.keys.has(key);
 
 /** `known` are the rows on this page: taking one away from "everything" leaves the others of the page. */
-export const select = (s: Selection, keys: readonly LazyItemKey[], on: boolean, known: readonly LazyItemKey[]): Selection => {
+export const select = (s: Selection, keys: readonly ItemKey[], on: boolean, known: readonly ItemKey[]): Selection => {
   if (s.isAll && on) return s;
   const next = new Set(s.isAll ? known : s.keys);
   for (const key of keys) on ? next.add(key) : next.delete(key);
@@ -18,7 +18,7 @@ export const select = (s: Selection, keys: readonly LazyItemKey[], on: boolean, 
 };
 
 /** Everything between two rows, in the order on the page. Only the last one when the first is not there anymore. */
-export const rangeBetween = (keys: readonly LazyItemKey[], from: LazyItemKey | null, to: LazyItemKey): readonly LazyItemKey[] => {
+export const rangeBetween = (keys: readonly ItemKey[], from: ItemKey | null, to: ItemKey): readonly ItemKey[] => {
   const [a, b] = [from === null ? -1 : keys.indexOf(from), keys.indexOf(to)];
   return a < 0 || b < 0 ? [to] : keys.slice(Math.min(a, b), Math.max(a, b) + 1);
 };

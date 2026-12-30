@@ -11,7 +11,7 @@ MenuSurface(p, content: Content)
 MenuSurface p: expanded: boolean; onDismissRequest: () => void; label: string; presence: Presence; takesFocus: () => boolean; anchor?: () => HTMLElement | null | undefined; point?: Point; maxHeight?: number; focusable?: boolean; onKey?: (e: KeyboardEvent) => boolean; modifier?
 MenuSurface p: side?: "bottom" | "end" | "start" | "top"; align?: "center" | "end" | "start"; gap?: number; enter?: EnterTransition | ((side: PhysicalSide) => EnterTransition); exit?: ExitTransition | ((side: PhysicalSide) => ExitTransition); animationSpec?
 ModalSurface(p, parts, content: Content)
-ModalSurface p: open: boolean; onDismissRequest: () => void; dismissOnClickOutside?: boolean; closeOnBack?: boolean; modifier?
+ModalSurface p: open: boolean; onDismissRequest: () => void; dismissOnClickOutside?: boolean; dismissOnBack?: boolean; modifier?
 ModalSurface parts: aria: Record<string, string | null | undefined>; frame: ModifierChain; panel: ModifierChain; dialog?: ModifierChain; surface?: ModifierChain; scrim?: ModifierChain; enter?: (panel: HTMLElement) => EnterTransition | undefined
 ModalSurface parts: exit?: (panel: HTMLElement) => ExitTransition | undefined; scrimEnter?: EnterTransition; scrimExit?: ExitTransition; animationSpec?; floats?: boolean; takesFocus?: boolean; initialFocus?: () => HTMLElement | null | undefined; dismissible?: boolean
 ModalSurface parts: onKeyEvent?: (event: KeyboardEvent) => boolean | void; onShown?: (panel: HTMLElement) => (() => void) | void
@@ -32,7 +32,7 @@ TooltipSurface p: exit?: ExitTransition | ((side: PhysicalSide) => ExitTransitio
 
 ```text
 rememberCombobox(p): Combobox<T>
-rememberCombobox p: value: string; onValueChange: (value: string) => void; options: readonly T[]; onSelect: (option: T) => void; optionText?: (option: T) => string; optionKey?: (option: T) => string | number; optionEnabled?: (option: T) => boolean; isSelected?: (option: T) => boolean
+rememberCombobox p: value: string; onValueChange: (value: string) => void; options: readonly T[]; onSelect: (option: T) => void; optionLabel?: (option: T) => string; optionId?: (option: T) => string | number; optionEnabled?: (option: T) => boolean; isSelected?: (option: T) => boolean
 rememberCombobox p: accepts?: "any" | "listed" | "select"; chosenText?: string; filter?: "contains" | "none" | ((option: T, query: string) => boolean); onQueryChange?: (query: string) => void; multiple?: boolean; onRemoveLast?: () => void; loading?: boolean; loadingText?: string; emptyText?: string
 rememberCombobox p: resultsText?: (count: number) => string; enabled?: boolean; readOnly?: boolean; onSubmit?: () => void; maxOptions?: number
 rememberDataTableLabels(component: string, own, needed: readonly (keyof DataTableLabels)[], others?): DataTableLabels
@@ -135,12 +135,16 @@ writeNumber(n: number, locale: string): string
 ## Types
 
 ```text
+type Combobox: listId: string; expanded: boolean; query: string; options: ComboboxOption<T>[]; status: string | undefined; attributes: Record<"aria-autocomplete" | "aria-haspopup" | "aria-expanded" | "aria-controls" | "aria-activedescendant", string | null>; isFixed: boolean
+type Combobox: onType: (text: string) => void; onClick: () => void; onBlur: () => void; onKeyDown: (e: KeyboardEvent) => void; close: () => void
 type ContainerWidget: (props: P, content: Content): void; (content: Content): void
 type Looks: lookFor: <N extends keyof L>(name: N, own: L[N]) => L[N]; provideLooks: (looks: Partial<L> | undefined, content: Content) => void; keepLooks: <T extends object>(theme: T, looks: Partial<L> | undefined) => T
+type Presence: stay(): void; leave(animations: Promise<void>[], onGone: () => void): Promise<void>; remove(): void
+type RangeControl: drag: Pick<SliderDrag, "active" | "listen" | "finish">; set: (end: SliderEnd, value: number) => void
 type Scale: min: number; max: number; step: number
 type TextElement = HTMLInputElement | HTMLTextAreaElement
 ```
 
-Types of options that are written out above: ComboboxBehavior, LazyConfig, ModalParts, ModalProps, PressProps, RangeBehavior, TextInputProps
+Types of options that are written out above: ComboboxBehavior, LazyConfig, LazyRowsProps, MenuSurfaceProps, ModalParts, ModalProps, PopupSurfaceProps, PressProps, RangeBehavior, TextInputProps, TooltipSurfaceProps
 
 Also here, and described in `compose-typescript/ui`: Look

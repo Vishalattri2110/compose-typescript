@@ -18,7 +18,7 @@ export interface NotificationContent {
   /** Stays until the person closes it, where the browser supports that. */
   requireInteraction?: boolean;
   /** Opened by the service worker when the site is no longer open. */
-  url?: string;
+  href?: string;
   /** Runs after the tab came to the front, as long as the page is still open. */
   onClick?: () => void;
 }
@@ -77,7 +77,7 @@ class NotificationsState {
   get error(): DeviceError | null { return this.failure.value; }
 
   /** Shows a notification of the system. Does not ask for permission; false when it could not be shown. */
-  readonly show = async ({ title, url, onClick, ...options }: NotificationContent): Promise<boolean> => {
+  readonly show = async ({ title, href, onClick, ...options }: NotificationContent): Promise<boolean> => {
     this.failure.value = this.permission.unsupportedReason;
     if (this.failure.value) return false;
     try {
@@ -85,7 +85,7 @@ class NotificationsState {
       if (Notification.permission !== "granted") throw new DOMException("Notification", "NotAllowedError");
       // Two tabs of the site must not use the same one.
       const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${++nextId}`;
-      const data = { composeTsId: id, url };
+      const data = { composeTsId: id, url: href };
       const worker = await activeWorker();
       if (worker) {
         if (onClick) {

@@ -10,7 +10,7 @@ You decide whether it is open. `onDismissRequest` runs for Escape, a click outsi
 
 ## A question
 
-`AlertDialog` asks before something happens. The focus starts on the safe choice, so an accidental Enter does no harm. With `pending` it stays open while the work runs.
+`AlertDialog` asks before something happens. The focus starts on the safe choice, so an accidental Enter does no harm. With `loading` it stays open while the work runs.
 
 ::example dialog/alert
 
@@ -29,7 +29,7 @@ For a hint about one thing, use a [tooltip or a popup](/components/tooltip). For
 
 ## The back button
 
-On a phone, people press back to close what is on top. Set `closeOnBack: true`, and the dialog adds a step to the browser history that the back button takes away again. Chrome on Android does this by itself.
+On a phone, people press back to close what is on top. Set `dismissOnBack: true`, and the dialog adds a step to the browser history that the back button takes away again. Chrome on Android does this by itself.
 
 ## Keyboard
 

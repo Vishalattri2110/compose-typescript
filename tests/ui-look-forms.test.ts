@@ -39,7 +39,7 @@ const CASES: Record<string, Case> = {
   TextField: { name: "textField", draw: (p) => TextField({ ...text, ...around, ...p }), colors: FIELD_COLORS, parts: FIELD_PARTS },
   "TextField that is filled": { name: "textField", draw: (p) => TextField({ ...text, ...around, variant: "filled", ...p }), colors: FIELD_COLORS, parts: FIELD_PARTS },
   TextArea: { name: "textArea", draw: (p) => TextArea({ ...text, ...around, ...p }), colors: FIELD_COLORS, parts: FIELD_PARTS },
-  SecureTextField: { name: "secureTextField", draw: (p) => SecureTextField({ ...text, showLabel: "Show", ...p }), colors: ["container", "content", "border", "label", "message", "icon"], parts: ["field", "input", "label", "message", "icon"] },
+  SecureTextField: { name: "secureTextField", draw: (p) => SecureTextField({ ...text, revealLabel: "Show", ...p }), colors: ["container", "content", "border", "label", "message", "icon"], parts: ["field", "input", "label", "message", "icon"] },
   FieldIconButton: { name: "fieldIconButton", draw: (p) => FieldIconButton({ contentDescription: "Clear", onClick: none, pressed: true, ...p }, () => Text("x")), colors: ["container", "content"], parts: [] },
   Select: { name: "select", draw: (p) => Select({ ...text, value: "a", options, leadingIcon: () => Text("<"), ...p }), colors: [...FIELD_COLORS, "edge"], parts: ["field", "input", "label", "message", "icon", "arrow"] },
   Checkbox: { name: "checkbox", draw: (p) => Checkbox({ label: "Agree", checked: true, onCheckedChange: none, ...p }), colors: ["container", "selected", "selectedContent", "border", "label"], parts: ["box", "label"] },

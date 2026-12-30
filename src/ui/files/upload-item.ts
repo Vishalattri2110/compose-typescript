@@ -28,7 +28,7 @@ export interface UploadItemProps<R = unknown> extends WithModifier, UploadItemLo
   thumbnail?: (upload: UploadHandle<R>) => void;
   /** false hides the pause button, e.g. for uploads in one request, which would start over. */
   canPause?: boolean;
-  isOffline?: boolean;
+  offline?: boolean;
 }
 
 const ICONS = {
@@ -89,12 +89,12 @@ const ActionButton = ({ icon, label, onClick }: Action, modifier?: ModifierChain
   IconButton({ contentDescription: label, onClick, modifier }, () => Icon(icon));
 };
 
-const rememberStatusText = <R>({ upload, labels, isOffline }: UploadItemProps<R>): string => {
+const rememberStatusText = <R>({ upload, labels, offline }: UploadItemProps<R>): string => {
   const locale = rememberLocale();
   const { file, status, sentBytes } = upload;
   const speed = rememberTransferRate(sentBytes, status === "uploading" && sentBytes < file.size);
   switch (status) {
-    case "waiting": return isOffline ? labels.offline ?? labels.waiting : labels.waiting;
+    case "waiting": return offline ? labels.offline ?? labels.waiting : labels.waiting;
     case "done": return labels.done;
     case "cancelled": return labels.cancelled;
     case "failed": return labels.failed(upload.error, file);

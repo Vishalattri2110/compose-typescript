@@ -451,7 +451,7 @@ describe("rememberNavigationBlocker", () => {
     const form = {
       default: () => {
         blocker = rememberNavigationBlocker(true);
-        Dialog({ open: true, onDismissRequest: asked, label: "Form", closeOnBack: true }, () => Text("form"));
+        Dialog({ open: true, onDismissRequest: asked, label: "Form", dismissOnBack: true }, () => Text("form"));
       },
     };
     start({ "./pages/index.ts": home, "./pages/other.ts": form });

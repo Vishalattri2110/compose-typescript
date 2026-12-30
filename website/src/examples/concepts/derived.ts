@@ -19,7 +19,7 @@ const SpeedCheck = () => {
       label: "Speed",
       value: speed.value,
       max: 100,
-      valueText: `${speed.value} km/h`,
+      valueText: (value) => `${value} km/h`,
       onValueChange: (v) => (speed.value = v),
     });
     Warning(isTooFast);

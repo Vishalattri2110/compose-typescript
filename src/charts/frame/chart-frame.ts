@@ -54,7 +54,7 @@ export const ChartFrame = <T>(p: ChartProps<T>, { model, state, height, ownModif
   motion.spec = p.animationSpec;
   const scope: ChartScope<T> = { props: p, model, state, motion, ownModifier, id: rememberId("chart") };
   const latest = rememberUpdatedState<ChartScope>(scope);
-  const isInteractive = p.isInteractive !== false && !model.isEmpty;
+  const isInteractive = p.interactive !== false && !model.isEmpty;
   const input = remember(isTurned, isRound, () => plotInput(latest, isTurned, (plotElement) => (isRound ? plotElement.querySelector("[data-k-round]") ?? plotElement : plotElement)));
   const hasLegend = p.legend !== "none" && (model.series.length ? p.legend !== undefined || model.series.length > 1 : Boolean(isRound && p.placeholder));
   const isWaiting = model.isEmpty && p.placeholder !== undefined;

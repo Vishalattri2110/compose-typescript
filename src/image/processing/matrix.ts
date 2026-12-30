@@ -1,4 +1,4 @@
-import type { ImageRect, ImageSize, Orientation } from "../types";
+import type { ImageRect, ImageSize, ExifOrientation } from "../types";
 
 /** Same order as canvas: x' = a·x + c·y + e, y' = b·x + d·y + f. */
 export type Matrix = readonly [a: number, b: number, c: number, d: number, e: number, f: number];
@@ -22,12 +22,12 @@ export const cornersOf = (matrix: Matrix, { x, y, width, height }: ImageRect): {
   return [[x, y], [x + width, y], [x + width, y + height], [x, y + height]].map(([px, py]) => ({ x: a * px + c * py + e, y: b * px + d * py + f }));
 };
 
-export const isSideways = (orientation: Orientation): boolean => orientation >= 5;
+export const isSideways = (orientation: ExifOrientation): boolean => orientation >= 5;
 
 export const swapped = ({ width, height }: ImageSize): ImageSize => ({ width: height, height: width });
 
 /** From stored pixels to the way the picture is shown. */
-export const orientationMatrix = (orientation: Orientation, { width: w, height: h }: ImageSize): Matrix => {
+export const orientationMatrix = (orientation: ExifOrientation, { width: w, height: h }: ImageSize): Matrix => {
   switch (orientation) {
     case 2: return [-1, 0, 0, 1, w, 0];
     case 3: return [-1, 0, 0, -1, w, h];

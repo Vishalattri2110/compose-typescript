@@ -13,13 +13,13 @@ export interface ImageRect extends ImageSize {
 }
 
 /** 1 to 8, as in EXIF. 1 means the pixels are stored the way they are shown. */
-export type Orientation = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type ExifOrientation = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export interface ImageInfo extends ImageSize {
   /** From the bytes, never from the file name or declared type. */
   type: ImageType;
   /** Width and height already take this into account. */
-  orientation: Orientation;
+  orientation: ExifOrientation;
   animated: boolean;
   /** GPS coordinates in EXIF or XMP. */
   hasLocation: boolean;

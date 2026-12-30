@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { BasicTable, Element, Modifier, flushSync, mutableStateOf, type BasicTableProps, type TableSort } from "../src/framework.ts";
+import { BasicTable, Element, Modifier, flushSync, mutableStateOf, type BasicTableProps, type SortOrder } from "../src/framework.ts";
 import { Table } from "../src/ui/index.ts";
 import { $, all, button, click, focused, press, show, useScreen } from "./basic-overlay-behavior.ts";
 
@@ -33,7 +33,7 @@ describe("BasicTable", () => {
   const setup = (props: Partial<BasicTableProps<Person>> = {}) => show(() => BasicTable({ ...base, ...props }));
 
   it("asks for another order from its headers, and says which one it has", () => {
-    const [sort, seen] = [mutableStateOf<TableSort | null>(null), vi.fn()];
+    const [sort, seen] = [mutableStateOf<SortOrder | null>(null), vi.fn()];
     show(() => BasicTable({
       ...base, sort: sort.value, onSortChange: (next) => { seen(next); sort.value = next; },
       columns: [{ ...columns[0], sortable: true }, { ...columns[1], sortable: true, id: "age", descendingFirst: true }, { header: "Note", cell: () => "–" }],
@@ -109,7 +109,7 @@ for (const [name, AnyTable] of Object.entries({ Table, BasicTable })) {
       expect([names(), states()]).toEqual([["Ben", "Cleo", "Ann"], ["none", "ascending", null]]);
     });
     it("tells about the order, and follows the one it is given", () => {
-      const [sort, seen] = [mutableStateOf<TableSort | null>(null), vi.fn()];
+      const [sort, seen] = [mutableStateOf<SortOrder | null>(null), vi.fn()];
       show(() => AnyTable({ ...base, columns: sorting, sort: sort.value, onSortChange: seen }));
       click(button("Name"));
       expect([seen.mock.calls, names()]).toEqual([[[{ column: "Name", descending: false }]], ["Ann", "Ben", "Cleo"]]);

@@ -142,7 +142,7 @@ describe("chips", () => {
     const choice = mutableStateOf("a");
     show(() => {
       FilterChip({ label: "alone", selected: true, onClick: () => {} });
-      ChipGroup({ label: "Kind", selection: "single" }, () => {
+      ChipGroup({ label: "Kind", selectionMode: "single" }, () => {
         for (const id of ["a", "b", "c"]) key(id, () => FilterChip({ label: id, selected: choice.value === id, onClick: () => (choice.value = id) }));
       });
     });

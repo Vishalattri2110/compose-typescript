@@ -21,7 +21,7 @@ afterEach(() => vi.useRealTimers());
 
 it("can check one part, for a form with several steps", async () => {
   const taken = vi.fn(async () => "Taken");
-  const form = make({ rules: { name: [Rules.required("Name?"), Rules.async(taken, { delay: 0 } as never)], email: Rules.required("Email?"), "address.city": Rules.required("City?") } });
+  const form = make({ rules: { name: [Rules.required("Name?"), Rules.async(taken, { delayMillis: 0 } as never)], email: Rules.required("Email?"), "address.city": Rules.required("City?") } });
   expect([await form.validate(["address", "agreed"]), form.errors]).toEqual([false, { "address.city": "City?" }]);
   form.set("address.city", "Bogor");
   expect([await form.validate(["address"]), form.errors, taken.mock.calls.length]).toEqual([true, {}, 0]);
@@ -234,7 +234,7 @@ describe("async rules", () => {
     const answers: { name: string; signal: AbortSignal; answer: (message: string | null) => void }[] = [];
     const form = new FormState({
       initial: { name: "" },
-      rules: { name: [Rules.required("Name?"), Rules.async((name, { signal }) => new Promise((answer) => { answers.push({ name, signal, answer }); }), { delay: 300 })] },
+      rules: { name: [Rules.required("Name?"), Rules.async((name, { signal }) => new Promise((answer) => { answers.push({ name, signal, answer }); }), { delayMillis: 300 })] },
     });
     return { form, answers };
   };

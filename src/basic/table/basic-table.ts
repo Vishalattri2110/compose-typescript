@@ -5,7 +5,8 @@ import { Modifier, px, type ModifierChain, type Size } from "../../style/modifie
 import { Element, type WithModifier } from "../../foundation/element.ts";
 import { rememberLocale } from "../../i18n/locale.ts";
 import { rowEvents } from "./row-keys.ts";
-import { nextSort, SortHeader, usePlainHeaderCss, type HeaderState, type TableSort } from "./sort-header.ts";
+import { nextSort, SortHeader, usePlainHeaderCss, type HeaderState } from "./sort-header.ts";
+import type { SortOrder } from "../../paging/remember-pagination.ts";
 import { sortRowsBy, type SortValue } from "./sort-rows.ts";
 
 export interface BasicTableColumn<T> {
@@ -46,10 +47,10 @@ export interface BasicTableProps<T> extends WithModifier {
    * Which column the rows are sorted by. Without it the table keeps that itself. A column with `sortBy` is sorted here, and for
    * one that is only `sortable` the rows have to come in that order.
    */
-  sort?: TableSort | null;
+  sort?: SortOrder | null;
   /** The order to begin with, when the table keeps it itself. */
-  initialSort?: TableSort | null;
-  onSortChange?: (sort: TableSort) => void;
+  initialSort?: SortOrder | null;
+  onSortChange?: (sort: SortOrder) => void;
   /** Keeps the header in view while the page, or the box around the table, scrolls. In px: how far from the top. It needs a background. */
   stickyHeader?: boolean | number;
   /** The column whose cells name their row for screen readers. The first one by default, null for none. */
@@ -85,7 +86,7 @@ const draw = (content: () => string | number | void): Content => () => {
 
 /** The rows in the order of the headers. Tables that cannot be sorted need nothing for it. */
 const rememberSorted = <T>(p: BasicTableProps<T>): BasicTableProps<T> => {
-  const own = remember(() => mutableStateOf<TableSort | null>(p.initialSort ?? null));
+  const own = remember(() => mutableStateOf<SortOrder | null>(p.initialSort ?? null));
   if (!p.columns.some((c) => c.sortBy)) return p;
   const sort = p.sort === undefined ? own.value : p.sort;
   const locale = rememberLocale();

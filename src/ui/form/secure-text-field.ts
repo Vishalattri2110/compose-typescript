@@ -12,7 +12,7 @@ declare module "../look/customize.ts" {
 }
 export interface SecureTextFieldProps extends Omit<TextFieldProps, "type" | "visualTransformation" | "trailingIcon"> {
   /** Name of the button that shows the characters, e.g. "Show password". Its state is read as pressed or not. */
-  showLabel: string;
+  revealLabel: string;
 }
 /** For passwords, with a button to check what was typed. Set `autocomplete` to "current-password" or "new-password". What a theme says about textField counts here too. */
 export const SecureTextField = (p: SecureTextFieldProps): void => {
@@ -21,7 +21,7 @@ export const SecureTextField = (p: SecureTextFieldProps): void => {
     ...p, ...lookFor("secureTextField", p),
     visualTransformation: visible.value ? undefined : PasswordVisualTransformation(),
     trailingIcon: () => FieldIconButton({
-      contentDescription: p.showLabel, pressed: visible.value, onClick: () => { visible.value = !visible.value; },
+      contentDescription: p.revealLabel, pressed: visible.value, onClick: () => { visible.value = !visible.value; },
     }, () => Icon(visible.value ? CROSSED : EYE, { size: 20 })),
   });
 };

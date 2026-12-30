@@ -4,16 +4,16 @@
 
 ```text
 Accordion(props, content: Content)
-Accordion props: title: string; titleStyle?: TextStyle; group?: string; initiallyOpen?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, icon? }; parts?: { arrow?, content?, header?, title? }; animationSpec?
+Accordion props: title: string; titleStyle?: TextStyle; group?: string; initiallyExpanded?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, icon? }; parts?: { arrow?, content?, header?, title? }; animationSpec?
 AlertDialog(props, content?: Content)
-AlertDialog props: title: string; confirmLabel: string; onConfirm: () => void; open: boolean; onDismissRequest: () => void; text?: string; icon?: Content; dismissLabel?: string; onDismiss?: () => void; destructive?: boolean; pending?: boolean; confirmEnabled?: boolean
-AlertDialog props: dismissOnClickOutside?: boolean; closeOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, edge?, icon? }; parts?: { actions?, icon?, scrim?, text?, title? }
+AlertDialog props: title: string; confirmLabel: string; onConfirm: () => void; open: boolean; onDismissRequest: () => void; text?: string; icon?: Content; dismissLabel?: string; onDismiss?: () => void; destructive?: boolean; loading?: boolean; confirmEnabled?: boolean
+AlertDialog props: dismissOnClickOutside?: boolean; dismissOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, edge?, icon? }; parts?: { actions?, icon?, scrim?, text?, title? }
 AssistChip(p)
 AssistChip p: label: string; leadingIcon?: Content; trailingIcon?: Content; elevated?: boolean; onClick?: () => void; href?: string; newTab?: boolean; locale?: string; enabled?: boolean; contentDescription?: string; modifier?; shape?; textStyle?; contentPadding?
 AssistChip p: colors?: { border?, container?, content?, edge?, selected?, selectedContent? }; parts?: { check?, remove?, text? }
 Autocomplete(props)
-Autocomplete props: value: string; onValueChange: (value: string) => void; options: readonly T[]; onSelect: (option: T) => void; label: string; chips?: Content; optionContent?: (option: T, query: string) => void; placeholder?: string; autocomplete?: string; optionText?: (option: T) => string
-Autocomplete props: optionKey?: (option: T) => string | number; optionEnabled?: (option: T) => boolean; isSelected?: (option: T) => boolean; accepts?: "any" | "listed" | "select"; chosenText?: string; filter?: "contains" | "none" | ((option: T, query: string) => boolean)
+Autocomplete props: value: string; onValueChange: (value: string) => void; options: readonly T[]; onSelect: (option: T) => void; label: string; chips?: Content; optionContent?: (option: T, query: string) => void; placeholder?: string; autocomplete?: string; optionLabel?: (option: T) => string
+Autocomplete props: optionId?: (option: T) => string | number; optionEnabled?: (option: T) => boolean; isSelected?: (option: T) => boolean; accepts?: "any" | "listed" | "select"; chosenText?: string; filter?: "contains" | "none" | ((option: T, query: string) => boolean)
 Autocomplete props: onQueryChange?: (query: string) => void; multiple?: boolean; onRemoveLast?: () => void; loading?: boolean; loadingText?: string; emptyText?: string; resultsText?: (count: number) => string; enabled?: boolean; readOnly?: boolean; onSubmit?: () => void; maxOptions?: number
 Autocomplete props: modifier?; animationSpec?; hideLabel?: boolean; supportingText?: string; error?: string | null; required?: boolean; name?: string; leadingIcon?: Content; trailingIcon?: Content; prefix?: string; suffix?: string; variant?: "filled" | "outlined"; shape?; textStyle?; contentPadding?
 Autocomplete props: colors?: { border?, container?, content?, edge?, error?, icon?, label?, message?, selected? }; parts?: { arrow?, check?, counter?, field?, icon?, input?, label?, list?, message?, option?, prefix?, suffix? }; visualTransformation?: VisualTransformation
@@ -41,8 +41,8 @@ Button props: variant?: "elevated" | "filled" | "outlined" | "text" | "tonal"; s
 Button props: textStyle?; contentPadding?; colors?: { border?, container?, content?, edge? }; parts?: { icon?, spinner? }
 ButtonGroup(p: { label?: string; connected?: boolean; gap?: Size; modifier? }, content: Content)
 Card(props?, content: Content)
-Card props: variant?: "elevated" | "filled" | "outlined"; contentPadding?; verticalArrangement?: Arrangement; horizontalAlignment?: string; modifier?; as?: TagName; shape?; textStyle?; onClick?: () => void; href?: string; newTab?: boolean; locale?: string; enabled?: boolean
-Card props: contentDescription?: string; color?: string; contentColor?: string; border?: BorderStroke; shadowElevation?: Elevation; selected?: boolean; role?: string; colors?: { border?, container?, content?, edge?, selected?, selectedContent? }
+Card props: variant?: "elevated" | "filled" | "outlined"; contentPadding?; verticalArrangement?: Arrangement; horizontalAlignment?: "center" | "flex-end" | "flex-start" | "stretch"; modifier?; as?: TagName; shape?; textStyle?; onClick?: () => void; href?: string; newTab?: boolean; locale?: string
+Card props: enabled?: boolean; contentDescription?: string; color?: string; contentColor?: string; border?: BorderStroke; shadowElevation?: Elevation; selected?: boolean; role?: string; colors?: { border?, container?, content?, edge?, selected?, selectedContent? }
 Carousel(props, item: (item: T) => void)
 Carousel props: label: string; items: T[]; itemKey: (item: T) => string | number; previousLabel: string; nextLabel: string; variant?: "full-screen" | "hero" | "multi-browse" | "uncontained"; itemWidth?: Size; gap?: Size; itemShape?: Size; controls?: boolean; state?: CarouselState
 Carousel props: indicatorLabel?: (position: number, count: number) => string; autoplay?: CarouselAutoplay; lazy?: boolean; modifier?; textStyle?; colors?: { content?, indicator?, selected? }; parts?: { controls?, indicator?, track? }
@@ -50,7 +50,7 @@ Checkbox(p)
 Checkbox p: checked: boolean; onCheckedChange: (checked: boolean) => void; label: string; hideLabel?: boolean; enabled?: boolean; name?: string; value?: string; required?: boolean; modifier?; shape?; textStyle?; contentPadding?
 Checkbox p: colors?: { border?, container?, error?, label?, selected?, selectedContent? }; parts?: { box?, label?, message? }; error?: string | null; supportingText?: string; animationSpec?
 ChipGroup(p, content: Content)
-ChipGroup p: label: string; selection?: "multiple" | "none" | "single"; scrollable?: boolean; gap?: Size; modifier?
+ChipGroup p: label: string; selectionMode?: "multiple" | "none" | "single"; scrollable?: boolean; gap?: Size; modifier?
 CircularProgressIndicator(props)
 CircularProgressIndicator props: label: string; size?: number; strokeWidth?: number; progress?: number; valueText?: string; modifier?; shape?; textStyle?; contentPadding?; colors?: { indicator?, track? }
 CodeBlock(props)
@@ -63,18 +63,18 @@ ContextMenuArea(p, content: Content)
 ContextMenuArea p: label: string; menu: (target: ContextMenuTarget<T>) => void or (target: ContextMenuTarget<T | undefined>) => void; enabled?: boolean; allowNative?: readonly NativeMenuPlace[]; includeOuter?: boolean; as?: TagName; modifier?; shape?; textStyle?; contentPadding?
 ContextMenuArea p: colors?: { border?, container?, content?, edge? }; parts?: {  }; menuModifier?: ModifierChain; onlyItems?: true or false
 DataTable(props)
-DataTable props: caption: string; columns: readonly DataColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => LazyItemKey; hideCaption?: boolean; pagination?: LocalPaging | (ServerPaging & PaginationLook); searchable?: boolean; selectionActions?: (selection: DataTableSelection<T>) => void
+DataTable props: caption: string; columns: readonly DataColumn<T>[]; rows: readonly T[]; rowKey: (row: T) => ItemKey; hideCaption?: boolean; pagination?: LocalPaging | (ServerPaging & PaginationLook); searchable?: boolean; selectionActions?: (selection: DataTableSelection<T>) => void
 DataTable props: exportFileName?: string; hasViewMenu?: boolean; hasColumnMenu?: boolean; toolbar?: Content; onRetry?: () => void; verticalAlign?: "top" | "middle"; rowModifier?: (row: T, state: { isSelected: boolean }) => ModifierChain | undefined; labels?: Partial<DataTableLabels>
 DataTable props: state?: DataTableState; onQueryChange?: (query: DataTableQuery) => void; selectable?: boolean; rowDetails?: (row: T) => void; rowLabel?: (row: T) => string; onExport?: (query: DataTableQuery) => void; loading?: boolean; loadingRows?: number; empty?: string | Content
 DataTable props: failed?: string | Content | null; maxHeight?: Size; cardsBelow?: number | false; navigation?: "table" | "grid"; lazyFrom?: number; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, headerContainer?, indicator?, label?, selected? }
 DataTable props: parts?: { caption?, cell?, filters?, footer?, frame?, group?, head?, headCell?, pagination?, row?, selectionBar?, sortButton?, toolbar? }; animationSpec?
 Dialog(props, content: Content)
-Dialog props: label: string; open: boolean; onDismissRequest: () => void; dismissOnClickOutside?: boolean; closeOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, edge? }; parts?: { scrim? }
+Dialog props: label: string; open: boolean; onDismissRequest: () => void; dismissOnClickOutside?: boolean; dismissOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, edge? }; parts?: { scrim? }
 DismissibleNavigationDrawer(props, content: Content)
 DismissibleNavigationDrawer props: open: boolean; label: string; width?: Size; color?: string; contentColor?: string; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content? }
 Divider(p?: { color?: string; thickness?: Size; modifier?; colors?: { border? } })
 Drawer(props, content: Content)
-Drawer props: label: string; open: boolean; onDismissRequest: () => void; dismissOnClickOutside?: boolean; closeOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, edge? }; parts?: { scrim? }
+Drawer props: label: string; open: boolean; onDismissRequest: () => void; dismissOnClickOutside?: boolean; dismissOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, edge? }; parts?: { scrim? }
 DropdownMenu(p, content: Content)
 DropdownMenu p: expanded: boolean; onDismissRequest: () => void; label: string; align?: "start" | "end"; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, edge? }
 DropdownMenuCheckboxItem(props, content: Content)
@@ -103,7 +103,7 @@ FloatingActionButton(props, icon: Content)
 FloatingActionButton props: contentDescription: string; size?: "large" | "regular" | "small"; color?: string; contentColor?: string; shadowElevation?: Elevation; onClick?: () => void; href?: string; newTab?: boolean; locale?: string; enabled?: boolean; modifier?; shape?; textStyle?; contentPadding?
 FloatingActionButton props: colors?: { border?, container?, content?, edge? }
 FullScreenDialog(props, content: Content)
-FullScreenDialog props: label: string; open: boolean; onDismissRequest: () => void; onlyOnPhones?: boolean; onKeyEvent?: (event: KeyboardEvent) => boolean | void; dismissOnClickOutside?: boolean; closeOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?
+FullScreenDialog props: label: string; open: boolean; onDismissRequest: () => void; onlyOnPhones?: boolean; onKeyEvent?: (event: KeyboardEvent) => boolean | void; dismissOnClickOutside?: boolean; dismissOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?
 FullScreenDialog props: colors?: { border?, container?, content?, edge? }; parts?: { scrim? }
 HighlightedText(text: string, props)
 HighlightedText props: query: string; fontSize?: Size; fontWeight?: number; fontFamily?: string; letterSpacing?: Size; lineHeight?: number | string; modifier?; as?: TagName; style?: TextStyle; color?: string; fontStyle?: "normal" | "italic"; textDecoration?: string
@@ -118,7 +118,7 @@ IconToggleButton props: parts?: { icon?, spinner? }; variant?: "filled" | "outli
 InfiniteList(props, itemContent: (item: T) => void)
 InfiniteList props: pager: Pager<T>; labels: Partial<InfiniteListLabels> & Pick<InfiniteListLabels, "loadMore">; itemKey?: (item: T) => ItemKey; label?: string; gap?: Size; loading?: Content; loadingMore?: Content; empty?: Content; end?: Content
 InfiniteList props: failed?: (error: unknown, retry: (() => void) | undefined, hasContent: boolean) => void; autoLoad?: boolean; lazy?: boolean; state?: LazyListState; estimatedItemSize?: number; modifier?; parts?: { end?, footer?, list?, more? }
-InfiniteList props: columns?: Columns | { base?: Columns; sm?: Columns; md?: Columns; lg?: Columns; xl?: Columns }; minColumnWidth?: Size
+InfiniteList props: columns?: GridColumns | { base?: GridColumns; sm?: GridColumns; md?: GridColumns; lg?: GridColumns; xl?: GridColumns }; minColumnWidth?: Size
 InputChip(props)
 InputChip props: label: string; selected?: boolean; onRemove?: () => void; removeLabel?: string; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, edge?, selected?, selectedContent? }; parts?: { check?, remove?, text? }; onClick?: () => void; locale?: string
 InputChip props: enabled?: boolean; leadingIcon?: Content; elevated?: boolean
@@ -135,7 +135,7 @@ ListItem props: modifier?; shape?; textStyle?; contentPadding?; colors?: { conta
 LoadingOverlay(props, content?: Content)
 LoadingOverlay props: active: boolean; label: string; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, edge?, scrim? }; parts?: { message? }; delayMillis?: number; minVisibleMillis?: number
 ModalBottomSheet(props, content: Content)
-ModalBottomSheet props: label: string; open: boolean; onDismissRequest: () => void; dragHandleLabel?: string; skipPartiallyExpanded?: boolean; onWideScreens?: "sheet" | "dialog"; state?: SheetState; dismissOnClickOutside?: boolean; closeOnBack?: boolean; modifier?; shape?; textStyle?
+ModalBottomSheet props: label: string; open: boolean; onDismissRequest: () => void; dragHandleLabel?: string; skipPartiallyExpanded?: boolean; onWideScreens?: "sheet" | "dialog"; state?: SheetState; dismissOnClickOutside?: boolean; dismissOnBack?: boolean; modifier?; shape?; textStyle?
 ModalBottomSheet props: contentPadding?; colors?: { border?, container?, content?, edge?, handle? }; parts?: { content?, handle?, scrim? }
 ModalNavigationDrawer(props, content: Content)
 ModalNavigationDrawer props: onDismissRequest: () => void; label: string; open: boolean; modifier?; shape?; textStyle?; contentPadding?; color?: string; contentColor?: string; width?: Size; colors?: { border?, container?, content?, edge?, scrim? }
@@ -222,7 +222,7 @@ Scaffold props: sidePlacement?: "fullHeight" | "belowTopBar"; skipLinkLabel?: st
 Scaffold props: parts?: { content?, skipLink? }
 SearchBar(props, content: Content)
 SearchBar props: value: string; onValueChange: (value: string) => void; onSearch: (query: string) => void; expanded: boolean; onExpandedChange: (expanded: boolean) => void; label: string; clearLabel: string; closeLabel: string; placeholder?: string; maxLength?: number
-SearchBar props: variant?: "filled" | "outlined"; inlineFrom?: "lg" | "md" | "sm"; panelWidth?: Size; collapsedToIcon?: boolean; closeOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, icon? }; parts?: { field?, icon?, input?, panel? }
+SearchBar props: variant?: "filled" | "outlined"; inlineFrom?: "lg" | "md" | "sm"; panelWidth?: Size; collapsedToIcon?: boolean; dismissOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, icon? }; parts?: { field?, icon?, input?, panel? }
 SearchSuggestion(props, content: Content)
 SearchSuggestion props: onClick: () => void; leadingIcon?: Content; modifier?; shape?; textStyle?; contentPadding?; colors?: { active?, content? }
 SearchSuggestionList(p: { label: string; modifier? }, content: Content)
@@ -238,7 +238,7 @@ SearchableSelect p (shape 2): supportingText?: string; error?: string | null; re
 SearchableSelect p (shape 2): onQueryChange?: (query: string) => void; loading?: boolean; onLoadMore?: () => void; failed?: boolean; onRetry?: () => void; labelFor?: (id: Id) => string | undefined; clearable?: boolean; readOnly?: boolean; opensAs?: "auto" | "popup" | "sheet"; labels?: Partial<SelectLabels>
 SearchableSelect p (shape 2): placeholder?: string; optionDescription?: (option: T) => string | undefined; optionIcon?: (option: T) => Content | undefined; optionEnabled?: (option: T) => boolean; optionGroup?: (option: T) => string | undefined; optionSearchText?: (option: T) => string
 SecureTextField(p)
-SecureTextField p: showLabel: string; value: string; onValueChange: (value: string) => void; label: string; modifier?; inputTransformation?: InputTransformation; onKeyEvent?: (event: KeyboardEvent) => boolean | void; maxLength?: number; autofocus?: boolean; autocomplete?: string
+SecureTextField p: revealLabel: string; value: string; onValueChange: (value: string) => void; label: string; modifier?; inputTransformation?: InputTransformation; onKeyEvent?: (event: KeyboardEvent) => boolean | void; maxLength?: number; autofocus?: boolean; autocomplete?: string
 SecureTextField p: inputMode?: "text" | "numeric" | "decimal" | "tel" | "search" | "email" | "url"; onSubmit?: () => void; shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, error?, icon?, label?, message? }
 SecureTextField p: parts?: { counter?, field?, icon?, input?, label?, message?, prefix?, suffix? }; animationSpec?; hideLabel?: boolean; supportingText?: string; error?: string | null; required?: boolean; enabled?: boolean; name?: string; leadingIcon?: Content; prefix?: string; suffix?: string
 SecureTextField p: variant?: "filled" | "outlined"; placeholder?: string; readOnly?: boolean; showCounter?: boolean; counterLabel?: (used: number, max: number) => string; onFocus?: () => void; onBlur?: () => void
@@ -257,7 +257,7 @@ SkeletonListItem(p?: { count?: number; avatarSize?: number; lines?: number; modi
 SkeletonTable(p?: { rows?: number; columns?: number; modifier? })
 SkeletonText(p?: { lines?: number; lineHeight?: Size; gap?: Size; modifier? })
 Slider(props)
-Slider props: label: string; value: number; onValueChange: (value: number) => void; onValueChangeFinished?: (value: number) => void; min?: number; max?: number; step?: number; valueText?: string; enabled?: boolean; name?: string; modifier?; shape?; textStyle?
+Slider props: label: string; value: number; onValueChange: (value: number) => void; onValueChangeFinished?: (value: number) => void; min?: number; max?: number; step?: number; valueText?: (value: number) => string; enabled?: boolean; name?: string; modifier?; shape?; textStyle?
 Slider props: colors?: { edge?, error?, indicator?, label?, mark?, thumb?, track? }; parts?: { indicator?, label?, mark?, message?, thumb?, track?, value? }; showSteps?: boolean; marks?: readonly number[]; error?: string | null; supportingText?: string; animationSpec?
 SnackbarHost(state: SnackbarHostState, props?)
 SnackbarHost props: modifier?; shape?; textStyle?; contentPadding?; colors?: { action?, border?, container?, content?, edge? }; parts?: { action?, dismiss?, message? }
@@ -323,8 +323,9 @@ UiStateContent p: state: UiState<T>; loading?: Content; empty?: Content; isEmpty
 UiStateContent p: minVisibleMillis?: number; animationSpec?
 VerticalDivider(p?: { color?: string; thickness?: Size; modifier?; colors?: { border? } })
 VerticalSlider(props)
-VerticalSlider props: label: string; value: number; onValueChange: (value: number) => void; height?: Size; hideLabel?: boolean; onValueChangeFinished?: (value: number) => void; min?: number; max?: number; step?: number; valueText?: string; enabled?: boolean; name?: string; modifier?; shape?
-VerticalSlider props: textStyle?; colors?: { edge?, error?, indicator?, label?, mark?, thumb?, track? }; parts?: { indicator?, label?, mark?, message?, thumb?, track?, value? }; showSteps?: boolean; marks?: readonly number[]; error?: string | null; supportingText?: string; animationSpec?
+VerticalSlider props: label: string; value: number; onValueChange: (value: number) => void; height?: Size; hideLabel?: boolean; onValueChangeFinished?: (value: number) => void; min?: number; max?: number; step?: number; valueText?: (value: number) => string; enabled?: boolean; name?: string
+VerticalSlider props: modifier?; shape?; textStyle?; colors?: { edge?, error?, indicator?, label?, mark?, thumb?, track? }; parts?: { indicator?, label?, mark?, message?, thumb?, track?, value? }; showSteps?: boolean; marks?: readonly number[]; error?: string | null; supportingText?: string
+VerticalSlider props: animationSpec?
 ```
 
 ## Composables that return a value
@@ -480,6 +481,7 @@ type PlaceColors = "content" | "selected" | "selectedContent" | "edge" | "border
 type ProgressLook: shape?; textStyle?; contentPadding?; colors?: { indicator?, track? }
 type PullToRefreshLabels: refresh: string; refreshing: string; refreshed?: string
 type PullToRefreshLook: shape?; textStyle?; contentPadding?; colors?: { border?, container?, content?, edge? }; parts?: { button?, indicator? }
+type SearchWidth = "sm" | "md" | "lg"
 type SegmentedButtonRowLook: shape?; textStyle?; contentPadding?; colors?: { container? }
 type SegmentedButtonRowProps: label: string; modifier?; shape?; textStyle?; contentPadding?; colors?: { container? }
 type SeveralLook: showChooseAll?: boolean; summary?: "chips" | "count"; maxChips?: number

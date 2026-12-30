@@ -19,7 +19,7 @@ export interface AccordionProps extends WithModifier, AccordionLook, Animated {
   titleStyle?: TextStyle;
   /** Accordions in the same group open one at a time. BasicAccordion() around them does that too, and adds the arrow keys. */
   group?: string;
-  initiallyOpen?: boolean;
+  initiallyExpanded?: boolean;
 }
 const useChevronCss = widgetCss("chevron", [
   "details[open]:not([data-k-closing])>summary>[data-k-chevron]{rotate:180deg}",
@@ -36,7 +36,7 @@ export const Accordion = (props: AccordionProps, content: Content): void => {
   if (container) look = look.background(container);
   if (color) look = look.color(color);
   BasicDisclosure({
-    animationSpec: motionOf(p, "medium"), group: p.group, initiallyExpanded: p.initiallyOpen, modifier: look.overrideWith(lookModifier({ shape: p.shape })).overrideWith(p.modifier),
+    animationSpec: motionOf(p, "medium"), group: p.group, initiallyExpanded: p.initiallyExpanded, modifier: look.overrideWith(lookModifier({ shape: p.shape })).overrideWith(p.modifier),
     headerModifier: Modifier.css({ display: "flex", "justify-content": "space-between", "align-items": "center", gap: "16px" })
       .heightIn({ min: Sizes.row }).padding(contentPadding ?? Spacing.medium).margin({ vertical: 4 }).borderRadius(Shapes.small)
       .then(quiet(OVER)).focus((m) => m.css({ "outline-offset": "0px" })).overrideWith(parts.header),

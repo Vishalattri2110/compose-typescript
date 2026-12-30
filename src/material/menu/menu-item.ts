@@ -18,12 +18,12 @@ export type MenuItemProps = Own & (Pick<BasicMenuActionProps, "onClick" | "href"
 /**
  * One item of a Menu, a MenuList, or a menu of a Menubar. With `href` it is a link:
  *
- *   MenuItem({ onClick: copy, hint: "Ctrl+C" }, () => { ListItemIcon(() => CopyIcon()); ListItemText("Copy"); });
+ *   MenuItem({ onClick: copy, shortcut: "Ctrl+C" }, () => { ListItemIcon(() => CopyIcon()); ListItemText("Copy"); });
  */
 export const MenuItem = (props: MenuItemProps, content: Content): void => {
   const p = itemOptions(props);
   const { enabled, selected } = p;
-  const shared = { enabled, autoFocus: selected, modifier: itemModifier(p, selected).attrs({ "aria-current": selected ? "true" : undefined }) };
+  const shared = { enabled, autofocus: selected, modifier: itemModifier(p, selected).attrs({ "aria-current": selected ? "true" : undefined }) };
   const inside = itemContent(p, content);
   if (p.href === undefined) BasicMenuItem({ ...shared, onClick: () => p.onClick?.() }, inside);
   else BasicMenuItem({ ...shared, href: p.href, newTab: (p as BasicMenuLinkProps).newTab, onClick: p.onClick }, inside);

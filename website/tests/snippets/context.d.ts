@@ -138,7 +138,7 @@ declare const isOpen: import("compose-typescript").MutableState<boolean>;
 declare const onDismissRequest: () => void;
 declare const people: { id: number; name: string; age: string }[];
 declare const average: string;
-declare const sort: import("compose-typescript").MutableState<import("compose-typescript").TableSort | null>;
+declare const sort: import("compose-typescript").MutableState<import("compose-typescript").SortOrder | null>;
 declare const emailError: string | undefined;
 declare const city: import("compose-typescript").MutableState<string>;
 /** The page about forms. */

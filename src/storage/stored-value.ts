@@ -12,7 +12,7 @@ export interface ReadingOptions<T> {
   /** Makes a value of now out of one from an older version. `undefined` starts with the default. Without it, old values are dropped. */
   migrate?: (old: any, from: number) => T | undefined;
   /** Forget the value when it has not been changed for this long. */
-  expiresAfterMs?: number;
+  expiresAfterMillis?: number;
 }
 interface Written {
   value: unknown;
@@ -48,7 +48,7 @@ const checked = <T>(value: unknown, initial: T, schema: ReadingOptions<T>["schem
 export const toText = (value: unknown, version: number): string => JSON.stringify({ value, version, at: Date.now() } satisfies Written);
 
 /** Undefined for nothing, for what is too old, and for what does not fit. */
-export const fromText = <T>(text: string | null, initial: T, { schema, version = 1, migrate, expiresAfterMs }: ReadingOptions<T>): T | undefined => {
+export const fromText = <T>(text: string | null, initial: T, { schema, version = 1, migrate, expiresAfterMillis }: ReadingOptions<T>): T | undefined => {
   if (text === null) return undefined;
   let written: Written;
   try {
@@ -57,7 +57,7 @@ export const fromText = <T>(text: string | null, initial: T, { schema, version =
     return undefined;
   }
   if (!isPlain(written) || typeof written.version !== "number") return undefined;
-  if (expiresAfterMs !== undefined && Date.now() - written.at > expiresAfterMs) return undefined;
+  if (expiresAfterMillis !== undefined && Date.now() - written.at > expiresAfterMillis) return undefined;
   // A newer one was written by a tab that already has the next version of the app.
   if (written.version > version) return undefined;
   const value = written.version === version ? written.value : migrate?.(written.value, written.version);

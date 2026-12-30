@@ -1,8 +1,8 @@
-import type { Orientation } from "../types";
+import type { ExifOrientation } from "../types";
 import { asciiAt, viewOf, type Bytes } from "./bytes";
 
 export interface ExifSummary {
-  orientation: Orientation;
+  orientation: ExifOrientation;
   hasLocation: boolean;
 }
 
@@ -11,7 +11,7 @@ const GPS_DIRECTORY = 0x8825;
 const GPS_LATITUDE = 2;
 const GPS_LONGITUDE = 4;
 
-export const asOrientation = (value: number): Orientation => (value >= 1 && value <= 8 ? value : 1) as Orientation;
+export const asOrientation = (value: number): ExifOrientation => (value >= 1 && value <= 8 ? value : 1) as ExifOrientation;
 
 /** `tiff` starts at the byte order mark. Broken metadata only costs the metadata, never the picture. */
 export const readExif = (tiff: Uint8Array): ExifSummary => {
@@ -50,6 +50,6 @@ export const readPrefixedExif = (bytes: Uint8Array): ExifSummary =>
 export const xmpHasLocation = (bytes: Uint8Array): boolean => /GPSL(?:atitude|ongitude)/.test(new TextDecoder("latin1").decode(bytes));
 
 /** The smallest TIFF block that still carries the orientation. */
-export const orientationTiff = (orientation: Orientation): Bytes => new Uint8Array([
+export const orientationTiff = (orientation: ExifOrientation): Bytes => new Uint8Array([
   0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, orientation, 0, 0, 0, 0, 0, 0,
 ]);

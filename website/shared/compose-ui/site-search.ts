@@ -26,7 +26,7 @@ export const SearchBox = (example: string) => {
     onExpandedChange: (open) => { if (open) void search.open(); else isOpen.value = false; },
     onSearch: () => { const [first] = search.results; if (first) go(first.entry); },
     label: "Search the documentation", placeholder: "Search", clearLabel: "Clear the search", closeLabel: "Close the search",
-    collapsedToIcon: true, inlineFrom: "md", closeOnBack: true,
+    collapsedToIcon: true, inlineFrom: "md", dismissOnBack: true,
     // The results need more room than the field, so the field grows with them, as far as the links next to it allow.
     modifier: needsScript.attr("data-site-search", "").md((m) => m.width(isOpen.value ? "30rem" : "17rem").css({ "max-width": "100%" })),
   }, () => {

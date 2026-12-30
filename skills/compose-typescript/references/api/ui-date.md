@@ -11,7 +11,7 @@ DatePicker p: parts?: { arrow?, choice?, day?, title?, weekday? }
 DatePickerDialog(props)
 DatePickerDialog props: label: string; onConfirm: (date: LocalDate) => void; open: boolean; onDismissRequest: () => void; value?: LocalDate | null; initialMonth?: LocalDate; today?: LocalDate; locale?: string; firstDay?: 1 | 2 | 3 | 4 | 5 | 6 | 7; showWeekNumbers?: boolean
 DatePickerDialog props: showOutsideDates?: boolean; timeZone?: string; dayContent?: (date: LocalDate) => void; dayDescription?: (date: LocalDate) => string | undefined; dayModifier?: (date: LocalDate, state: CalendarDayState) => ModifierChain | undefined; dayHeight?: number
-DatePickerDialog props: initialView?: "days" | "years"; labels?: Partial<DateLabels>; min?: LocalDate; max?: LocalDate; isSelectable?: (date: LocalDate) => boolean; dismissOnClickOutside?: boolean; closeOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?
+DatePickerDialog props: initialView?: "days" | "years"; labels?: Partial<DateLabels>; min?: LocalDate; max?: LocalDate; isSelectable?: (date: LocalDate) => boolean; dismissOnClickOutside?: boolean; dismissOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?
 DatePickerDialog props: colors?: { container?, content?, edge?, label?, range?, selected?, selectedContent? }; parts?: { actions?, arrow?, choice?, day?, heading?, scrim?, title?, weekday? }
 DatePickerField(props)
 DatePickerField props: label: string; picker?: CalendarLook; variant?: "filled" | "outlined"; modifier?; animationSpec?; hideLabel?: boolean; supportingText?: string; error?: string | null; shape?; textStyle?; contentPadding?

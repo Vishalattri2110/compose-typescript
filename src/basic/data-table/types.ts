@@ -1,5 +1,5 @@
 import type { Content } from "../../runtime/composer.ts";
-import type { LazyItemKey } from "../../lazy/types.ts";
+import type { ItemKey } from "../../lazy/types.ts";
 import type { PaginationLabels } from "../../paging/pagination-labels.ts";
 import type { SortOrder } from "../../paging/remember-pagination.ts";
 import type { ModifierChain, Size } from "../../style/modifier.ts";
@@ -82,7 +82,7 @@ export interface DataTableQuery {
   sort: readonly SortOrder[];
 }
 export interface DataTableSelection<T> {
-  keys: readonly LazyItemKey[];
+  keys: readonly ItemKey[];
   /** The selected rows that are known here. On a server there can be more. */
   rows: readonly T[];
   /** Everything that matches the search and filters, also on pages that are not loaded. */
@@ -125,7 +125,7 @@ export interface DataTableBehavior<T> {
   /** The data. With pages from a server, the rows of the open page. */
   rows: readonly T[];
   /** What a row is known by, such as its id. It keeps the choice of a row when the order changes. */
-  rowKey: (row: T) => LazyItemKey;
+  rowKey: (row: T) => ItemKey;
   /** Words for the parts that are used; others can come from LocalDataTableLabels. */
   labels?: Partial<DataTableLabels>;
   /** rememberDataTableState(), to read or change sorting, filters, and the selection from outside. */

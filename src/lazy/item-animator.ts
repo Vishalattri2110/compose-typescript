@@ -7,7 +7,7 @@ import { LEAVING } from "../style/modifier/leaving.ts";
 import type { LazyItems } from "./lazy-items.ts";
 import type { LazySlot } from "./lazy-slots.ts";
 import type { ListAnimator } from "./list-animator.ts";
-import type { LazyItemKey } from "./types.ts";
+import type { ItemKey } from "./types.ts";
 
 export interface AnimateItemOptions {
   /** null switches one part off. */
@@ -56,7 +56,7 @@ const run = (el: HTMLElement, frames: Keyframe[], spec: AnimationSpec): Animatio
 
 /** Compares the rows before and after the list changed, and lets the browser animate the difference. */
 export class ItemAnimator implements ListAnimator {
-  private before: Map<LazyItemKey, Before> | null = null;
+  private before: Map<ItemKey, Before> | null = null;
   private known: LazyItems | null = null;
   private readonly moves = new WeakMap<HTMLElement, Animation>();
 
@@ -64,7 +64,7 @@ export class ItemAnimator implements ListAnimator {
   capture(slots: readonly LazySlot[], items: LazyItems): void {
     // A second change before the first is on the page still starts from what people see.
     if (this.before) return;
-    const before = new Map<LazyItemKey, Before>();
+    const before = new Map<ItemKey, Before>();
     for (const slot of slots) {
       const item = slot.element.current;
       const target = targetIn(item);

@@ -3,7 +3,7 @@ import { Accordion, Text } from "compose-typescript/ui";
 
 const Questions = () => {
   BasicAccordion({}, () => {
-    Accordion({ title: "Can I bring a bicycle?", initiallyOpen: true }, () =>
+    Accordion({ title: "Can I bring a bicycle?", initiallyExpanded: true }, () =>
       Text("Yes, on every ferry. It costs nothing."),
     );
     Accordion({ title: "Are there seats outside?" }, () =>

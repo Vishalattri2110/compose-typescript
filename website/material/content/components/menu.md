@@ -10,7 +10,7 @@ Put a `Menu` into a `Box` together with the button that opens it. Give the butto
 
 It lies above everything, also above dialogs, and goes to the other side when there is no room. Close it in the `onClick` of its items.
 
-- `hint` only shows the keys. Your app has to listen to them.
+- `shortcut` only shows the keys. Your app has to listen to them.
 - `anchor` takes another element, or a point `{ x, y }` in the window.
 - `selected` marks the item that is chosen now. It has the focus when the menu opens.
 

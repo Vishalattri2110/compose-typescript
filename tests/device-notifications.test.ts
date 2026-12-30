@@ -47,6 +47,14 @@ describe("rememberNotifications", () => {
     }
   });
 
+  it("gives the address to the service worker, which opens it when the site is closed", async () => {
+    await open({ serviceWorker: true });
+    const registration = (await navigator.serviceWorker.getRegistration())!;
+    const shown = vi.spyOn(registration, "showNotification");
+    await notifications.show({ title: "Message", href: "/messages" });
+    expect(shown.mock.calls[0]).toEqual(["Message", { data: expect.objectContaining({ url: "/messages" }) }]);
+  });
+
   it("explains Android without a service worker, and browsers without notifications", async () => {
     await open({ needsServiceWorker: true });
     expect([await notifications.show({ title: "x" }), notifications.error?.kind]).toEqual([false, "unsupported"]);

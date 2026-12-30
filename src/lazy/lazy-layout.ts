@@ -12,7 +12,7 @@ import type { LazyPlacer } from "./lazy-placer.ts";
 import { LazySlots, type LazySlot } from "./lazy-slots.ts";
 import { needsWindow, overscanOf, shiftOf, windowOf, type Anchor, type Stretch } from "./lazy-window.ts";
 import { hasLayout, Scroller, type Axis } from "./scroller.ts";
-import type { LazyItemKey, LazyListLayoutInfo } from "./types.ts";
+import type { ItemKey, LazyListLayoutInfo } from "./types.ts";
 
 export interface LazyConfig {
   items: LazyItems;
@@ -110,9 +110,9 @@ const sizeIn = (scroller: Scroller, axis: Axis, el: HTMLElement): number => {
 export class LazyLayout {
   private readonly revision = mutableStateOf(0);
   private slots = new LazySlots();
-  private readonly sizes = new Map<LazyItemKey, number>();
-  private readonly lanes = new Map<LazyItemKey, number>();
-  private readonly estimates = new Map<LazyItemKey | undefined, number>();
+  private readonly sizes = new Map<ItemKey, number>();
+  private readonly lanes = new Map<ItemKey, number>();
+  private readonly estimates = new Map<ItemKey | undefined, number>();
   private readonly elements = new Set<Element>();
   private config: LazyConfig | null = null;
   private list: HTMLElement | null = null;
@@ -559,7 +559,7 @@ export class LazyLayout {
     this.extra = [];
   }
 
-  private typeOf(place: number): LazyItemKey | undefined {
+  private typeOf(place: number): ItemKey | undefined {
     const { items } = this.config!;
     // Headers are seldom as high as the rows below them.
     return items.isHeader(place) ? "\u0000header" : items.typeAt(place);
@@ -600,7 +600,7 @@ export class LazyLayout {
   private measure(): void {
     const { items, axis, estimate } = this.config!;
     const seen = new Map<number, number>();
-    const byType = new Map<LazyItemKey | undefined, { sum: number; count: number }>();
+    const byType = new Map<ItemKey | undefined, { sum: number; count: number }>();
     for (const slot of this.slots.shown) {
       const el = slot.element.current;
       // Changed since these slots were composed; the next run is on its way.

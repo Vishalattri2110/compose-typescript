@@ -24,7 +24,7 @@ export interface ModalProps extends WithModifier {
    * Adds a step to the browser history, so the back button of a phone closes this instead of leaving the page.
    * Chrome on Android does that by itself; other browsers do not.
    */
-  closeOnBack?: boolean;
+  dismissOnBack?: boolean;
 }
 
 /** How one kind of dialog is built and behaves. */
@@ -77,7 +77,7 @@ export class ModalController {
 
   show(): () => void {
     const dialog = this.dialog.current!;
-    const { parts, closeOnBack } = this.latest.value;
+    const { parts, dismissOnBack } = this.latest.value;
     this.showing = true;
     this.presence.stay();
     this.stopLeaving(dialog);
@@ -99,7 +99,7 @@ export class ModalController {
       leaveHistory = addBackEntry(onBack);
       this.dismiss();
     };
-    let leaveHistory = closeOnBack ? addBackEntry(onBack) : undefined;
+    let leaveHistory = dismissOnBack ? addBackEntry(onBack) : undefined;
     return () => {
       this.showing = false;
       for (const end of stop) end?.();

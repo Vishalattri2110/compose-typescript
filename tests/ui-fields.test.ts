@@ -244,7 +244,7 @@ describe("input", () => {
 
   it("SecureTextField shows and hides the password", () => {
     const value = mutableStateOf("secret");
-    show(() => SecureTextField({ label: "Password", value: value.value, onValueChange: (v) => (value.value = v), showLabel: "Show password" }));
+    show(() => SecureTextField({ label: "Password", value: value.value, onValueChange: (v) => (value.value = v), revealLabel: "Show password" }));
     const [input, button] = [$("input"), $<HTMLButtonElement>("button")];
     expect([input.type, button.getAttribute("aria-pressed")]).toEqual(["password", "false"]);
     button.click();
@@ -334,7 +334,7 @@ describe("choices and sliders", () => {
   });
 
   it("VerticalSlider is a native slider that starts at the bottom", () => {
-    const { html, css } = renderToString(() => VerticalSlider({ label: "Volume", value: 30, onValueChange: () => {}, valueText: "30%" }));
+    const { html, css } = renderToString(() => VerticalSlider({ label: "Volume", value: 30, onValueChange: () => {}, valueText: (v) => `${v}%` }));
     expect(html).toContain('aria-orientation="vertical"');
     expect(css).toContain("writing-mode:vertical-lr");
   });

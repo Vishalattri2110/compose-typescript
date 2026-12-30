@@ -1,4 +1,4 @@
-import type { ImageChange, ImageRect, ImageSize, Orientation, ProcessImageOptions, ResizeExact, ResizeWithin } from "../types";
+import type { ImageChange, ImageRect, ImageSize, ExifOrientation, ProcessImageOptions, ResizeExact, ResizeWithin } from "../types";
 import { chain, cornersOf, invert, isSideways, orientationMatrix, scaling, swapped, translation, turnedSize, turnMatrix, type Matrix } from "./matrix";
 
 export interface CanvasLimits {
@@ -97,7 +97,7 @@ const flipMatrix = (flip: ProcessImageOptions["flip"], { width, height }: ImageS
 };
 
 /** Works out the whole job as one matrix, so the pixels are only resampled for scaling and then drawn once. */
-export const planImage = (stored: ImageSize, orientation: Orientation, options: Geometry, limits: CanvasLimits): ImagePlan => {
+export const planImage = (stored: ImageSize, orientation: ExifOrientation, options: Geometry, limits: CanvasLimits): ImagePlan => {
   const shown = isSideways(orientation) ? swapped(stored) : stored;
   const degrees = options.rotate ?? 0;
   if (!Number.isFinite(degrees)) throw new RangeError("rotate has to be a number.");

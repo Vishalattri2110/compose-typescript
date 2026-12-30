@@ -10,7 +10,7 @@ export const Controls = (settings: MutableState<ThemeSettings>) => {
   const { accent, corners, density, mode } = settings.value;
   Card({ horizontalAlignment: "stretch", modifier: Modifier.fillMaxWidth().css({ gap: "24px" }) }, () => {
     Accent(accent, (value) => change({ accent: value }));
-    Slider({ label: "Corners", value: corners, valueText: `${corners} px`, min: 0, max: MAX_CORNERS, onValueChange: (value) => change({ corners: value }) });
+    Slider({ label: "Corners", value: corners, valueText: (value) => `${value} px`, min: 0, max: MAX_CORNERS, onValueChange: (value) => change({ corners: value }) });
     Choice("Density", { comfortable: "Normal", compact: "Compact" }, density, (value) => change({ density: value }));
     Choice("Light or dark", { device: "As the page", light: "Light", dark: "Dark" }, mode, (value) => change({ mode: value }));
     Button({ variant: "text", enabled: JSON.stringify(settings.value) !== JSON.stringify(DEFAULTS), onClick: () => { settings.value = DEFAULTS; }, modifier: Modifier.css({ "align-self": "flex-start" }) }, () => Text("Start over"));

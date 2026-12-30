@@ -1,5 +1,5 @@
 import {
-  BasicTable, CompositionLocalProvider, emit, Element, Modifier, type BasicTableColumn, type BasicTableProps, type Content, type ModifierChain, type SortValue, type TableSort, type WithModifier,
+  BasicTable, CompositionLocalProvider, emit, Element, Modifier, type BasicTableColumn, type BasicTableProps, type Content, type ModifierChain, type SortValue, type SortOrder, type WithModifier,
 } from "../../framework.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Colors, spacing } from "../theme/theme.ts";
@@ -45,7 +45,7 @@ export interface ColumnTableProps<T> extends TableProps, Pick<BasicTableProps<T>
   /** One for each column, from the start of the line. */
   columns: readonly TableColumn<T>[];
   /** Somebody pressed the name of a column. For `sort`, or for rows that a server sorts. */
-  onSortChange?: (sort: TableSort) => void;
+  onSortChange?: (sort: SortOrder) => void;
   /** A tint on the row below the pointer. On by default for rows that can be pressed. */
   hover?: boolean;
 }

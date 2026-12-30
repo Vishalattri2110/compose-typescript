@@ -38,7 +38,7 @@ const Product = () => {
       error: Number(price.value) > 0 ? null : "The price has to be above 0",
     });
     Switch({ label: "Show in the shop", checked: isShown.value, onCheckedChange: (on) => { isShown.value = on; } });
-    Slider({ label: "Roast", value: roast.value, valueText: `${roast.value}%`, onValueChange: (value) => { roast.value = value; } });
+    Slider({ label: "Roast", value: roast.value, valueText: (value) => `${value}%`, onValueChange: (value) => { roast.value = value; } });
     Row({ wrap: true, modifier: Modifier.css({ gap: "10px" }) }, () => {
       Button({ loading: isSaving.value, loadingLabel: "Saving", onClick: () => { isSaving.value = true; setTimeout(() => { isSaving.value = false; }, 1200); } }, () => Text("Save"));
       Button({ variant: "outlined", onClick: () => {} }, () => Text("Preview"));
@@ -68,7 +68,7 @@ const Filters = () => {
       Text("Saved", { as: "h2", style: Typography.title });
       IconButton({ contentDescription: "Save this too", variant: "tonal", onClick: () => {} }, () => Icon(HEART));
     });
-    ChipGroup({ label: "Kind", selection: "single" }, () => {
+    ChipGroup({ label: "Kind", selectionMode: "single" }, () => {
       for (const label of ["Coffee", "Tea", "Cups"]) key(label, () => FilterChip({ label, selected: kind.value === label, onClick: () => { kind.value = label; } }));
     });
     LinearProgressIndicator({ label: "Points until the next gift", progress: 0.7 });

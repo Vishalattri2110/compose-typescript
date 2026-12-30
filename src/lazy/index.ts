@@ -1,5 +1,5 @@
 export type {
-  LazyGridItemOptions, LazyGridItemsOptions, LazyGridScope, LazyItemKey, LazyItemOptions, LazyItemsOptions, LazyListItemInfo, LazyListLayoutInfo,
+  LazyGridItemOptions, LazyGridItemsOptions, LazyGridScope, LazyItemOptions, LazyItemsOptions, LazyListItemInfo, LazyListLayoutInfo,
   LazyListScope, LazySpan,
 } from "./types.ts";
 export { LazyColumn, LazyRow, type LazyColumnProps, type LazyLayoutProps, type LazyRowProps } from "./lazy-list.ts";
