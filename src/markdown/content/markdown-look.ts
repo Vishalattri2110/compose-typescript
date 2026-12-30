@@ -1,10 +1,11 @@
 import { remember } from "../../runtime/remember.ts";
-import { staticCompositionLocalOf } from "../../runtime/composition-local.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import type { MarkdownComponents, MarkdownModifiers } from "./markdown-parts.ts";
-import { MARKDOWN_SCHEMES } from "./safe-addresses.ts";
 
-/** What every element of one text needs to know. */
+/**
+ * What every element of one text needs to know. It is handed from one to the next: a composition local would be looked for through all levels above each
+ * element, and a list from a stranger can have a hundred.
+ */
 export interface MarkdownLook {
   components: MarkdownComponents;
   modifiers: MarkdownModifiers;
@@ -12,8 +13,6 @@ export interface MarkdownLook {
   schemes: readonly string[];
   headingLevel: number;
 }
-export const LocalMarkdownLook = staticCompositionLocalOf<MarkdownLook>(() => ({ components: {}, modifiers: {}, highlight: undefined, schemes: MARKDOWN_SCHEMES, headingLevel: 1 }));
-
 const isSame = (a: unknown, b: unknown): boolean => Object.is(a, b) || (typeof (a as ModifierChain | undefined)?.equals === "function" && (a as ModifierChain).equals(b as ModifierChain));
 const hasSameValues = (a: object, b: object): boolean => {
   const names = Object.keys(a);

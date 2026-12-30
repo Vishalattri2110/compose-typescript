@@ -99,7 +99,7 @@ export type MarkdownBlock = MarkdownParagraph | MarkdownHeading | MarkdownQuote 
 export type MarkdownNode = MarkdownBlock | MarkdownItem | MarkdownInline;
 
 /** What was reached, see MarkdownLimits. Only "length" leaves something out. The others show the rest as plain text. */
-export type MarkdownLimit = "length" | "depth" | "cells" | "references";
+export type MarkdownLimit = "length" | "depth" | "cells" | "references" | "nodes";
 
 export interface MarkdownDocument {
   type: "document";
@@ -118,6 +118,12 @@ export interface MarkdownLimits {
   maxCells?: number;
   /** Letters of all addresses and titles that come from definitions, which a short `[a]` can repeat many times. Default: 200,000 */
   maxReferenceLength?: number;
+  /**
+   * Everything that the text becomes: paragraphs, items, cells, and every part of a text such as a link or a word in bold. What is made of many elements
+   * counts for more: a block of code for 20, and a table, each of its columns, and a task for 10. The rest of the text is then one plain paragraph.
+   * Default: 50,000, four times as much as an article of 100,000 letters has
+   */
+  maxNodes?: number;
 }
 /** The characters of an entity, for its name without the `&` and the `;`. */
 export type EntityLookup = (name: string) => string | undefined;

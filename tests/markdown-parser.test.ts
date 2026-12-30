@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { allEntities, commonEntities, parseMarkdown, type MarkdownBlock, type MarkdownNode } from "../src/markdown/index.ts";
+import { makeAnswer } from "./markdown-answer.ts";
 import { inlineHtml, markdownHtml } from "./markdown-html.ts";
 
 const html = (text: string, options?: Parameters<typeof parseMarkdown>[1]) => markdownHtml(parseMarkdown(text, options)).trim();
@@ -89,5 +90,41 @@ describe("limits", () => {
     expect(document.limited).toEqual(["references"]);
     expect(JSON.stringify(document).length).toBeLessThan(300_000);
     expect(JSON.stringify(document)).toContain("[a] [a]");
+  });
+
+  describe("of nodes", () => {
+    const text = (value: string) => ({ type: "text", text: value });
+    const paragraph = (value: string) => ({ type: "paragraph", children: [text(value)] });
+    it("show the rest as one plain text, wherever it is reached", () => {
+      expect(parseMarkdown("a\n\n**b** c\n\n- d\n- e", { maxNodes: 4 })).toEqual({ type: "document", limited: ["nodes"], children: [paragraph("a"), paragraph("**b** c"), paragraph("- d\n- e")] });
+      // In the middle of a list, a quote, and a table. What began stays, and nothing is empty.
+      expect(parseMarkdown("- a\n- b\n\nc", { maxNodes: 6 }).children).toEqual([{ type: "list", isOrdered: false, isLoose: false, items: [{ type: "item", children: [paragraph("a")] }] }, paragraph("- b\n\nc")]);
+      expect(parseMarkdown("> a\n>\n> b", { maxNodes: 3 }).children).toEqual([{ type: "quote", children: [paragraph("a")] }, paragraph("> b")]);
+      expect(parseMarkdown("> a", { maxNodes: 1 }).children).toEqual([paragraph("> a")]);
+      expect(parseMarkdown("|a|\n|-|\n|b|\n|c|\n\nd", { maxNodes: 23 }).children).toEqual([{ type: "table", align: [null], head: [[text("a")]], rows: [[[text("b")]]] }, paragraph("|c|\n\nd")]);
+    });
+    it("count more for what is made of many elements", () => {
+      const fits = (source: string, maxNodes: number) => parseMarkdown(source, { maxNodes }).limited === undefined;
+      for (const [source, nodes] of [["a", 2], ["a **b** [c](d)", 7], ["```\na\n```", 20], ["|a|b|\n|-|-|", 32], ["- [ ] a", 15], ["---", 3], ["[a]: b", 0]] as const) {
+        expect([source, fits(source, nodes), nodes === 0 || !fits(source, nodes - 1)]).toEqual([source, true, true]);
+      }
+    });
+    it("lose no text", () => {
+      const source = Array.from({ length: 60 }, (_, i) => `- word${i} **bold${i}**\n\n  | cell${i} |\n  |-|\n\n> quote${i}\n`).join("\n");
+      for (let maxNodes = 0; maxNodes < 400; maxNodes += 7) {
+        const shown = JSON.stringify(parseMarkdown(source, { maxNodes }));
+        const lost = Array.from({ length: 60 }, (_, i) => [`word${i}`, `bold${i}`, `cell${i}`, `quote${i}`]).flat().filter((word) => !new RegExp(`${word}\\b`).test(shown));
+        expect(lost, String(maxNodes)).toEqual([]);
+      }
+    });
+    it("are far above what long texts have", () => {
+      const table = `|a|b|c|d|e|f|\n|-|-|-|-|-|-|\n${Array.from({ length: 1000 }, (_, i) => `| \`option${i}\` | string | A few words about it | [link](/a/${i}) | yes | 1.${i} |`).join("\n")}`;
+      for (const long of [makeAnswer(100_000), table]) {
+        expect(parseMarkdown(long).limited).toBeUndefined();
+        expect(parseMarkdown(long, { maxNodes: 15_000 }).limited).toBeUndefined();
+      }
+    });
+    it.each([["code", "    a\n\nb\n\n"], ["tables", "|a|\n|-|\n\n"], ["tasks", "- [ ] a\n"], ["links", "[a](u) "], ["lines", "---\n"]])("hold for a text that is nothing but %s", (_name, unit) =>
+      expect(parseMarkdown(unit.repeat(200_000 / unit.length)).limited).toContain("nodes"));
   });
 });

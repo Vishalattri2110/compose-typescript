@@ -16,8 +16,8 @@ export interface RememberMarkdownOptions extends MarkdownOptions {
  * A text that load() knows needs no parser in the browser: use parseMarkdown() there.
  */
 export const rememberMarkdown = (text: string, options: RememberMarkdownOptions = {}): MarkdownDocument => {
-  const { isGrowing = false, entities, linksAddresses, idPrefix, maxLength, maxDepth, maxCells, maxReferenceLength } = options;
-  const reader = remember(entities, linksAddresses, idPrefix, maxLength, maxDepth, maxCells, maxReferenceLength,
-    () => new DocumentReader({ entities, linksAddresses, idPrefix, maxLength, maxDepth, maxCells, maxReferenceLength }));
+  const { isGrowing = false, entities, linksAddresses, idPrefix, maxLength, maxDepth, maxCells, maxReferenceLength, maxNodes } = options;
+  const reader = remember(entities, linksAddresses, idPrefix, maxLength, maxDepth, maxCells, maxReferenceLength, maxNodes,
+    () => new DocumentReader({ entities, linksAddresses, idPrefix, maxLength, maxDepth, maxCells, maxReferenceLength, maxNodes }));
   return remember(reader, text, isGrowing, () => reader.read(text, isGrowing));
 };

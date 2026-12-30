@@ -4,10 +4,10 @@ import { BlockParser, type OpenBlock } from "./block-parser.ts";
 import { HeadingIds } from "./heading-ids.ts";
 import type { InlineContext } from "./inline-parser.ts";
 import type { Definition } from "./link-parts.ts";
-import { NodeMaker } from "./node-maker.ts";
+import { NodeMaker, type Room } from "./node-maker.ts";
 import { withoutUnfinishedLine } from "./unfinished.ts";
 
-const DEFAULTS = { maxLength: 200_000, maxDepth: 100, maxCells: 50_000, maxReferenceLength: 200_000 };
+const DEFAULTS = { maxLength: 200_000, maxDepth: 100, maxCells: 50_000, maxReferenceLength: 200_000, maxNodes: 50_000 };
 /** The last two blocks are read again: a line that is not finished may still join the block before it, as "2" does that becomes "2.". */
 const READ_AGAIN = 2;
 
@@ -16,10 +16,12 @@ class Used {
   cells = 0;
   referenceLength = 0;
   limited = new Set<MarkdownLimit>();
-  constructor(readonly ids: HeadingIds) {}
+  /** From here on, the text is plain because there was no more room for nodes. */
+  plainFrom: number | undefined;
+  constructor(readonly ids: HeadingIds, readonly room: Room) {}
   copy(): Used {
-    const copy = new Used(this.ids.copy());
-    [copy.cells, copy.referenceLength, copy.limited] = [this.cells, this.referenceLength, new Set(this.limited)];
+    const copy = new Used(this.ids.copy(), { ...this.room });
+    [copy.cells, copy.referenceLength, copy.limited, copy.plainFrom] = [this.cells, this.referenceLength, new Set(this.limited), this.plainFrom];
     return copy;
   }
 }
@@ -66,7 +68,10 @@ export class DocumentReader {
   constructor({ entities = commonEntities, linksAddresses = true, idPrefix = "", ...limits }: MarkdownOptions = {}) {
     this.options = { ...DEFAULTS, ...Object.fromEntries(Object.entries(limits).filter(([, value]) => value !== undefined)), entities, linksAddresses };
     this.prefix = idPrefix;
-    this.used = new Used(new HeadingIds(idPrefix));
+    this.used = this.nothingUsed();
+  }
+  private nothingUsed(): Used {
+    return new Used(new HeadingIds(this.prefix), { nodes: this.options.maxNodes });
   }
 
   /** `isGrowing`: more will follow, so what may be the beginning of a mark waits. */
@@ -85,7 +90,7 @@ export class DocumentReader {
   private forget(): void {
     this.cut = 0;
     this.done = [];
-    this.used = new Used(new HeadingIds(this.prefix));
+    this.used = this.nothingUsed();
     this.definitions = new Map();
     this.lookedUp = new Map();
   }
@@ -104,15 +109,30 @@ export class DocumentReader {
     const cutLine = kept ? blocks[kept].firstLine : 0;
     this.count(this.used, noted.filter(({ line }) => line < cutLine));
     for (const { line, label } of noted) if (label !== undefined && line < cutLine) this.definitions.set(label, definitions.get(label)!);
-    for (const block of this.makerFor(this.used, definitions, this.lookedUp).blocks(blocks.slice(0, kept), false)) this.done.push(block);
+    const linesFrom = this.cut;
+    for (const block of this.makeNodes(blocks.slice(0, kept), false, this.used, definitions, this.lookedUp, starts, linesFrom)) this.done.push(block);
     if (kept) this.cut += starts[cutLine];
 
     const used = this.used.copy();
     this.count(used, noted.filter(({ line }) => line >= cutLine));
-    const last = this.makerFor(used, definitions, new Map()).blocks(blocks.slice(kept), isGrowing);
+    const last = this.makeNodes(blocks.slice(kept), isGrowing, used, definitions, new Map(), starts, linesFrom);
+    const plain = used.plainFrom === undefined ? "" : this.text.slice(used.plainFrom).trim();
+    if (plain) last.push({ type: "paragraph", children: [{ type: "text", text: plain }] });
     const { length } = this.done;
     this.shown = [...this.done, ...last.map((block, i) => reuse(this.shown[length + i], block))];
     return { type: "document", children: this.shown, ...(used.limited.size && { limited: [...used.limited] }) };
+  }
+
+  /** `linesFrom` is where the first line of `starts` is in the whole text. */
+  private makeNodes(blocks: OpenBlock[], isLast: boolean, used: Used, definitions: Map<string, Definition>, lookedUp: LookedUp, starts: number[], linesFrom: number): MarkdownBlock[] {
+    if (used.plainFrom !== undefined) return [];
+    const maker = this.makerFor(used, definitions, lookedUp);
+    const nodes = maker.blocks(blocks, isLast);
+    if (maker.stoppedAt !== undefined) {
+      used.plainFrom = linesFrom + (starts[maker.stoppedAt] ?? Infinity);
+      used.limited.add("nodes");
+    }
+    return nodes;
   }
 
   private readBlocks(text: string): { blocks: OpenBlock[]; noted: Noted[]; starts: number[] } {
@@ -162,6 +182,6 @@ export class DocumentReader {
         return definition;
       },
     };
-    return new NodeMaker(context, used.ids);
+    return new NodeMaker(context, used.ids, used.room);
   }
 }

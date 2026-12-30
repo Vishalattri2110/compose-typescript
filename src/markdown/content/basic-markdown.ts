@@ -1,8 +1,7 @@
-import { CompositionLocalProvider } from "../../runtime/composition-local.ts";
 import { Element, type WithModifier } from "../../foundation/element.ts";
 import type { MarkdownDocument } from "../nodes.ts";
 import { BlockContent } from "./block-content.ts";
-import { LocalMarkdownLook, rememberSame } from "./markdown-look.ts";
+import { rememberSame } from "./markdown-look.ts";
 import type { MarkdownComponents, MarkdownModifiers } from "./markdown-parts.ts";
 import { MARKDOWN_SCHEMES } from "./safe-addresses.ts";
 
@@ -36,5 +35,5 @@ export const BasicMarkdown = (document: MarkdownDocument, props: BasicMarkdownPr
     components: rememberSame(props.components ?? {}), modifiers: rememberSame(props.modifiers ?? {}), highlight: props.highlight,
     schemes: props.schemes ?? MARKDOWN_SCHEMES, headingLevel: props.headingLevel ?? 1,
   });
-  Element("div", { modifier: props.modifier }, () => CompositionLocalProvider([LocalMarkdownLook.provides(look)], () => BlockContent(document.children)));
+  Element("div", { modifier: props.modifier }, () => BlockContent(document.children, look));
 };

@@ -54,6 +54,16 @@ describe("a text that grows", () => {
   });
 });
 
+describe("a text that grows beyond the limit of nodes", () => {
+  it("is at every letter what it would be when read at once", () => {
+    const text = `${makeAnswer(1500)}\n\n[foo]\n\n[foo]: /late`;
+    for (const maxNodes of [0, 1, 20, 75, 150]) {
+      const reader = new DocumentReader({ maxNodes });
+      for (let end = 1; end <= text.length; end++) expect(JSON.stringify(reader.read(text.slice(0, end)))).toBe(JSON.stringify(new DocumentReader({ maxNodes }).read(text.slice(0, end))));
+    }
+  });
+});
+
 /** All that is to be seen, in its order. */
 const shownIn = (blocks: readonly (MarkdownBlock | MarkdownItem)[]): string => blocks.map((block) => {
   if (block.type === "quote" || block.type === "item") return shownIn(block.children);
