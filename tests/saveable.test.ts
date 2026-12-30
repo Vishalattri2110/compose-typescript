@@ -128,6 +128,63 @@ describe("rememberSaveable per history entry", () => {
     expect(text()).toBe("draft:second");
   });
 
+  describe("when the page is left for one that the browser loads", () => {
+    const scrolled = vi.fn();
+    beforeEach(() => {
+      scrolled.mockReset();
+      vi.stubGlobal("scrollTo", scrolled);
+    });
+    const leaveAt = (y: number) => {
+      vi.stubGlobal("scrollY", y);
+      dispatchEvent(new Event("pagehide"));
+      stop();
+    };
+
+    it("comes back with its text and its place, and does not write into the history while leaving", async () => {
+      await start(pages, app);
+      draft.value = "hello";
+      const write = vi.spyOn(nav, "replaceState");
+      // Safari is at the other entry already, so what is written now would end up there.
+      leaveAt(640);
+      expect(write).not.toHaveBeenCalled();
+      await start(pages, app);
+      expect(text()).toBe("draft:hello");
+      expect(scrolled).toHaveBeenCalledWith({ top: 640, behavior: "instant" });
+    });
+
+    it("forgets the place it was left at once the person has gone on inside the app", async () => {
+      await start(pages, app);
+      vi.stubGlobal("scrollY", 640);
+      vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+      document.dispatchEvent(new Event("visibilitychange"));
+      vi.stubGlobal("scrollY", 100);
+      await open("/other");
+      stop();
+      nav.go(-1);
+      await start(pages, app);
+      expect(scrolled).toHaveBeenLastCalledWith({ top: 100, behavior: "instant" });
+    });
+
+    it("keeps the place of a page in a new version of the site, without the values of the old one", async () => {
+      await start(pages, app);
+      draft.value = "old";
+      leaveAt(640);
+      const [key] = Object.keys(sessionStorage).filter((name) => name.startsWith("compose-typescript:entry:"));
+      sessionStorage.setItem(key, sessionStorage.getItem(key)!.replace(/"version":"[^"]*"/, '"version":"old"'));
+      await start(pages, app);
+      expect(text()).toBe("draft:");
+      expect(scrolled).toHaveBeenCalledWith({ top: 640, behavior: "instant" });
+    });
+
+    it("uses the history when the browser has no storage", async () => {
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("refused"); });
+      await start(pages, app);
+      leaveAt(640);
+      await start(pages, app);
+      expect(scrolled).toHaveBeenCalledWith({ top: 640, behavior: "instant" });
+    });
+  });
+
   it("is forgotten when somebody signs out, also what is still on screen", async () => {
     await start(pages, app);
     draft.value = "first";
@@ -489,7 +546,7 @@ describe("entry storage", () => {
     const ids = Array.from({ length: 60 }, (_, i) => `${String(i).padStart(3, "0")}`);
     for (const id of ids) storage.write(id, { k: [[id]] });
     expect(Object.keys(sessionStorage)).toHaveLength(50);
-    expect([storage.read("000"), storage.read("059")]).toEqual([{}, { k: [["059"]] }]);
+    expect([storage.read("000").values, storage.read("059").values]).toEqual([{}, { k: [["059"]] }]);
 
     let failures = 3;
     const full = Object.create({
@@ -502,7 +559,7 @@ describe("entry storage", () => {
     });
     vi.stubGlobal("sessionStorage", Object.assign(full, { ...sessionStorage, theme: "dark" }));
     storage.write("999", { k: [[1]] });
-    expect(storage.read("999")).toEqual({ k: [[1]] });
+    expect(storage.read("999").values).toEqual({ k: [[1]] });
     expect(Object.keys(full)).toHaveLength(48);
     expect(full.theme).toBe("dark");
   });
@@ -511,7 +568,7 @@ describe("entry storage", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const storage = new EntryStorage("");
     storage.write("a", { k: [["x".repeat(1_100_000)]] });
-    expect([storage.read("a"), log.mock.calls[0][0]]).toEqual([{}, expect.stringMatching(/above the limit/)]);
+    expect([storage.read("a").values, log.mock.calls[0][0]]).toEqual([{}, expect.stringMatching(/above the limit/)]);
     const early = newEntryId();
     vi.spyOn(Date, "now").mockReturnValue(Date.now() + 5000);
     expect(early < newEntryId()).toBe(true);

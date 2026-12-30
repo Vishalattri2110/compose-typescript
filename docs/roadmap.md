@@ -22,7 +22,7 @@ What I want to work on after 0.3.0, in this order. There are no dates, and the o
 
 ## Later
 
-**Speed.** First the tools to measure: a build can report what each page downloads already, and a timeline in the developer panel comes next. An open benchmark next to React, Vue, and Solid, published also where we lose. Then islands: a page downloads JavaScript only for the parts that react.
+**Speed.** First the tools to measure: a build can report what each page downloads already, and a timeline in the developer panel comes next. An open benchmark next to React, Vue, and Solid, published also where we lose. Islands, where a page downloads JavaScript only for the parts that react, were tried and are not planned: on real pages the best case saved about 40% of the code but only 12 to 15% of the time until a page reacts, because the header alone needs most of it. Smaller parts of the framework help every page instead.
 
 **Composables inside other sites.** Use one as a custom element in a React app, in WordPress, or in plain HTML. This is also the first step to micro-frontends.
 

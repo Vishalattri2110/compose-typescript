@@ -47,9 +47,16 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 - What `toProps()` of a modifier gives is shared by all elements with the same chain. Spread it instead of changing it; the dev server refuses changes.
 - A name in brackets no longer takes a part with a hidden slash: `/files/secret%2Fa` is not found by `files/[id].ts`. Middleware on `/files/secret/**` did not see such an address. For values with a slash, name the file `[...id].ts`.
 
+### Security
+
+- A `Form` that is sent before the code of the page has arrived no longer puts its values, passwords included, into the address.
+- Links of `BasicPagination` refuse `javascript:` addresses, like all others.
+
 ### Fixed
 
-- Links of `BasicPagination` refuse `javascript:` addresses, like all others.
+- What people type or choose before the code of a page has arrived is no longer erased.
+- The last press on a button in that time is done afterwards.
+- In Safari, going back to a page that the browser loaded no longer loses its scroll position and what `rememberSaveable` kept. After a reload, Chrome finds the scroll position again too.
 - A device in `en-GB` finds the texts of `en`.
 - `Image`: `sizes` also counts for `sources`.
 - The service worker treats pages in the order of the router.

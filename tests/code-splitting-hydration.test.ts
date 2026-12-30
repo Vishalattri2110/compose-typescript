@@ -94,6 +94,25 @@ describe("exported HTML and its split code", { timeout: 30_000 }, () => {
     expect(requests).toEqual([]);
   });
 
+  it("does what somebody pressed before the code was there, and listens no longer", async () => {
+    const page = await visit("/", await site.read("index.html"));
+    new Function([...document.head.querySelectorAll("script:not([type])")].map((script) => script.textContent).join(";"))();
+    const button = document.querySelector("button")!;
+    document.elementFromPoint = () => button;
+    button.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+    await page.start();
+    expect(button.textContent).toBe("Click 1");
+    expect(window).not.toHaveProperty("composeTypescriptEarly");
+  });
+
+  it("notes presses only on pages that come with HTML", async () => {
+    const script = "composeTypescriptEarly";
+    expect(await site.read("index.html")).toContain(script);
+    expect(await (await serve("/account?tab=a")).text()).toContain(script);
+    expect(await site.read("tool/index.html")).not.toContain(script);
+    expect(await site.read("200.html").catch(() => "")).not.toContain(script);
+  });
+
   it("goes on to pages whose code is fetched then, and to pages made per request", async () => {
     const page = await visit("/", await site.read("index.html"));
     await page.start();

@@ -1,15 +1,12 @@
 import { flushSync } from "../runtime/composer.ts";
 import { tellAboutEvent } from "../runtime/failures.ts";
+import type { EarlyInput } from "./early-input.ts";
+import { followState, syncValue } from "./field-value.ts";
 import { isAria, type Host, type HostNode, type HostProps } from "./types.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 
 const NONE: Record<string, any> = {};
-
-const syncValue = (el: Element, value: string | undefined): void => {
-  const input = el as HTMLInputElement;
-  if (value !== undefined && input.value !== value) input.value = value;
-};
 
 /** The error goes on to the browser, as from any listener. An async handler fails in its promise. */
 const run = (el: Element, handler: () => unknown): void => {
@@ -47,10 +44,7 @@ class Meta implements EventListenerObject {
     if (type !== "input" && type !== "change") return;
     // Controlled input: if state rejects the change (e.g. a digits filter), the view follows state.
     flushSync();
-    const input = el as HTMLInputElement;
-    const { value, checked } = this.props;
-    syncValue(input, value);
-    if (checked !== undefined && input.checked !== checked) input.checked = checked;
+    followState(el, this.props);
   }
 }
 
@@ -131,12 +125,18 @@ export class DomHost implements Host {
   /** The next child not yet claimed during hydration. */
   private cursors: Map<Element, Element | null> | null;
 
-  constructor(private readonly container: Element, hydrate: boolean) {
+  /** `early`: what people did before the page was taken over, until tellEarlyInput(). From outside, so that parts in other sites come without its code. */
+  constructor(private readonly container: Element, hydrate: boolean, private early: EarlyInput | null = null) {
     this.cursors = hydrate ? new Map([[container, container.firstElementChild]]) : null;
   }
 
   finishHydration(): void {
     this.cursors = null;
+  }
+  /** Hands over what was typed and chosen in the finished HTML. */
+  tellEarlyInput(): void {
+    this.early?.tell();
+    this.early = null;
   }
 
   /** Whether the next element of the finished HTML inside `parent` has this mark. */
@@ -200,9 +200,14 @@ export class DomHost implements Host {
     for (const p in style) if (style[p] !== oldStyle[p]) el.style.setProperty(p, style[p]);
 
     // What people write into an element is not in its props.
-    if (text !== undefined && (isFinished || "contenteditable" in attrs ? el.textContent : props.text) !== text) setText(el, text);
-    syncValue(el, value);
-    if (checked !== undefined) (el as HTMLInputElement).checked = checked;
+    if (text !== undefined && (isFinished || "contenteditable" in attrs ? el.textContent : props.text) !== text) {
+      if (isFinished && "contenteditable" in attrs) this.early?.keep(el);
+      if (!this.early?.has(el)) setText(el, text);
+    }
+    if (!this.early?.has(el)) {
+      syncValue(el, value);
+      if (checked !== undefined) (el as HTMLInputElement).checked = checked;
+    }
 
     // The browser ignores a listener that it has already.
     for (const type in next.on) if (!props.on?.[type]) el.addEventListener(type, meta);
@@ -221,6 +226,6 @@ export class DomHost implements Host {
     putInOrder(parent, children as Element[]);
     // A <select> value can only be applied once its <option>s exist, which may be in a group.
     const select = parent.localName === "select" ? parent : parent.localName === "optgroup" ? parent.closest("select") : null;
-    if (select) syncValue(select, (select as Owned)[META]?.props.value);
+    if (select && !this.early?.has(select)) syncValue(select, (select as Owned)[META]?.props.value);
   }
 }
