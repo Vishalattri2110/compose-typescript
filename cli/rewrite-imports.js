@@ -1,10 +1,11 @@
+import { lineOf } from "./read-code.js";
 import { readImports } from "./read-imports.js";
 
 /** What prettier and most editors allow. */
 const USUAL_WIDTH = 80;
 
 /** Writes an import the way the old one was written: on one line, with one name per line, or with full lines. */
-const write = ({ kind, isType, quote, text }, names, source) => {
+export const writeImport = ({ kind, isType, quote, text }, names, source) => {
   const end = text.endsWith(";") ? ";" : "";
   const [head, tail] = [`${kind}${isType ? " type" : ""} {`, `} from ${quote}${source}${quote}${end}`];
   const lines = text.split("\n");
@@ -25,8 +26,6 @@ const write = ({ kind, isType, quote, text }, names, source) => {
   });
   return `${head}\n${rows.join("\n")}\n${tail}`;
 };
-
-const lineOf = (code, at) => code.slice(0, at).split("\n").length;
 
 const BY_HAND = {
   MaterialTheme: 'MaterialTheme is now ComposeUiTheme from "compose-typescript/ui": ComposeUiTheme({ colors: { primary: { light, dark } } }, content)',
@@ -89,10 +88,10 @@ export const rewriteImports = (code, places) => {
     const names = kept.get(each);
     const more = added.filter(({ from }) => from === each);
     const statements = [];
-    if (names.length) statements.push(write(each, names.map(({ text }) => text), each.source));
+    if (names.length) statements.push(writeImport(each, names.map(({ text }) => text), each.source));
     // Nothing stays and there is one new place: only the address changes.
     else if (more.length === 1 && more[0].items.length === each.names.length) statements.push(each.text.replace(`${each.quote}${each.source}${each.quote}`, `${each.quote}${more[0].source}${each.quote}`));
-    if (names.length || !statements.length) statements.push(...more.map(({ source, items }) => write(each, items.map(({ text }) => text), source)));
+    if (names.length || !statements.length) statements.push(...more.map(({ source, items }) => writeImport(each, items.map(({ text }) => text), source)));
     const isGone = !statements.length && code[each.end] === "\n";
     edits.push({ start: each.start, end: each.end + (isGone ? 1 : 0), text: statements.join("\n") });
   }

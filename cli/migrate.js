@@ -1,7 +1,11 @@
 import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
+import { findLeftovers } from "./find-leftovers.js";
 import { readNewPlaces, VARIABLES } from "./new-places.js";
+import { lineOf } from "./read-code.js";
+import { rewriteOptions, rewriteOrder, rewritePlain } from "./rewrite-calls.js";
 import { rewriteImports } from "./rewrite-imports.js";
+import { rewriteNames } from "./rewrite-names.js";
 
 const SKIPPED = /^(node_modules|dist(-.*)?|build|coverage|\..*)$/;
 const CODE = /\.[cm]?[jt]sx?$/;
@@ -33,46 +37,74 @@ const renameVariables = (code) => {
 /** `theme: { light: ... }`, written right into createApp(). */
 const OLD_THEME = /\btheme:\s*\{\s*(light|dark|fontFamily|headingFontFamily|shapes|motion)\s*:/g;
 
-/** Changes the text of one file. Gives back the new text, what changed, and what a person has to do. */
-export const migrateText = (name, text, places = readNewPlaces()) => {
+/** The steps from one version to the next, in their order. The later ones look for names where the first one has put them. */
+const rewriteCode = (code, places) => {
+  const imports = rewriteImports(code, places);
+  const changes = [...imports.changes];
+  let result = imports.code;
+  for (const rewrite of [rewriteNames, rewriteOptions, rewritePlain, rewriteOrder]) {
+    const step = rewrite(result);
+    result = step.code;
+    changes.push(...step.changes);
+  }
+  return { code: result, changes, notes: imports.notes };
+};
+
+/** Changes the text of one file. Gives back the new text and what changed. */
+const rewriteFile = (name, text, places) => {
   let code = text;
   const changes = [];
-  const notes = [];
   if (MARKDOWN.test(name)) {
     code = code.replace(/(^|\n)([ \t]*)(`{3,})(ts|tsx|typescript|js|jsx|javascript)\b([^\n]*\n)([\s\S]*?)(\n[ \t]*\3)/g, (whole, start, indent, fence, language, rest, body, end) => {
-      const result = rewriteImports(body, places);
+      const result = rewriteCode(body, places);
       changes.push(...result.changes);
       return start + indent + fence + language + rest + result.code + end;
     });
   } else if (CODE.test(name)) {
-    const result = rewriteImports(code, places);
+    const result = rewriteCode(code, places);
     changes.push(...result.changes);
-    notes.push(...result.notes);
-    if (code.includes("compose-typescript")) {
-      for (const { index } of code.matchAll(OLD_THEME)) {
-        notes.push({ line: code.slice(0, index).split("\n").length, text: 'theme: composeUiTheme({ colors: { primary: { light, dark } }, fonts, corners, motion }) takes the place of { light, dark, ... }. It is in "compose-typescript/ui"' });
-      }
-    }
     code = result.code;
   }
   const renamed = renameVariables(code);
-  return { code: renamed.code, changes: [...changes, ...renamed.changes], notes: notes.sort((a, b) => a.line - b.line) };
+  return { code: renamed.code, changes: [...changes, ...renamed.changes] };
 };
 
-/** Every file of a folder. With `write: false` nothing is changed. */
+/** What a person has to do in these files: `{ file, line, text }`. */
+const notesFor = (files, places) => {
+  const code = files.filter(({ file }) => CODE.test(file));
+  const old = code.filter((each) => each.code.includes("compose-typescript")).flatMap(({ file, code: text }) => [
+    ...rewriteImports(text, places).notes,
+    ...[...text.matchAll(OLD_THEME)].map(({ index }) => ({
+      line: lineOf(text, index), text: 'theme: composeUiTheme({ colors: { primary: { light, dark } }, fonts, corners, motion }) takes the place of { light, dark, ... }. It is in "compose-typescript/ui"',
+    })),
+  ].map((note) => ({ file, ...note })));
+  const place = new Map(code.map(({ file }, i) => [file, i]));
+  return [...old, ...findLeftovers(code, places)].sort((a, b) => place.get(a.file) - place.get(b.file) || a.line - b.line);
+};
+
+/** One file by itself. The lines of the notes are those of `text`. */
+export const migrateText = (name, text, places = readNewPlaces()) => ({
+  ...rewriteFile(name, text, places), notes: notesFor([{ file: name, code: text }], places).map(({ line, text: what }) => ({ line, text: what })),
+});
+
+/** Every file of a folder. With `write: false` nothing is changed. The lines of the notes are those of the files as they are afterwards. */
 export const migrate = async (folder, { write = true } = {}) => {
   if (!(await stat(folder).catch(() => null))?.isDirectory()) throw new Error(`There is no folder ${folder}.`);
   const places = readNewPlaces();
-  const [changed, notes] = [[], []];
+  const changed = [];
+  const files = [];
   for (const path of await filesIn(folder)) {
     const text = await readFile(path, "utf8");
-    if (!text.includes("compose-typescript") && !text.includes("--k-")) continue;
     const file = relative(process.cwd(), path) || path;
-    const result = migrateText(path, text, places);
-    notes.push(...result.notes.map((note) => ({ file, ...note })));
-    if (result.code === text) continue;
-    changed.push({ file, changes: result.changes });
-    if (write) await writeFile(path, result.code);
+    files.push({ file, code: text });
+    if (!text.includes("compose-typescript") && !text.includes("--k-")) continue;
+    const { code, changes } = rewriteFile(path, text, places);
+    if (code === text) continue;
+    changed.push({ file, changes });
+    if (!write) continue;
+    await writeFile(path, code);
+    files.at(-1).code = code;
   }
-  return { changed, notes };
+  // Another package may use the same words, so a folder without the framework has nothing to do.
+  return { changed, notes: files.some(({ code }) => code.includes("compose-typescript")) ? notesFor(files, places) : [] };
 };
