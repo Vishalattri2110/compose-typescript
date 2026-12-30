@@ -7,7 +7,7 @@ import type { Rule, Spotted } from "./page-audit.ts";
 const FIELDS = 'input:not([type="hidden"], [type="submit"], [type="button"], [type="reset"], [type="image"]), select, textarea, [role="textbox"], [role="combobox"], [role="searchbox"], [role="spinbutton"], [role="slider"], [role="switch"], [role="checkbox"]';
 const PRESSABLE = 'button, a[href], [role="button"], [role="link"], [role="tab"], [role="menuitem"]';
 const isHidden = (element: Element): boolean =>
-  element.closest('[aria-hidden="true"], [hidden], [inert]') !== null || !element.getClientRects().length || getComputedStyle(element).visibility !== "visible";
+  element.closest('[aria-hidden="true"], [hidden], [inert]') !== null || !element.getClientRects().length || /hidden|collapse/.test(getComputedStyle(element).visibility);
 
 const textIn = (element: Element): string => {
   if (element.getAttribute("aria-hidden") === "true") return "";
