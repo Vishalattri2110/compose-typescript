@@ -40,3 +40,6 @@ export interface Host {
   update(node: HostNode, props: HostProps): void;
   place(parent: HostNode, children: HostNode[]): void;
 }
+
+/** These have the words "true" and "false". Empty, as other attributes are when they are on, means nothing to a screen reader. */
+export const isAria = (attribute: string): boolean => attribute.startsWith("aria-");

@@ -1,6 +1,6 @@
 import { flushSync } from "../runtime/composer.ts";
 import { tellAboutEvent } from "../runtime/failures.ts";
-import type { Host, HostNode, HostProps } from "./types.ts";
+import { isAria, type Host, type HostNode, type HostProps } from "./types.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -87,7 +87,7 @@ export class DomHost implements Host {
       const v = nextAttrs[name];
       if (v === prevAttrs[name]) continue;
       if (v == null || v === false) el.removeAttribute(name);
-      else el.setAttribute(name, v === true ? "" : String(v));
+      else el.setAttribute(name, v === true && !isAria(name) ? "" : String(v));
       // The muted attribute is only an initial value; without the property, browsers block autoplay.
       if (name === "muted") (el as HTMLMediaElement).muted = Boolean(v);
     }

@@ -1,5 +1,5 @@
 import { isSingleValue } from "../style/css-value.ts";
-import type { Host, HostNode, HostProps } from "./types.ts";
+import { isAria, type Host, type HostNode, type HostProps } from "./types.ts";
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
 
@@ -49,7 +49,7 @@ export class ServerNode {
     for (const [k, v] of Object.entries(attrs)) {
       if (v == null || v === false) continue;
       checkedName(k, ATTRIBUTE);
-      out += v === true ? ` ${k}` : ` ${k}="${escapeHtml(String(v))}"`;
+      out += v === true && !isAria(k) ? ` ${k}` : ` ${k}="${escapeHtml(String(v))}"`;
     }
     if (value !== undefined && this.tag === "input") out += ` value="${escapeHtml(value)}"`;
     if (checked) out += " checked";

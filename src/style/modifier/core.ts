@@ -66,7 +66,10 @@ export class ModifierCore {
 
   private when(condition: Condition, block: (m: this) => this): this {
     if (this.data.condition !== "base") throw new Error(NESTED);
-    return block(this.copy({ condition })).copy({ condition: "base" });
+    const styled = block(this.copy({ condition }));
+    // Another chain would take the place of everything before it, and apply all the time.
+    if (import.meta.env.DEV && styled.data.condition !== condition) throw new Error(`Go on from the modifier that you get: ${condition}((m) => m.background(...)). A chain that starts with Modifier has no condition.`);
+    return styled.copy({ condition: "base" });
   }
 
   /** While the pointer is over it. Not for something switched off that also has a disabled() look. */
