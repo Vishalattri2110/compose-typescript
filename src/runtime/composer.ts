@@ -34,6 +34,8 @@ export class Group implements Observer {
   /** Value owned by remember / an effect. */
   slot: any;
   locals: Map<object, unknown> | null = null;
+  /** The nearest group around it that has some, so nobody has to ask all in between. */
+  provider: Group | null = null;
   onDispose: (() => void) | null = null;
   /** Lambdas made while this group ran, kept for its next run. See $m. */
   lambdas: KeptLambda[] | null = null;
@@ -57,7 +59,7 @@ export class Group implements Observer {
   /** Its element was just made, and everything inside goes to its end. */
   isNew = false;
 
-  depth: number;
+  depth = 0;
 
   constructor(
     readonly key: unknown,
@@ -65,8 +67,14 @@ export class Group implements Observer {
     readonly root: Composition,
     readonly restartable: boolean,
   ) {
-    this.depth = parent ? parent.depth + 1 : 0;
+    if (parent) this.moveTo(parent);
     if (import.meta.env.DEV) this.runs = this.skips = 0;
+  }
+
+  moveTo(parent: Group): void {
+    this.parent = parent;
+    this.depth = parent.depth + 1;
+    this.provider = parent.locals ? parent : parent.provider;
   }
 
   notify(): void {

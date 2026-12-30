@@ -19,7 +19,7 @@ export class CompositionLocal<T> {
     while (g) {
       const provided = g.locals?.get(this) as Provided<T> | undefined;
       if (provided) return provided.value;
-      g = g.parent;
+      g = g.provider;
     }
     return this.fallback();
   }
