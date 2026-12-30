@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompositionLocalProvider, Element, flushSync, mutableStateOf, renderComposable, type Composition, type Content } from "../src/framework.ts";
-import { Checkbox, NavigationBarItem, RadioGroup, Switch, Tabs } from "../src/ui/index.ts";
-import { Checkbox as MaterialCheckbox, TransferList } from "../src/material/index.ts";
+import { Checkbox, NavigationBarItem, NumberStepper, RadioGroup, Switch, Tabs } from "../src/ui/index.ts";
+import { Checkbox as MaterialCheckbox, NumberField, TransferList } from "../src/material/index.ts";
 import { DatePicker } from "../src/ui/date/index.ts";
 import { DateCalendar } from "../src/material/date/index.ts";
 import { LocalDateLabels, type LocalDate } from "../src/date/index.ts";
@@ -108,4 +108,13 @@ describe("a place that is only an icon", () => {
       expect(place.querySelector("[title=Home]")!.getAttribute("aria-hidden")).toBe("true");
     });
   }
+});
+
+it("a number says its unit, which is only next to it", () => {
+  show(() => {
+    NumberStepper({ label: "Rice", value: 1.5, onValueChange: () => {}, suffix: "kg", locale: "de" });
+    NumberField({ label: "Weight", value: 2.5, onValueChange: () => {}, endAdornment: "kg", locale: "en" });
+    NumberStepper({ label: "Pieces", value: 2, onValueChange: () => {}, locale: "en" });
+  });
+  expect(all("[role=spinbutton]").map((x) => x.getAttribute("aria-valuetext"))).toEqual(["1,5 kg", "2.5 kg", null]);
 });

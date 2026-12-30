@@ -1,4 +1,5 @@
-import { BasicNumberStepper, Element, Icon, Modifier, rememberId, touchTarget, type BasicNumberStepperProps, type StepButtonState } from "../../framework.ts";
+import { BasicNumberStepper, Element, Icon, Modifier, rememberId, rememberLocale, touchTarget, type BasicNumberStepperProps, type StepButtonState } from "../../framework.ts";
+import { writeNumber } from "../../building-blocks/index.ts";
 import { FieldFrame, type FieldProps } from "../form/field.ts";
 import { stillWell, useFieldCss, type FieldColors, type FieldParts } from "../form/field-look.ts";
 import { lookFor, type Look } from "../look/customize.ts";
@@ -32,7 +33,10 @@ const PADDING = 4;
  */
 export const NumberStepper = (props: NumberStepperProps): void => {
   const p = { ...props, ...lookFor("numberStepper", props) };
-  const { colors = {}, parts = {}, enabled, readOnly } = p;
+  const { colors = {}, parts = {}, enabled, readOnly, suffix } = p;
+  const locale = p.locale ?? rememberLocale();
+  // The unit is next to the number, where a screen reader does not look for it.
+  const valueText = p.valueText ?? (suffix ? (value: number) => `${writeNumber(value, locale)} ${suffix}` : undefined);
   const [messageId, inputId, labelId] = [rememberId("field"), rememberId("field"), rememberId("field")];
   useFieldCss();
   const isInvalid = Boolean(p.error);
@@ -49,7 +53,7 @@ export const NumberStepper = (props: NumberStepperProps): void => {
   const digits = Math.max(2, ...[p.min, p.max, p.value].map((n) => String(n ?? "").length));
   FieldFrame(frame, messageId, () => {
     BasicNumberStepper({
-      value: p.value, onValueChange: p.onValueChange, min: p.min, max: p.max, step: p.step, largeStep: p.largeStep, locale: p.locale, valueText: p.valueText,
+      value: p.value, onValueChange: p.onValueChange, min: p.min, max: p.max, step: p.step, largeStep: p.largeStep, locale, valueText,
       decreaseLabel: p.decreaseLabel ?? "Decrease", increaseLabel: p.increaseLabel ?? "Increase", name: p.name, enabled, readOnly, required: p.required, invalid: isInvalid,
       label: p.hideLabel ? p.label : undefined, field: { id: inputId, labelId: p.hideLabel ? null : labelId, messageId: p.error || p.supportingText ? messageId : null },
       modifier: well.css({ display: "flex", "align-items": "center", gap: "2px", cursor: "text", ...(!p.fill && { width: "fit-content", "max-width": "100%" }) })
