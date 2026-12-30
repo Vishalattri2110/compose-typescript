@@ -27,6 +27,12 @@ export interface LoggedError extends CaughtError {
 const SAME_TROUBLE_MS = 1000;
 const MAX_ERRORS = 20;
 
+/** Browser extensions run in the page too. Their errors are not those of the app. */
+export const isForeign = (error: unknown): boolean => {
+  const stack = error instanceof Error ? String(error.stack) : "";
+  return /\b[a-z-]+-extension:\/\//.test(stack) && !stack.includes(location.origin);
+};
+
 /** An error can wrap the one that says what is wrong. */
 const innermost = (error: unknown): unknown => (error instanceof Error && error.name === "DownloadError" && error.cause ? innermost(error.cause) : error);
 const messageOf = (error: unknown): string => {

@@ -1,4 +1,5 @@
 import type { Group } from "../../runtime/composer.ts";
+import { keepAdvice } from "../findings/wasted-runs.ts";
 import { isAlive, isOwn, isShown, nameOf, ownerOf, type Shown } from "./composables.ts";
 import { button, el, icon, refill } from "./elements.ts";
 import { placeLink } from "./place-link.ts";
@@ -35,7 +36,7 @@ export const reasonText = (reason: Reason, places: SourcePlaces): string => {
 /** What to do about a run that was for nothing. */
 const advice = (record: RunRecord): string | null => {
   const wasted = [...record.reasons.values()].find(({ reason }) => reason.kind === "argument" && reason.isSame)?.reason;
-  if (wasted?.kind === "argument") return `Keep ${wasted.name} with remember(), or make it outside of the composable, and these runs go away.`;
+  if (wasted?.kind === "argument") return keepAdvice([wasted.name]);
   return null;
 };
 
@@ -61,7 +62,7 @@ export const createRunsView = ({ recorder, places, shown, isFlashing, onFlashing
   let sortBy: "reruns" | "own" = "reruns";
   const open = new Set<string>();
   const body = el("tbody");
-  const empty = el("p", { class: "empty" }, "Nothing ran again so far. Use the page, and what runs shows up here with the reason.");
+  const empty = el("p", { class: "empty" }, "Nothing ran again since the panel was opened. Use the page, and what runs shows up here with the reason. Runs from before are counted in the tree.");
   watchPointer(body, onHover);
   const flash = el("input", { type: "checkbox", on: { change: () => onFlashing(flash.checked) } });
   flash.checked = isFlashing();

@@ -1,5 +1,6 @@
-import { inspectRuns, type Group } from "../../runtime/composer.ts";
-import { observeChanges, type Observer } from "../../runtime/state.ts";
+import type { Group } from "../../runtime/composer.ts";
+import type { Observer } from "../../runtime/state.ts";
+import { watchRuntime } from "../runtime-watch.ts";
 import { nameOf } from "./composables.ts";
 import { reasonId, reasonsOf, type Reason, type StateChange } from "./run-reasons.ts";
 import { createStateNames } from "./state-names.ts";
@@ -56,7 +57,7 @@ export interface RecorderEvents {
   onActivity(): void;
 }
 
-/** Listens to the runtime while the panel is open. Closed, the runtime only looks whether somebody listens. */
+/** The reasons, with their stacks, while the panel is open. How often something ran is counted by the runtime all the time. */
 export const createRunRecorder = ({ onRerun, onActivity }: RecorderEvents, now: () => number = () => performance.now()): RunRecorder => {
   const records = new Map<string, RunRecord>();
   const nameState = createStateNames();
@@ -64,6 +65,7 @@ export const createRunRecorder = ({ onRerun, onActivity }: RecorderEvents, now: 
   let changes = new WeakMap<Observer, StateChange[]>();
   let frames: Frame[] = [];
   let recorderTime = 0;
+  let stopWatching: (() => void) | null = null;
 
   const recordOf = (g: Group, name: string): RunRecord => {
     const id = `${String(g.key)}|${name}`;
@@ -125,22 +127,24 @@ export const createRunRecorder = ({ onRerun, onActivity }: RecorderEvents, now: 
     records,
     isUpdatingCode: false,
     start() {
-      inspectRuns({ started: safely(started), ended: safely(ended) });
-      observeChanges(safely((source, readers) => {
-        const change: StateChange = { source, error: new Error() };
-        for (const reader of readers) {
-          // Whoever reads a derived state hears from that one.
-          if (!("restartable" in reader)) continue;
-          const known = changes.get(reader);
-          if (!known) changes.set(reader, [change]);
-          else if (known.length < MAX_CHANGES) known.push(change);
-        }
-        onActivity();
-      }));
+      stopWatching ??= watchRuntime({
+        started: safely(started), ended: safely(ended),
+        changed: safely((source, readers) => {
+          const change: StateChange = { source, error: new Error() };
+          for (const reader of readers) {
+            // Whoever reads a derived state hears from that one.
+            if (!("restartable" in reader)) continue;
+            const known = changes.get(reader);
+            if (!known) changes.set(reader, [change]);
+            else if (known.length < MAX_CHANGES) known.push(change);
+          }
+          onActivity();
+        }),
+      });
     },
     stop() {
-      inspectRuns(null);
-      observeChanges(null);
+      stopWatching?.();
+      stopWatching = null;
       changes = new WeakMap();
       frames = [];
     },

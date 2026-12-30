@@ -2,6 +2,8 @@
 import type { ErrorPlace } from "../error-details.ts";
 
 export type Place = Pick<ErrorPlace, "file" | "line" | "column" | "name">;
+/** `text`: the whole line. */
+export type StackPlace = Place & { text: string };
 export interface CallPlace {
   place: Place | null;
   /** What the result is called: `open` in `const open = remember(...)`. */
@@ -16,11 +18,19 @@ interface Answers {
   files?: Record<string, SourceFile>;
   calls: (CallPlace | null)[];
   definitions: (Place | null)[];
-  stacks: (Place | null)[];
+  stacks: (StackPlace | null)[];
   locals: (string | null)[];
 }
 const ASK = `${import.meta.env.BASE_URL}__compose-typescript/inspect`;
-const post = async (question: object): Promise<Answers | null> => {
+export interface Questions {
+  files?: boolean;
+  calls?: string[];
+  definitions?: { file: string; name: string }[];
+  stacks?: string[];
+  locals?: string[];
+}
+/** One question, without keeping the answer. */
+export const askServer = async (question: Questions): Promise<Answers | null> => {
   try {
     const response = await fetch(ASK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(question) });
     return response.ok ? ((await response.json()) as Answers) : null;
@@ -36,7 +46,7 @@ const createQuestions = <Q, A>(kind: Kind, idOf: (question: Q) => string, onAnsw
   const waiting = new Map<string, Q>();
   const send = async (): Promise<void> => {
     const asked = [...waiting];
-    const found = await post({ [kind]: asked.map(([, question]) => question) });
+    const found = await askServer({ [kind]: asked.map(([, question]) => question) });
     asked.forEach(([id], i) => {
       waiting.delete(id);
       answers.set(id, (found?.[kind][i] as A | null | undefined) ?? null);
@@ -73,7 +83,7 @@ export const createSourcePlaces = (onAnswer: () => void): SourcePlaces => {
   const unknown = new Set<string>();
   let isLoading: Promise<void> | null = null;
   const loadFiles = (): Promise<void> =>
-    (isLoading ??= post({ files: true }).then((answer) => {
+    (isLoading ??= askServer({ files: true }).then((answer) => {
       isLoading = null;
       if (!answer?.files) return;
       files = answer.files;

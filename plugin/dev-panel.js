@@ -6,13 +6,15 @@ import { isFrameworkFile, mapPlace, packageOf, readFrames } from "./error-place.
 import { readReport } from "./page-report.js";
 import { hash } from "./stable-keys.js";
 
-/** Loaded with the page. It only draws the handle, and fetches the rest when somebody opens the panel. */
+/** Loaded with the page. It only draws the button and counts, and fetches the rest when somebody opens the panel. */
 const CLIENT = "/@compose-typescript/dev-panel";
 const CLIENT_FILE = fileURLToPath(new URL("../src/dev/panel/start.ts", import.meta.url)).replaceAll("\\", "/");
 const FRAMEWORK = fileURLToPath(new URL("..", import.meta.url)).replaceAll("\\", "/");
 /** The panel asks here where things are in the source. */
 const ENDPOINT = "/__compose-typescript/inspect";
 const LOCALS_FILE = "/src/runtime/composition-local.ts";
+/** Another one with every start, for what lasts until then. */
+const START = Date.now().toString(36);
 
 const offsetPlace = (code, offset) => {
   const before = code.slice(0, offset).split("\n");
@@ -78,7 +80,7 @@ export const createDevPanel = () => {
   const stackPlace = async (stack) => {
     for (const frame of readFrames(stack)) {
       const place = await browserPlace(server, frame);
-      if (place && originOf(place.file) === "app") return named(place);
+      if (place && originOf(place.file) === "app") return { ...named(place), text: (readSource(place.file).split("\n")[place.line - 1] ?? "").trim() };
     }
     return null;
   };
@@ -122,6 +124,6 @@ export const createDevPanel = () => {
         answer(req, res).catch(next);
       });
     },
-    transformIndexHtml: () => [{ tag: "script", attrs: { type: "module", src: `${server.config.base}${CLIENT.slice(1)}` }, injectTo: "head-prepend" }],
+    transformIndexHtml: () => [{ tag: "script", attrs: { type: "module", src: `${server.config.base}${CLIENT.slice(1)}`, "data-start": START }, injectTo: "head-prepend" }],
   };
 };
