@@ -39,7 +39,7 @@ Both describe a page with functions, but they run differently. A React component
 | `useMemo` and `useCallback` | Leave out `useCallback`. Keep `useMemo` as `remember(key, () => ...)` only for real work |
 | `useEffect` that loads data | `load()` of the page, or a ViewModel. Not an effect |
 | `useEffect` that sets a state from props | No effect: calculate it while composing |
-| `useEffect(() => {}, [])` | `DisposableEffect(true, () => { ... })` for listeners, `LaunchedEffect(true, async (signal) => { ... })` for async work |
+| `useEffect(() => {}, [])` | `DisposableEffect(true, () => { ... })` for listeners, `LaunchedEffect(true, async ({ signal }) => { ... })` for async work |
 | A dependency array | The keys come first, and only say when to start again. What an effect reads later is as fresh as `rememberUpdatedState()` makes it |
 | `onChange={(e) => set(e.target.value)}` | `onValueChange: (text) => { name.value = text; }`. Fields give the value, not the event |
 | A form with uncontrolled fields or React Hook Form | `rememberFormState()` with rules, or a schema of Zod |
