@@ -111,7 +111,7 @@ describe("a form on the page", () => {
     });
     expect(messages).toEqual(["Agree?", "News?", "Size?", "Volume?"]);
     press(named("agreed"));
-    expect(named("agreed").hasAttribute("aria-invalid")).toBe(false);
+    expect(named("agreed").getAttribute("aria-invalid")).not.toBe("true");
     // Its message shrinks first.
     await vi.waitFor(() => { flushSync(); expect(box.textContent).not.toContain("Agree?"); });
   });

@@ -69,7 +69,7 @@ describe("CodeBlock", () => {
     button.click();
     await vi.advanceTimersByTimeAsync(10);
     flushSync();
-    expect([writeText.mock.calls, button.getAttribute("aria-label"), box.querySelector("[role=status]")!.textContent]).toEqual([[["bun test"]], "Copied", "Copied"]);
+    expect([writeText.mock.calls, button.getAttribute("aria-label"), box.querySelector("[role=status]")!.textContent]).toEqual([[["bun test"]], "Copy", "Copied"]);
     await vi.advanceTimersByTimeAsync(3000);
     flushSync();
     expect(button.getAttribute("aria-label")).toBe("Copy");

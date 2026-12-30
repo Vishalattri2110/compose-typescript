@@ -1,4 +1,5 @@
 import type { ElementRef } from "../../host/types.ts";
+import { focusPressed } from "../choice/focus-pressed.ts";
 import { flushSync, type Content } from "../../runtime/composer.ts";
 import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/composition-local.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
@@ -92,6 +93,7 @@ class SpeedDialController {
   stop(): void { clearTimeout(this.timer); }
 
   press(e: MouseEvent): void {
+    focusPressed(e);
     const { expanded } = this.latest.value;
     // A click without a pointer comes from Enter or Space.
     if (e.detail === 0 && (!expanded || this.byHover)) return this.enter();

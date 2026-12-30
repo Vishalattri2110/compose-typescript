@@ -1,6 +1,7 @@
 import { flushSync, key, type Content } from "../../runtime/composer.ts";
 import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/composition-local.ts";
-import { rememberElementRef } from "../../runtime/remember.ts";
+import { DisposableEffect } from "../../runtime/effects.ts";
+import { remember, rememberElementRef } from "../../runtime/remember.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import { visuallyHidden } from "../../foundation/announcement.ts";
 import { Element, type WithModifier } from "../../foundation/element.ts";
@@ -105,24 +106,47 @@ export const BasicStepHeader = (p: BasicStepHeaderProps, content: Content): void
 export const BasicStepper = <T extends Step>(p: BasicStepperProps<T>, content: (step: T, state: StepState) => void): void => {
   const { steps, labels } = p;
   const list = rememberElementRef();
+  const goToCurrent = () => {
+    const current = list.current?.querySelector<HTMLElement>("[aria-current=step]");
+    if (!current) return;
+    if (!current.matches("button")) current.tabIndex = -1;
+    current.focus({ preventScroll: true });
+  };
   const open = (index: number, step: T) => {
     p.onStepClick?.(index, step);
     flushSync();
     // The button became the open step, which is a plain element. Without this, the keyboard would start again at the top of the page.
-    const current = list.current?.querySelector<HTMLElement>("[aria-current=step]");
-    if (!current || document.activeElement !== document.body) return;
-    current.tabIndex = -1;
-    current.focus({ preventScroll: true });
+    if (document.activeElement === document.body) goToCurrent();
   };
+  /** What has the focus in here, such as "Continue" below a step. It leaves together with that step. */
+  const inside = remember(() => ({ element: null as HTMLElement | null }));
+  const isGone = (x: HTMLElement) => !x.isConnected || x.closest("[inert]") !== null;
+  DisposableEffect(p.current, () => {
+    const before = inside.element;
+    if (!before) return;
+    // What fades out is inert a moment later.
+    const timer = setTimeout(() => {
+      const { activeElement } = document;
+      if (isGone(before) && (activeElement === document.body || activeElement === before)) goToCurrent();
+    });
+    return () => clearTimeout(timer);
+  });
   Element("nav", { modifier: Modifier.attr("aria-label", p.label).then(p.modifier) }, () => {
-    Element("ol", { modifier: Modifier.attr("role", "list").ref(list).then(p.listModifier) }, () => {
+    Element("ol", {
+      modifier: Modifier.attr("role", "list").ref(list).then(p.listModifier),
+      on: {
+        focusin: (e) => { inside.element = e.target as HTMLElement; },
+        // Something that is on its way out loses the focus too, and that is what this is for.
+        focusout: (e) => { if (!isGone(e.target as HTMLElement)) inside.element = null; },
+      },
+    }, () => {
       steps.forEach((step, index) => key(step.id ?? step.label, () => {
         const state = stateOf(p as unknown as BasicStepperProps, index);
         const words = [state.status === "done" && labels.done, state.status === "error" && labels.error, step.optional && labels.optional].filter(Boolean).join(", ");
-        const inside = () => content(step, state);
+        const draw = () => content(step, state);
         Element("li", { modifier: p.stepModifier?.(step, state) }, () => CompositionLocalProvider([LocalStep.provides({ state, words, open: () => open(index, step) })], () => {
-          if (p.hasOwnHeaders) inside();
-          else BasicStepHeader({ modifier: p.headerModifier?.(step, state) }, inside);
+          if (p.hasOwnHeaders) draw();
+          else BasicStepHeader({ modifier: p.headerModifier?.(step, state) }, draw);
           p.after?.(step, state);
         }));
       }));

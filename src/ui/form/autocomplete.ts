@@ -1,5 +1,5 @@
 import { visuallyHidden, key, rememberElementRef, rememberId, Modifier, Element, Icon, type Content, type TextInputBehavior } from "../../framework.ts";
-import { rememberPresence, rememberCombobox, TextInput, PopupSurface, type ComboboxBehavior } from "../../building-blocks/index.ts";
+import { rememberPresence, rememberCombobox, rememberSettledWords, TextInput, PopupSurface, type ComboboxBehavior } from "../../building-blocks/index.ts";
 import { lookFor, type Look } from "../look/customize.ts";
 import { Colors } from "../theme/theme.ts";
 import { CircularProgressIndicator } from "../feedback/progress.ts";
@@ -68,7 +68,7 @@ export const Autocomplete = <T>(props: AutocompleteProps<T>): void => {
     });
   }, { inputId, labelId });
   // Always there, because screen readers only announce changes inside an existing role=status.
-  Element("span", { modifier: visuallyHidden, attrs: { role: "status" }, text: expanded ? status ?? "" : "" });
+  Element("span", { modifier: visuallyHidden, attrs: { role: "status" }, text: rememberSettledWords(expanded ? status ?? "" : "") });
 
   const presence = rememberPresence(expanded);
   if (!presence) return;

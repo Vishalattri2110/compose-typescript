@@ -33,7 +33,7 @@ export const SECTIONS: NavigationSection[] = [
     title: "Content",
     pages: pages("components", {
       text: "Text", list: "List", card: "Card and surface", chip: "Chip", badge: "Badge", avatar: "Avatar", divider: "Divider", table: "Table",
-      "data-table": "Data table", "tree-view": "Tree", timeline: "Timeline", "code-block": "Code and keys", "empty-state": "Empty state",
+      "data-table": "Data table", "tree-view": "Tree", timeline: "Timeline", "code-block": "Code and keys", markdown: "Markdown", "empty-state": "Empty state",
       carousel: "Carousel", "infinite-list": "Infinite list",
     }),
   },

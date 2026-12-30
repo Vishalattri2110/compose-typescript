@@ -54,7 +54,8 @@ export const CodeBlock = (props: CodeBlockProps): void => {
     });
   };
   const Copy = () => IconButton({
-    contentDescription: copied.value ? copiedLabel : copyLabel, size: "small", onClick: copy, colors: { content: colors.label ?? Colors.muted }, modifier: Modifier.css({ "flex-shrink": "0" }).overrideWith(parts.copy),
+    // It keeps its name: screen readers read a new one at once, and the announcement below says the same.
+    contentDescription: copyLabel, size: "small", onClick: copy, colors: { content: colors.label ?? Colors.muted }, modifier: Modifier.css({ "flex-shrink": "0" }).overrideWith(parts.copy),
   }, () => Icon(copied.value ? CHECK : COPY, { size: 18 }));
 
   Element("figure", {

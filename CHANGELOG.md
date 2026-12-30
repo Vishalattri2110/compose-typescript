@@ -8,6 +8,9 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 - The dev server shows a round button in place of the handle: errors, waste, and compiling at a glance, and a menu with findings, the route, and how it is rendered.
 - The developer panel no longer covers the page: the page gets a frame next to it, with the breakpoints of the app, sizes of devices, several sizes at once, and a QR code for a real phone.
+- Pages and API routes can take the rest of an address: `pages/docs/[...slug].ts` answers `/docs/a/b` with `params.slug` `"a/b"`.
+- Types for common structured data, such as `satisfies ArticleJsonLd`.
+- `import hills from "./hills.jpg?picture"` has the size of the file, and smaller pictures with the option `pictures`. The build names pictures that are far too large, and mistakes in `srcSet`.
 - The developer panel has the tabs "Findings" and "Recording": waste, growing state, work that goes on after its page is gone, and what a machine can tell about accessibility, each with its line and what to do; what ran after a click, as a file that can be compared with another. It also shows who reads and who writes a state.
 - `expectRuns()` and `expectNoLeaks()` in `compose-typescript/testing` keep repairs repaired.
 - The developer panel has a tab "Network": what `load()`, actions, and `src/api` did on the server and what they fetched, who asked for what in the browser, realtime messages, the size of the page data, and a form to try a route.
@@ -16,13 +19,25 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 - The tree of the developer panel shows runs and skips, counted from the start of the page.
 - "Recomposition does not stop" names who writes and who reads the state. Slower loops are reported as findings.
 - The documentation has a [playground](https://ahmadnathanfirdaus.github.io/compose-typescript/playground): write a composable in the browser, see it run, and share it as a link. Live examples open in it.
+- Markdown: `compose-typescript/markdown`, and with a look `/ui/markdown` and `/material/markdown`. CommonMark, and from GitHub tables, task lists, strikethrough, and addresses. Every element can be replaced, HTML is shown as text, and addresses are checked. The answer of an AI can grow on the page, and a text that `load()` reads needs no parser in the browser.
 - Four more skills for AI assistants: `convert-from-vue`, `convert-from-svelte`, `convert-from-astro`, and `convert-to-compose-typescript` for everything else.
 - New projects have `.vscode/launch.json`: F5 starts the dev server and Chrome, and breakpoints stop in composables and in `load()`. The page [Debugging](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/debugging) says how.
 
+### Changed
+
+- A name in brackets no longer takes a part with a hidden slash: `/files/secret%2Fa` is not found by `files/[id].ts`. Middleware on `/files/secret/**` did not see such an address. For values with a slash, name the file `[...id].ts`.
+
 ### Fixed
 
+- `Image`: `sizes` also counts for `sources`.
+- The service worker treats pages in the order of the router.
 - `hover(() => Modifier.background(...))`, and the same for `md()` and the others, is an error while developing. It dropped the modifiers before it without a word. Go on from the modifier that you get: `hover((m) => m.background(...))`.
 - `aria-` attributes with the value `true` are written as `"true"`. They were empty, which means nothing to a screen reader.
+- Safari: dialogs, sheets, menus, and popups give the focus back to the button that opened them.
+- A button that its own press switches off keeps the focus, with `aria-disabled` until the focus moves on. A stepper and `UploadList` go to the next step or upload.
+- The number of results is announced when typing has stopped, not for every letter. Months, required choices, and "Copied" are no longer said twice or too early.
+- A sheet can be dragged by its content when the page behind it is scrolled down, and the last suggestions of a full-screen `SearchBar` end above the keyboard of a phone.
+- Lists without markers are lists in Safari too.
 
 ## 0.3.1
 

@@ -77,6 +77,27 @@ export interface PwaOptions {
   remove?: boolean;
 }
 
+export interface PictureToMake {
+  /** Bytes of the original. */
+  content: Uint8Array;
+  /** Its path on this computer. */
+  file: string;
+  /** Has to come out exactly. It is never more than the original has. */
+  width: number;
+  /** What the proportions of the original make of it. */
+  height: number;
+  /** "jpeg" and "png" are for browsers without the new formats, and only asked for when the original is too large for them. */
+  format: "avif" | "webp" | "jpeg" | "png";
+}
+export interface PictureOptions {
+  /** Makes one picture. The framework has no encoder, so this is where yours goes. What it makes is kept for the next build. */
+  encode: (picture: PictureToMake) => Uint8Array | Promise<Uint8Array>;
+  /** Those above the width of the original are left out. Defaults to 480, 800, 1200, 1600, and 2400. */
+  widths?: number[];
+  /** The first one that a browser knows is used. Defaults to "avif" and "webp". */
+  formats?: ("avif" | "webp")[];
+}
+
 export interface ComposeTsOptions {
   /** Module that calls createApp(). Defaults to "/src/main.ts". */
   entry?: string;
@@ -102,6 +123,8 @@ export interface ComposeTsOptions {
    * `dist-server/wrangler.json`. Not needed for a program of your own, and not when every page is exported.
    */
   deployTo?: "vercel" | "netlify" | "cloudflare";
+  /** Smaller pictures for `import hills from "./hills.jpg?picture"`, made by `vite build`. Without it, such an import has the size of the file. */
+  pictures?: PictureOptions;
 }
 declare const composeTs: (options?: ComposeTsOptions) => Plugin[];
 export default composeTs;

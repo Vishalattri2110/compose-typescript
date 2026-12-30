@@ -72,6 +72,7 @@ export const examples: Record<string, () => void> = {
   "list/navigation": lazyComposable(() => import("./list/navigation.ts"), { placeholder }),
   "list/people": lazyComposable(() => import("./list/people.ts"), { placeholder }),
   "list/rows": lazyComposable(() => import("./list/rows.ts"), { placeholder }),
+  "markdown/text": lazyComposable(() => import("./markdown/text.ts"), { placeholder }),
   "masonry/notes": lazyComposable(() => import("./masonry/notes.ts"), { placeholder }),
   "menu/actions": lazyComposable(() => import("./menu/actions.ts"), { placeholder }),
   "menu/choices": lazyComposable(() => import("./menu/choices.ts"), { placeholder }),

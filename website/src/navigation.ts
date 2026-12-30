@@ -20,7 +20,7 @@ export const SECTIONS: NavigationSection[] = [
     title: "Building screens",
     pages: pages("docs", {
       lists: "Lists and tables", motion: "Gestures and transitions", dates: "Dates and times", files: "Files and images", media: "Video and audio",
-      devices: "Permissions and devices", charts: "Charts", qr: "QR codes",
+      devices: "Permissions and devices", charts: "Charts", markdown: "Markdown", qr: "QR codes",
     }),
   },
   {

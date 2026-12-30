@@ -207,6 +207,13 @@ const EXCEPTIONS: Record<string, { colors?: Words; parts?: Words }> = {
   pieChart: { colors: WITHOUT_AXES }, radarChart: { colors: { ...WITHOUT_AXES, grid: "The rings and the lines from the middle.", label: "The description, and the names around it." }, parts: { axis: "The names around it.", grid: "The rings and the lines from the middle.", area: "What is inside of a line. By default it is empty." } },
   gauge: { colors: { content: "The title, and the number in the middle.", label: "The description.", track: "The rest of the ring." }, parts: { track: "The ring behind the value." } },
   sparkline: { colors: { indicator: "The line, the area, or the bars." }, parts: { line: "The line.", area: "The area.", point: "The point on the last value." } },
+  markdown: {
+    colors: { content: "The text.", heading: "The headings.", link: "Every link.", quote: "The text of a quote.", border: "The line next to a quote.", code: "Behind code in a text." },
+    parts: {
+      heading: "Every heading.", paragraph: "Every paragraph.", quote: "Every quote, with its line.", list: "Every list.", item: "Every item of a list.", checkbox: "The box of a task.", code: "Every block of code.",
+      codeSpan: "Code in a text.", table: "The paper around a table.", divider: "The line between two parts.", html: "HTML that is shown as text.", image: "Every picture.",
+    },
+  },
 };
 /** Every chart has these. */
 const CHARTS = new Set(["chart", "barChart", "lineChart", "areaChart", "comboChart", "scatterChart", "pieChart", "radarChart", "gauge", "sparkline"]);

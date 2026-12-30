@@ -3,6 +3,7 @@ import { Alignment } from "../../style/arrangement.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import { Element } from "../../foundation/element.ts";
 import { visuallyHidden } from "../../foundation/announcement.ts";
+import { rememberSettledWords } from "../text/settled-words.ts";
 import { TextInput } from "../text/text-input.ts";
 import { BasicDialog, type BasicDialogProps } from "./basic-dialog.ts";
 import { PickerList, type OptionContent, type PickerListLook } from "./picker-list.ts";
@@ -150,5 +151,5 @@ const PanelContent = <T, Id extends OptionId>(p: PickerPanelProps<T, Id> & { isS
   PickerList({ picker, look, label, content });
   if (look.footer) Element("div", { modifier: foot }, () => look.footer!(state));
   // Always there, because screen readers only announce changes inside an existing role=status.
-  Element("span", { modifier: visuallyHidden, attrs: { role: "status" }, text: status.text });
+  Element("span", { modifier: visuallyHidden, attrs: { role: "status" }, text: rememberSettledWords(status.text) });
 };

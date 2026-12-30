@@ -442,7 +442,8 @@ type ComponentLooks: pagerIndicator: PagerIndicatorLook; carousel: CarouselLook;
 type ComponentLooks: avatar: AvatarLook; avatarGroup: AvatarGroupLook; breadcrumbs: BreadcrumbsLook; stepper: StepperLook; numberStepper: NumberStepperLook; otpField: OtpFieldLook; treeView: TreeViewLook; rating: RatingLook; timeline: TimelineLook; kbd: KbdLook; codeBlock: CodeBlockLook
 type ComponentLooks: seekBar: SeekBarLook; waveformBar: WaveformBarLook; audioPlayer: AudioPlayerLook; chart: ChartLook; comboChart: ComboChartLook; areaChart: AreaChartLook; barChart: BarChartLook; gauge: GaugeLook; lineChart: LineChartLook; scatterChart: ScatterChartLook; pieChart: PieChartLook
 type ComponentLooks: radarChart: RadarChartLook; sparkline: SparklineLook; calendar: CalendarLook; datePickerDialog: DatePickerDialogLook; timePicker: TimePickerLook; datePickerField: FieldLook; timePickerField: FieldLook; dateTimePickerField: FieldLook; fileDropZone: FileDropZoneLook
-type ComponentLooks: fileThumbnail: FileThumbnailLook; uploadItem: UploadItemLook; uploadSummary: UploadSummaryLook; imageCropper: ImageCropperLook; imageQualityPicker: ImageQualityPickerLook; imageViewer: ImageViewerLook; qrScanner: QrScannerLook; videoPlayer: VideoPlayerLook
+type ComponentLooks: fileThumbnail: FileThumbnailLook; uploadItem: UploadItemLook; uploadSummary: UploadSummaryLook; imageCropper: ImageCropperLook; imageQualityPicker: ImageQualityPickerLook; imageViewer: ImageViewerLook; markdown: MarkdownLook; qrScanner: QrScannerLook
+type ComponentLooks: videoPlayer: VideoPlayerLook
 type ComponentName = keyof ComponentLooks
 type DataTableColors = TableColors | "selected" | "indicator"
 type DataTableParts = TableParts | "sortButton" | "footer" | "toolbar" | "group" | "filters" | "selectionBar" | "pagination"

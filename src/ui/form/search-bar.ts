@@ -58,7 +58,8 @@ const inline = Modifier.margin(0).padding(0).css({
   width: "100%", height: "auto", display: "block",
 });
 const covering = inline.css({
-  position: "fixed", inset: "0", height: "100dvh", background: Colors.surface, color: Colors.onSurface, display: "flex", "flex-direction": "column", "z-index": "70",
+  // The last suggestions can be scrolled above the keyboard of a phone.
+  position: "fixed", inset: "0", height: "100dvh", "box-sizing": "border-box", "padding-bottom": "var(--k-keyboard,0px)", background: Colors.surface, color: Colors.onSurface, display: "flex", "flex-direction": "column", "z-index": "70",
 });
 const backToInline = { position: "relative", inset: "auto", height: "auto", background: "none", color: "inherit", display: "block" };
 

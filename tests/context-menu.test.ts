@@ -107,6 +107,10 @@ describe.each(Object.entries(areas))("%s", (_, [Area, Item]) => {
       const same = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 10, clientY: 10 });
       $("#Ben").dispatchEvent(same);
       pointer($("#Ben"), "up", touch);
+      // Android goes on with a press of a mouse, which would take the focus out of the menu.
+      const mouse = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+      $("#Ben").dispatchEvent(mouse);
+      expect(mouse.defaultPrevented).toBe(true);
       $("#Ben").click();
       expect([same.defaultPrevented, onClick.mock.calls.length, menus().length]).toEqual([true, 0, 1]);
       wait(100);

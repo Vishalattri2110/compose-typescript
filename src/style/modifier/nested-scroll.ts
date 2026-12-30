@@ -70,10 +70,11 @@ const startNestedScroll = (el: HTMLElement, read: () => NestedScrollConnection):
       stuck ??= x;
       if (moves(roomFor(x, d))) found = x;
     }
-    const root = document.scrollingElement;
+    // A page that is held in place behind a dialog does not scroll, however far down it is.
+    const root = getComputedStyle(document.documentElement).overflowY === "hidden" ? null : document.scrollingElement;
     if (!found && root && moves(roomFor(root, d))) found = root;
     const scroller = found ?? stuck ?? root;
-    page = scroller === root;
+    page = root !== null && scroller === root;
     if (scroller) positions.set(scroller, { x: scroller.scrollLeft, y: scroller.scrollTop });
     return scroller;
   };

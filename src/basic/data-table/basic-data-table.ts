@@ -14,6 +14,7 @@ import { useCardCss, useTableCss } from "./table-css.ts";
 import { TableFrame } from "./table-frame.ts";
 import { canSort } from "./table-query.ts";
 import type { DataTableBehavior } from "./types.ts";
+import { rememberSettledWords } from "../text/settled-words.ts";
 
 export interface BasicDataTableProps<T> extends DataTableBehavior<T>, WithModifier {
   /** Above the table: a search field, filters, menus. Everything in it works through what it gets. */
@@ -106,7 +107,7 @@ export const BasicDataTable = <T>(given: BasicDataTableProps<T>): void => {
       Element("div", { attrs: { "data-k-dt-card-only": "" } }, () => p.cardControls!(c));
     }
     if (p.selectable && p.selectionBar) SelectionBar(c);
-    Announcement(showsPlaceholders ? labels.loading : typeof p.failed === "string" ? p.failed : isNarrowed && !loading ? labels.results?.(c.totalItems) ?? "" : "");
+    Announcement(rememberSettledWords(showsPlaceholders ? labels.loading : typeof p.failed === "string" ? p.failed : isNarrowed && !loading ? labels.results?.(c.totalItems) ?? "" : ""));
     Element("div", { modifier: Modifier.fillMaxWidth().position("relative"), attrs: { "aria-busy": loading ? "true" : null } }, () => {
       if (loading && p.rows.length) p.refreshIndicator?.();
       TableFrame(c, { showsPlaceholders, isNarrowed });

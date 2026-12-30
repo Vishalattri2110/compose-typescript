@@ -1,4 +1,5 @@
-import { BasicNumberStepper, Element, Modifier, rememberField, type BasicNumberStepperProps, type Field, type ModifierChain, type StepButtonState } from "../../framework.ts";
+import { BasicNumberStepper, Element, Modifier, rememberField, rememberLocale, type BasicNumberStepperProps, type Field, type ModifierChain, type StepButtonState } from "../../framework.ts";
+import { writeNumber } from "../../building-blocks/index.ts";
 import { onlyGiven } from "../form/control-message.ts";
 import { isEnabledHere } from "../form/enabled.ts";
 import { controlModifier } from "../form/form-css.ts";
@@ -35,8 +36,11 @@ const sign = (up: string, down: string) => ({ direction }: StepButtonState): voi
 const bare = Modifier.css({ border: "0", margin: "0", "background-color": "transparent", appearance: "none", width: "100%", "min-width": "0", height: "auto", "min-height": "1.4375em", "box-sizing": "content-box" });
 
 const stepper = (p: NumberFieldProps, enabled: boolean, field: Field, look: Pick<BasicNumberStepperProps, "modifier" | "inputModifier" | "buttonModifier">, button: (state: StepButtonState) => void, between?: () => void): void => {
+  const { locale = rememberLocale(), endAdornment: unit } = p;
+  // The unit is next to the number, where a screen reader does not look for it.
+  const valueText = p.valueText ?? (typeof unit === "string" ? (value: number) => `${writeNumber(value, locale)} ${unit}` : undefined);
   BasicNumberStepper({
-    ...look, value: p.value, onValueChange: p.onValueChange, min: p.min, max: p.max, step: p.step, largeStep: p.largeStep, locale: p.locale, valueText: p.valueText, name: p.name, enabled, readOnly: p.readOnly,
+    ...look, value: p.value, onValueChange: p.onValueChange, min: p.min, max: p.max, step: p.step, largeStep: p.largeStep, locale, valueText, name: p.name, enabled, readOnly: p.readOnly,
     required: p.required, field, increaseLabel: p.increaseLabel ?? "Increase", decreaseLabel: p.decreaseLabel ?? "Decrease",
   }, button, between);
 };

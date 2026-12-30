@@ -49,9 +49,17 @@
       "types": "./types/ui/qr/index.d.ts",
       "default": "./src/ui/qr/index.ts"
     },
+    "./ui/markdown": {
+      "types": "./types/ui/markdown/index.d.ts",
+      "default": "./src/ui/markdown/index.ts"
+    },
     "./ui/charts": {
       "types": "./types/ui/charts/index.d.ts",
       "default": "./src/ui/charts/index.ts"
+    },
+    "./material/markdown": {
+      "types": "./types/material/markdown/index.d.ts",
+      "default": "./src/material/markdown/index.ts"
     },
     "./material/charts": {
       "types": "./types/material/charts/index.d.ts",
@@ -132,6 +140,10 @@
     "./device": {
       "types": "./types/device/index.d.ts",
       "default": "./src/device/index.ts"
+    },
+    "./markdown": {
+      "types": "./types/markdown/index.d.ts",
+      "default": "./src/markdown/index.ts"
     },
     "./charts": {
       "types": "./types/charts/index.d.ts",
@@ -214,6 +226,8 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",
-    "happy-dom": "^21.0.4"
+    "commonmark": "0.31.2",
+    "happy-dom": "^21.0.4",
+    "markdown-it": "15.3.0"
   }
 }

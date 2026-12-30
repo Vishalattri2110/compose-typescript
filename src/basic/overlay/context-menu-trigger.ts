@@ -56,6 +56,13 @@ const placeAt = (el: Element): Point => {
   return { x: Math.max(0, Math.min(clientWidth - 1, x)), y: Math.max(top, Math.min(bottom - 1, top + 48)) };
 };
 
+/** When the finger goes up, Android still tells about a mouse at that place. It would take the focus out of the menu. */
+const ignoreMouse = (): void => {
+  const controller = new AbortController();
+  window.addEventListener("mousedown", (e) => e.preventDefault(), { capture: true, once: true, signal: controller.signal });
+  setTimeout(() => controller.abort(), 50);
+};
+
 /** Presses that a menu inside of this area has answered already. */
 const answered = new WeakSet<Event>();
 
@@ -119,7 +126,10 @@ const start = (area: HTMLElement, read: () => ContextMenuTrigger): (() => void) 
   });
   on("pointerup", () => {
     cancel();
-    if (isHeld) swallowNextClick();
+    if (isHeld) {
+      swallowNextClick();
+      ignoreMouse();
+    }
     isHeld = false;
   });
   on("pointercancel", () => {

@@ -50,7 +50,9 @@ export const installWorker = (options: WorkerOptions = {}, scope: WorkerScope = 
   const rules: KnownRule[] = config.rules.map((rule) => ({
     ...rule, matches: new RegExp(rule.addresses), stored: createStoredAnswers(scope, `${prefix}rule:${rule.name}`, rule),
   }));
-  const [browserPages, exportedPages] = [config.pages.browser, config.pages.exported].map((list) => list.map((source) => new RegExp(source)));
+  const pages = config.pages.map(([addresses, made]) => ({ addresses: new RegExp(addresses), made }));
+  /** First match wins, as in the router: /about is a page of its own, even next to /[name] and /[...rest]. */
+  const pageAt = (path: string) => pages.find(({ addresses }) => addresses.test(path))?.made;
   const files = new Set(config.files);
 
   const offlinePage = async (path: string): Promise<Response | undefined> => {
@@ -60,14 +62,13 @@ export const installWorker = (options: WorkerOptions = {}, scope: WorkerScope = 
   };
 
   const answerPage = async (event: FetchEvent, path: string): Promise<Response> => {
-    const isExported = exportedPages.some((p) => p.test(path));
-    // First match wins in the router too: /about is a page of its own, even next to /[name].
-    if (config.shell && !isExported && browserPages.some((p) => p.test(path))) {
+    const made = pageAt(path);
+    if (config.shell && made === "browser") {
       const shell = await precache.match(config.shell);
       if (shell) return shell;
     }
     try {
-      return await (isExported ? strategies["network-first"](event, visited, 5) : scope.fetch(event.request));
+      return await (made === "exported" ? strategies["network-first"](event, visited, 5) : scope.fetch(event.request));
     } catch (error) {
       const page = await offlinePage(path);
       if (page) return page;
@@ -93,7 +94,7 @@ export const installWorker = (options: WorkerOptions = {}, scope: WorkerScope = 
     if (!isOwn) return null;
     if (assets.has(url.pathname)) return strategies["cache-first"](event, storedAssets, 0);
     if (request.mode === "navigate") return files.has(url.pathname) ? null : answerPage(event, url.pathname);
-    const isPageData = url.pathname.endsWith("/data.json") && exportedPages.some((p) => p.test(url.pathname.slice(0, -"/data.json".length) || "/"));
+    const isPageData = url.pathname.endsWith("/data.json") && pageAt(url.pathname.slice(0, -"/data.json".length) || "/") === "exported";
     return isPageData ? strategies["network-first"](event, visited, 5) : null;
   };
 

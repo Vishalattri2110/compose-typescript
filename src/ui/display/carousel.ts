@@ -87,7 +87,8 @@ export const Carousel = <T>(props: CarouselProps<T>, item: (item: T) => void): v
         .css(isContained(variant) ? { "padding-inline-end": "var(--k-carousel-end, 0px)" } : {})
         .attach({ name: "carousel", key: state, value: latest, setup: (element, read) => state.attach(element, () => read().value) })
         .overrideWith(p.parts?.track),
-      attrs: { "aria-label": p.label, tabindex: 0 },
+      // Safari takes a list without markers for no list.
+      attrs: { role: "list", "aria-label": p.label, tabindex: 0 },
       on: { keydown: (e) => onCarouselKey(e, state) },
     }, () => {
       items.forEach((it, index) => key(p.itemKey(it), () => Element("li", { modifier: slot }, () => {

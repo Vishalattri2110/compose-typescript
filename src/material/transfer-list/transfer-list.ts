@@ -74,14 +74,14 @@ export const TransferList: TransferList = <T, Id extends OptionId>(props: Transf
   const message = messageOf(p);
   const on = colors.checked ?? colorRole("primary").text;
   const option = optionLook(p);
-  // On the lists, because a group cannot be wrong, and this is what a form goes to.
-  const wrong = p.error ? { "aria-invalid": "true", "aria-describedby": messageId } : {};
+  // On the lists: a group cannot be wrong, a form goes to them, and nobody hears what describes a group without a name.
+  const about = { ...(p.error && { "aria-invalid": "true" }), ...(message && { "aria-describedby": messageId }) };
 
   const list = (side: TransferSide, column: TransferColumn) => {
     const paper = paperModifier({ elevation: 1, colors: onlyGiven({ container: colors.container, content: colors.content }) }).css({ display: "flex", "flex-direction": "column", width: "200px", "max-width": "100%", height: showSelectAll ? "300px" : "230px" });
     Element("div", { modifier: paper.overrideWith(lookModifier({ shape: p.shape, contentPadding: p.contentPadding })).overrideWith(parts.list) }, () => {
       if (showSelectAll) header(column);
-      BasicTransferOptions<T>({ side, optionModifier: option, modifier: Modifier.css({ overflow: "auto", flex: "1 1 auto", padding: "8px 0", "outline-offset": "-2px" }).attrs(wrong) }, (item, { isChecked }) => {
+      BasicTransferOptions<T>({ side, optionModifier: option, modifier: Modifier.css({ overflow: "auto", flex: "1 1 auto", padding: "8px 0", "outline-offset": "-2px" }).attrs(about) }, (item, { isChecked }) => {
         SvgIcon(isChecked ? BOX_CHECKED : BOX_EMPTY, { modifier: Modifier.color(isChecked ? on : Colors.textSecondary).css({ "margin-inline": "9px 13px" }) });
         InheritText(() => {
           if (p.optionContent) p.optionContent(item);
@@ -117,7 +117,7 @@ export const TransferList: TransferList = <T, Id extends OptionId>(props: Transf
   const row = Modifier.css({ display: "flex", "flex-direction": "column", gap: "16px", "justify-content": "center", "align-items": "center" }).sm((at) => at.css({ "flex-direction": "row" }));
   if (p.error === undefined && !p.helperText) return lists(row.overrideWith(p.modifier));
   const inside: Content = () => {
-    lists(row.semantics({ role: "group" }).attrs({ "aria-describedby": message ? messageId : undefined }));
+    lists(row);
     FormHelperText(message, { field: { id: null, labelId: null, messageId }, invalid: Boolean(p.error), enabled, animationSpec: p.animationSpec, modifier: parts.helperText, colors: onlyGiven({ content: colors.helperText, error: colors.error }) });
   };
   // One column, as wide as the lists, so the message begins where they do.
