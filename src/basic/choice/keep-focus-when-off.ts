@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 
 /**
@@ -7,7 +8,7 @@ import { Modifier, type ModifierChain } from "../../style/modifier.ts";
  */
 const start = (element: HTMLElement, isEnabled: () => boolean): (() => void) | undefined => {
   const button = element as HTMLButtonElement;
-  if (isEnabled() || document.activeElement !== button) return;
+  if (isEnabled() || focusedNear(button) !== button) return;
   // While it is loading, that is said already.
   const isSaid = button.getAttribute("aria-disabled") === "true";
   const controller = new AbortController();
@@ -19,7 +20,7 @@ const start = (element: HTMLElement, isEnabled: () => boolean): (() => void) | u
   if (!isSaid) button.setAttribute("aria-disabled", "true");
   button.addEventListener("blur", () => {
     // Another window has the focus. When this one has it again, so does the button.
-    if (document.activeElement === button) return;
+    if (focusedNear(button) === button) return;
     stop();
     button.disabled = true;
   }, { signal: controller.signal });

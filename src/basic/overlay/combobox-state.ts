@@ -1,3 +1,4 @@
+import { rootOf } from "../../host/root-of.ts";
 import { compositionLocalOf } from "../../runtime/composition-local.ts";
 import { mutableStateOf } from "../../runtime/state.ts";
 
@@ -9,10 +10,13 @@ export class ComboboxState {
   /** The id of the highlighted option, null while the text itself is active. */
   readonly active = mutableStateOf<string | null>(null);
 
+  /** The text field, once a key was pressed in it. The list is in the same place. */
+  near: Element | null = null;
+
   constructor(readonly listId: string) {}
 
   private get options(): HTMLElement[] {
-    const list = document.getElementById(this.listId);
+    const list = rootOf(this.near).getElementById(this.listId);
     return list ? [...list.querySelectorAll<HTMLElement>("[role=option]:not([aria-disabled=true])")] : [];
   }
 

@@ -1,5 +1,5 @@
 import { touchTarget, flushSync, Modifier, Element, Icon, type Content, type ModifierChain } from "../../framework.ts";
-import { selectedAttribute, textCss } from "../../building-blocks/index.ts";
+import { selectedAttribute, textCss, focusedNear } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, withModifierColor, type Look } from "../look/customize.ts";
 import { heldDown, PRESSED, quiet, raised } from "../look/relief.ts";
 import { readableOn } from "../theme/color-from-accent.ts";
@@ -117,7 +117,7 @@ export const InputChip = (props: InputChipProps): void => {
   const remove = (chip: HTMLElement) => {
     const before = removeButtons(chip);
     const at = before.findIndex((x) => chip.contains(x));
-    const hadFocus = chip.contains(document.activeElement);
+    const hadFocus = chip.contains(focusedNear(chip));
     const field = chip.closest("[data-k-field]")?.querySelector<HTMLElement>("input,textarea");
     onRemove!();
     flushSync();

@@ -1,3 +1,4 @@
+import { focusedNear, targetNear } from "../../host/root-of.ts";
 import type { ElementRef } from "../../host/types.ts";
 import { focusPressed } from "../choice/focus-pressed.ts";
 import { flushSync, type Content } from "../../runtime/composer.ts";
@@ -55,7 +56,7 @@ class SpeedDialController {
   }
   private closeAndReturn(): void {
     const list = this.root.current?.querySelector("[role=menu]");
-    if (list?.contains(document.activeElement)) this.button()?.focus({ preventScroll: true });
+    if (list?.contains(focusedNear(list))) this.button()?.focus({ preventScroll: true });
     this.set(false);
   }
   /** Opens it for the keyboard, with the focus on the first action. */
@@ -68,7 +69,7 @@ class SpeedDialController {
   private focus(action: HTMLElement | undefined, tries = 5): void {
     if (!action || !this.latest.value.expanded) return;
     action.focus({ preventScroll: true });
-    if (document.activeElement !== action && tries) requestAnimationFrame(() => this.focus(action, tries - 1));
+    if (focusedNear(action) !== action && tries) requestAnimationFrame(() => this.focus(action, tries - 1));
   }
 
   /** While it is open. */
@@ -84,7 +85,7 @@ class SpeedDialController {
       e.stopPropagation();
       this.closeAndReturn();
     }, { signal, capture: true });
-    document.addEventListener("pointerdown", (e) => { if (!root.contains(e.target as Node)) this.set(false); }, { signal });
+    document.addEventListener("pointerdown", (e) => { if (!root.contains(targetNear(e, root))) this.set(false); }, { signal });
     return () => {
       controller.abort();
       removeLayer();
@@ -128,7 +129,7 @@ class SpeedDialController {
       const [away, back] = { up: ["ArrowUp", "ArrowDown"], down: ["ArrowDown", "ArrowUp"], start: ["ArrowLeft", "ArrowRight"], end: ["ArrowRight", "ArrowLeft"] }[
         isRtl && direction === "start" ? "end" : isRtl && direction === "end" ? "start" : direction];
       const actions = this.actions();
-      const at = expanded ? actions.indexOf(document.activeElement as HTMLElement) : -1;
+      const at = expanded ? actions.indexOf(focusedNear(this.root.current) as HTMLElement) : -1;
       if (at < 0 && e.key === away) this.enter();
       else if (at < 0) return;
       else if (e.key === away) actions[Math.min(at + 1, actions.length - 1)].focus();

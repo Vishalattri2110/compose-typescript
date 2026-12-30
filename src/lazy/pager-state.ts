@@ -1,3 +1,4 @@
+import { focusedNear } from "../host/root-of.ts";
 import type { Attachment } from "../host/types.ts";
 import { prefersReducedMotion } from "../animation/reduced-motion.ts";
 import { flushSync } from "../runtime/composer.ts";
@@ -123,7 +124,7 @@ export class PagerState {
 
   /** The page with the focus is about to leave. Without this, the next Tab would start at the top of the document. */
   private keepFocus(page: number): void {
-    const from = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("[data-k-page]");
+    const from = focusedNear(this.element)?.closest<HTMLElement>("[data-k-page]");
     if (from?.parentElement === this.element && Number(from!.dataset.kPage) !== page) this.element!.focus({ preventScroll: true });
   }
 

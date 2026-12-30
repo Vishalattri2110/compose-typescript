@@ -1,5 +1,5 @@
 import { Element, flushSync, mix, Modifier, touchTarget, type Content, type ModifierChain } from "../../framework.ts";
-import { pressReset } from "../../building-blocks/index.ts";
+import { pressReset, focusedNear } from "../../building-blocks/index.ts";
 import { AVATAR_FONT, AVATAR_SIZE } from "../avatar/avatar.ts";
 import { CANCEL } from "../icon/glyphs.ts";
 import { ICON_SIZE, SvgIcon } from "../icon/svg-icon.ts";
@@ -105,7 +105,7 @@ const deleteButtons = (chip: HTMLElement): HTMLElement[] =>
 const deleteChip = (chip: HTMLElement, onDelete: () => void): void => {
   const before = deleteButtons(chip);
   const at = before.findIndex((x) => chip.contains(x));
-  const hadFocus = chip.contains(document.activeElement);
+  const hadFocus = chip.contains(focusedNear(chip));
   const field = chip.closest("[data-k-field]")?.querySelector<HTMLElement>("input,textarea");
   onDelete();
   flushSync();

@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import { isTextEntry } from "../../style/modifier/text-entry.ts";
 
 /**
@@ -6,7 +7,7 @@ import { isTextEntry } from "../../style/modifier/text-entry.ts";
  */
 export const focusPressed = (e: MouseEvent): void => {
   const button = e.currentTarget as HTMLElement;
-  const active = document.activeElement;
+  const active = focusedNear(button);
   // A text field that keeps the focus also keeps the keyboard of a phone. And what calls click() is not a person.
   if (!e.isTrusted || button.tabIndex < 0 || button.contains(active) || isTextEntry(active)) return;
   // Something else has the focus because a component wants it to stay there, unless the press came from a screen reader.

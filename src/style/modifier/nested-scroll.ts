@@ -1,3 +1,4 @@
+import { rootsAround } from "../../host/root-of.ts";
 import { Modifier, type ModifierChain } from "../modifier.ts";
 import type { PointerOffset } from "./pointer-input.ts";
 import { VelocityTracker } from "./velocity-tracker.ts";
@@ -102,7 +103,7 @@ const startNestedScroll = (el: HTMLElement, read: () => NestedScrollConnection):
     if (moves(d) && dispatch(d, scrollerOf(e.target, d), "wheel", false).own) e.preventDefault();
   }, { signal, passive: false });
 
-  window.addEventListener("scroll", (e) => {
+  const onScroll = (e: Event) => {
     const target = e.target === document ? document.scrollingElement : (e.target as Element);
     if (!target || !(target === document.scrollingElement ? page : el.contains(target))) return;
     const now = { x: target.scrollLeft, y: target.scrollTop };
@@ -110,7 +111,8 @@ const startNestedScroll = (el: HTMLElement, read: () => NestedScrollConnection):
     positions.set(target, now);
     const consumed = before ? { x: before.x - now.x, y: before.y - now.y } : ZERO;
     if (moves(consumed)) read().onPostScroll?.(consumed, ZERO, source);
-  }, { signal, capture: true, passive: true });
+  };
+  for (const root of rootsAround(el)) root.addEventListener("scroll", onScroll, { signal, capture: true, passive: true });
 
   let touch: { last: PointerOffset; own?: boolean; scroller?: Element | null; tracker: VelocityTracker } | undefined;
   let frame = 0;

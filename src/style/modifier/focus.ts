@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import type { Attachment } from "../../host/types.ts";
 import { Modifier, type ModifierChain } from "../modifier.ts";
 import { isTextEntry } from "./text-entry.ts";
@@ -40,11 +41,11 @@ export class FocusRequester {
     const target = canFocus(el) ? el : [...el.querySelectorAll<HTMLElement>(FOCUSABLE)].find(canFocus) ?? el;
     if (target === el && !canFocus(el)) el.setAttribute("tabindex", "-1");
     target.focus(options);
-    return el.contains(document.activeElement);
+    return el.contains(focusedNear(el));
   }
 
   freeFocus(): boolean {
-    const active = document.activeElement as HTMLElement | null;
+    const active = focusedNear(this.element) as HTMLElement | null;
     if (!active || !this.element?.contains(active)) return false;
     active.blur();
     return true;
@@ -112,7 +113,7 @@ const startFocusGroup = (el: HTMLElement, read: () => FocusGroupOptions): (() =>
 
   const sync = () => {
     const list = items();
-    const focused = list.find((x) => x === document.activeElement);
+    const focused = list.find((x) => x === focusedNear(el));
     stop = focused ?? list.find((x) => x.matches(SELECTED)) ?? list.find((x) => x === stop) ?? list[0];
     for (const x of list) {
       if (!original.has(x)) original.set(x, x.getAttribute("tabindex"));
@@ -134,19 +135,19 @@ const startFocusGroup = (el: HTMLElement, read: () => FocusGroupOptions): (() =>
       ...(orientation !== "vertical" && { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }),
     }[e.key];
     if (!step) return undefined;
-    const to = list.indexOf(document.activeElement as HTMLElement) + step;
+    const to = list.indexOf(focusedNear(el) as HTMLElement) + step;
     return wrap ? (to + list.length) % list.length : Math.min(last, Math.max(0, to));
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || isTextEntry(e.target)) return;
     const list = items();
-    if (!list.includes(document.activeElement as HTMLElement)) return;
+    if (!list.includes(focusedNear(el) as HTMLElement)) return;
     const to = target(e, list);
     if (to === undefined) return;
     e.preventDefault();
     const next = list[to];
-    if (next === document.activeElement) return;
+    if (next === focusedNear(el)) return;
     next.focus();
     if (read().selectOnFocus) next.click();
   };
@@ -187,7 +188,7 @@ export const onFocusChanged = (action: (state: FocusState) => void): ModifierCha
       el.addEventListener("focusin", onFocus);
       el.addEventListener("focusout", onBlur);
       // Someone can be in a field already when the exported page comes to life.
-      report(document.activeElement);
+      report(focusedNear(el));
       return () => {
         el.removeEventListener("focusin", onFocus);
         el.removeEventListener("focusout", onBlur);

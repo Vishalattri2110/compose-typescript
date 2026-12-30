@@ -1,3 +1,4 @@
+import { rootsAround } from "../host/root-of.ts";
 import { notePageRestored } from "../saveable/page-position.ts";
 import { FastOutSlowInEasing } from "../animation/easing.ts";
 import { onEachFrame } from "../animation/frame-clock.ts";
@@ -250,8 +251,10 @@ export class LazyLayout {
     const controller = new AbortController();
     const { signal } = controller;
     const passive = { signal, passive: true, capture: true };
-    document.addEventListener("scroll", (e) => { if (scroller.moves(e.target, list)) this.onScroll(); }, passive);
-    document.addEventListener("scrollend", (e) => { if (scroller.moves(e.target, list)) this.settle(); }, passive);
+    for (const root of rootsAround(list)) {
+      root.addEventListener("scroll", (e) => { if (scroller.moves(e.target, list)) this.onScroll(); }, passive);
+      root.addEventListener("scrollend", (e) => { if (scroller.moves(e.target, list)) this.settle(); }, passive);
+    }
     window.addEventListener("resize", () => this.refresh(), { signal });
     for (const type of ["wheel", "touchstart", "pointerdown", "keydown"]) window.addEventListener(type, () => this.onUser(), passive);
     window.addEventListener("touchstart", (e) => this.onTouch(e, signal), passive);

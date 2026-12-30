@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import type { Content } from "../../runtime/composer.ts";
 import { remember } from "../../runtime/remember.ts";
 import type { WithModifier } from "../../foundation/element.ts";
@@ -50,7 +51,7 @@ export const MenuSurface = (p: MenuSurfaceProps, content: Content): void => {
       const first = items.find((item) => item.hasAttribute(FIRST));
       if (p.takesFocus()) (first ?? items[0] ?? (p.focusable ? menu : undefined))?.focus({ preventScroll: !first });
       return () => {
-        if (menu.contains(document.activeElement)) opener?.focus({ preventScroll: true });
+        if (menu.contains(focusedNear(menu))) opener?.focus({ preventScroll: true });
       };
     },
   }, content);

@@ -25,7 +25,7 @@ export const TooltipSurface = (p: TooltipSurfaceProps, content: Content): void =
   const around = rememberElementRef();
   const anchor = () => around.current?.firstElementChild as HTMLElement | null | undefined;
   const { text, label, openDelayMillis = 500 } = p;
-  const controller = remember(openDelayMillis, () => new TooltipController(() => document.getElementById(id), () => openDelayMillis));
+  const controller = remember(openDelayMillis, () => new TooltipController(() => around.current?.querySelector<HTMLElement>(`#${id}`), () => openDelayMillis));
   const open = controller.open.value;
 
   // Has no box of its own, so it does not change the layout around the element.

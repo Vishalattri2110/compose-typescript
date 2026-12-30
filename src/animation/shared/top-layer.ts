@@ -1,3 +1,4 @@
+import { homeOf } from "../../host/root-of.ts";
 import { inheritedTokens } from "../../style/theme/inherited-tokens.ts";
 
 const LAYER: Record<string, string> = {
@@ -9,13 +10,13 @@ const LAYER: Record<string, string> = {
  * An empty sheet above everything, dialogs included, for things that move across the page. It never catches a click, and
  * screen readers do not see it.
  */
-export const openTopLayer = (): { element: HTMLElement; close: () => void } => {
+export const openTopLayer = (near: Element | null): { element: HTMLElement; close: () => void } => {
   const element = document.createElement("div");
   for (const name in LAYER) element.style.setProperty(name, LAYER[name]);
   element.setAttribute("popover", "manual");
   element.setAttribute("aria-hidden", "true");
   element.inert = true;
-  document.body.append(element);
+  homeOf(near).append(element);
   element.showPopover?.();
   return { element, close: () => element.remove() };
 };
