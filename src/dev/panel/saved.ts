@@ -1,5 +1,6 @@
 /** What the panel remembers. Its place is for good, whether it is open and what it changed on the page only for this tab. */
 export type Dock = "right" | "bottom" | "left";
+export type Corner = "bottom-left" | "bottom-right" | "top-left" | "top-right";
 export interface PageChanges {
   /** Size of the text in percent. */
   text?: number;
@@ -16,6 +17,10 @@ export interface Saved {
   shows: "own" | "called" | "all";
   isFlashing: boolean;
   handle: { side: "left" | "right"; top: number };
+  /** Where the button is. */
+  corner: Corner;
+  /** The start of the dev server for which the button is hidden. */
+  hiddenFor: string | null;
   isOpen: boolean;
   page: PageChanges;
 }
@@ -23,6 +28,7 @@ export interface Saved {
 const KEY = "compose-typescript:panel";
 const DEFAULTS: Saved = {
   dock: "right", width: 440, height: 360, tab: "tree", shows: "own", isFlashing: true, handle: { side: "right", top: 0.7 }, isOpen: false, page: {},
+  corner: "bottom-left", hiddenFor: null,
 };
 const OF_THIS_TAB = ["isOpen", "page"] as const;
 

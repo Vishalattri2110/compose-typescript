@@ -8,6 +8,11 @@ export const ROW_HEIGHT = 24;
 const SPARE = 8;
 const STEP = 12;
 
+const CSS = `
+.counts { color: var(--muted); font-size: .923em; font-variant-numeric: tabular-nums; }
+`;
+const times = (count: number, one: string): string => `${count} ${one}${count === 1 ? "" : "s"}`;
+
 export interface TreeViewEvents {
   onChoose(g: Group): void;
   onHover(g: Group | null): void;
@@ -25,7 +30,7 @@ export const createTreeView = ({ onChoose, onHover, onToggle }: TreeViewEvents):
   let rows: readonly TreeRow[] = [];
   let chosen: Group | null = null;
   const inner = el("div", { class: "rows", role: "presentation" });
-  const element = el("div", { class: "tree", role: "tree", tabindex: 0, "aria-label": "Composables", "data-id": "tree" }, inner);
+  const element = el("div", { class: "tree", role: "tree", tabindex: 0, "aria-label": "Composables", "data-id": "tree" }, el("style", {}, CSS), inner);
   const indexOf = (g: Group | null): number => rows.findIndex((row) => row.group === g);
 
   const line = ({ group, depth, hasChildren, isOpen, isAround }: TreeRow, index: number): HTMLElement => {
@@ -36,6 +41,8 @@ export const createTreeView = ({ onChoose, onHover, onToggle }: TreeViewEvents):
     },
     el("span", { class: "twist", "data-twist": hasChildren }, hasChildren && icon("arrow")),
     el("span", { class: "composable" }, nameOf(group)),
+    // Since it came onto the page. Skipped: something around it ran, and nothing had changed for this one.
+    el("span", { class: "counts" }, `${times(group.runs, "run")}, ${times(group.skips, "skip")}`),
     key !== null && el("span", { class: "key" }, `key=${key}`),
     preview !== null && el("span", { class: "preview" }, `"${preview}"`));
     row.style.top = `${index * ROW_HEIGHT}px`;

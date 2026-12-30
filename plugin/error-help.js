@@ -5,6 +5,8 @@
 const HELP = [
   [/can only be called inside a composable function/,
     "A composable such as Text was called in an event handler, in an effect, or outside of a composable: change state there instead, and let a composable show it."],
+  [/^Recomposition does not stop\. (?:.* )?\w*Effect in \w+ writes/,
+    "An effect changes state that starts it again: leave that state out of its keys, or change it only when the new value is another one."],
   [/^Recomposition does not stop/,
     "A composable changes state that it also reads, so every run causes the next one: change that state in an event handler or in an effect."],
   [/^Modifier conditions .*cannot be nested/,

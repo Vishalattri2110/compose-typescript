@@ -33,6 +33,8 @@ export interface DevPanel {
   toggle(options: { takeFocus: boolean }): void;
   /** What this tab had before a reload. */
   restore(): void;
+  /** Opens the panel at one of its tabs. Unknown names leave the tab as it is. */
+  openTab(name: string): void;
   close(): void;
   /** For tests. */
   readonly root: ShadowRoot;
@@ -381,6 +383,10 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
       // The values of a design system are only known once the app has loaded it.
       addEventListener("load", () => setTimeout(applyPageChanges, 500), { once: true });
       if (readSaved().isOpen && !isOpen) open(false);
+    },
+    openTab(name) {
+      if (!isOpen) open(true);
+      if (name in TABS) openTab(name as Tab);
     },
     close,
   };

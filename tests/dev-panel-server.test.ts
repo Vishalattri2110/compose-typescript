@@ -29,7 +29,7 @@ interface Answer {
   files: Record<string, { name: string; origin: string }>;
   calls: ({ place: { name: string }; variable: string | null } | null)[];
   definitions: ({ name: string } | null)[];
-  stacks: ({ name: string } | null)[];
+  stacks: ({ name: string; text: string } | null)[];
   locals: (string | null)[];
 }
 
@@ -61,8 +61,8 @@ describe("the dev server and the developer panel", { timeout: 60_000 }, () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  it("puts only the handle on the page", async () => {
-    expect(await (await fetch(`${origin}/`, html)).text()).toContain("/@compose-typescript/dev-panel");
+  it("puts only the button on the page, with the start of the server", async () => {
+    expect(await (await fetch(`${origin}/`, html)).text()).toMatch(/<script type="module" src="\/@compose-typescript\/dev-panel" data-start="\w+">/);
     expect(await (await fetch(`${origin}/@compose-typescript/dev-panel`)).text()).toContain("src/dev/panel/start.ts");
   });
 
@@ -88,6 +88,7 @@ describe("the dev server and the developer panel", { timeout: 60_000 }, () => {
     };
     const { stacks, locals } = await ask({ stacks: [`Error\n${frame("mutableStateOf(LocalShape")}`, "Error"], locals: [`Error\n${frame("compositionLocalOf(()")}`, "Error"] });
     expect(stacks.map((place) => place?.name ?? null)).toEqual(["src/pages/about.ts:10:32", null]);
+    expect(stacks[0]!.text).toBe("const count = remember(() => mutableStateOf<number>(LocalShape.current.size));");
     expect(locals).toEqual(["LocalShape", null]);
   });
 
@@ -115,7 +116,7 @@ describe("a build", () => {
       const names = (await readdir(join(site.dir, "dist"), { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile());
       const texts = await Promise.all(names.map((entry) => readFile(join(entry.parentPath, entry.name), "utf8")));
       expect(names.some(({ name }) => name.endsWith(".js"))).toBe(true);
-      expect(texts.filter((text) => /dev-panel|compose-typescript-(panel|handle)|compose-typescript:panel|developer panel|madeAt|__compose-typescript/i.test(text))).toEqual([]);
+      expect(texts.filter((text) => /dev-panel|compose-typescript-(panel|button)|compose-typescript:panel|developer (panel|tools)|madeAt|__compose-typescript/i.test(text))).toEqual([]);
     } finally {
       await site.dispose();
     }

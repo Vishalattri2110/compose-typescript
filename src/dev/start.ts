@@ -1,8 +1,11 @@
 /** The error overlay of the dev server. Only plugin/error-overlay.js loads this, so builds never contain it. */
 import { onErrorReport } from "../runtime/error-report.ts";
 import { fetchDetails } from "./error-details.ts";
-import { createErrorLog, type CaughtError, type LoggedError } from "./error-log.ts";
+import { createErrorLog, isForeign, type CaughtError, type LoggedError } from "./error-log.ts";
+import { loopOf } from "./findings/endless-loops.ts";
+import { describeLoop } from "./findings/loop-words.ts";
 import { createErrorOverlay, type ShownError } from "./overlay.ts";
+import { whenServerFailed } from "./server-failure.ts";
 
 const log = createErrorLog();
 const overlay = createErrorOverlay();
@@ -23,6 +26,14 @@ if ((stacks.stackTraceLimit ?? 100) < 100) stacks.stackTraceLimit = 100;
 const IMPORT_FAILED = /dynamically imported module|Importing a module script failed/i;
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
+/** With the lines in its message, and the stack of whoever changed the state: that of the runtime leads nowhere. */
+const withLoop = async (entry: LoggedError): Promise<LoggedError> => {
+  const loop = loopOf(entry.message);
+  if (!loop?.steps.length) return entry;
+  const { words } = await describeLoop(loop.steps);
+  return { ...entry, message: `${loop.start}${words}`, stack: loop.steps[0].writtenAt };
+};
+
 const show = async (caught: CaughtError): Promise<void> => {
   if (isLeaving) return;
   const entry = log.add(caught);
@@ -33,7 +44,7 @@ const show = async (caught: CaughtError): Promise<void> => {
   // A module with a syntax error cannot be imported either, and Vite says more about that. Its message may come later.
   if (IMPORT_FAILED.test(entry.message)) await wait(500);
   if (document.querySelector("vite-error-overlay")) return;
-  const details = shown.get(entry) ?? { ...(await fetchDetails(entry)), count: 1 };
+  const details = shown.get(entry) ?? { ...(await fetchDetails(await withLoop(entry))), count: 1 };
   if (startedAt !== version || isLeaving) return;
   details.count = entry.count;
   shown.set(entry, details);
@@ -53,11 +64,6 @@ const reload = () => {
 
 onErrorReport((report) => void show(report));
 
-/** Browser extensions run in the page too. Their errors are not those of the app. */
-const isForeign = (error: unknown): boolean => {
-  const stack = error instanceof Error ? String(error.stack) : "";
-  return /\b[a-z-]+-extension:\/\//.test(stack) && !stack.includes(location.origin);
-};
 const showUncaught = (error: unknown) => {
   if (isForeign(error)) return;
   // One task later, because the framework may report the same error, and it knows more.
@@ -71,14 +77,7 @@ addEventListener("unhandledrejection", (event) => showUncaught(event.reason));
 
 const isEmptyPage = () => !document.getElementById("app")?.childElementCount;
 
-/** The server made this page, or tried to, and could not. */
-const readServerFailure = () => {
-  const text = document.getElementById("compose-typescript-data")?.textContent;
-  if (!text || (JSON.parse(text) as { status?: number }).status !== 500) return;
-  void show({ error: new Error("The server could not load this page."), during: "load", composables: [], isHandled: !isEmptyPage() });
-};
-if (document.readyState === "loading") addEventListener("DOMContentLoaded", readServerFailure);
-else readServerFailure();
+whenServerFailed((error) => void show({ error, during: "load", composables: [], isHandled: !isEmptyPage() }));
 
 if (import.meta.hot) {
   import.meta.hot.on("vite:beforeUpdate", ({ updates }) => {
