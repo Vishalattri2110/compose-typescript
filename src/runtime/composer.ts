@@ -42,6 +42,9 @@ export class Group implements Observer {
   catcher: Catcher | null = null;
   depth: number;
   readonly order = nextOrder++;
+  /** How often it ran, and how often nothing had changed for it. For the dev server; builds do not have these. */
+  declare runs: number;
+  declare skips: number;
 
   // Only used while composition is running.
   old: Group[] = [];
@@ -58,6 +61,7 @@ export class Group implements Observer {
     readonly restartable: boolean,
   ) {
     this.depth = parent ? parent.depth + 1 : 0;
+    if (import.meta.env.DEV) this.runs = this.skips = 0;
   }
 
   notify(): void {
@@ -73,6 +77,8 @@ export const currentGroup = (api: string): Group => {
   if (!current) throw new Error(`${api} can only be called inside a composable function.`);
   return current;
 };
+/** What is running right now. For tools. */
+export const runningGroup = (): Group | null => current;
 
 /** Find the previous group with the same key, or create a new one. */
 export const takeChild = (parent: Group, key: unknown, restartable: boolean): Group => {
@@ -130,9 +136,26 @@ export const inspectRuns = (observer: RunObserver | null): void => {
 };
 export const observeRuns = (observer: ((fn: Fn) => void) | null): void => inspectRuns(observer && { started: (_g, fn) => observer(fn) });
 
+/** Lets the dev server find work that starts itself again. Dev only. */
+export interface LoopObserver {
+  /** The next pass is about to run these, the outermost first. After `left` more passes, recomposition is stopped. */
+  pass(batch: readonly Group[], left: number): void;
+  /** Whose effect runs now, until the next call. Null after the last one. */
+  effect(owner: Group | null): void;
+  /** What is known about why it did not stop, for the message of the error. Empty when nothing is. */
+  stopped(g: Group): string;
+}
+let loopObserver: LoopObserver | null = null;
+export const inspectLoops = (observer: LoopObserver | null): void => {
+  loopObserver = observer;
+};
+
 export const compose = (g: Group, fn: Fn, args: unknown[]): unknown => {
   fn = latest(fn);
-  if (import.meta.env.DEV && runObserver && g.restartable) runObserver.started(g, fn, args);
+  if (import.meta.env.DEV && g.restartable) {
+    g.runs++;
+    runObserver?.started(g, fn, args);
+  }
   const prev = current;
   if (g.restartable) clearDeps(g);
   g.dirty = false;
@@ -238,7 +261,10 @@ export const composeUnlessSame = (g: Group, fn: Fn, args: unknown[]): unknown =>
       if (sameArg(g.args[i], args[i], PROPS_DEPTH)) args[i] = g.args[i];
       else same = false;
     }
-    if (same && !g.dirty && !forcing) return g.result;
+    if (same && !g.dirty && !forcing) {
+      if (import.meta.env.DEV) g.skips++;
+      return g.result;
+    }
   }
   return compose(g, fn, args);
 };
@@ -434,12 +460,14 @@ export class Composition {
         // They are not marked as changed anymore, so the next change can reach them.
         for (const g of this.queue) g.dirty = false;
         this.queue.clear();
-        this.leaveOpen(first, new Error("Recomposition does not stop. State is probably changed directly inside a composable."), "compose");
+        const why = (import.meta.env.DEV && loopObserver?.stopped(first)) || "State is probably changed directly inside a composable.";
+        this.leaveOpen(first, new Error(`Recomposition does not stop. ${why}`), "compose");
         break;
       }
       // Parents first: once a parent reruns, its children are no longer dirty.
       const batch = [...this.queue].sort((a, b) => a.depth - b.depth || a.order - b.order);
       this.queue.clear();
+      if (import.meta.env.DEV) loopObserver?.pass(batch, MAX_PASSES - passes);
       for (const g of batch) {
         if (g.dirty && !g.disposed && g.fn && !this.movables?.postpone(g)) this.attempt(g);
       }
@@ -524,12 +552,14 @@ export class Composition {
     const failures: { owner: Group; error: unknown }[] = [];
     withObserver(null, () => {
       for (const { run, owner } of effects) {
+        if (import.meta.env.DEV) loopObserver?.effect(owner);
         try {
           run();
         } catch (error) {
           failures.push({ owner, error });
         }
       }
+      if (import.meta.env.DEV) loopObserver?.effect(null);
     });
     // One broken effect must not stop the others on the page, so its error waits until they have run.
     for (const { owner, error } of failures) {

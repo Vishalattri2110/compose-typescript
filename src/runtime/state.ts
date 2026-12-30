@@ -33,6 +33,12 @@ let changeObserver: ChangeObserver | null = null;
 export const observeChanges = (observer: ChangeObserver | null): void => {
   changeObserver = observer;
 };
+/** Lets tools see who reads what. Dev only. */
+export type ReadObserver = (source: Source, reader: Observer) => void;
+let readObserver: ReadObserver | null = null;
+export const observeReads = (observer: ReadObserver | null): void => {
+  readObserver = observer;
+};
 
 /** Something that can be read and can change. The state collections use one directly. */
 export class Source {
@@ -42,6 +48,7 @@ export class Source {
     if (!activeObserver) return;
     this.observers.add(activeObserver);
     activeObserver.deps.add(this);
+    if (import.meta.env.DEV) readObserver?.(this, activeObserver);
   }
 
   unsubscribe(o: Observer): void {
