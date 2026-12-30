@@ -121,7 +121,7 @@ const FieldWithoutScript = (p: BasicEditorProps, state: EditorState): void => {
   Element("noscript", {}, import.meta.env.SSR && isOnServer ? () => {
     Element("textarea", {
       value: documentToMarkdown(state.document),
-      attrs: givenAttributes({ name: p.name, rows: 10, placeholder: p.placeholder, required: p.required, readonly: p.readOnly, "aria-label": p.label, ...fieldAttributes(p.field, p.invalid) }), modifier: Modifier.css({ width: "100%", font: "inherit" }),
+      attrs: givenAttributes({ name: p.name, rows: 10, placeholder: p.placeholder, required: p.required, readonly: p.readOnly, "aria-label": p.label, ...fieldAttributes(p.field, p.invalid), id: undefined }), modifier: Modifier.css({ width: "100%", font: "inherit" }),
     });
   } : undefined);
 };

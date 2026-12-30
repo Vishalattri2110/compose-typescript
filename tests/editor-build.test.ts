@@ -30,8 +30,8 @@ interface Chunk { name: string; code: string; modules: string[]; isFirst: boolea
 interface App { html: string; chunks: Chunk[]; server: string[] }
 
 let folder: string;
-const buildApp = async (name: Name): Promise<App> => {
-  const root = join(folder, name);
+const buildApp = async (name: Name, plugins: Plugin[] = []): Promise<App> => {
+  const root = join(folder, plugins.length ? `${name}-other` : name);
   await mkdir(join(root, "src/pages"), { recursive: true });
   await cp(join(import.meta.dirname, "fixture/index.html"), join(root, "index.html"));
   await writeFile(join(root, "src/main.ts"), `import { createApp } from "compose-typescript"; export default createApp({ pages: import.meta.glob("./pages/*.ts"), site: { name: "Test" } });`);
@@ -52,7 +52,7 @@ const buildApp = async (name: Name): Promise<App> => {
       chunks.push(...files.map((file) => ({ name: file.fileName, code: file.code, modules: modulesOf(file), isFirst: first.has(file.fileName) })));
     },
   };
-  await build({ root, configFile: false, logLevel: "error", plugins: [composeTs(), list], build: { outDir: join(root, "dist"), emptyOutDir: true } });
+  await build({ root, configFile: false, logLevel: "error", plugins: [composeTs(), ...plugins, list], build: { outDir: join(root, "dist"), emptyOutDir: true } });
   return { html: await readFile(join(root, "dist/index.html"), "utf8"), chunks, server };
 };
 const apps = {} as Record<Name, App>;
@@ -90,6 +90,9 @@ describe("a build with an editor", () => {
     expect(html).toContain("Saved title");
     // For a browser that runs no scripts, the same text in a plain field.
     expect(html).toMatch(/<noscript><textarea[^>]*name="body"[^>]*>[^<]*# Saved title/);
+    // Without scripts both are on the page, so they cannot have the same id.
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
+    expect(ids).toEqual([...new Set(ids)]);
     // Writing Markdown is only for that field, which a browser never makes.
     expect(chunks.flatMap(({ modules }) => modules).filter((id) => id.endsWith("/to-markdown.ts"))).toEqual([]);
   }) as (name: string) => void);
@@ -101,6 +104,22 @@ describe("a build with an editor", () => {
     expect(first("basic")).toBeLessThan(36);
     expect(first("ui")).toBeLessThan(75);
   });
+});
+
+describe("an app that has not installed the engine", () => {
+  /** What Vite does with an optional package that is not there. Here they are, so this hides them. */
+  const withoutPackages = (): Plugin => ({
+    name: "without-packages", enforce: "pre",
+    resolveId: (id) => (id.startsWith("prosemirror-") ? `optional-peer-dep:${id}` : null),
+  });
+  it("can show a saved text", async () => {
+    const { html, chunks } = await buildApp("shown-ui", [withoutPackages()]);
+    expect(html).toContain("Saved words");
+    expect(chunks.map(({ code }) => code).join("")).not.toContain("npm install");
+  }, 60_000);
+  it("cannot build an editor, and is told what to do", async () => {
+    await expect(buildApp("ui", [withoutPackages()])).rejects.toThrow(EDITOR_HELP);
+  }, 60_000);
 });
 
 describe("the packages of the engine", () => {

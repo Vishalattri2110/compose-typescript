@@ -7,7 +7,7 @@ components: BasicEditor, BasicEditorContent, BasicToolbar
 npm install prosemirror-commands prosemirror-history prosemirror-inputrules prosemirror-keymap prosemirror-model prosemirror-schema-list prosemirror-state prosemirror-transform prosemirror-view
 ```
 
-The editor is in `compose-typescript/editor`. Its engine is ProseMirror, which only projects with an editor install. Your code never sees it: the text, the state, and the look are ours.
+The editor is in `compose-typescript/editor`. Its engine is ProseMirror, which only projects with an editor install. A project that only shows saved texts does not need it. Your code never sees it: the text, the state, and the look are ours.
 
 > With a look, there is an `Editor` in [Compose UI](ui:/components/editor) and in [Compose Material](material:/components/editor). Most apps want one of those.
 
