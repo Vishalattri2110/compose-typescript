@@ -52,7 +52,7 @@ export const textLook = (): EditorModifiers => {
     divider: under.css({ border: "0", "border-bottom": `thin solid ${Colors.divider}`, "margin-inline": "0" }), picture: under.css({ "margin-inline": "0" }),
     pictureStatus: paperModifier({ elevation: 2 }).then(variantModifier("caption")).css({ display: "flex", "flex-wrap": "wrap", "align-items": "center", gap: spacing(1), margin: spacing(1) }).padding({ horizontal: 12, vertical: 6 }),
     pictureButton: variantModifier("button").css({ appearance: "none", border: "0", "background-color": "transparent", cursor: "pointer", "font-size": "0.8125rem" }).padding({ horizontal: 4, vertical: 4 }).color(Colors.primaryText).borderRadius(Shape.borderRadius),
-    tableFrame: under.then(paperModifier({ variant: "outlined" })).css({ width: "fit-content", "max-width": "100%" }), table: Modifier.css({ "border-collapse": "collapse" }), headCell: cell.css({ "font-weight": String(FontWeights.medium) }), cell,
+    tableFrame: under.then(paperModifier({ variant: "outlined" })), table: Modifier.fillMaxWidth().css({ "border-collapse": "collapse" }), headCell: cell.css({ "font-weight": String(FontWeights.medium) }), cell,
   };
 };
 export const textRoot = flow.then(variantModifier("body1"));
