@@ -12,6 +12,10 @@ const CLIENT_FILE = fileURLToPath(new URL("../src/dev/panel/start.ts", import.me
 const FRAMEWORK = fileURLToPath(new URL("..", import.meta.url)).replaceAll("\\", "/");
 /** The panel asks here where things are in the source. */
 const ENDPOINT = "/__compose-typescript/inspect";
+/** The first script of the page. It puts the page into a frame when the panel is open next to it. */
+const BOOT_FILE = fileURLToPath(new URL("../src/dev/stage/boot.ts", import.meta.url)).replaceAll("\\", "/");
+/** Draws QR codes. The dev server does that, so the page does not need the library for it. */
+const CODES_FILE = fileURLToPath(new URL("../src/qr/code/qr-layout.ts", import.meta.url)).replaceAll("\\", "/");
 const LOCALS_FILE = "/src/runtime/composition-local.ts";
 /** Another one with every start, for what lasts until then. */
 const START = Date.now().toString(36);
@@ -96,12 +100,30 @@ export const createDevPanel = () => {
     return null;
   };
 
+  /** The page as others in the local network reach it. Empty when the server only listens on this computer. */
+  const networkAddresses = async (page) => {
+    if (!/^\/(?!\/)/.test(page)) return [];
+    const origins = new Set((server.resolvedUrls?.network ?? []).map((address) => new URL(address).origin));
+    if (!origins.size) return [];
+    const { layOut } = await server.ssrLoadModule(CODES_FILE);
+    return [...origins].flatMap((origin) => {
+      const address = origin + page;
+      try {
+        const { side, path } = layOut(address, {});
+        return [{ address, side, path }];
+      } catch {
+        return []; // too long for a code
+      }
+    });
+  };
+
   const answer = async (req, res) => {
     const report = await readReport(req, res);
     if (!report) return;
-    const { files = false, calls = [], definitions = [], stacks = [], locals = [] } = report;
+    const { files = false, calls = [], definitions = [], stacks = [], locals = [], network } = report;
     const modules = modulesByKey();
     const body = {
+      ...(network && { network: await networkAddresses(String(network)) }),
       ...(files && { files: Object.fromEntries([...modules].map(([key, { file }]) => [key, { file, name: nameOf(file), origin: originOf(file) }])) }),
       calls: calls.map((key) => callPlace(modules, key)),
       definitions: definitions.map((definition) => definitionPlace(modules, definition)),
@@ -112,7 +134,7 @@ export const createDevPanel = () => {
     res.end(JSON.stringify(body));
   };
 
-  return {
+  return [{
     name: "compose-typescript:dev-panel",
     apply: "serve",
     resolveId: (id) => (id === CLIENT ? id : undefined),
@@ -125,5 +147,10 @@ export const createDevPanel = () => {
       });
     },
     transformIndexHtml: () => [{ tag: "script", attrs: { type: "module", src: `${server.config.base}${CLIENT.slice(1)}`, "data-start": START }, injectTo: "head-prepend" }],
-  };
+  }, {
+    name: "compose-typescript:dev-stage",
+    apply: "serve",
+    // The last to put something at the start is the first there. No module, because modules wait until all of the page is read.
+    transformIndexHtml: { order: "post", handler: () => [{ tag: "script", attrs: { src: `${server.config.base}@fs/${BOOT_FILE.replace(/^\//, "")}` }, injectTo: "head-prepend" }] },
+  }];
 };

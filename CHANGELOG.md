@@ -7,6 +7,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 ### Added
 
 - The dev server shows a round button in place of the handle: errors, waste, and compiling at a glance, and a menu with findings, the route, and how it is rendered.
+- The developer panel no longer covers the page: the page gets a frame next to it, with the breakpoints of the app, sizes of devices, several sizes at once, and a QR code for a real phone.
 - The tree of the developer panel shows runs and skips, counted from the start of the page.
 - "Recomposition does not stop" names who writes and who reads the state. Slower loops are reported as findings.
 - New projects have `.vscode/launch.json`: F5 starts the dev server and Chrome, and breakpoints stop in composables and in `load()`. The page [Debugging](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/debugging) says how.

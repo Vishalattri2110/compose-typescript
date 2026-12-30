@@ -11,6 +11,7 @@ import { watchEndlessLoops } from "../findings/endless-loops.ts";
 import { findings } from "../findings/finding-store.ts";
 import { watchRepeatedWork } from "../findings/repeated-work.ts";
 import { watchWastedRuns } from "../findings/wasted-runs.ts";
+import { isSidePage } from "../stage/link.ts";
 import { keepLines } from "./kept-lines.ts";
 import type { DevPanel } from "./panel.ts";
 import { readSaved } from "./saved.ts";
@@ -66,7 +67,7 @@ const toggleMenu = async (root: HTMLElement, takeFocus: boolean): Promise<void> 
 /** The plugin writes it next to the address of this file. */
 const start = document.querySelector<HTMLElement>("script[data-start][src*='@compose-typescript/dev-panel']")?.dataset.start ?? "";
 /** Tests that drive a browser look for buttons, and click at places on the page. The keys still work there. */
-const button = navigator.webdriver ? null : createDevButton({ findings, start, onPress: ({ root, isKeyboard }) => void toggleMenu(root, isKeyboard) });
+const button = navigator.webdriver || isSidePage() ? null : createDevButton({ findings, start, onPress: ({ root, isKeyboard }) => void toggleMenu(root, isKeyboard) });
 if (button) watchPageWork(button.setWorking);
 
 // Before the page gets them, or a field that has the focus would take the letter.

@@ -1,3 +1,14 @@
+/** Also for the stage around the page, so the two look like one thing. */
+export const COLORS = `
+  --surface: #fff; --raised: #f5f5f7; --text: #1d1d20; --muted: #5c5c66; --line: #d9d9de; --field: #8a8a94; --accent: #0b6b50; --on-accent: #fff; --chosen: #d8efe6;
+  --string: #7a3e00; --number: #0a4fa3; --error: #b3261e; --warning: #7a4d00; --often: #fdeccb;
+`;
+export const COLORS_IN_BOTH_MODES = `
+  --surface: light-dark(#fff, #1f1f23); --raised: light-dark(#f5f5f7, #2a2a30); --text: light-dark(#1d1d20, #ececf0); --muted: light-dark(#5c5c66, #adadb8);
+  --line: light-dark(#d9d9de, #3d3d45); --field: light-dark(#8a8a94, #7d7d88); --accent: light-dark(#0b6b50, #7fd6b4); --on-accent: light-dark(#fff, #0c211a); --chosen: light-dark(#d8efe6, #1f4337);
+  --string: light-dark(#7a3e00, #f0b98a); --number: light-dark(#0a4fa3, #9cc5ff); --error: light-dark(#b3261e, #ffb4ab); --warning: light-dark(#7a4d00, #f2c879); --often: light-dark(#fdeccb, #4a3714);
+`;
+
 /** Sizes are in em of the browser's own text size: larger letters on the page do not reach the panel, those of the browser do. */
 export const PANEL_CSS = `
 :host { all: initial !important; color-scheme: light dark !important; }
@@ -6,15 +17,12 @@ export const PANEL_CSS = `
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 dialog, .marks, .picking {
-  --surface: #fff; --raised: #f5f5f7; --text: #1d1d20; --muted: #5c5c66; --line: #d9d9de; --field: #8a8a94; --accent: #0b6b50; --on-accent: #fff; --chosen: #d8efe6;
-  --string: #7a3e00; --number: #0a4fa3; --error: #b3261e; --warning: #7a4d00; --often: #fdeccb;
+  ${COLORS}
   font: .8125em/1.5 system-ui, sans-serif; color: var(--text); text-align: start; direction: ltr;
 }
 @supports (color: light-dark(#000, #fff)) {
   dialog, .marks, .picking {
-    --surface: light-dark(#fff, #1f1f23); --raised: light-dark(#f5f5f7, #2a2a30); --text: light-dark(#1d1d20, #ececf0); --muted: light-dark(#5c5c66, #adadb8);
-    --line: light-dark(#d9d9de, #3d3d45); --field: light-dark(#8a8a94, #7d7d88); --accent: light-dark(#0b6b50, #7fd6b4); --on-accent: light-dark(#fff, #0c211a); --chosen: light-dark(#d8efe6, #1f4337);
-    --string: light-dark(#7a3e00, #f0b98a); --number: light-dark(#0a4fa3, #9cc5ff); --error: light-dark(#b3261e, #ffb4ab); --warning: light-dark(#7a4d00, #f2c879); --often: light-dark(#fdeccb, #4a3714);
+    ${COLORS_IN_BOTH_MODES}
   }
 }
 ::selection { background: var(--chosen); color: var(--text); }
@@ -43,6 +51,7 @@ dialog.away { visibility: hidden; }
 .tools { display: flex; align-items: center; gap: 2px; padding: 6px 6px 0 10px; border-bottom: 1px solid var(--line); }
 .tabs { display: flex; flex: 1; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tabs button { padding: 0 10px; border-radius: 6px 6px 0 0; border-bottom: 2px solid transparent; color: var(--muted); }
+@container panel (max-width: 360px) { .tabs button { padding: 0 5px; } }
 .tabs button[aria-selected="true"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
 
 button { min-height: 28px; margin: 0; padding: 0 8px; font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; cursor: pointer; white-space: nowrap; }
@@ -66,6 +75,8 @@ input[type="checkbox"] { width: 16px; height: 16px; min-height: 0; margin: 0; ac
 .bar.inline { padding: 0 0 6px; border: 0; }
 .bar input[type="search"] { flex: 1 1 8em; }
 .space { flex: 1; }
+.lies-over { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--often); color: var(--text); }
+.lies-over button { border: 1px solid var(--field); background: var(--surface); }
 .scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--field) transparent; }
 .empty { max-width: 34em; margin: 0; padding: 16px 10px; color: var(--muted); }
 .muted { color: var(--muted); }
