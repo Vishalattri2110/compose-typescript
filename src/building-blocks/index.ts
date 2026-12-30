@@ -29,6 +29,8 @@ export { pressedState } from "../basic/choice/toggle-button.ts";
 export { ENDS as SLIDER_ENDS, rememberRangeControl, type RangeBehavior } from "../basic/choice/range-slider.ts";
 export { turnedArrows } from "../basic/choice/slider-layout.ts";
 export { fractionOf, type Scale } from "../basic/choice/slider-math.ts";
+/** A number as a BasicNumberStepper shows it, for words around it. */
+export { writeNumber } from "../basic/steps/number-steps.ts";
 
 /** Things above the page: what closes them, what keeps the focus, and where they are. */
 export { rememberPresence } from "../basic/overlay/presence.ts";
