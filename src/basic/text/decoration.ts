@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import type { ElementRef } from "../../host/types.ts";
 import { flushSync, type Content } from "../../runtime/composer.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
@@ -40,7 +41,7 @@ const onMouseDown = (e: MouseEvent) => {
 
 /** Safari would select the whole text, and others put the caret where it was last. */
 const goToEnd = (input: TextElement) => {
-  if (document.activeElement === input) return;
+  if (focusedNear(input) === input) return;
   input.focus();
   // Only types with a caret tell where it is.
   if (input.selectionStart !== null) input.setSelectionRange(input.value.length, input.value.length);
@@ -77,7 +78,7 @@ export const Decoration = (p: DecorationProps, content: (state: TextFieldState) 
   }, () => content(state));
   DisposableEffect(p.focused, () => {
     // Someone may have gone to the field while the page was loading.
-    if (p.input.current && document.activeElement === p.input.current) p.focused.value = true;
+    if (p.input.current && focusedNear(p.input.current) === p.input.current) p.focused.value = true;
   });
 };
 

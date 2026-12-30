@@ -46,6 +46,8 @@ const Title = (count: number) => {
 };
 ```
 
+For a language with a region, such as `en-GB`, a translation of exactly that name comes first, then the one called `en`, and then the default.
+
 ## One language per visitor
 
 Written as above, the texts of all languages come along with the code. With an `import()`, a language is only downloaded by those who read it:

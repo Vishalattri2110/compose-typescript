@@ -1,3 +1,4 @@
+import { parentOf } from "../../../host/root-of.ts";
 import { onEachFrame } from "../../../animation/frame-clock.ts";
 import type { PointerOffset } from "../../../style/modifier/pointer-input.ts";
 import { edgeSpeed } from "./scroll-speed.ts";
@@ -8,7 +9,7 @@ const SCROLLS = /^(auto|scroll)$/;
 export const scrollersAround = (element: Element | null): Element[] => {
   const found: Element[] = [];
   const root = document.scrollingElement;
-  for (let e = element; e && e !== root && e !== document.body; e = e.parentElement) {
+  for (let e = element; e && e !== root && e !== document.body; e = parentOf(e)) {
     const { overflowX, overflowY } = getComputedStyle(e);
     if ((SCROLLS.test(overflowY) && e.scrollHeight > e.clientHeight) || (SCROLLS.test(overflowX) && e.scrollWidth > e.clientWidth)) found.push(e);
   }

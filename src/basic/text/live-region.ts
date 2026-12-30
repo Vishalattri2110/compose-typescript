@@ -1,10 +1,11 @@
+import { homeOf } from "../../host/root-of.ts";
 import { setStyles } from "../../animation/shared/top-layer.ts";
 
 let region: HTMLElement | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** Screen readers skip everything outside an open modal dialog, this one included. */
-const homeFor = (element: Element): Element => element.closest("dialog[open]") ?? document.body;
+const homeFor = (element: Element): Element => element.closest("dialog[open]") ?? homeOf(element);
 
 /** Screen readers only notice changes in an element they already know, so call this before there is something to say. */
 export const prepareLiveRegion = (near: Element): HTMLElement => {

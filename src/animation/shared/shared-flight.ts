@@ -1,3 +1,4 @@
+import { rootsAround } from "../../host/root-of.ts";
 import { cssTimingOf, supportedEasing } from "../css-timing.ts";
 import type { AnimationSpec } from "../types.ts";
 import { boundsOf, paintedBounds, type Bounds } from "./geometry.ts";
@@ -180,7 +181,7 @@ export class SharedFlight {
       const { x, y } = atRest(this.to.element, () => visibleBounds(this.to.element, getComputedStyle(this.to.element)));
       this.outer.style.translate = `${x - this.to.bounds.x}px ${y - this.to.bounds.y}px`;
     };
-    window.addEventListener("scroll", follow, { signal, capture: true, passive: true });
+    for (const root of rootsAround(this.to.element)) root.addEventListener("scroll", follow, { signal, capture: true, passive: true });
     window.addEventListener("resize", follow, { signal });
   }
 }

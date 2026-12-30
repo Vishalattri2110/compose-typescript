@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import type { Content } from "../../runtime/composer.ts";
 import { Alignment } from "../../style/arrangement.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
@@ -117,7 +118,7 @@ export const PickerPanel = <T, Id extends OptionId>(p: PickerPanelProps<T, Id>):
       onShown: (popup) => {
         findPlace();
         focusSearch();
-        return () => { if (popup.contains(document.activeElement)) trigger.current?.focus({ preventScroll: true }); };
+        return () => { if (popup.contains(focusedNear(popup))) trigger.current?.focus({ preventScroll: true }); };
       },
     }, () => PanelContent({ ...p, isSheet: false }));
   }

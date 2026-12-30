@@ -1,3 +1,4 @@
+import { focusedNear } from "../../building-blocks/index.ts";
 import { mutableStateOf } from "../../framework.ts";
 
 const IDLE_MILLIS = 2800;
@@ -26,7 +27,7 @@ export class ControlsVisibility {
   };
   /** An open menu, or focus that came from the keyboard. A button that was just clicked does not count. */
   private isInUse(): boolean {
-    const active = document.activeElement;
+    const active = focusedNear(this.root);
     return Boolean(active && active !== this.root && this.root?.contains(active) && (active.localName === "select" || active.matches(":focus-visible")));
   }
 

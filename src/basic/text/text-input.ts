@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import type { AttributesOf } from "../../html/attributes.ts";
 import type { ElementRef } from "../../host/types.ts";
 import { flushSync } from "../../runtime/composer.ts";
@@ -88,7 +89,7 @@ class TextEditor {
     const now = shown?.text ?? value;
     if (el.value !== now) el.value = now;
     else if (typed === now && next.value === value) return;
-    if (caret === null || document.activeElement !== el) return;
+    if (caret === null || focusedNear(el) !== el) return;
     const inValue = value === next.value ? next.caret : next.caret - (next.value.length - value.length);
     const at = Math.max(0, Math.min(value.length, inValue));
     const place = shown ? shown.offsetMapping.originalToTransformed(at) : at;
@@ -131,13 +132,13 @@ export const TextInput = (p: TextInputProps): void => {
 
   DisposableEffect(ref, () => {
     // Someone may have started somewhere else while the page was loading.
-    if (p.autofocus && (isFocusFree() || document.activeElement!.closest("dialog"))) ref.current?.focus();
+    if (p.autofocus && (isFocusFree() || focusedNear(ref.current)!.closest("dialog"))) ref.current?.focus();
   });
   // Browsers move the caret to the start when dots become characters.
   const before = remember(() => ({ type }));
   DisposableEffect(type, () => {
     const el = ref.current;
-    if (before.type !== type && el && document.activeElement === el) el.setSelectionRange(el.value.length, el.value.length);
+    if (before.type !== type && el && focusedNear(el) === el) el.setSelectionRange(el.value.length, el.value.length);
     before.type = type;
   });
 };

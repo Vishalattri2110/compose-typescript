@@ -74,6 +74,7 @@ interface TagAttributes {
   progress: { value?: Num; max?: Num };
   q: { cite?: Text };
   select: Control & { multiple?: Flag; size?: Num };
+  slot: { name?: Text };
   source: { src?: Text; srcset?: Text; sizes?: Text; media?: Text; type?: Text; width?: Num; height?: Num };
   td: Cell;
   textarea: Control & { rows?: Num; cols?: Num; placeholder?: Text; readonly?: Flag; minlength?: Num; maxlength?: Num; wrap?: "hard" | "soft" };

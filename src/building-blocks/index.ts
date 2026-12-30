@@ -73,6 +73,9 @@ export { dragsSheet, SheetScroll } from "../basic/overlay/sheet-drag.ts";
 export { ComboboxState, LocalCombobox } from "../basic/overlay/combobox-state.ts";
 export { rememberCombobox, type Combobox, type ComboboxBehavior } from "../basic/overlay/remember-combobox.ts";
 
+/** Inside another site, components are in a shadow root, where the document finds neither the focus nor ids. These ask from an element. */
+export { focusedNear, rootOf, targetNear } from "../host/root-of.ts";
+
 /** Long lists and tables, of which only the rows in view are on the page. */
 export { collectItems } from "../lazy/lazy-items.ts";
 export type { LazyConfig, LazyLayout } from "../lazy/lazy-layout.ts";

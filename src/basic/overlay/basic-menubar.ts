@@ -1,3 +1,4 @@
+import { rootOf } from "../../host/root-of.ts";
 import type { ElementRef } from "../../host/types.ts";
 import { flushSync, type Content } from "../../runtime/composer.ts";
 import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/composition-local.ts";
@@ -38,7 +39,7 @@ class MenubarController {
     if (entry === "none") return;
     flushSync();
     // The menu gives the focus to its first item when it opens, but the mouse may have opened it before.
-    const menu = document.getElementById(id)?.parentElement?.querySelector<HTMLElement>("[role=menu]");
+    const menu = rootOf(this.bar.current).getElementById(id)?.parentElement?.querySelector<HTMLElement>("[role=menu]");
     if (menu && (isThere || entry === "last")) menuItems(menu).at(entry === "last" ? -1 : 0)?.focus();
   }
   close(id?: string): void {

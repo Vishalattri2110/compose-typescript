@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import type { Content } from "../../runtime/composer.ts";
 import { Modifier } from "../../style/modifier.ts";
 import { Element, type WithModifier } from "../../foundation/element.ts";
@@ -15,7 +16,7 @@ const start = (menu: HTMLElement): (() => void) => {
   const sync = () => {
     const items = menuItems(menu);
     const chosen = items.find((item) => item.hasAttribute(FIRST) || item.getAttribute("aria-checked") === "true");
-    stop = items.find((item) => item === document.activeElement) ?? items.find((item) => item === stop) ?? chosen ?? items[0];
+    stop = items.find((item) => item === focusedNear(menu)) ?? items.find((item) => item === stop) ?? chosen ?? items[0];
     for (const item of items) {
       const wanted = item === stop ? "0" : "-1";
       if (item.getAttribute("tabindex") !== wanted) item.setAttribute("tabindex", wanted);

@@ -1,3 +1,5 @@
+import { focusedNear } from "../../host/root-of.ts";
+
 /** On the item that gets the focus when its menu opens. Not `autofocus`, which would also take the focus while a page loads. */
 export const FIRST = "data-k-first";
 
@@ -31,7 +33,7 @@ export class MenuKeys {
   handle(menu: HTMLElement, e: KeyboardEvent): boolean {
     if (e.ctrlKey || e.metaKey || e.altKey) return false;
     const items = menuItems(menu);
-    const at = items.indexOf(document.activeElement as HTMLElement);
+    const at = items.indexOf(focusedNear(menu) as HTMLElement);
     const next = { ArrowDown: at + 1, ArrowUp: at < 0 ? -1 : at - 1, Home: 0, End: -1 }[e.key];
     if (next !== undefined) {
       items.at(next % items.length)?.focus();

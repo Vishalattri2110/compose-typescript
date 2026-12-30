@@ -98,6 +98,7 @@ export const SearchBar = (props: SearchBarProps, content: Content): void => {
   const expand = () => { if (!expanded) p.onExpandedChange(true); };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    combobox.near = e.currentTarget as Element;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (expanded) combobox.move(e.key === "ArrowDown" ? 1 : -1);

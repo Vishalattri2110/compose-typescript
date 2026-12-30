@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import type { Attachment } from "../../host/types.ts";
 import type { LazyLayout } from "../../lazy/lazy-layout.ts";
 import { isTextEntry } from "../../style/modifier/text-entry.ts";
@@ -116,7 +117,7 @@ const startGrid = (table: HTMLElement, read: () => GridBehavior): (() => void) =
   const observer = new MutationObserver(hideControls);
   observer.observe(table, { childList: true, subtree: true });
   hideControls();
-  if (!table.contains(document.activeElement)) table.tabIndex = 0;
+  if (!table.contains(focusedNear(table))) table.tabIndex = 0;
   return () => {
     controller.abort();
     observer.disconnect();

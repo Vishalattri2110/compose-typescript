@@ -1,3 +1,5 @@
+import { focusedNear } from "../../host/root-of.ts";
+
 /** Not those that only the arrow keys reach: of a list with one stop for Tab, that stop gets the focus. */
 const CONTROLS = ":is(a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex='0']):not([tabindex='-1'])";
 
@@ -11,7 +13,7 @@ export const holdFocus = (popup: HTMLElement, before: Element | null): (() => vo
   const first = popup.querySelector<HTMLElement>("[autofocus]") ?? popup.querySelector<HTMLElement>(CONTROLS) ?? popup;
   first.focus({ preventScroll: true });
   return () => {
-    if (popup.contains(document.activeElement)) opener?.focus({ preventScroll: true });
+    if (popup.contains(focusedNear(popup))) opener?.focus({ preventScroll: true });
   };
 };
 

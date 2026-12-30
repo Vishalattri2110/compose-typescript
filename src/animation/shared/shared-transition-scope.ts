@@ -132,7 +132,7 @@ export class SharedTransitionScope {
     const start: Snapshot = now ? { ...from, bounds: now.bounds, radius: now.radius } : from;
     running?.end();
     if (!isOnScreen(start) || !isOnScreen(to)) return;
-    this.layer ??= openTopLayer();
+    this.layer ??= openTopLayer(to.element);
     const flight: SharedFlight = new SharedFlight(this.layer.element, start, to, {
       animationSpec: options.animationSpec ?? this.options.value.animationSpec ?? defaultSpec,
       content: options.content ?? "same", resize: options.resize ?? "scale", zIndex: options.zIndex ?? 0,

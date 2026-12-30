@@ -1,3 +1,4 @@
+import { parentOf } from "../host/root-of.ts";
 import type { Stretch } from "./lazy-window.ts";
 
 export type Axis = "vertical" | "horizontal";
@@ -27,7 +28,7 @@ export class Scroller {
   constructor(list: HTMLElement, private readonly axis: Axis, private readonly box: HTMLElement | null) {
     const boxes: HTMLElement[] = [];
     let layer: HTMLElement | null = null;
-    for (let at = list.parentElement; at && at !== document.body; at = at.parentElement) {
+    for (let at = parentOf(list); at && at !== document.body; at = parentOf(at)) {
       if (scrolls(at, axis)) boxes.push(at);
       if (getComputedStyle(at).position === "fixed") {
         layer = at;
@@ -54,7 +55,7 @@ export class Scroller {
   moves(target: EventTarget | null, list: HTMLElement): boolean {
     // The page going up and down changes nothing for a row that scrolls sideways.
     if (this.axis === "horizontal" && this.element) return target === this.element;
-    return target === document || (target instanceof Element && target.contains(list));
+    return target === document || (target instanceof Element && (target.contains(list) || this.boxes.includes(target as HTMLElement)));
   }
 
   stretchOf(el: Element): Stretch {

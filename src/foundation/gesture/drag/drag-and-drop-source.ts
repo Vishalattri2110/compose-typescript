@@ -1,3 +1,4 @@
+import { homeOf, rootOf } from "../../../host/root-of.ts";
 import { boundsOf } from "../../../animation/shared/geometry.ts";
 import { inheritedStyles, setStyles } from "../../../animation/shared/top-layer.ts";
 import type { Content } from "../../../runtime/composer.ts";
@@ -41,7 +42,7 @@ export interface DragAndDropSourceOptions<T> {
   onDragEnded?: (dropped: boolean) => void;
 }
 
-const below = ({ x, y }: PointerOffset): Element | null => document.elementFromPoint(x, y);
+const below = ({ x, y }: PointerOffset, near: Node): Element | null => rootOf(near).elementFromPoint(x, y);
 
 class Source<T> {
   private preview: DragPreview | null = null;
@@ -90,7 +91,7 @@ class Source<T> {
     this.look();
   }
   private look(): void {
-    const element = below(this.at);
+    const element = below(this.at, this.element);
     dragSession.moveOver(dragSession.targetAt(element), this.at);
     this.scroll.update(this.at, element);
   }
@@ -155,7 +156,7 @@ class Source<T> {
     if (preview) {
       const box = document.createElement("div");
       setStyles(box, { ...inheritedStyles(this.element), position: "fixed", left: "-9999px", top: "0" });
-      document.body.append(box);
+      homeOf(this.element).append(box);
       const dispose = renderDetached(box, preview);
       data.setDragImage(box, 12, 12);
       // The browser takes its picture right after this event.

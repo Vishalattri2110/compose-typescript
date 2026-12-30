@@ -1,3 +1,4 @@
+import { focusedNear } from "../../host/root-of.ts";
 import { flushSync, key, type Content } from "../../runtime/composer.ts";
 import { CompositionLocalProvider, compositionLocalOf } from "../../runtime/composition-local.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
@@ -126,7 +127,7 @@ export const BasicStepper = <T extends Step>(p: BasicStepperProps<T>, content: (
     if (!before) return;
     // What fades out is inert a moment later.
     const timer = setTimeout(() => {
-      const { activeElement } = document;
+      const activeElement = focusedNear(before);
       if (isGone(before) && (activeElement === document.body || activeElement === before)) goToCurrent();
     });
     return () => clearTimeout(timer);

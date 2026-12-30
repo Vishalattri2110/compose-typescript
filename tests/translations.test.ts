@@ -27,6 +27,14 @@ describe("texts that are downloaded per language", () => {
     expect(getString("xx", "home")).toBe("Home");
   });
 
+  it("are those of the language without its region, when there are none for exactly that name", async () => {
+    const texts = { pt: { home: "pt" }, "pt-BR": () => later({ home: "pt-BR" }), zh: { home: "zh" }, "zh-Hant": { home: "zh-Hant" } };
+    const { getString } = createStringResources({ default: { home: "default" }, translations: texts });
+    await loadTranslations("pt-BR");
+    const found = ["pt-BR", "pt-PT", "pt", "zh-Hant-TW", "zh-TW", "en-GB", "", "-", "constructor-x"].map((locale) => getString(locale, "home"));
+    expect(found).toEqual(["pt-BR", "pt", "pt", "zh-Hant", "zh", "default", "default", "default", "default"]);
+  });
+
   it("can be asked for again after a failure", async () => {
     const de = vi.fn(() => later({ home: "Start" })).mockRejectedValueOnce(new Error("offline"));
     const { getString } = createStringResources({ default: { home: "Home" }, translations: { de } });

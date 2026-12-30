@@ -19,7 +19,7 @@ export const renderDetached = (container: HTMLElement, content: Content): (() =>
 
 /** What follows the pointer while something is dragged: a copy of the element, or content of the app. */
 export class DragPreview {
-  private readonly layer = openTopLayer();
+  private readonly layer: ReturnType<typeof openTopLayer>;
   private readonly box = document.createElement("div");
   private readonly start: Bounds;
   private at: PointerOffset;
@@ -27,6 +27,7 @@ export class DragPreview {
   private removed = false;
 
   constructor(source: HTMLElement, content?: Content) {
+    this.layer = openTopLayer(source);
     this.start = boundsOf(source);
     this.at = { x: this.start.x, y: this.start.y };
     const { box } = this;

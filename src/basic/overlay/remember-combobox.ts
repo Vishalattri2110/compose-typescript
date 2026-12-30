@@ -151,6 +151,7 @@ export const rememberCombobox = <T>(p: ComboboxBehavior<T>): Combobox<T> => {
     if (found >= 0) combobox.highlight(ids[found]);
   };
   const onKeyDown = (e: KeyboardEvent) => {
+    combobox.near = e.currentTarget as Element;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (!expanded) {
