@@ -133,6 +133,10 @@
       "types": "./types/server/index.d.ts",
       "default": "./src/server/index.ts"
     },
+    "./share-image": {
+      "types": "./types/share-image/index.d.ts",
+      "default": "./src/share-image/index.ts"
+    },
     "./permissions": {
       "types": "./types/permissions/index.d.ts",
       "default": "./src/permissions/index.ts"
@@ -200,7 +204,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.types.json --noEmit true --emitDeclarationOnly false",
     "prepack": "tsc -p tsconfig.types.json",
     "postpack": "node -e \"fs.rmSync('types', { recursive: true, force: true })\""
   },

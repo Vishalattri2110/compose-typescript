@@ -3,7 +3,9 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { SERVER_BUNDLE } from "./server-file.js";
 import { describeError } from "./error-place.js";
+import { createShareImages, shareKeyOf, writeCardFiles } from "./share-images.js";
 import { createPictureHints } from "./pictures/picture-hints.js";
+import { addPicturesPackage } from "./pictures/pictures-package.js";
 
 const SERVER_FILES = fileURLToPath(new URL("./server/", import.meta.url));
 
@@ -26,6 +28,8 @@ const bundleForServer = async (config, plugins) => {
     publicDir: false,
     build: {
       ssr: true, outDir, emptyOutDir: true, copyPublicDir: false,
+      // A picture that only a share image shows is in no page, so the browser bundle does not have it.
+      ssrEmitAssets: true,
       // For the places in error messages. It is not kept.
       sourcemap: true,
       // One file: edge runtimes often cannot load more code later.
@@ -33,7 +37,7 @@ const bundleForServer = async (config, plugins) => {
     },
     ssr: { noExternal: true },
   });
-  await bundling.catch(async (error) => {
+  await bundling.then(() => addPicturesPackage(outDir, config.root)).catch(async (error) => {
     await rm(outDir, { recursive: true, force: true });
     throw error;
   });
@@ -71,9 +75,11 @@ const writeServer = async (config, bundle, files) => {
   for (const name of (await readdir(bundle)).filter((n) => /\.m?js$/.test(n))) {
     await writeFile(join(dir, name), (await readFile(join(bundle, name), "utf8")).replace(/\n\/\/# sourceMappingURL=\S+\s*$/, "\n"));
   }
+  const cardFiles = await writeCardFiles(config, bundle, dir, Boolean(files.shareKey));
+  await addPicturesPackage(dir, config.root);
   for (const name of await readdir(SERVER_FILES)) await copyFile(join(SERVER_FILES, name), join(dir, name));
   const values = { files, base: config.base, publicDir: `${relative(dir, outDir).replaceAll("\\", "/")}/`, assetsDir: config.build.assetsDir };
-  await writeFile(join(dir, "files.mjs"), Object.entries(values).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};\n`).join(""));
+  await writeFile(join(dir, "files.mjs"), Object.entries(values).map(([name, value]) => `export const ${name} = ${JSON.stringify(value)};\n`).join("") + cardFiles);
   config.logger.info(`  server  ${relative(config.root, join(dir, "handler.mjs"))}`);
 };
 
@@ -145,6 +151,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report 
     const exported = [];
     const findable = [];
     const made = [];
+    const shareImages = createShareImages(config, app, bundle);
     const pictures = createPictureHints({ outDir, base: config.base, isComplete: !hasServer });
     for (const url of urls) {
       const payload = await forPage(config, url, () => app.loadPayload(url));
@@ -158,6 +165,8 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report 
         await write(join(folder, "data.json"), JSON.stringify(payload));
         continue;
       }
+      const shareImage = await shareImages.make(url, payload);
+      if (shareImage) payload.shareImage = shareImage;
       const page = await forPage(config, url, () => app.renderPage(url, payload, files));
       warnAboutFallbacks(url);
       const html = app.fillTemplate(template, page);
@@ -183,13 +192,14 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report 
     if (!urls.includes("/")) await rm(join(outDir, "index.html"), { force: true });
     await writeSiteFiles(findable);
 
+    shareImages.report();
     for (const line of pictures.lines()) config.logger.warn(line);
     for (const pattern of skipped) {
       const { rendering } = routes.find((r) => r.pattern === pattern);
       if (rendering === "export") config.logger.warn(`  Skipped: ${pattern} has no staticPaths()`);
     }
     const needsFallback = !hasServer && skipped.some((pattern) => routes.find((r) => r.pattern === pattern).rendering === "browser");
-    if (hasServer) await writeServer(config, bundle, { ...files, exported: findable });
+    if (hasServer) await writeServer(config, bundle, { ...files, exported: findable, ...(app.hasShareImages && { shareKey: shareKeyOf() }) });
     if (needsFallback) {
       await write("200.html", app.fillTemplate(template, shell));
       config.logger.warn("  Some pages render in the browser for addresses that are not known here. Let the host answer those with 200.html.");

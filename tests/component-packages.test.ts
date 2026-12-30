@@ -46,7 +46,7 @@ afterAll(async () => {
 
 describe("components from npm packages", () => {
   it("are found by what they depend on, also through another package, and not bundled beforehand", () => {
-    expect([...server.config.optimizeDeps.exclude!].sort()).toEqual(["@deep/widgets", "compose-typescript", "linked-widgets", "typed-widgets"]);
+    expect([...server.config.optimizeDeps.exclude!].sort()).toEqual(["@deep/widgets", "compose-typescript", "compose-typescript-pictures", "linked-widgets", "typed-widgets"]);
     expect(server.environments.ssr.config.resolve.noExternal).toEqual(expect.arrayContaining(["typed-widgets", "@deep/widgets"]));
   });
 

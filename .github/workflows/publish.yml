@@ -2,7 +2,7 @@ name: Publish to npm
 
 on:
   push:
-    # v0.2.0 publishes both packages. See docs/releasing.md.
+    # v0.2.0 publishes all three packages. See docs/releasing.md.
     tags: [v*]
 
 permissions:
@@ -61,3 +61,5 @@ jobs:
       - run: npm view "compose-typescript@${GITHUB_REF_NAME#v}" version || npm stage publish
       - run: npm view "create-compose-typescript@${GITHUB_REF_NAME#v}" version || npm stage publish
         working-directory: create
+      - run: npm view "compose-typescript-pictures@${GITHUB_REF_NAME#v}" version || npm stage publish
+        working-directory: pictures

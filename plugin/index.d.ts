@@ -90,7 +90,7 @@ export interface PictureToMake {
   format: "avif" | "webp" | "jpeg" | "png";
 }
 export interface PictureOptions {
-  /** Makes one picture. The framework has no encoder, so this is where yours goes. What it makes is kept for the next build. */
+  /** Makes one picture. picturesForBuild() of the package compose-typescript-pictures gives one, or write your own. What it makes is kept for the next build. */
   encode: (picture: PictureToMake) => Uint8Array | Promise<Uint8Array>;
   /** Those above the width of the original are left out. Defaults to 480, 800, 1200, 1600, and 2400. */
   widths?: number[];

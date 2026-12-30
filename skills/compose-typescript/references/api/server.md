@@ -20,7 +20,8 @@ requestValueOf(initial: () => T): RequestValue<T>
 ## Types
 
 ```text
-type ApiContext: readBody: { (): Promise<unknown>; <T>(schema: BodySchema<T>): Promise<T> }; params: Params; signal: AbortSignal; request: Request; cookies: Cookies; response: { status: number; headers: Headers }; get: <T>(value: RequestValue<T>) => T; clientAddress: string | null
+type ApiContext: readBody: { (): Promise<unknown>; <T>(schema: BodySchema<T>): Promise<T> }; readForm: () => Promise<FormData>; params: Params; signal: AbortSignal; request: Request; cookies: Cookies; response: { status: number; headers: Headers }; get: <T>(value: RequestValue<T>) => T
+type ApiContext: clientAddress: string | null
 type ApiMethod = (context: ApiContext) => unknown
 type ApiMethods = { readonly [M in "get" | "post" | "put" | "patch" | "delete"]?: ApiMethod }
 type ApiOptions: crossSite?: boolean; maxBytes?: number

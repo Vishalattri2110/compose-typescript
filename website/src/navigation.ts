@@ -12,14 +12,14 @@ export const SECTIONS: NavigationSection[] = [
   {
     title: "Building an app",
     pages: pages("docs", {
-      pages: "Pages and data", rendering: "Rendering and code size", server: "API routes and middleware", "sign-in": "Signing in", architecture: "ViewModels and layers", networking: "Networking", forms: "Forms",
+      pages: "Pages and data", "share-images": "Share images", rendering: "Rendering and code size", server: "API routes and middleware", "sign-in": "Signing in", architecture: "ViewModels and layers", networking: "Networking", forms: "Forms",
       languages: "Languages", pwa: "Installable apps", errors: "Errors", logging: "Logging", testing: "Testing",
     }),
   },
   {
     title: "Building screens",
     pages: pages("docs", {
-      lists: "Lists and tables", motion: "Gestures and transitions", dates: "Dates and times", files: "Files and images", media: "Video and audio",
+      lists: "Lists and tables", motion: "Gestures and transitions", dates: "Dates and times", files: "Files and images", "smaller-pictures": "Smaller pictures", media: "Video and audio",
       devices: "Permissions and devices", charts: "Charts", markdown: "Markdown", qr: "QR codes",
     }),
   },

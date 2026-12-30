@@ -73,8 +73,8 @@ export const fillPattern = (route: Route, params: Params): string =>
       return encodeURIComponent(value as string);
     }
     const parts = typeof value === "string" ? value.split("/") : [];
-    // The last two are files of the framework, so a page cannot have such an address.
-    if (!parts.length || !parts.every(isPlainPart) || /^(data\.json|index\.html)$/.test(parts.at(-1)!)) {
+    // The last three are files of the framework, so a page cannot have such an address.
+    if (!parts.length || !parts.every(isPlainPart) || /^(data\.json|index\.html|share-image\.png)$/.test(parts.at(-1)!)) {
       throw new Error(`${route.file}: ${name} cannot be ${JSON.stringify(value)}. It needs one part or more with a slash between them, such as "guides/first-steps".`);
     }
     return parts.map(encodeURIComponent).join("/");

@@ -1,7 +1,7 @@
 import type { I18nConfig } from "../i18n/locale.ts";
 import { hasTranslations, loadTranslations } from "../i18n/translations.ts";
 import { downloadPage, DownloadError, hasLoad, loadsPerRequest } from "./page-code.ts";
-import type { PagePayload, PostedForm } from "./page.ts";
+import type { PagePayload, PageShareImage, PostedForm } from "./page.ts";
 import { notFoundMatch, type Route, type RouteMatch } from "./routes.ts";
 
 export interface RouterConfig {
@@ -19,6 +19,7 @@ export interface ActivePage extends RouteMatch {
   layout: unknown;
   /** Sent without JavaScript, and not taken. */
   form?: PostedForm;
+  shareImage?: PageShareImage;
   /** Set when the page or its data failed to load. */
   error?: unknown;
   /** Only on the server: the shell of a streaming page is sent while load() is still running. */
@@ -33,6 +34,7 @@ export const activePage = (routes: Route[], match: RouteMatch, payload: PagePayl
   data: payload.data,
   layout: payload.layout,
   ...(payload.form && { form: payload.form }),
+  ...(payload.shareImage && { shareImage: payload.shareImage }),
   ...(payload.status === 500 && { error: serverFailure() }),
 });
 
