@@ -62,7 +62,7 @@ To get into the frame, the page has to load once more. This comes along:
 
 State that you keep with `remember` starts again. If that would close a dialog, or empty a password that you typed, the panel opens over the page first and leaves the choice to you. Closing the panel does not load anything: the frame then fills the window. The next reload of the tab is without a frame.
 
-A server page is asked for twice when you open the panel or reload the tab with it open. Something that a page shows only once, such as a message after signing in, may be gone by then.
+Opening the panel asks the server for the page three times, and a reload of the tab with the panel open twice. Something that a page shows only once, such as a message after signing in, may be gone by then.
 
 The button next to the arrow lays the panel over the page again, and remembers that for next time.
 
