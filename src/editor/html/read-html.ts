@@ -1,7 +1,8 @@
 import { IMAGE_SCHEMES, isAllowedAddress } from "../../markdown/content/safe-addresses.ts";
 import { addAll, largest } from "../document/large-lists.ts";
 import { joinTexts, textWith } from "../document/marks.ts";
-import { documentOf, type EditorBlock, type EditorDocument, type EditorHeadingLevel, type EditorInline, type EditorItem, type EditorList, type EditorMark } from "../document/nodes.ts";
+import { documentOf } from "../document/document-of.ts";
+import type { EditorBlock, EditorDocument, EditorHeadingLevel, EditorInline, EditorItem, EditorList, EditorMark } from "../document/nodes.ts";
 import { readDocument, type ReadDocumentOptions } from "../document/read-document.ts";
 import { isCodeStyle, isHidden, isWordSign, keepsSpaces, marksIn, wordListLevel } from "./pasted-style.ts";
 

@@ -76,10 +76,10 @@ export const chartBox = (p: ChartLook & { modifier?: ModifierChain }): ModifierC
 };
 
 const LEGEND_BUTTON = Modifier.css({ display: "inline-flex", "align-items": "center", gap: "8px", "white-space": "nowrap", font: "inherit", "letter-spacing": "inherit" });
-const legendButton = (p: ChartLook & { isInteractive?: boolean }) => ({ isHidden }: ChartLegendItem): ModifierChain => {
+const legendButton = (p: ChartLook & { interactive?: boolean }) => ({ isHidden }: ChartLegendItem): ModifierChain => {
   const { colors = {}, parts = {} } = p;
   const text = LEGEND_BUTTON.color(colors.legendContent ?? Colors.textPrimary);
-  if (p.isInteractive === false) return text.overrideWith(parts.legendItem);
+  if (p.interactive === false) return text.overrideWith(parts.legendItem);
   const button = text.css({ cursor: "pointer", opacity: isHidden ? "0.5" : "1" }).background(colors.legend ?? "transparent").padding({ horizontal: 8, vertical: 4 }).borderRadius(Shape.borderRadius)
     .transition(createTransition(["background-color", "opacity"], { duration: "short" })).hover((m) => m.css({ "background-color": Colors.actionHover }));
   return pressReset().then(ripple()).then(button).overrideWith(parts.legendItem);
@@ -115,7 +115,7 @@ const useCells = ({ colors = {}, parts = {} }: ChartLook) => ({
 });
 
 /** Everything that all charts with data have in common, as options of their Basic chart. */
-export const dress = <T>(p: ChartLook & DressedDataChartProps & Pick<ChartProps<T>, "modifier" | "isInteractive" | "legendItem" | "tooltip" | "animationSpec">, kind: ChartPlaceholderProps["kind"], hasData: boolean) => {
+export const dress = <T>(p: ChartLook & DressedDataChartProps & Pick<ChartProps<T>, "modifier" | "interactive" | "legendItem" | "tooltip" | "animationSpec">, kind: ChartPlaceholderProps["kind"], hasData: boolean) => {
   const { colors = {}, parts = {}, empty, loading } = p;
   const isWaiting = loading && !hasData;
   const colorCount = p.palette?.length || chartColors.length;

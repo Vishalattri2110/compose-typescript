@@ -1,6 +1,10 @@
 import { realpathSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import { serverFileOf } from "./server-file.js";
+
+/** The one part of the framework that needs Node. A page may use it in its load(). */
+const SHARE_IMAGE = `${fileURLToPath(new URL("../src/share-image", import.meta.url)).replaceAll("\\", "/")}/`;
 
 const namesIn = (pattern) => {
   if (!pattern) return [];
@@ -51,12 +55,13 @@ export const keepOnServer = (serverEntry) => {
     if (!root) return false;
     const file = id.split("?")[0].replaceAll("\\", "/");
     const isIn = (path) => placesOf(path).some((place) => file === place || file.startsWith(`${place}/`));
+    if (file.startsWith(SHARE_IMAGE)) return true;
     if (isIn(serverEntry) || isIn(serverFolder)) return true;
     // Without a server file it can be the code that asks an API, which belongs into the browser.
     return isIn(apiFolder) && serverFileOf(root, serverEntry) !== null;
   };
-  const nameOf = (id) => relative(root, id.split("?")[0]).replaceAll("\\", "/");
-  const HINT = "Use it only in load(), staticPaths(), actions, and src/api.";
+  const nameOf = (id) => id.replaceAll("\\", "/").startsWith(SHARE_IMAGE) ? "compose-typescript/share-image" : relative(root, id.split("?")[0]).replaceAll("\\", "/");
+  const HINT = "Use it only in load(), staticPaths(), actions, shareImage, and src/api.";
 
   const assets = {
     // Vite writes a picture or a PDF into the public folder as soon as something imports it, even when nothing uses it in the end.

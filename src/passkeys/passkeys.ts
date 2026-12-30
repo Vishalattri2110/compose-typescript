@@ -3,9 +3,9 @@
  * "exists": this device has a passkey for the account already.
  * "unsupported": this browser or this address cannot do it. "refused": the server did not accept it. "network": no answer.
  */
-export type PasskeyProblem = "cancelled" | "exists" | "unsupported" | "refused" | "network";
+export type PasskeyErrorKind = "cancelled" | "exists" | "unsupported" | "refused" | "network";
 export class PasskeyError extends Error {
-  constructor(readonly problem: PasskeyProblem, options?: ErrorOptions) { super(`Passkey: ${problem}`, options); }
+  constructor(readonly kind: PasskeyErrorKind, options?: ErrorOptions) { super(`Passkey: ${kind}`, options); }
 }
 export interface SignInOptions {
   /**
@@ -30,7 +30,7 @@ const ask = async (address: string, body: object, signal?: AbortSignal): Promise
   if (!response.ok) throw new PasskeyError("refused");
   return response.json();
 };
-const problemOf = (cause: unknown): PasskeyError => {
+const errorOf = (cause: unknown): PasskeyError => {
   const name = (cause as Error | null)?.name;
   if (name === "InvalidStateError") return new PasskeyError("exists", { cause });
   return new PasskeyError(name === "NotAllowedError" || name === "AbortError" ? "cancelled" : "unsupported", { cause });
@@ -58,7 +58,7 @@ export const addPasskey = async (address: string): Promise<{ id: string }> => {
       },
     })) as PublicKeyCredential;
   } catch (error) {
-    throw problemOf(error);
+    throw errorOf(error);
   }
   const response = made.response as AuthenticatorAttestationResponse;
   const publicKey = response.getPublicKey?.();
@@ -78,7 +78,7 @@ export const signInWithPasskey = async (address: string, { fromSuggestions = fal
   try {
     used = (await navigator.credentials.get({ publicKey: { ...options, challenge: toBytes(options.challenge) }, signal, ...(fromSuggestions && { mediation: "conditional" as const }) })) as PublicKeyCredential;
   } catch (error) {
-    throw problemOf(error);
+    throw errorOf(error);
   }
   const response = used.response as AuthenticatorAssertionResponse;
   await ask(address, {

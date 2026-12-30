@@ -4,7 +4,7 @@ import { checkFiles } from "../../files/picked-files.ts";
 import type { UploadHandle } from "../../files/types.ts";
 import { snapshotFlow } from "../../runtime/state-flow.ts";
 import { IMAGE_SCHEMES, isAllowedAddress } from "../../markdown/content/safe-addresses.ts";
-import { PICTURE_TYPES, type EditorPictures, type PictureAddress } from "../state/pictures.ts";
+import { EDITOR_PICTURE_TYPES, type EditorPictures, type EditorPictureAddress } from "../state/pictures.ts";
 
 export interface PictureUpload {
   readonly id: string;
@@ -13,7 +13,7 @@ export interface PictureUpload {
   readonly preview: string;
   status: "waiting" | "failed" | "done";
   progress: number;
-  address: PictureAddress | null;
+  address: EditorPictureAddress | null;
 }
 interface Work extends PictureUpload {
   handle: UploadHandle<unknown> | null;
@@ -33,7 +33,7 @@ export class PictureUploads {
   add(files: Iterable<File>): { added: PictureUpload[]; refused: string[] } {
     const options = this.options();
     if (!options) return { added: [], refused: [] };
-    const { files: good, rejected } = checkFiles(files, { accept: options.accept ?? PICTURE_TYPES, maxBytes: options.maxBytes });
+    const { files: good, rejected } = checkFiles(files, { accept: options.accept ?? EDITOR_PICTURE_TYPES, maxBytes: options.maxBytes });
     const added = good.map((file) => {
       const work: Work = { id: `picture-${++this.last}`, file, preview: URL.createObjectURL(file), status: "waiting", progress: 0, address: null, handle: null, stop: new AbortController() };
       this.works.set(work.id, work);
@@ -86,7 +86,7 @@ export class PictureUploads {
       if (!signal.aborted) this.set(work, "failed", 0);
     }
   }
-  private finish(work: Work, given: string | PictureAddress, size?: { width: number; height: number }): void {
+  private finish(work: Work, given: string | EditorPictureAddress, size?: { width: number; height: number }): void {
     const address = typeof given === "string" ? { src: given } : given;
     if (!address?.src || !isAllowedAddress(address.src, IMAGE_SCHEMES)) throw new Error("The address of a picture has to begin with http or https, or lead to this site.");
     work.address = { ...size, ...address };

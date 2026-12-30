@@ -16,10 +16,10 @@ const Four = () => {
     Grow: () => Grow(open, sheet("Grow")),
     Zoom: () => Zoom(open, sheet("Zoom")),
     Slide: () =>
-      Slide(open, sheet("Slide"), {
+      Slide(open, {
         direction: "up",
         container: () => room.current,
-      }),
+      }, sheet("Slide")),
   };
   Switch({
     label: "Show",

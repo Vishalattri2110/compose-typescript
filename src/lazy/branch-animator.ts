@@ -3,11 +3,11 @@ import { canMove, specFor, type ElementAnimationSpec } from "../animation/elemen
 import type { LazyItems } from "./lazy-items.ts";
 import type { LazySlot } from "./lazy-slots.ts";
 import type { ListAnimator } from "./list-animator.ts";
-import type { LazyItemKey } from "./types.ts";
+import type { ItemKey } from "./types.ts";
 
 /** A row that people could see, where it was on the screen. */
 interface Seen {
-  key: LazyItemKey;
+  key: ItemKey;
   element: HTMLElement;
   rect: DOMRect;
   /** px at its end that were cut off, because the branch was still moving. */
@@ -64,7 +64,7 @@ export class BranchAnimator implements ListAnimator {
   private before: Before | null = null;
   private running: Animation[] = [];
   /** Rows that are no longer on the page by themselves, and are shown until they are gone. With the row that was above them. */
-  private leaving = new Map<LazyItemKey, { element: HTMLElement; above: LazyItemKey | undefined }>();
+  private leaving = new Map<ItemKey, { element: HTMLElement; above: ItemKey | undefined }>();
   private held: HTMLElement | null = null;
 
   constructor(private readonly spec: () => ElementAnimationSpec | null | undefined) {}
@@ -82,7 +82,7 @@ export class BranchAnimator implements ListAnimator {
     }
     const view = viewOf(list);
     const rows: Seen[] = [];
-    const note = (key: LazyItemKey, element: HTMLElement | null, at = rows.length) => {
+    const note = (key: ItemKey, element: HTMLElement | null, at = rows.length) => {
       if (!element?.isConnected) return;
       const rect = element.getBoundingClientRect();
       if (rect.bottom > view.top && rect.top < view.bottom) rows.splice(at, 0, { key, element, rect, cut: this.running.length ? cutOf(element) : 0 });
@@ -122,12 +122,12 @@ export class BranchAnimator implements ListAnimator {
     const { duration, delay, easing } = cssTimingOf(specFor(list, this.spec()));
     if (!duration) return;
     const seen = new Map(rows.map((row) => [row.key, row]));
-    const isKept = (key: LazyItemKey) => old.placeOf(key) !== undefined;
+    const isKept = (key: ItemKey) => old.placeOf(key) !== undefined;
     const moves = new Map<HTMLElement, Move>();
     const firstPlace = Math.min(...rows.flatMap(({ key }) => old.placeOf(key) ?? []));
 
     // What is on the screen now, from top to bottom.
-    const now = new Map<LazyItemKey, DOMRect>();
+    const now = new Map<ItemKey, DOMRect>();
     /** How far below its place a row starts. The same for all of them until the next branch that changed. */
     let shift = 0;
     let end: number | null = null;

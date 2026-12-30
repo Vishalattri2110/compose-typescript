@@ -1,5 +1,5 @@
 import { deflateSync } from "node:zlib";
-import type { Orientation } from "../../src/image/types";
+import type { ExifOrientation } from "../../src/image/types";
 
 export const bytes = (...parts: (number | string | Uint8Array | number[])[]): Uint8Array<ArrayBuffer> =>
   new Uint8Array(parts.flatMap((part) =>
@@ -13,7 +13,7 @@ const le24 = (value: number) => le32(value).slice(0, 3);
 export type Pixels = [number, number, number][];
 
 interface ExifOptions {
-  orientation?: Orientation;
+  orientation?: ExifOrientation;
   gps?: boolean;
   camera?: string;
   little?: boolean;

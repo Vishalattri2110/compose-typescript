@@ -191,11 +191,11 @@ export const behavesLikeSelect = (name: string, Component: (p: ChoiceCase) => vo
   });
 });
 
-interface SliderCase { label: string; value: number; onValueChange: (value: number) => void; min?: number; max?: number; step?: number; valueText?: string; enabled?: boolean }
+interface SliderCase { label: string; value: number; onValueChange: (value: number) => void; min?: number; max?: number; step?: number; valueText?: (value: number) => string; enabled?: boolean }
 export const behavesLikeSlider = (name: string, Component: (p: SliderCase) => void, orientation: "vertical" | null = null): void => void describe(`${name} as a slider`, () => {
   it("is a native slider that says its name and value", () => {
     const value = mutableStateOf(30);
-    show(() => Component({ label: "Rain", value: value.value, onValueChange: (v) => (value.value = v), min: 10, max: 90, step: 5, valueText: `${value.value} mm` }));
+    show(() => Component({ label: "Rain", value: value.value, onValueChange: (v) => (value.value = v), min: 10, max: 90, step: 5, valueText: (v) => `${v} mm` }));
     const input = $("input");
     expect([input.type, input.min, input.max, input.step, input.value]).toEqual(["range", "10", "90", "5", "30"]);
     expect([nameOf(input), input.getAttribute("aria-valuetext"), input.getAttribute("aria-orientation")]).toEqual(["Rain", "30 mm", orientation]);
@@ -320,10 +320,10 @@ export const behavesLikeTabs = (name: string, Component: (p: TabsCase, panel: (i
   });
 });
 
-interface DisclosureCase { title: string; initiallyOpen?: boolean; group?: string }
+interface DisclosureCase { title: string; initiallyExpanded?: boolean; group?: string }
 export const behavesLikeDisclosure = (name: string, Component: (p: DisclosureCase, content: Content) => void): void => void describe(`${name} as something that opens`, () => {
   it("is a <details>, so it works without JavaScript and in the search of the browser", () => {
-    show(() => Component({ title: "Question", group: "faq", initiallyOpen: true }, () => Tag("p", { text: "Answer" })));
+    show(() => Component({ title: "Question", group: "faq", initiallyExpanded: true }, () => Tag("p", { text: "Answer" })));
     const details = $<HTMLDetailsElement>("details");
     expect([details.open, details.getAttribute("name"), details.firstElementChild!.localName, $("summary").textContent]).toEqual([true, "faq", "summary", "Question"]);
     expect(details.textContent).toBe("QuestionAnswer");

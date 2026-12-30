@@ -29,7 +29,7 @@ export interface MenubarProps extends WithModifier, MenubarDefaults {
  *
  *   Menubar({ contentDescription: "Document" }, () => {
  *     MenubarMenu({ label: "File" }, () => {
- *       MenuItem({ onClick: save, hint: "Ctrl+S" }, () => Typography("Save"));
+ *       MenuItem({ onClick: save, shortcut: "Ctrl+S" }, () => Typography("Save"));
  *       SubMenu({ label: "Share" }, () => MenuItem({ onClick: copyLink }, () => Typography("Copy link")));
  *     });
  *     MenubarItem({ onClick: showHelp }, () => Typography("Help"));

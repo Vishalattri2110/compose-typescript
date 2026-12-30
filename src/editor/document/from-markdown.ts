@@ -1,7 +1,8 @@
 import type { MarkdownBlock, MarkdownDocument, MarkdownInline, MarkdownItem } from "../../markdown/nodes.ts";
 import { parseMarkdown } from "../../markdown/parse-markdown.ts";
 import { joinTexts, linesOf, textWith } from "./marks.ts";
-import { documentOf, type EditorBlock, type EditorDocument, type EditorInline, type EditorMark, type EditorPicture } from "./nodes.ts";
+import { documentOf } from "./document-of.ts";
+import type { EditorBlock, EditorDocument, EditorInline, EditorMark, EditorPicture } from "./nodes.ts";
 import { readDocument, type ReadDocumentOptions } from "./read-document.ts";
 
 const MARKS = { strong: "bold", emphasis: "italic", strike: "strike", underline: "underline" } as const;

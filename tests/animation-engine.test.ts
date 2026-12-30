@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  Animatable, CubicBezierEasing, FastOutSlowInEasing, LinearEasing, OffsetConverter, RepeatMode, Spring, colorConverter, createManualFrameClock,
-  exponentialDecay, infiniteRepeatable, keyframes, repeatable, setFrameClock, snap, spring, tween, type AnimationSpec, type ManualFrameClock,
+  Animatable, CubicBezierEasing, FastOutSlowInEasing, LinearEasing, OffsetConverter, RepeatMode, Spring, colorConverter, exponentialDecay,
+  infiniteRepeatable, keyframes, repeatable, snap, spring, tween, type AnimationSpec,
 } from "../src/framework.ts";
+import { createManualFrameClock, setFrameClock, type ManualFrameClock } from "../src/testing/index.ts";
 import { cssTimingOf } from "../src/animation/css-timing.ts";
 
 let clock: ManualFrameClock;
@@ -105,7 +106,7 @@ describe("Animatable", () => {
     expect(a.value).toBeCloseTo(50);
     expect(a.velocity).toBeCloseTo(625);
     clock.advanceBy(80);
-    expect(await done).toMatchObject({ endReason: "Finished", value: 100 });
+    expect(await done).toMatchObject({ endReason: "finished", value: 100 });
     expect([a.value, a.velocity, a.isRunning, clock.isActive]).toEqual([100, 0, false, false]);
   });
 
@@ -115,11 +116,11 @@ describe("Animatable", () => {
     clock.advanceBy(80);
     const second = a.animateTo(0, { animationSpec: spring({ stiffness: 200 }) });
     expect(a.velocity).toBeCloseTo(625);
-    expect((await first).endReason).toBe("Interrupted");
+    expect((await first).endReason).toBe("interrupted");
     clock.advanceBy(16);
     expect(a.value).toBeGreaterThan(50); // still carried forward by its speed
     clock.advanceBy(2000);
-    expect(await second).toMatchObject({ endReason: "Finished", value: 0 });
+    expect(await second).toMatchObject({ endReason: "finished", value: 0 });
   });
 
   it("stops on an AbortSignal, stop(), and snapTo()", async () => {
@@ -128,13 +129,13 @@ describe("Animatable", () => {
     const aborted = a.animateTo(100, { animationSpec: linear, signal: controller.signal });
     clock.advanceBy(80);
     controller.abort();
-    expect((await aborted).endReason).toBe("Cancelled");
+    expect((await aborted).endReason).toBe("cancelled");
     clock.advanceBy(80);
     expect([a.value, a.isRunning]).toEqual([50, false]);
-    expect((await a.animateTo(1, { signal: controller.signal })).endReason).toBe("Cancelled");
+    expect((await a.animateTo(1, { signal: controller.signal })).endReason).toBe("cancelled");
     const stopped = a.animateTo(100, { animationSpec: linear });
     a.stop();
-    expect((await stopped).endReason).toBe("Interrupted");
+    expect((await stopped).endReason).toBe("interrupted");
     void a.animateTo(100, { animationSpec: linear });
     a.snapTo(7);
     expect([a.value, a.targetValue, a.isRunning, clock.isActive]).toEqual([7, 7, false, false]);
@@ -146,7 +147,7 @@ describe("Animatable", () => {
     const done = a.animateDecay(1000);
     clock.advanceBy(3000);
     const result = await done;
-    expect(result).toMatchObject({ endReason: "BoundReached", value: 30 });
+    expect(result).toMatchObject({ endReason: "bound-reached", value: 30 });
     expect(result.velocity).toBeGreaterThan(500);
     a.updateBounds(undefined, 20);
     expect(a.value).toBe(20);
@@ -158,7 +159,7 @@ describe("Animatable", () => {
     const done = a.animateDecay(420, { animationSpec: exponentialDecay() });
     expect(a.targetValue).toBeCloseTo(110, 0);
     clock.advanceBy(5000);
-    expect((await done).endReason).toBe("Finished");
+    expect((await done).endReason).toBe("finished");
     expect(a.value).toBeCloseTo(110, 0);
   });
 
@@ -232,7 +233,7 @@ describe("frame clock", () => {
       const a = new Animatable(0);
       const done = a.animateTo(1, { animationSpec: tween(300) });
       await vi.advanceTimersByTimeAsync(1000);
-      expect((await done).endReason).toBe("Finished");
+      expect((await done).endReason).toBe("finished");
       expect(vi.getTimerCount()).toBe(0);
     } finally {
       vi.useRealTimers();

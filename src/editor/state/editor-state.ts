@@ -1,7 +1,8 @@
 import { mutableStateOf, withObserver, type MutableState } from "../../runtime/state.ts";
 import { ADOPT } from "../../saveable/saver.ts";
 import { documentLength } from "../document/document-text.ts";
-import { documentOf, type EditorDocument } from "../document/nodes.ts";
+import { documentOf } from "../document/document-of.ts";
+import type { EditorDocument } from "../document/nodes.ts";
 import { checkedDocument, isBlank } from "../document/read-document.ts";
 import type { EditorCommand } from "./commands.ts";
 import type { CommandStatus, CreateEngine, EditorEngine, EngineConfig, LinkInfo, PictureInfo } from "./engine-contract.ts";

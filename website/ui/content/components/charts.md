@@ -35,7 +35,7 @@ Bars and slices get patterns, and lines get dashes, for people who asked for mor
 
 There is one as soon as there are two series. Its entries are keys: press one, and its series is hidden while the axis fits the rest. Pointing at one lets the others step back.
 
-`legend: "none"` leaves it out. With `isInteractive: false` the chart is only a picture, and the entries are plain text.
+`legend: "none"` leaves it out. With `interactive: false` the chart is only a picture, and the entries are plain text.
 
 ## Loading and nothing to show
 

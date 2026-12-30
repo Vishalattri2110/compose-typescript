@@ -7,8 +7,8 @@ import {
 const Document = () => {
   const last = remember(() => mutableStateOf("Nothing yet"));
   const hasPrices = remember(() => mutableStateOf(true));
-  const item = (label: string, hint?: string) =>
-    MenuItem({ hint, onClick: () => { last.value = label; } }, () =>
+  const item = (label: string, shortcut?: string) =>
+    MenuItem({ shortcut, onClick: () => { last.value = label; } }, () =>
       Typography(label),
     );
   Stack({ spacing: 2 }, () => {

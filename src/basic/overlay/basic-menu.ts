@@ -47,7 +47,7 @@ export interface MenuItemState {
 interface EveryMenuItemProps extends WithModifier {
   enabled?: boolean;
   /** Gets the focus when the menu opens, instead of the first item. For the one that is chosen now. */
-  autoFocus?: boolean;
+  autofocus?: boolean;
 }
 export interface BasicMenuActionProps extends EveryMenuItemProps {
   /** What it does. A menu that the app has opened has to be closed here too. */
@@ -68,7 +68,7 @@ export type BasicMenuItemProps = BasicMenuActionProps | BasicMenuLinkProps;
 interface ItemProps extends WithModifier {
   onClick: (e: MouseEvent) => void;
   enabled?: boolean;
-  autoFocus?: boolean;
+  autofocus?: boolean;
   role?: "menuitem" | "menuitemcheckbox" | "menuitemradio";
   checked?: boolean;
 }
@@ -77,7 +77,7 @@ const Item = (p: ItemProps, content: Content): void => {
   Element("button", {
     modifier: plain.then(p.modifier),
     attrs: {
-      type: "button", role: p.role ?? "menuitem", tabindex: -1, disabled: p.enabled === false, [FIRST]: p.autoFocus ? "" : null, "aria-checked": p.checked === undefined ? null : String(p.checked),
+      type: "button", role: p.role ?? "menuitem", tabindex: -1, disabled: p.enabled === false, [FIRST]: p.autofocus ? "" : null, "aria-checked": p.checked === undefined ? null : String(p.checked),
     },
     on: { click: p.onClick },
   }, content);
@@ -90,7 +90,7 @@ export const BasicMenuItem = (p: BasicMenuItemProps, content: (state: MenuItemSt
   // A link cannot be switched off, so without its address it is an item that does nothing.
   if (!isEnabled) return Item({ ...p, onClick: () => {} }, () => content({ isEnabled }));
   usePlainCss();
-  const look = Modifier.css({ "text-decoration": "none" }).color("inherit").attrs({ role: "menuitem", tabindex: -1, [FIRST]: p.autoFocus ? "" : undefined });
+  const look = Modifier.css({ "text-decoration": "none" }).color("inherit").attrs({ role: "menuitem", tabindex: -1, [FIRST]: p.autofocus ? "" : undefined });
   Link({ href: p.href, newTab: p.newTab, onClick: p.onClick, modifier: plain.then(look).then(p.modifier) }, () => content({ isEnabled }));
 };
 
@@ -111,7 +111,7 @@ export interface BasicMenuRadioItemProps extends BasicMenuActionProps {
 /** One choice out of several. Put the choices in a BasicMenuGroup. */
 export const BasicMenuRadioItem = (p: BasicMenuRadioItemProps, content: (state: MenuItemState & { isSelected: boolean }) => void): void => {
   const { selected: isSelected, enabled, modifier } = p;
-  Item({ modifier, enabled, autoFocus: p.autoFocus, role: "menuitemradio", checked: isSelected, onClick: () => p.onClick() }, () => content({ isSelected, isEnabled: enabled !== false }));
+  Item({ modifier, enabled, autofocus: p.autofocus, role: "menuitemradio", checked: isSelected, onClick: () => p.onClick() }, () => content({ isSelected, isEnabled: enabled !== false }));
 };
 
 export interface BasicMenuGroupProps extends WithModifier {

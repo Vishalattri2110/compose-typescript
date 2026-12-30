@@ -12,7 +12,7 @@ import { ROOT } from "./sites.ts";
 /** Below the address of the site. The page asks for them there, see shared/playground/framework-files.ts. */
 const FOLDER = "playground/files/";
 /** Only for servers and service workers. */
-const NOT_IN_A_FRAME = /\/(?:server|pwa|passkeys)$/;
+const NOT_IN_A_FRAME = /\/(?:share-image|server|pwa|passkeys)$/;
 const START = "#start";
 const PROGRAM = "#program";
 

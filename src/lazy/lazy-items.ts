@@ -1,5 +1,5 @@
 import type { Content } from "../runtime/composer.ts";
-import type { LazyGridItemOptions, LazyGridItemsOptions, LazyItemKey, LazyListScope, LazySpan } from "./types.ts";
+import type { ItemKey, LazyGridItemOptions, LazyGridItemsOptions, LazyListScope, LazySpan } from "./types.ts";
 
 type ItemContent = (...args: any[]) => void;
 
@@ -17,12 +17,12 @@ interface Block {
 
 /** Everything in a lazy list, in the order of the page. With `reversed`, the item with index 0 is the last on the page. */
 export class LazyItems {
-  private places: Map<LazyItemKey, number> | null = null;
+  private places: Map<ItemKey, number> | null = null;
 
   constructor(
     private readonly blocks: readonly Block[],
-    private readonly keys: readonly LazyItemKey[],
-    private readonly types: readonly (LazyItemKey | undefined)[] | null,
+    private readonly keys: readonly ItemKey[],
+    private readonly types: readonly (ItemKey | undefined)[] | null,
     private readonly spans: readonly LazySpan[] | null,
     readonly reversed: boolean,
   ) {}
@@ -32,10 +32,10 @@ export class LazyItems {
   /** Between the index the app uses and the place on the page. Works both ways. */
   mirror(index: number): number { return this.reversed ? this.count - 1 - index : index; }
 
-  keyAt(place: number): LazyItemKey { return this.keys[this.mirror(place)]; }
-  typeAt(place: number): LazyItemKey | undefined { return this.types?.[this.mirror(place)]; }
+  keyAt(place: number): ItemKey { return this.keys[this.mirror(place)]; }
+  typeAt(place: number): ItemKey | undefined { return this.types?.[this.mirror(place)]; }
   spanAt(place: number): LazySpan { return this.spans?.[this.mirror(place)] ?? 1; }
-  placeOf(key: LazyItemKey): number | undefined {
+  placeOf(key: ItemKey): number | undefined {
     if (!this.places) {
       this.places = new Map();
       for (let place = 0; place < this.count; place++) this.places.set(this.keyAt(place), place);
@@ -75,12 +75,12 @@ const positionKey = (index: number): string => `\u0000${index}`;
 /** Runs the content of a lazy list and collects what it describes. */
 export const collectItems = (describe: (scope: LazyListScope) => void, reversed = false): LazyItems => {
   const blocks: Block[] = [];
-  const keys: LazyItemKey[] = [];
-  const types: (LazyItemKey | undefined)[] = [];
+  const keys: ItemKey[] = [];
+  const types: (ItemKey | undefined)[] = [];
   const spans: LazySpan[] = [];
   let [hasTypes, hasSpans] = [false, false];
 
-  const push = (key: LazyItemKey | undefined, type: LazyItemKey | undefined, span: LazySpan | undefined) => {
+  const push = (key: ItemKey | undefined, type: ItemKey | undefined, span: LazySpan | undefined) => {
     hasTypes ||= type !== undefined;
     hasSpans ||= span !== undefined && span !== 1;
     types.push(type);

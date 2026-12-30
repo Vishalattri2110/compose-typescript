@@ -1,6 +1,6 @@
 import { DisposableEffect } from "../runtime/effects.ts";
 import { remember } from "../runtime/remember.ts";
-import { mutableStateOf, type State } from "../runtime/state.ts";
+import { mutableStateOf } from "../runtime/state.ts";
 
 export interface DelayedVisibleOptions {
   /** Work that is done sooner never shows an indicator. Defaults to 300 ms. */
@@ -13,7 +13,7 @@ export interface DelayedVisibleOptions {
  * Follows `active`, but late: true only once it has been active for a while, and then for long enough to be seen.
  * Always false in exported HTML.
  */
-export const rememberDelayedVisible = (active: boolean, { delayMillis = 300, minVisibleMillis = 500 }: DelayedVisibleOptions = {}): State<boolean> => {
+export const rememberDelayedVisible = (active: boolean, { delayMillis = 300, minVisibleMillis = 500 }: DelayedVisibleOptions = {}): boolean => {
   const visible = remember(() => mutableStateOf(false));
   const shown = remember(() => ({ at: 0 }));
   DisposableEffect(active, delayMillis, minVisibleMillis, () => {
@@ -27,5 +27,5 @@ export const rememberDelayedVisible = (active: boolean, { delayMillis = 300, min
     const timer = setTimeout(change, wait);
     return () => clearTimeout(timer);
   });
-  return visible;
+  return visible.value;
 };

@@ -1,16 +1,18 @@
 import {
   CompositionLocalProvider, ExpandableContent, fadeIn, fadeOut, scaleIn, scaleOut, slideIn, slideOut, type AnimationSpec, type Content, type WithModifier, type WithTag,
 } from "../../framework.ts";
+import { splitArgs } from "../../building-blocks/index.ts";
 import { LocalList } from "../list/local-list.ts";
 import { durationForHeight, motionFor, type MotionOptions, type Way } from "./theme-motion.ts";
-import { MovingContent, type TransitionProps } from "./moving-content.ts";
+import { MovingContent, type Transition, type TransitionProps } from "./moving-content.ts";
 
 const usualDuration = (way: Way) => (way === "enter" ? "enteringScreen" : "leavingScreen");
 
 export interface FadeProps extends TransitionProps {}
 /** Fades in while `open`, and out before it leaves the page: `Fade(isShown, () => Photo())`. */
-export const Fade = (open: boolean, content: Content, p: FadeProps = {}): void => {
-  MovingContent(open, content, p, {
+export const Fade: Transition<FadeProps> = (open: boolean, a: FadeProps | Content, b?: Content): void => {
+  const [p, content] = splitArgs(a, b);
+  MovingContent(open, p, content!, {
     enter: (_, animationSpec) => fadeIn({ animationSpec }), exit: (_, animationSpec) => fadeOut({ animationSpec }), specOf: (way) => motionFor(p, way, usualDuration(way)),
   });
 };
@@ -23,13 +25,14 @@ export interface GrowProps extends WithModifier, Omit<MotionOptions, "timeout"> 
 }
 const GROWN_FROM = 0.75;
 /** Fades in and grows a little, from the middle or from `transformOrigin`. */
-export const Grow = (open: boolean, content: Content, p: GrowProps = {}): void => {
+export const Grow: Transition<GrowProps> = (open: boolean, a: GrowProps | Content, b?: Content): void => {
+  const [p, content] = splitArgs(a, b);
   const { transformOrigin, timeout = "auto", easing } = p;
   /** The size is there after two thirds of the time. `spec` is not copied, because that would read it too early. */
   const sized = (spec: AnimationSpec): AnimationSpec => ({
     valueAt: spec.valueAt, durationOf: spec.durationOf, get timing() { const timing = spec.timing!; return { ...timing, duration: timing.duration * 0.666 }; },
   });
-  MovingContent(open, content, p, {
+  MovingContent(open, p, content!, {
     enter: (_, spec) => fadeIn({ animationSpec: spec }).plus(scaleIn({ initialScale: GROWN_FROM, transformOrigin, animationSpec: sized(spec) })),
     exit: (_, spec) => fadeOut({ animationSpec: spec }).plus(scaleOut({ targetScale: GROWN_FROM, transformOrigin, animationSpec: spec })),
     specOf: (way) => (element) => motionFor({ easing, timeout: timeout === "auto" ? durationForHeight(element.clientHeight) : timeout }, way, usualDuration(way))(element),
@@ -38,8 +41,9 @@ export const Grow = (open: boolean, content: Content, p: GrowProps = {}): void =
 
 export interface ZoomProps extends TransitionProps {}
 /** Grows out of nothing in the middle, for a floating button. */
-export const Zoom = (open: boolean, content: Content, p: ZoomProps = {}): void => {
-  MovingContent(open, content, p, {
+export const Zoom: Transition<ZoomProps> = (open: boolean, a: ZoomProps | Content, b?: Content): void => {
+  const [p, content] = splitArgs(a, b);
+  MovingContent(open, p, content!, {
     enter: (_, animationSpec) => scaleIn({ animationSpec }), exit: (_, animationSpec) => scaleOut({ animationSpec }), specOf: (way) => motionFor(p, way, usualDuration(way)),
   });
 };
@@ -59,8 +63,9 @@ const wayOut = (element: HTMLElement, { direction = "down", container }: SlidePr
   return { x: 0, y: direction === "up" ? around.bottom - top : around.top - bottom };
 };
 /** Slides in from an edge of the window, and out again. */
-export const Slide = (open: boolean, content: Content, p: SlideProps = {}): void => {
-  MovingContent(open, content, p, {
+export const Slide: Transition<SlideProps> = (open: boolean, a: SlideProps | Content, b?: Content): void => {
+  const [p, content] = splitArgs(a, b);
+  MovingContent(open, p, content!, {
     enter: (element, animationSpec) => slideIn(() => wayOut(element(), p), { animationSpec }),
     exit: (element, animationSpec) => slideOut(() => wayOut(element(), p), { animationSpec }),
     specOf: (way) => motionFor(p, way, usualDuration(way), way === "enter" ? "easeOut" : "sharp"),
@@ -79,12 +84,13 @@ export interface CollapseProps extends WithTag, Omit<MotionOptions, "timeout"> {
  * Grows into its place and shrinks out of it, so what is below moves along: `Collapse(isOpen, () => Details())`. Directly inside of a
  * List it is an item, for the list that opens below another item.
  */
-export const Collapse = (open: boolean, content: Content, p: CollapseProps = {}): void => {
+export const Collapse: Transition<CollapseProps> = (open: boolean, a: CollapseProps | Content, b?: Content): void => {
+  const [p, content] = splitArgs(a, b);
   const { timeout, easing, orientation, modifier } = p;
   const list = LocalList.current;
-  const inside = list.holdsItems ? () => CompositionLocalProvider([LocalList.provides({ ...list, holdsItems: false })], content) : content;
-  ExpandableContent(open, inside, {
+  const inside = list.holdsItems ? () => CompositionLocalProvider([LocalList.provides({ ...list, holdsItems: false })], content!) : content!;
+  ExpandableContent(open, {
     as: p.as ?? (list.holdsItems ? "li" : "div"), modifier, axis: orientation,
     animationSpec: (element) => motionFor({ easing, timeout: timeout === "auto" ? durationForHeight(element.clientHeight) : timeout }, "enter", "standard")(element),
-  });
+  }, inside);
 };

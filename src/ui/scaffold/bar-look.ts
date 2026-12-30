@@ -1,4 +1,5 @@
-import { barScroll, widgetCss, Modifier, type BarScrollOptions, type ModifierChain } from "../../framework.ts";
+import { widgetCss, Modifier, type ModifierChain } from "../../framework.ts";
+import { barScroll, type BarScrollOptions } from "../../building-blocks/index.ts";
 import { contentOn } from "../overlay/content-on.ts";
 import { Colors, Elevation, Motion } from "../theme/theme.ts";
 

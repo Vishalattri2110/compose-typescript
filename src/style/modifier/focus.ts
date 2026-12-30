@@ -16,6 +16,7 @@ export const canFocus = (el: Element) => el.matches(FOCUSABLE) && !el.matches(UN
 export class FocusRequester {
   private element: HTMLElement | null = null;
   private pending = false;
+  /** @internal */
   readonly attachment: Attachment = {
     name: "focusRequester+", key: this, value: null,
     setup: (el) => {

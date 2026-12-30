@@ -1,5 +1,6 @@
 import { joinTexts, sortMarks } from "../src/editor/document/marks.ts";
-import { documentOf, type EditorBlock, type EditorDocument, type EditorInline, type EditorMark } from "../src/editor/document/nodes.ts";
+import { documentOf } from "../src/editor/document/document-of.ts";
+import type { EditorBlock, EditorDocument, EditorInline, EditorMark } from "../src/editor/document/nodes.ts";
 
 /** The same documents each time, so a failure can be looked at. */
 export const randomOf = (seed: number) => {

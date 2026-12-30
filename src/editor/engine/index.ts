@@ -4,7 +4,8 @@ import { EditorState as EngineState, NodeSelection, Plugin, Selection, TextSelec
 import { EditorView } from "prosemirror-view";
 import { isAllowedAddress, MARKDOWN_SCHEMES } from "../../markdown/content/safe-addresses.ts";
 import { withFeatures, type EditorFeatures } from "../document/features.ts";
-import { documentOf, type EditorDocument } from "../document/nodes.ts";
+import { documentOf } from "../document/document-of.ts";
+import type { EditorDocument } from "../document/nodes.ts";
 import { isBlank, markChecked } from "../document/read-document.ts";
 import type { EditorCommand } from "../state/commands.ts";
 import type { CommandStatus, CreateEngine, EditorEngine, EngineConfig, EngineOwner, LinkInfo, PictureInfo } from "../state/engine-contract.ts";
@@ -100,7 +101,7 @@ class ProseMirrorEngine implements EditorEngine {
   private plugins(schema: Schema): Plugin[] {
     return [
       ...(this.config?.shortcuts === false ? [] : [shortcutPlugin(schema, (command) => this.say(this.config!.words[command as EditorCommand]))]),
-      ...keyPlugins(schema, { run: (command) => this.runByKey(command), hasShortcuts: () => this.config?.shortcuts !== false, mayLeave: () => this.hasEscaped }),
+      ...keyPlugins(schema, { run: (command) => this.runByKey(command), hasShortcuts: () => this.config?.shortcuts !== false, mayLeave: () => this.hasEscaped, onTask: (isChecked) => this.say(isChecked ? this.config!.words.done : this.config!.words.notDone) }),
       this.undoing,
       new Plugin({ appendTransaction: (_, __, state) => settlePictures(state, this.uploads) }),
     ];

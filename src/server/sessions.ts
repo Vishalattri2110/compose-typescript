@@ -21,7 +21,8 @@ export interface SessionOptions {
   /** Of the cookie. Default: "session" */
   name?: string;
 }
-type SessionContext = Pick<ServerLoadContext, "request" | "cookies">;
+/** Any context that has the request and the cookies: of an action, a route, or load() on the server. */
+export type SessionContext = Pick<ServerLoadContext, "request" | "cookies">;
 
 export interface Sessions<T> {
   /** For createServer(). It has to come before the middleware that asks who is signed in. */

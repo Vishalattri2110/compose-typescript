@@ -1,5 +1,6 @@
 import { joinTexts, linesOf, textWith } from "./marks.ts";
-import { documentOf, type EditorBlock, type EditorDocument, type EditorHeadingLevel, type EditorInline, type EditorListKind, type EditorMark, type EditorMarkName } from "./nodes.ts";
+import { documentOf } from "./document-of.ts";
+import type { EditorBlock, EditorDocument, EditorHeadingLevel, EditorInline, EditorListKind, EditorMark, EditorMarkName } from "./nodes.ts";
 import { markChecked } from "./read-document.ts";
 
 /**

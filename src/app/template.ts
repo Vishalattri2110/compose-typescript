@@ -17,6 +17,10 @@ export interface BuiltFiles {
   lazy: Record<string, string[]>;
   /** Addresses of the exported pages that may be found, for a sitemap that is made per request. */
   exported?: string[];
+  /** Signs the addresses of share images. Only the server knows it. */
+  shareKey?: string;
+  /** Pictures and fonts that only share images use, by address, as Base64. */
+  cardFiles?: () => Promise<Record<string, string>>;
 }
 export interface RenderedPage {
   html: string;

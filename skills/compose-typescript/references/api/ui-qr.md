@@ -7,7 +7,7 @@ QrScanner(props)
 QrScanner props: scanner: QrScannerState; labels?: Partial<QrScannerLabels>; autoStart?: boolean; imagePicker?: boolean; haptics?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { container?, content?, controls?, error?, frame?, icon?, mark?, scrim? }
 QrScanner props: parts?: { button?, controls?, frame?, icon?, imageButton?, mark?, startButton?, status?, text? }
 QrScannerDialog(options)
-QrScannerDialog options: open: boolean; onDismissRequest: () => void; scanner: QrScannerState; closeOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { container?, content?, controls?, error?, frame?, icon?, mark?, scrim? }
+QrScannerDialog options: open: boolean; onDismissRequest: () => void; scanner: QrScannerState; dismissOnBack?: boolean; modifier?; shape?; textStyle?; contentPadding?; colors?: { container?, content?, controls?, error?, frame?, icon?, mark?, scrim? }
 QrScannerDialog options: parts?: { button?, controls?, frame?, icon?, imageButton?, mark?, startButton?, status?, text? }; labels?: Partial<QrScannerLabels>; imagePicker?: boolean; haptics?: boolean
 ```
 

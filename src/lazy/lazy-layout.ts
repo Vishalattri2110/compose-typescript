@@ -12,7 +12,7 @@ import type { LazyPlacer } from "./lazy-placer.ts";
 import { LazySlots, type LazySlot } from "./lazy-slots.ts";
 import { needsWindow, overscanOf, shiftOf, windowOf, type Anchor, type Stretch } from "./lazy-window.ts";
 import { hasLayout, Scroller, type Axis } from "./scroller.ts";
-import type { LazyItemKey, LazyListLayoutInfo } from "./types.ts";
+import type { ItemKey, LazyListLayoutInfo } from "./types.ts";
 
 export interface LazyConfig {
   items: LazyItems;
@@ -94,6 +94,15 @@ const makeRoom = (): void => {
   for (const layout of attached) layout.makeRoom();
 };
 
+/** The first of the sorted places from which on at least a third of them is within `reach`. All that are, or none for places all over the list. */
+const clusterOf = (places: number[], reach: number): number[] => {
+  for (let i = 0, end = 0; i < places.length; i++) {
+    while (end < places.length && places[end] <= places[i] + reach) end++;
+    if ((end - i) * 3 >= places.length) return places.slice(i, end);
+  }
+  return [];
+};
+
 const sizeIn = (scroller: Scroller, axis: Axis, el: HTMLElement): number => {
   const { start, end } = scroller.stretchOf(el);
   const plain = axis === "vertical" ? el.offsetHeight : el.offsetWidth;
@@ -110,9 +119,9 @@ const sizeIn = (scroller: Scroller, axis: Axis, el: HTMLElement): number => {
 export class LazyLayout {
   private readonly revision = mutableStateOf(0);
   private slots = new LazySlots();
-  private readonly sizes = new Map<LazyItemKey, number>();
-  private readonly lanes = new Map<LazyItemKey, number>();
-  private readonly estimates = new Map<LazyItemKey | undefined, number>();
+  private readonly sizes = new Map<ItemKey, number>();
+  private readonly lanes = new Map<ItemKey, number>();
+  private readonly estimates = new Map<ItemKey | undefined, number>();
   private readonly elements = new Set<Element>();
   private config: LazyConfig | null = null;
   private list: HTMLElement | null = null;
@@ -209,6 +218,7 @@ export class LazyLayout {
     if (!oldModel || !oldWindow || !this.isLazy) return;
     this.buildModel();
     const model = this.model!;
+    const length = oldWindow[1] - oldWindow[0];
     const inWindow: number[] = [];
     const others: number[] = [];
     for (const slot of this.slots.shown) {
@@ -217,11 +227,11 @@ export class LazyLayout {
       const unit = oldModel.unitOf(slot.place);
       (unit >= oldWindow[0] && unit <= oldWindow[1] ? inWindow : others).push(model.unitOf(place));
     }
-    const length = oldWindow[1] - oldWindow[0];
+    // A row that went far away does not take the others along, so the window is where a good part of them is.
+    const near = clusterOf(inWindow.sort((a, b) => a - b), length * 2);
     // Without any of the old rows, stay at the same position in the list.
-    const from = inWindow.length ? Math.min(...inWindow) : Math.max(0, Math.min(oldWindow[0], model.count - 1 - length));
-    const to = inWindow.length ? Math.max(...inWindow) : from;
-    this.window = [from, Math.min(model.count - 1, Math.max(from + length, Math.min(to, from + length * 2)))];
+    const from = near[0] ?? Math.max(0, Math.min(oldWindow[0], model.count - 1 - length));
+    this.window = [from, Math.min(model.count - 1, Math.max(from + length, near.at(-1) ?? 0))];
     this.extra = others;
   }
 
@@ -559,7 +569,7 @@ export class LazyLayout {
     this.extra = [];
   }
 
-  private typeOf(place: number): LazyItemKey | undefined {
+  private typeOf(place: number): ItemKey | undefined {
     const { items } = this.config!;
     // Headers are seldom as high as the rows below them.
     return items.isHeader(place) ? "\u0000header" : items.typeAt(place);
@@ -600,7 +610,7 @@ export class LazyLayout {
   private measure(): void {
     const { items, axis, estimate } = this.config!;
     const seen = new Map<number, number>();
-    const byType = new Map<LazyItemKey | undefined, { sum: number; count: number }>();
+    const byType = new Map<ItemKey | undefined, { sum: number; count: number }>();
     for (const slot of this.slots.shown) {
       const el = slot.element.current;
       // Changed since these slots were composed; the next run is on its way.

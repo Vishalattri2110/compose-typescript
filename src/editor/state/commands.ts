@@ -9,7 +9,7 @@ export type EditorCommand =
 
 /** The parts of a toolbar in their usual order. "|" is a line between two groups. */
 export type EditorToolbarItem = EditorCommand | "blockType" | "|";
-export const DEFAULT_TOOLBAR: readonly EditorToolbarItem[] = [
+export const DEFAULT_EDITOR_TOOLBAR: readonly EditorToolbarItem[] = [
   "undo", "redo", "|", "blockType", "|", "bold", "italic", "underline", "strike", "code", "link", "|", "bulletList", "numberedList", "taskList", "outdent", "indent", "|", "quote", "codeBlock", "divider", "picture",
 ];
 

@@ -1,6 +1,6 @@
 import { DisposableEffect } from "../runtime/effects.ts";
 import { remember } from "../runtime/remember.ts";
-import { mutableStateOf, type State } from "../runtime/state.ts";
+import { mutableStateOf } from "../runtime/state.ts";
 import { plusDays, type LocalDate } from "./local-date.ts";
 import { localDateTime } from "./local-date-time.ts";
 import { systemTimeZone, todayIn, toInstant } from "./time-zone.ts";
@@ -9,7 +9,7 @@ import { systemTimeZone, todayIn, toInstant } from "./time-zone.ts";
  * The date of today, also after midnight. null in exported HTML and in the first composition, because the page may
  * have been built on another day. Leave room for what depends on it.
  */
-export const rememberToday = (timeZone?: string): State<LocalDate | null> => {
+export const rememberToday = (timeZone?: string): LocalDate | null => {
   const today = remember(() => mutableStateOf<LocalDate | null>(null));
   DisposableEffect(timeZone, () => {
     const zone = timeZone ?? systemTimeZone();
@@ -28,5 +28,5 @@ export const rememberToday = (timeZone?: string): State<LocalDate | null> => {
       document.removeEventListener("visibilitychange", update);
     };
   });
-  return today;
+  return today.value;
 };

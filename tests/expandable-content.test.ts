@@ -85,7 +85,7 @@ describe("ExpandableContent", () => {
     pretendStyle((el) => (el.id === "x" ? { height: "40px", borderTopWidth: "2px", marginBottom: "5px" } : el.localName === "div" ? { display: "flex", flexDirection: "column", rowGap: "12px" } : undefined));
     show(() => Column(() => {
       Text("before");
-      ExpandableContent(open.value, () => Text("a"), { modifier: Modifier.attr("id", "x") });
+      ExpandableContent(open.value, { modifier: Modifier.attr("id", "x") }, () => Text("a"));
     }));
     open.value = false;
     flushSync();
@@ -98,7 +98,7 @@ describe("ExpandableContent", () => {
 
   it("is there and gone at once when it is switched off, or for people who want less motion", () => {
     const open = mutableStateOf(true);
-    const page = (animationSpec?: null) => () => ExpandableContent(open.value, () => Text("a"), { animationSpec });
+    const page = (animationSpec?: null) => () => ExpandableContent(open.value, { animationSpec }, () => Text("a"));
     show(page(null));
     open.value = false;
     flushSync();

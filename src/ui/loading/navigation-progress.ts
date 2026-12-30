@@ -30,8 +30,8 @@ const useNavigationCss = widgetCss("navigation-progress", [
 export const NavigationProgress = (props: NavigationProgressProps): void => {
   const p = { ...props, ...lookFor("navigationProgress", props) };
   useNavigationCss();
-  const isNavigating = LocalRouter.current.isNavigating.value;
-  const visible = rememberDelayedVisible(isNavigating, { delayMillis: p.delayMillis, minVisibleMillis: 200 }).value;
+  const isNavigating = LocalRouter.current.isNavigating;
+  const visible = rememberDelayedVisible(isNavigating, { delayMillis: p.delayMillis, minVisibleMillis: 200 });
   Announcement(visible ? p.label : "");
   Element("div", {
     modifier: Modifier.position("fixed", { top: 0, left: 0, right: 0 }).zIndex(100).height(p.height ?? 3).background(p.color ?? p.colors?.indicator ?? Colors.primaryText)

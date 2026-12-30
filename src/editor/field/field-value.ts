@@ -1,6 +1,7 @@
 import { documentFromText, documentLength } from "../document/document-text.ts";
 import { documentFromMarkdown } from "../document/from-markdown.ts";
-import { documentOf, type EditorDocument } from "../document/nodes.ts";
+import { documentOf } from "../document/document-of.ts";
+import type { EditorDocument } from "../document/nodes.ts";
 import { readDocument, type ReadDocumentOptions } from "../document/read-document.ts";
 import { writeDocument } from "../document/write-document.ts";
 import type { FormMessage, Rule } from "../../forms/form-rules.ts";

@@ -1,5 +1,5 @@
-import { emit, Alignment, Modifier, Element, Column, type Content, type ModifierChain, type TextStyle } from "../../framework.ts";
-import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
+import { Alignment, Modifier, Element, Column, type Content, type ModifierChain, type TextStyle } from "../../framework.ts";
+import { splitArgs, type ContainerWidget, emit } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { quiet } from "../look/relief.ts";
 import { selectedContentOf } from "../theme/color-from-accent.ts";

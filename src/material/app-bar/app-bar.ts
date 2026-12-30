@@ -1,5 +1,5 @@
-import { barScroll, Element, Modifier, widgetCss, type Content, type ModifierChain, type WithTag } from "../../framework.ts";
-import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
+import { Element, Modifier, widgetCss, type Content, type ModifierChain, type WithTag } from "../../framework.ts";
+import { splitArgs, type ContainerWidget, barScroll } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { paperModifier } from "../paper/paper.ts";
 import { colorRole, type ColorName } from "../theme/color-roles.ts";

@@ -53,8 +53,8 @@ export const BasicSnackbarHost = (state: SnackbarHostState, p: BasicSnackbarHost
   const layer = rememberElementRef();
   /** What had the focus before a button of the message. */
   const before = remember(() => ({ element: null as HTMLElement | null, count: 0, message: null as object | null }));
-  const visible = state.visible.value;
-  const message = state.current.value;
+  const visible = state.visible;
+  const message = state.current;
   if (before.message !== message) {
     before.message = message;
     before.count++;
@@ -76,13 +76,13 @@ export const BasicSnackbarHost = (state: SnackbarHostState, p: BasicSnackbarHost
       },
     }, () => {
       const { enter, exit, animationSpec: spec } = p;
-      AnimatedVisibility(visible, () => key(before.count, () => {
-        const shown = state.current.value;
-        if (shown) content(shown, { act: () => { state.dismiss(); shown.action?.onClick(); }, dismiss: () => state.dismiss() });
-      }), {
+      AnimatedVisibility(visible, {
         // The layer is always there, except while the page is exported, when no message shows.
         enter, exit, animationSpec: typeof spec === "function" ? (layer.current ? spec(layer.current) : undefined) : spec, modifier: PLACE,
-      });
+      }, () => key(before.count, () => {
+        const shown = state.current;
+        if (shown) content(shown, { act: () => { state.dismiss(); shown.action?.onClick(); }, dismiss: () => state.dismiss() });
+      }));
     });
   });
   DisposableEffect(true, () => { prepareLiveRegion(document.body); });

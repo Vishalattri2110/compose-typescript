@@ -1,9 +1,8 @@
 import { IMAGE_SCHEMES, isAllowedAddress, MARKDOWN_SCHEMES } from "../../markdown/content/safe-addresses.ts";
 import { addAll, largest } from "./large-lists.ts";
 import { joinTexts, linesOf, MARK_NAMES, sortMarks } from "./marks.ts";
-import {
-  documentOf, DOCUMENT_VERSION, type EditorAlign, type EditorBlock, type EditorDocument, type EditorHeadingLevel, type EditorInline, type EditorItem, type EditorMark, type EditorMarkName,
-} from "./nodes.ts";
+import { DOCUMENT_VERSION, documentOf } from "./document-of.ts";
+import type { EditorAlign, EditorBlock, EditorDocument, EditorHeadingLevel, EditorInline, EditorItem, EditorMark, EditorMarkName } from "./nodes.ts";
 
 /** So a text from a stranger cannot keep the server or the browser busy. */
 export interface EditorLimits {

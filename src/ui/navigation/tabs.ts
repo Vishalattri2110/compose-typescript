@@ -1,7 +1,7 @@
 import {
-  BasicTab, BasicTabList, BasicTabPanel, BasicTabs, key, DisposableEffect, remember, rememberElementRef, rememberId, scrollToOpenTab, Modifier,
-  type WithModifier,
+  BasicTab, BasicTabList, BasicTabPanel, BasicTabs, key, DisposableEffect, remember, rememberElementRef, rememberId, Modifier, type WithModifier,
 } from "../../framework.ts";
+import { scrollToOpenTab } from "../../building-blocks/index.ts";
 import { lookFor, type Look } from "../look/customize.ts";
 import { tabContent, tabLook, trayLook, type TabContent, type TabsColors, type TabsLook } from "./tab-item.ts";
 

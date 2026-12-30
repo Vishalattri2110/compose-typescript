@@ -18,7 +18,7 @@ declare const __COMPOSE_TS_WORKER__: (WorkerConfig & { isRemoved?: boolean }) | 
 
 const WEEK_SECONDS = 7 * 24 * 60 * 60;
 
-/** Every name starts with the folder of the site, because several sites can share one address. */
+/** @internal Every name starts with the folder of the site, because several sites can share one address. */
 export const prefixOf = (base: string): string => `compose-typescript:${base}:`;
 
 interface KnownRule extends RuntimeRule {

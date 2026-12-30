@@ -17,8 +17,7 @@ const providersOf = (g: Group | null): Group[] => {
   return providers;
 };
 const setParent = (g: Group, parent: Group): void => {
-  g.parent = parent;
-  g.depth = parent.depth + 1;
+  g.moveTo(parent);
   for (const child of g.children) setParent(child, g);
 };
 

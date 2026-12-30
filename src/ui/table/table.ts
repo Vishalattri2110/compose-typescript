@@ -1,6 +1,8 @@
 import {
-  BasicTable, Arrangement, Modifier, Element, Column, Announcement, rememberDelayedVisible, type Content, type ModifierChain, type HeaderState, type SortOrder, type SortValue, type WithModifier,
+  BasicTable, Arrangement, Modifier, Element, Column, Announcement, rememberDelayedVisible, type Content, type ModifierChain, type HeaderState,
+  type SortOrder, type WithModifier,
 } from "../../framework.ts";
+import { type SortValue } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Pagination, type PaginationProps } from "../paging/pagination.ts";
 import { rememberLabels, type LoadingLabels } from "../loading/loading-labels.ts";
@@ -92,7 +94,7 @@ export const Table = <T>(props: TableProps<T>): void => {
   if (!p.pagination && p.loading === undefined) return TableRegion(p, false, p.modifier);
   Column({ modifier: Modifier.fillMaxWidth().then(p.modifier), verticalArrangement: Arrangement.spacedBy(12) }, () => {
     const loading = p.loading ?? false;
-    const showsPlaceholders = rememberDelayedVisible(loading && !p.rows.length).value;
+    const showsPlaceholders = rememberDelayedVisible(loading && !p.rows.length);
     if (p.loading !== undefined) {
       const labels = rememberLabels<Pick<LoadingLabels, "loading">>("Table", p.labels, ["loading"]);
       const isEmpty = !loading && !showsPlaceholders && !p.rows.length;

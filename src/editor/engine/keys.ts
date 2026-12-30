@@ -54,10 +54,14 @@ const lineBeyond = (side: -1 | 1): Command => (state, dispatch, view) => {
   }
   return true;
 };
-const toggleTask: Command = (state, dispatch) => {
+const toggleTask = (tell: (isChecked: boolean) => void): Command => (state, dispatch) => {
   const item = around(state.selection, state.schema.nodes.item);
   if (!item || item.node.attrs.isChecked === null) return false;
-  dispatch?.(state.tr.setNodeMarkup(item.pos, null, { isChecked: !item.node.attrs.isChecked }));
+  const isChecked = !item.node.attrs.isChecked;
+  if (dispatch) {
+    dispatch(state.tr.setNodeMarkup(item.pos, null, { isChecked }));
+    tell(isChecked);
+  }
   return true;
 };
 
@@ -67,9 +71,10 @@ export interface KeyActions {
   hasShortcuts: () => boolean;
   /** Escape was the last key, so Tab leaves the text whatever the cursor is in. */
   mayLeave: () => boolean;
+  onTask: (isChecked: boolean) => void;
 }
 
-export const keyPlugins = (schema: Schema, { run, hasShortcuts, mayLeave }: KeyActions): Plugin[] => {
+export const keyPlugins = (schema: Schema, { run, hasShortcuts, mayLeave, onTask }: KeyActions): Plugin[] => {
   const { nodes } = schema;
   const { item } = nodes;
   const lineBreak: Command = chainCommands(newlineInCode, (state, dispatch) => {
@@ -94,7 +99,7 @@ export const keyPlugins = (schema: Schema, { run, hasShortcuts, mayLeave }: KeyA
   const forward = chainCommands(deleteSelection, joinForward, selectNodeForward);
   const usual: Record<string, Command> = {
     Enter: chainCommands(...enter, (state, dispatch, view) => (state.selection instanceof NodeSelection ? insertBlock(nodes.paragraph.create())(state, dispatch, view) : false), createParagraphNear, liftEmptyBlock, splitBlock),
-    "Mod-Enter": chainCommands(toggleTask, exitCode), "Shift-Enter": lineBreak,
+    "Mod-Enter": chainCommands(toggleTask(onTask), exitCode), "Shift-Enter": lineBreak,
     Backspace: back, "Mod-Backspace": back, "Shift-Backspace": back, Delete: forward, "Mod-Delete": forward,
     "Alt-ArrowUp": joinUp, "Alt-ArrowDown": joinDown, "Mod-a": selectAll,
     ArrowUp: lineBeyond(-1), ArrowLeft: (...args) => args[0].selection instanceof NodeSelection && lineBeyond(-1)(...args), ArrowDown: lineBeyond(1), ArrowRight: (...args) => args[0].selection instanceof NodeSelection && lineBeyond(1)(...args),

@@ -183,7 +183,7 @@ Put your toolbar and your dialogs around `BasicEditor`. These bring everything b
 | `rememberEditorWords(labels)` | All words, those of the app before those in English |
 | `rememberEditorLinkForm(state)` | The dialog for a link, which opens when a button or a key asks for it |
 | `rememberEditorPictureForm(state)` | The dialog that asks what is in a picture |
-| `LocalEditor`, `toolbarItems()`, `editorKeysOf()` | What the buttons need to know |
+| `LocalEditor`, `editorToolbarItems()`, `editorKeysOf()` | What the buttons need to know |
 
 `modifiers` gives every kind of element a look, such as `heading: (level) => ...`. For texts that are only shown, `rememberEditorContent(document)` makes what your `Markdown` takes.
 

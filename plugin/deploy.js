@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative } from "node:path";
+import { picturesForCloudflare, usesPicturesPackage } from "./pictures/pictures-package.js";
 
 const HOSTS = ["vercel", "netlify", "cloudflare"];
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -46,10 +47,13 @@ export default async (req, res) => {
 /** https://docs.netlify.com/build/frameworks/frameworks-api: functions that a build has made. Netlify publishes the files itself. */
 const forNetlify = async ({ root, serverDir }) => {
   const file = join(root, ".netlify/v1/functions/compose-typescript.mjs");
+  const config = { path: "/*", preferStatic: true };
+  // A thread and the codecs are found by their address, and not by an import that Netlify would follow.
+  if (await usesPicturesPackage(serverDir)) config.includedFiles = [`${relative(root, serverDir).replaceAll("\\", "/")}/pictures/**`];
   await write(file, `import { handler } from "${importPath(file, join(serverDir, "handler.mjs"))}";
 
 export default (request, context) => handler(request, { clientAddress: context.ip ?? null });
-export const config = { path: "/*", preferStatic: true };
+export const config = ${JSON.stringify(config)};
 `);
   return ".netlify/v1/functions";
 };
@@ -58,15 +62,27 @@ export const config = { path: "/*", preferStatic: true };
 const forCloudflare = async ({ root, outDir, serverDir }) => {
   await write(join(serverDir, "worker.mjs"), `import { handler } from "./handler.mjs";
 
-export default { fetch: (request) => handler(request, { clientAddress: request.headers.get("cf-connecting-ip") }) };
+const readFrom = (assets, origin) => async (address) => {
+  const answer = await assets.fetch(new URL(address, origin));
+  if (!answer.ok) throw new Error(\`HTTP \${answer.status}\`);
+  return new Uint8Array(await answer.arrayBuffer());
+};
+export default {
+  fetch: (request, env) => handler(request, {
+    clientAddress: request.headers.get("cf-connecting-ip"), ...(env?.ASSETS && { readFile: readFrom(env.ASSETS, new URL(request.url).origin) }),
+  }),
+};
 `);
+  await picturesForCloudflare(serverDir, root);
   const own = await readFile(join(root, "package.json"), "utf8").then(JSON.parse, () => ({}));
   const file = join(serverDir, "wrangler.json");
   await write(file, json({
     name: String(own.name ?? basename(root)).replace(/^@[^/]+\//, "").toLowerCase().replace(/[^a-z0-9-]+/g, "-"),
     main: "worker.mjs", compatibility_date: "2026-08-04",
+    // Only then the modules of Node are there, such as the one that unpacks fonts.
+    ...(/from ?"node:/.test(await readFile(join(serverDir, "app.mjs"), "utf8")) && { compatibility_flags: ["nodejs_compat"] }),
     // Without it, /about is sent on to /about/.
-    assets: { directory: relative(serverDir, outDir).replaceAll("\\", "/"), html_handling: "drop-trailing-slash" },
+    assets: { binding: "ASSETS", directory: relative(serverDir, outDir).replaceAll("\\", "/"), html_handling: "drop-trailing-slash" },
   }));
   return relative(root, file).replaceAll("\\", "/");
 };

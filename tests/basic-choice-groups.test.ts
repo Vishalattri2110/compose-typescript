@@ -68,7 +68,7 @@ describe("BasicRating", () => {
 describe("BasicToggleButtonGroup", () => {
   useScreen();
   const chosen = mutableStateOf("left");
-  const Group = (selection: "single" | "multiple"): Content => () => BasicToggleButtonGroup({ label: "Alignment", selection }, () => {
+  const Group = (selectionMode: "single" | "multiple"): Content => () => BasicToggleButtonGroup({ label: "Alignment", selectionMode }, () => {
     for (const side of ["left", "center", "right"]) BasicToggleButton({ checked: chosen.value === side, onCheckedChange: (on) => { chosen.value = on ? side : ""; } }, () => BasicText(side));
   });
 

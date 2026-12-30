@@ -7,10 +7,10 @@ interface Provided<T> {
 }
 
 export class CompositionLocal<T> {
-  /** Its place in the code, where tools find its name. Dev only. */
+  /** @internal Its place in the code, where tools find its name. Dev only. */
   declare madeAt?: Error;
 
-  constructor(private fallback: () => T, readonly isStatic = false) {
+  constructor(private fallback: () => T, /** @internal */ readonly isStatic = false) {
     if (import.meta.env.DEV) this.madeAt = new Error();
   }
 
@@ -19,7 +19,7 @@ export class CompositionLocal<T> {
     while (g) {
       const provided = g.locals?.get(this) as Provided<T> | undefined;
       if (provided) return provided.value;
-      g = g.parent;
+      g = g.provider;
     }
     return this.fallback();
   }

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { flushSync, initialsOf, numberOfName, renderComposable, type Composition } from "../src/framework.ts";
+import { flushSync, initialsOf, renderComposable, type Composition } from "../src/framework.ts";
+import { numberOfName } from "../src/building-blocks/index.ts";
 import { Avatar, AvatarGroup, type AvatarGroupProps, type AvatarProps } from "../src/ui/index.ts";
 
 let app: Composition | undefined;

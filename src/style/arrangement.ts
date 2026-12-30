@@ -1,7 +1,12 @@
+/** Two axes at once, for Box. */
 export class AlignValue {
   constructor(readonly block: string, readonly inline: string) {}
 }
-export type Alignment = AlignValue | string;
+/** Where the children of a Column are, from side to side. */
+export type HorizontalAlignment = "flex-start" | "center" | "flex-end" | "stretch";
+/** Where the children of a Row are, from top to bottom. "baseline" puts their first lines of text on one line. */
+export type VerticalAlignment = HorizontalAlignment | "baseline";
+export type Alignment = AlignValue | VerticalAlignment;
 
 export const Alignment = {
   // One axis, for Column and Row

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { documentFromHtml, documentFromMarkdown, documentToText, readDocument, writeDocument, type EditorDocument } from "../src/editor/index.ts";
 
 const doc = (...children: unknown[]) => ({ type: "document", version: 1, children });
@@ -54,7 +54,8 @@ const HOSTILE_HTML = [
 ];
 describe("HTML", () => {
   // The simulated browser tells about every file that it would have loaded, also in a document that is never shown.
-  beforeAll(() => Object.assign((window as unknown as { happyDOM: { settings: object } }).happyDOM.settings, { handleDisabledFileLoadingAsSuccess: true, disableIframePageLoading: true }));
+  beforeAll(() => { vi.spyOn(console, "error").mockImplementation(() => {}); });
+  afterAll(() => { vi.restoreAllMocks(); });
   it.each(HOSTILE_HTML)("%s leaves nothing but text", (html) => {
     const read = documentFromHtml(html);
     expectClean(read);

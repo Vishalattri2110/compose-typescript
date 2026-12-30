@@ -15,14 +15,14 @@ const GOES = themeMotion("leavingScreen");
 export const screenMotion = (element: HTMLElement): AnimationSpec => (element.closest("[inert]") ? GOES : COMES)(element);
 
 /** How long it takes in ms, or for each way. */
-export type Timeout = number | { readonly enter?: number; readonly exit?: number };
+export type TransitionTimeout = number | { readonly enter?: number; readonly exit?: number };
 /** A CSS easing, or one for each way. */
-export type TimeoutEasing = string | { readonly enter?: string; readonly exit?: string };
+export type TransitionEasing = string | { readonly enter?: string; readonly exit?: string };
 export interface MotionOptions {
   /** How long it takes in ms, or `{ enter, exit }` for each way. Default: what the theme says */
-  timeout?: Timeout;
+  timeout?: TransitionTimeout;
   /** A CSS easing, or `{ enter, exit }`. Default: what the theme says */
-  easing?: TimeoutEasing;
+  easing?: TransitionEasing;
 }
 export type Way = "enter" | "exit";
 const pick = <T extends string | number>(value: T | { readonly enter?: T; readonly exit?: T } | undefined, way: Way): T | undefined => (typeof value === "object" ? value[way] : value);

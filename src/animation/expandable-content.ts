@@ -8,7 +8,7 @@ import { DisposableEffect } from "../runtime/effects.ts";
 import { remember, rememberUpdatedState } from "../runtime/remember.ts";
 import { mutableStateOf } from "../runtime/state.ts";
 import { Modifier, type ModifierChain } from "../style/modifier.ts";
-import { Element, type WithTag } from "../foundation/element.ts";
+import { Element, splitArgs, type WithTag } from "../foundation/element.ts";
 
 /** Things that open and close in place. The start of the content stays where it is, and its end is cut off while there is no room for it. */
 export const EXPAND = expandVertically({ expandFrom: "Top" });
@@ -115,12 +115,16 @@ const keepsMargins = Modifier.css({ display: "flow-root" });
  * For something that people open themselves, take BasicDisclosure, which also works without JavaScript. For other effects, take
  * AnimatedVisibility.
  */
-export const ExpandableContent = (expanded: boolean, content: Content, p: ExpandableContentProps = {}): void => {
+export const ExpandableContent: {
+  (expanded: boolean, props: ExpandableContentProps, content: Content): void;
+  (expanded: boolean, content: Content): void;
+} = (expanded: boolean, a: ExpandableContentProps | Content, b?: Content): void => {
+  const [p, content] = splitArgs(a, b);
   const { as = "div", modifier, ...options } = p;
   const expansion = rememberExpansion(expanded, options);
   // Often the same change that closes it also takes away what it shows.
-  const last = remember(() => ({ content }));
-  if (expanded) last.content = content;
+  const last = remember(() => ({ content: content! }));
+  if (expanded) last.content = content!;
   const shown = last.content;
   if (!expansion.isPresent) return;
   Element(as, { modifier: keepsMargins.then(expansion.modifier).then(modifier) }, () => CompositionLocalProvider([LocalContentVisible.provides(expanded)], shown));

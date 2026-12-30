@@ -26,7 +26,7 @@ You keep whether it is open. `onDismissRequest` runs for Escape and for a press 
 |---|---|
 | `dismissOnClickOutside: false` | A press outside does nothing. Escape still works |
 | `dismissible: false` | Escape, a press outside, and the back button do nothing, for example while something is being saved |
-| `closeOnBack: true` | The back button of a phone closes the dialog in place of leaving the page |
+| `dismissOnBack: true` | The back button of a phone closes the dialog in place of leaving the page |
 
 The focus begins at the first control, or at the one with `autofocus`. `initialFocus` chooses another one.
 

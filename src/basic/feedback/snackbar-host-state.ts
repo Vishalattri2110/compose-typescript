@@ -1,4 +1,4 @@
-import { mutableStateOf, type State } from "../../runtime/state.ts";
+import { mutableStateOf } from "../../runtime/state.ts";
 
 export interface SnackbarMessage {
   text: string;
@@ -16,8 +16,9 @@ export class SnackbarHostState {
   private duration = SHORT;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
-  get current(): State<SnackbarMessage | null> { return this.message; }
-  get visible(): State<boolean> { return this.shown; }
+  /** The message on screen, or the last one while it leaves. */
+  get current(): SnackbarMessage | null { return this.message.value; }
+  get visible(): boolean { return this.shown.value; }
 
   /**
    * As in Compose, a message with an action stays until it is used, dismissed, or replaced: nobody can tell how long
@@ -35,11 +36,11 @@ export class SnackbarHostState {
     this.shown.value = false;
   }
 
-  /** Internal: it does not go away while someone is reading or using it. */
+  /** @internal It does not go away while someone is reading or using it. */
   pause(): void {
     clearTimeout(this.timer);
   }
-  /** Internal. Starts from the beginning. */
+  /** @internal Starts from the beginning. */
   resume(): void {
     this.pause();
     if (this.shown.value && Number.isFinite(this.duration)) this.timer = setTimeout(() => this.dismiss(), this.duration);

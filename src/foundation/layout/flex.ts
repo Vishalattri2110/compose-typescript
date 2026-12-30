@@ -1,9 +1,9 @@
 import { emit, type Content } from "../../runtime/composer.ts";
-import { Alignment, type Arrangement } from "../../style/arrangement.ts";
+import { Alignment, type Arrangement, type HorizontalAlignment, type VerticalAlignment } from "../../style/arrangement.ts";
 import { Modifier, px } from "../../style/modifier.ts";
 import { splitArgs, type ContainerWidget, type WithTag } from "../element.ts";
 
-const flex = (direction: string, arrangement: Arrangement | undefined, align: string, p: WithTag, content?: Content) => {
+const flex = (direction: string, arrangement: Arrangement | undefined, align: VerticalAlignment, p: WithTag, content?: Content) => {
   const modifier = Modifier.css({
     display: "flex",
     "flex-direction": direction,
@@ -16,7 +16,7 @@ const flex = (direction: string, arrangement: Arrangement | undefined, align: st
 
 export interface ColumnProps extends WithTag {
   verticalArrangement?: Arrangement;
-  horizontalAlignment?: string;
+  horizontalAlignment?: HorizontalAlignment;
 }
 /** Children below each other. */
 export const Column: ContainerWidget<ColumnProps> = (a: ColumnProps | Content, b?: Content): void => {
@@ -26,7 +26,7 @@ export const Column: ContainerWidget<ColumnProps> = (a: ColumnProps | Content, b
 
 export interface RowProps extends WithTag {
   horizontalArrangement?: Arrangement;
-  verticalAlignment?: string;
+  verticalAlignment?: VerticalAlignment;
   /** Wrap to a new line when out of space (FlowRow). */
   wrap?: boolean;
 }

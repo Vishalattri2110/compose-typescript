@@ -42,7 +42,7 @@ export class AsyncChecks {
     this.stop(key);
     const pause = opening();
     const end = opening();
-    const timer = setTimeout(pause.resolve, isUrgent ? 0 : Math.max(...rules.map((rule) => rule.delay)));
+    const timer = setTimeout(pause.resolve, isUrgent ? 0 : Math.max(...rules.map((rule) => rule.delayMillis)));
     const run: Running = { value, cancel: () => {}, hurry: pause.resolve, done: end.promise, isDone: false };
     this.running.set(key, run);
     this.report(key, { value, message: null, isPending: true });

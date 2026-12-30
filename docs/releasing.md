@@ -1,10 +1,10 @@
 # Releasing
 
-Two packages with the same version: `compose-typescript` here, and `create-compose-typescript` in `create/`.
+Three packages with the same version: `compose-typescript` here, `create-compose-typescript` in `create/`, and `compose-typescript-pictures` in `pictures/`.
 
 ## Once, on npmjs.com
 
-For **each** of the two packages: Settings, "Trusted publishing", "GitHub Actions".
+For **each** of the three packages: Settings, "Trusted publishing", "GitHub Actions".
 
 | Field | Value |
 |---|---|
@@ -16,20 +16,23 @@ For **each** of the two packages: Settings, "Trusted publishing", "GitHub Action
 
 A connection that is not used within two days is dropped, so do this shortly before a release. Afterwards, "Publishing access" can be set to "Require two-factor authentication and disallow tokens".
 
+A package has to be there before npm can connect it. The first version of a new one is published by hand: `npm publish` in its folder.
+
 In the settings of the repository on GitHub, "Environments", make `npm`, and allow only tags that match `v*`.
 
 ## Every version
 
 1. `node scripts/set-version.mjs 0.2.1` writes the version everywhere.
 2. Write what changed into `CHANGELOG.md`.
-3. Commit, push to `main`, and wait until the checks are green.
-4. `git tag v0.2.1 && git push origin v0.2.1`
+3. Look whether the codecs in `pictures/codecs` need a newer version, because of their security. `pictures/codecs/README.md` has the addresses.
+4. Commit, push to `main`, and wait until the checks are green.
+5. `git tag v0.2.1 && git push origin v0.2.1`
 
-`.github/workflows/publish.yml` runs all tests again and sends both packages to npm, where they wait. **Nobody can install them before you approve both**: on npmjs.com under "Staged Packages", or with `npm stage list` and `npm stage approve <id>`. It stops when a file has another version than the tag, or when `CHANGELOG.md` says nothing about it.
+`.github/workflows/publish.yml` runs all tests again and sends the packages to npm, where they wait. **Nobody can install them before you approve all three**: on npmjs.com under "Staged Packages", or with `npm stage list` and `npm stage approve <id>`. It stops when a file has another version than the tag, or when `CHANGELOG.md` says nothing about it.
 
 ## By hand
 
-It works without GitHub too: `npm publish` here, then in `create/`. The first command takes a moment, because it writes the type files. npm needs a few minutes until people can install the framework, and until then new projects cannot be installed. Publish from `next`, and wait with `create/` until `npm view compose-typescript version` says the new number. Merge into `main` and make the tag afterwards: the websites name the new version, and the workflow leaves out what is on npm already.
+It works without GitHub too: `npm publish` here, then in `pictures/` and `create/`. The first command takes a moment, because it writes the type files. npm needs a few minutes until people can install the framework, and until then new projects cannot be installed. Publish from `next`, and wait with `create/` until `npm view compose-typescript version` says the new number. Merge into `main` and make the tag afterwards: the websites name the new version, and the workflow leaves out what is on npm already.
 
 ## Afterwards
 

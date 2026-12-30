@@ -1,4 +1,4 @@
-import { LocalRouter, type Router } from "../router/router.ts";
+import { LocalRouter, type AppRouter } from "../router/router.ts";
 import type { ActionAnswer } from "../router/page.ts";
 import { rememberCoroutineScope } from "../runtime/effects.ts";
 import { remember } from "../runtime/remember.ts";
@@ -23,9 +23,9 @@ export interface PageFormOptions extends Pick<FormOptions<unknown>, "showErrors"
 }
 /** A FormState whose values go to an action of the page. */
 export class PageForm<T, Out = T> extends FormState<T, Out> {
-  /** Internal: what is left to do once the form counts as sent. */
+  /** @internal What is left to do once the form counts as sent. */
   afterwards: (() => void) | null = null;
-  /** Internal: the server has it, so nothing of it is worth keeping. */
+  /** @internal The server has it, so nothing of it is worth keeping. */
   isDone = false;
   constructor(options: FormOptions<T, Out>, /** Its name in `actions`. */ readonly action: string) { super(options); }
 
@@ -58,7 +58,7 @@ const post = async (action: string, values: unknown, signal: AbortSignal): Promi
  * After the action, load() of the page runs again and the form begins anew, unless the action has called redirect().
  */
 export const rememberPageForm = <T, Out = T>(action: string, definition: PageFormDefinition<T, Out>, options: PageFormOptions = {}): PageForm<T, Out> => {
-  const router = LocalRouter.current;
+  const router = LocalRouter.current as AppRouter;
   const scope = rememberCoroutineScope();
   const latest = remember(() => ({ definition, options }));
   Object.assign(latest, { definition, options });
@@ -95,7 +95,7 @@ export const rememberPageForm = <T, Out = T>(action: string, definition: PageFor
   return form;
 };
 
-const sendTo = async <T, Out>(router: Router, form: PageForm<T, Out>, initial: () => T, signal: AbortSignal): Promise<SubmitResult | undefined> => {
+const sendTo = async <T, Out>(router: AppRouter, form: PageForm<T, Out>, initial: () => T, signal: AbortSignal): Promise<SubmitResult | undefined> => {
   const answer = await post(form.action, form.values, signal);
   if (signal.aborted) return undefined;
   if (answer.errors) return { errors: answer.errors };

@@ -2,6 +2,7 @@ import type { ComposeApp, RequestOrigin } from "../app/create-app.ts";
 import { setCaching } from "../app/caching.ts";
 import { RequestCookies } from "../app/cookies.ts";
 import { isFromThisSite, redirectToOneSlash } from "../app/incoming.ts";
+import { SHARE_IMAGE_FILE } from "../app/share-image-address.ts";
 import type { BuiltFiles } from "../app/template.ts";
 import { NotFoundError, RedirectError, type Params } from "../router/page.ts";
 import { RequestValues } from "../router/request-values.ts";
@@ -18,9 +19,13 @@ export interface ServerOptions {
   /** Runs in this order, before every page and API route of the server. */
   middleware?: readonly Middleware[];
 }
-/** For the plugin and the request handler. */
+/** What createServer() returns. Make it the default export of `src/server.ts`. */
 export interface ComposeServer {
-  hasApi: boolean;
+  /** Whether it has routes of its own, and not only middleware. */
+  readonly hasApi: boolean;
+}
+/** For the plugin and the request handler. */
+export interface RequestServer extends ComposeServer {
   handle(app: ComposeApp, request: Request, files: BuiltFiles, onError?: ErrorHandler, from?: RequestOrigin): Promise<Response>;
   /** Fails when middleware looks as if it protects a page that never reaches the server. */
   check(app: ComposeApp): Promise<void>;
@@ -58,12 +63,8 @@ const withoutCookies = (request: Request): Request => {
 /** One that middleware can change. Those from fetch() cannot be. */
 const own = (answer: Response): Response => new Response(answer.body, { status: answer.status, statusText: answer.statusText, headers: answer.headers });
 
-/**
- * The part of an app that only runs on the server, as the default export of src/server.ts. Nothing of it gets into the browser.
- *
- *   export default createServer({ api: import.meta.glob("./api/**\/*.ts"), middleware: [session] });
- */
-export const createServer = ({ api = {}, middleware = [] }: ServerOptions): ComposeServer => {
+/** createServer() with the inside of what it returns, for the framework and its tests. */
+export const buildServer = ({ api = {}, middleware = [] }: ServerOptions): RequestServer => {
   const routes = routesOf(api);
   const hasApi = routes.length > 0;
 
@@ -79,7 +80,7 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
   return {
     hasApi,
 
-    async handle(app, given, files, onError, { clientAddress = null } = {}) {
+    async handle(app, given, files, onError, { clientAddress = null, readFile } = {}) {
       const moved = redirectToOneSlash(given);
       if (moved) return moved;
       const url = new URL(given.url);
@@ -96,8 +97,8 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
         const route = found && (await found.route.load());
         const isForeign = isApi && !isFromThisSite(given, url);
         if (isForeign && !route?.options.crossSite && UNSAFE.has(given.method)) return jsonAnswer({ error: "This came from another website." }, 403);
-        // Before anybody asks who that is.
-        const request = isForeign ? withoutCookies(given) : given;
+        // Before anybody asks who that is. A share image is kept and shown to everybody, so nobody's name may get into it.
+        const request = url.pathname.endsWith(SHARE_IMAGE_FILE) && !isApi ? new Request(given.url, { method: given.method, signal: given.signal }) : isForeign ? withoutCookies(given) : given;
 
         const signal = AbortSignal.any([request.signal, AbortSignal.timeout(TIMEOUT_MS)]);
         const cookies = new RequestCookies(request);
@@ -105,7 +106,7 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
         const context: MiddlewareContext = { request, cookies, signal, get, set, clientAddress, path: isApi ? bare : app.pathOf(url.pathname), kind: isApi ? "api" : "page" };
 
         const answer = async (): Promise<Response> => {
-          if (!isApi) return app.handle(request, files, onError, { cookies, get, clientAddress });
+          if (!isApi) return app.handle(request, files, onError, { cookies, get, clientAddress, readFile });
           if (!route) return jsonAnswer({ error: "Not found" }, 404);
           return answerApi(route, { request, cookies, signal, get, clientAddress, params: found!.params }).catch(fail);
         };
@@ -155,3 +156,10 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
     },
   };
 };
+
+/**
+ * The part of an app that only runs on the server, as the default export of src/server.ts. Nothing of it gets into the browser.
+ *
+ *   export default createServer({ api: import.meta.glob("./api/**\/*.ts"), middleware: [session] });
+ */
+export const createServer: (options: ServerOptions) => ComposeServer = buildServer;

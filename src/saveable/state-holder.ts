@@ -58,12 +58,14 @@ export class SaveableStateHolder {
     this.live.delete(name);
   }
 
+  /** @internal */
   collect(): Record<string, SavedValues> | undefined {
     const all = new Map(this.saved);
     for (const [name, registry] of this.live) if (!this.forgotten.has(name)) all.set(name, registry.performSave());
     const filled = [...all].filter(([, values]) => Object.keys(values).length);
     return filled.length ? Object.fromEntries(filled) : undefined;
   }
+  /** @internal */
   load(saved: Record<string, SavedValues>): this {
     for (const [name, values] of Object.entries(saved)) {
       this.saved.set(name, values);
@@ -71,6 +73,7 @@ export class SaveableStateHolder {
     }
     return this;
   }
+  /** @internal */
   [ADOPT](restored: SaveableStateHolder): void {
     this.load(Object.fromEntries(restored.saved));
   }

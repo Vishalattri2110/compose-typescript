@@ -7,7 +7,7 @@ import {
   NavigationDrawerItem, NavigationRail, NavigationRailItem, NavigationSuiteScaffold, NavigationTabs, PermanentNavigationDrawer, Scaffold, ScaffoldDefaults,
   Tabs, Text, TopAppBar, type TabItem,
 } from "../src/ui/index.ts";
-import { Router } from "../src/router/router.ts";
+import { AppRouter } from "../src/router/router.ts";
 import { matchRoute } from "../src/router/routes.ts";
 import { renderWithRouter, type TestScreen } from "../src/testing/index.ts";
 
@@ -22,7 +22,7 @@ afterEach(() => {
 const show = (content: Content, url = "/") => (screen = renderWithRouter(content, { url }));
 const i18n = { locales: ["id"] };
 const routed = (content: Content, path = "/"): Content => {
-  const router = new Router({ routes: [], i18n }, matchRoute([], path, i18n), { status: 200 });
+  const router = new AppRouter({ routes: [], i18n }, matchRoute([], path, i18n), { status: 200 });
   return () => CompositionLocalProvider([LocalRouter.provides(router)], content);
 };
 const html = (content: Content, path?: string) => renderToString(routed(content, path));

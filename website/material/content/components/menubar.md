@@ -25,7 +25,7 @@ While one menu is open, the mouse only has to pass over the next one.
 
 ## Do and do not
 
-do: Show the keys for what people do often with `hint`, and listen to them in your app.
+do: Show the keys for what people do often with `shortcut`, and listen to them in your app.
 do: Use the words of other programs: File, Edit, View.
 not: Use it for the pages of a website. Those are links in an [app bar](/components/app-bar) or a [drawer](/components/drawer).
 not: Use it on phones. A bar with one [menu](/components/menu) fits better.

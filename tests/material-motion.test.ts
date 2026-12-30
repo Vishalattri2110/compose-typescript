@@ -141,9 +141,9 @@ describe("the speed of transitions", () => {
   };
   it("comes from the theme around it", async () => {
     const faster = Modifier.style({ "--material-motion-enteringScreen": "90ms" });
-    expect(await durationsOf((open) => Fade(open, save, { modifier: faster }))).toEqual([90]);
+    expect(await durationsOf((open) => Fade(open, { modifier: faster }, save))).toEqual([90]);
   });
-  it("can be given for each way", async () => expect(await durationsOf((open) => Zoom(open, save, { timeout: { enter: 40, exit: 80 } }))).toEqual([40]));
+  it("can be given for each way", async () => expect(await durationsOf((open) => Zoom(open, { timeout: { enter: 40, exit: 80 } }, save))).toEqual([40]));
   it("grows with the height for Grow", async () => {
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
     // 4 + 15 * (100 / 36) ^ 0.25 + 100 / 36 / 5, times 10. The size is there after two thirds of it.

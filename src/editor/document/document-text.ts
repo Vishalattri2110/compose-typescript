@@ -1,5 +1,5 @@
 import type { EditorBlock, EditorDocument, EditorInline } from "./nodes.ts";
-import { documentOf } from "./nodes.ts";
+import { documentOf } from "./document-of.ts";
 import { linesOf } from "./marks.ts";
 import { cleanText, markChecked } from "./read-document.ts";
 

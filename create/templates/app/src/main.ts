@@ -3,7 +3,7 @@ import { theme } from "./theme.ts";
 
 export default createApp({
   // Every page renders in the browser. Remove this line to export the pages to HTML.
-  rendering: "app",
+  rendering: "browser",
   pages: import.meta.glob("./presentation/pages/**/*.ts"),
   layout: (page) => {
     Column({

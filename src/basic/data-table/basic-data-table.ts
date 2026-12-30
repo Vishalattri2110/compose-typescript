@@ -93,7 +93,7 @@ export const BasicDataTable = <T>(given: BasicDataTableProps<T>): void => {
   const c = rememberTable(given, state);
   const { p, labels } = c;
   const loading = p.loading ?? false;
-  const showsPlaceholders = rememberDelayedVisible(loading && !p.rows.length).value;
+  const showsPlaceholders = rememberDelayedVisible(loading && !p.rows.length);
   const isNarrowed = Boolean(state.search.trim()) || state.activeFilterCount > 0;
 
   DisposableEffect(state, () => state.tellSort());
@@ -125,7 +125,7 @@ const SelectionBar = <T>(c: TableContext<T>): void => {
   const tools = selectionToolsOf(c);
   Announcement(state.hasSelection ? labels.selected(tools.count) : "");
   Announcement(copies.value ? labels.copied ?? "" : "", copies.value);
-  ExpandableContent(state.hasSelection, () => p.selectionBar!(tools), { animationSpec: p.animationSpec });
+  ExpandableContent(state.hasSelection, { animationSpec: p.animationSpec }, () => p.selectionBar!(tools));
 };
 
 /** On its own, so typing does not wait for it. */

@@ -1,7 +1,9 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createApp, type ServerLoadContext } from "../src/framework.ts";
-import { apiRoute, createMemorySessionStore, createServer, createSessions, passkeyRoute, type SessionStore, type StoredPasskey } from "../src/server/index.ts";
+import { buildApp as createApp } from "../src/app/create-app.ts";
+import { type ServerLoadContext } from "../src/framework.ts";
+import { buildServer as createServer } from "../src/server/create-server.ts";
+import { apiRoute, createMemorySessionStore, createSessions, passkeyRoute, type SessionStore, type StoredPasskey } from "../src/server/index.ts";
 import { fromBase64Url, sha256, toBase64Url } from "../src/passkeys/server/bytes.ts";
 import { readEcSignature } from "../src/passkeys/server/passkey-checks.ts";
 import { Text } from "../src/ui/index.ts";

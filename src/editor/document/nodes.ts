@@ -93,6 +93,3 @@ export interface EditorDocument {
   /** Empty when nothing was written. */
   children: EditorBlock[];
 }
-
-export const DOCUMENT_VERSION = 1;
-export const documentOf = (children: EditorBlock[]): EditorDocument => ({ type: "document", version: DOCUMENT_VERSION, children });

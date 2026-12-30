@@ -2,7 +2,7 @@ import {
   BasicTextCounter, CompositionLocalProvider, derivedStateOf, Element, Modifier, onFocusChanged, remember, rememberField, rememberUpdatedState, type Content, type WithModifier,
 } from "../../framework.ts";
 import {
-  BasicEditor, LocalEditor, PICTURE_TYPES, rememberEditorText, rememberEditorWords, type EditorBehavior, type EditorModifiers, type EditorState, type EditorToolbarItem,
+  BasicEditor, LocalEditor, EDITOR_PICTURE_TYPES, rememberEditorText, rememberEditorWords, type EditorBehavior, type EditorModifiers, type EditorState, type EditorToolbarItem,
 } from "../../editor/index.ts";
 import { rememberFilePicker } from "../../files/index.ts";
 import { rememberSame } from "../../building-blocks/index.ts";
@@ -69,7 +69,7 @@ export const Editor = (props: EditorProps): void => {
   const isInvalid = field.isInvalid || isTooLong;
   const isEditable = enabled && !readOnly;
   const { pictures } = p;
-  const picker = rememberFilePicker({ accept: pictures?.accept ?? PICTURE_TYPES, maxBytes: pictures?.maxBytes, multiple: true, onPick: ({ files, rejected }) => state.addPictures([...files, ...rejected.map(({ file }) => file)]) });
+  const picker = rememberFilePicker({ accept: pictures?.accept ?? EDITOR_PICTURE_TYPES, maxBytes: pictures?.maxBytes, multiple: true, onPick: ({ files, rejected }) => state.addPictures([...files, ...rejected.map(({ file }) => file)]) });
   const context = rememberSame({ state, words, features, isEditable, pickPictures: pictures && picker.open });
   const events = rememberUpdatedState({ onFocus: p.onFocus, onBlur: p.onBlur });
   const wasIn = remember(() => ({ value: false }));

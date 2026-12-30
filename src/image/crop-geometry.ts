@@ -1,6 +1,7 @@
 import { turnedSize } from "./processing/matrix.ts";
 import type { ImageRect, ImageSize } from "./types.ts";
 
+/** @internal */
 export interface Point {
   x: number;
   y: number;
@@ -20,7 +21,7 @@ export interface CropRules {
   /** Shortest side that may be cut out, in pixels of the picture. */
   minSide: number;
 }
-/** Which side or corner is being moved: -1 is left or top, 1 is right or bottom, 0 stays. */
+/** @internal Which side or corner is being moved: -1 is left or top, 1 is right or bottom, 0 stays. */
 export interface Handle {
   x: -1 | 0 | 1;
   y: -1 | 0 | 1;
@@ -105,14 +106,14 @@ export const turnCrop = (rules: CropRules, crop: Crop, direction: 1 | -1): Crop 
   return { rotate, rect: keepInside(centeredOn(center, { width: most.width / zoom, height: most.height / zoom }), after) };
 };
 
-/** How the picture lies in a part of the page: `scale` is px on the page per pixel of the picture. */
+/** @internal How the picture lies in a part of the page: `scale` is px on the page per pixel of the picture. */
 export interface CropView {
   scale: number;
   /** Where the top left corner of the turned picture is. */
   left: number;
   top: number;
 }
-/** Puts the frame in the middle, as large as `padding` allows. */
+/** @internal Puts the frame in the middle, as large as `padding` allows. */
 export const fitView = (rect: ImageRect, area: ImageSize, padding: number): CropView => {
   const scale = Math.max(0.0001, Math.min((area.width - padding * 2) / rect.width, (area.height - padding * 2) / rect.height));
   return {
@@ -122,7 +123,7 @@ export const fitView = (rect: ImageRect, area: ImageSize, padding: number): Crop
   };
 };
 
-/** CSS for an `<img>` of `base` size whose top left corner is the origin. Written from the last step to the first. */
+/** @internal CSS for an `<img>` of `base` size whose top left corner is the origin. Written from the last step to the first. */
 export const pictureTransform = ({ rotate }: Crop, { scale, left, top }: CropView, picture: ImageSize, base: ImageSize): string => {
   // Turning around the corner moves the picture out of view; this brings it back.
   const [x, y] = { 0: [0, 0], 90: [base.height, 0], 180: [base.width, base.height], 270: [0, base.width] }[rotate];

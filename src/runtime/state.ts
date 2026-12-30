@@ -8,9 +8,14 @@ export interface Observer {
 
 let activeObserver: Observer | null = null;
 
-export const withObserver = <T>(observer: Observer | null, block: () => T): T => {
+/** For whoever puts the one from before back. */
+export const swapObserver = (observer: Observer | null): Observer | null => {
   const prev = activeObserver;
   activeObserver = observer;
+  return prev;
+};
+export const withObserver = <T>(observer: Observer | null, block: () => T): T => {
+  const prev = swapObserver(observer);
   try {
     return block();
   } finally {
@@ -21,9 +26,13 @@ export const withObserver = <T>(observer: Observer | null, block: () => T): T =>
 /** true while something records what it reads: composition, derivedStateOf, snapshotFlow. */
 export const isObserving = (): boolean => activeObserver !== null;
 
+/** Shared by all that read nothing. track() makes a set of their own. */
+export const NO_DEPS: Set<Source> = new Set();
+
 export const clearDeps = (observer: Observer): void => {
-  const deps = [...observer.deps];
-  observer.deps.clear();
+  const { deps } = observer;
+  if (!deps.size) return;
+  observer.deps = NO_DEPS;
   for (const d of deps) d.unsubscribe(observer);
 };
 
@@ -49,6 +58,7 @@ export class Source {
   track(): void {
     if (!activeObserver) return;
     this.observers.add(activeObserver);
+    if (activeObserver.deps === NO_DEPS) activeObserver.deps = new Set();
     activeObserver.deps.add(this);
     if (import.meta.env.DEV) readObserver?.(this, activeObserver);
   }

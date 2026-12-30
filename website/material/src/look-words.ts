@@ -152,7 +152,7 @@ const EXCEPTIONS: Record<string, { colors?: Words; parts?: Words }> = {
   drawer: { colors: { border: "The line between it and the page.", backdrop: "The shade behind a temporary one." } },
   bottomNavigation: { colors: { border: "The line above it." } }, bottomNavigationAction: { colors: { selected: "Icon and words of the open one." } },
   breadcrumbs: { colors: { content: "The links.", current: "The open page." }, parts: { link: "Every step that is not the open one.", current: "The step of the open page.", more: "The button with the three dots." } },
-  menuItem: { colors: { border: "The line below it." }, parts: { check: "The room for the mark at the start.", hint: "The keys at the end.", arrow: "The box around the arrow that opens another menu." } },
+  menuItem: { colors: { border: "The line below it." }, parts: { check: "The room for the mark at the start.", shortcut: "The keys at the end.", arrow: "The box around the arrow that opens another menu." } },
   pagination: PAGES, paginationItem: PAGES,
   tablePagination: { parts: { toolbar: "The row with everything in it.", selectLabel: "\"Rows per page:\"", select: "The choice of how many.", displayedRows: "\"1\u201310 of 97\"", actions: "The box around the arrows." } },
   scaffold: { parts: { content: "The `<main>`.", skipLink: "The link that leads over the menu." } },

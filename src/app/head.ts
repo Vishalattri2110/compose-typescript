@@ -72,8 +72,14 @@ export const buildHead = (page: ActivePage, { site, i18n }: HeadConfig): HeadTag
       for (const l of i18n.locales) tags.push({ tag: "link", attrs: { rel: "alternate", hreflang: l, href: url(l) } });
       tags.push({ tag: "link", attrs: { rel: "alternate", hreflang: "x-default", href: url(i18n.locales[0]) } });
     }
-    const image = meta.image ?? site.image;
+    const card = page.shareImage;
+    const image = card?.src ?? meta.image ?? site.image;
     if (image) property("og:image", absoluteUrl(site, image));
+    if (card) {
+      property("og:image:width", String(card.width));
+      property("og:image:height", String(card.height));
+      property("og:image:alt", meta.title);
+    }
     named("twitter:card", image ? "summary_large_image" : "summary");
   }
   for (const data of [meta.jsonLd ?? []].flat()) {

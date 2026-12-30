@@ -1,6 +1,6 @@
 import type { Group } from "../../runtime/composer.ts";
 import { withObserver } from "../../runtime/state.ts";
-import { LocalRouter, type Router } from "../../router/router.ts";
+import { LocalRouter, type AppRouter } from "../../router/router.ts";
 import { renderingOf } from "../../router/routes.ts";
 import { screenFrom, type Breakpoint } from "../../style/breakpoints.ts";
 import { currentRegistry } from "../../style/css-registry.ts";
@@ -17,9 +17,9 @@ export const breakpoints = (): BreakpointQuery[] => NAMES.map((name) => ({ name,
 /** The name of the width that is reached, as in Modifier.md(). */
 const screenClass = (): string => breakpoints().findLast(({ query }) => matchMedia(query).matches)?.name ?? `below ${NAMES[0]}`;
 
-export const findRouter = (): Router | null => {
-  const look = (g: Group, depth: number): Router | null => {
-    const holder = g.locals?.get(LocalRouter) as { value: Router } | undefined;
+export const findRouter = (): AppRouter | null => {
+  const look = (g: Group, depth: number): AppRouter | null => {
+    const holder = g.locals?.get(LocalRouter) as { value: AppRouter } | undefined;
     if (holder) return withObserver(null, () => holder.value);
     if (depth > 8) return null; // the router is near the root, and the rest of the tree is large
     for (const child of g.children) {

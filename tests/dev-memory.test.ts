@@ -5,6 +5,7 @@ import { watchMemory, type MemoryWatch } from "../src/dev/findings/memory.ts";
 import { appPlaces } from "../src/dev/findings/app-places.ts";
 import { visitNow, watchStartedWork, type StartedWorkWatch } from "../src/dev/findings/started-work.ts";
 import { DisposableEffect, ViewModel, flushSync, key, mutableStateOf, rememberViewModel, retain } from "../src/framework.ts";
+import type { AppRouter } from "../src/router/router.ts";
 import { renderWithRouter, type TestScreen } from "../src/testing/index.ts";
 import { PATIENCE, answerLikeDevServer } from "./dev-server-answers.ts";
 
@@ -64,7 +65,7 @@ describe("ViewModels that stay in memory", () => {
     };
     screen = renderWithRouter(rows(Row));
     objects.look();
-    const { retained } = screen.router.entries;
+    const { retained } = (screen.router as AppRouter).entries;
     const page = visitNow();
     retained.switchPage({ id: page, position: 0 }, "next", leave);
     expect(await after(objects)).toEqual([]);

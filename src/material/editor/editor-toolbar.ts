@@ -1,5 +1,5 @@
 import { Box, DisposableEffect, Element, key, Modifier, mutableStateOf, remember, type Content, type WithModifier } from "../../framework.ts";
-import { BasicToolbar, DEFAULT_TOOLBAR, editorKeysOf, isEditorCommandOffered, LocalEditor, toolbarItems, type EditorCommand, type EditorToolbarItem } from "../../editor/index.ts";
+import { BasicToolbar, DEFAULT_EDITOR_TOOLBAR, editorKeysOf, isEditorCommandOffered, LocalEditor, editorToolbarItems, type EditorCommand, type EditorToolbarItem } from "../../editor/index.ts";
 import { Button } from "../button/button.ts";
 import { IconButton } from "../button/icon-button.ts";
 import { SvgIcon } from "../icon/svg-icon.ts";
@@ -85,7 +85,7 @@ export const EditorToolbar = (p: EditorToolbarProps = {}, content?: Content): vo
     // It stays in view while a long text goes by, below a bar of the page that does the same.
     .position("sticky").css({ top: "var(--k-top-bar-height,0px)", "z-index": "1" }).attrs({ "data-m-editor-bar": "", "data-k-needs-script": "" });
   BasicToolbar({ label: context.words.toolbar, modifier: bar.overrideWith(parts.toolbar).overrideWith(p.modifier) }, content ?? (() => {
-    toolbarItems(p.items ?? DEFAULT_TOOLBAR, context).forEach((item, i) => key(item === "|" ? `line-${i}` : item, () => {
+    editorToolbarItems(p.items ?? DEFAULT_EDITOR_TOOLBAR, context).forEach((item, i) => key(item === "|" ? `line-${i}` : item, () => {
       if (item === "|") Separator();
       else if (item === "blockType") EditorBlockType();
       else EditorButton(item);

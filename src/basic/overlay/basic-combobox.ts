@@ -56,7 +56,7 @@ const opensOnClick = (open: () => void, isBox = false): ModifierChain => Modifie
  * What an option looks like is up to you, and may depend on its state:
  *
  *   BasicCombobox({
- *     label: "City", value: text.value, onValueChange: (t) => (text.value = t), options: CITIES, optionText: (c) => c.name,
+ *     label: "City", value: text.value, onValueChange: (t) => (text.value = t), options: CITIES, optionLabel: (c) => c.name,
  *     onSelect: (c) => (cityId.value = c.id), isSelected: (c) => c.id === cityId.value,
  *   }, (city, { isActive }) => Row(() => { Image({ src: city.photo }); BasicText(city.name); }));
  */
@@ -65,7 +65,7 @@ export const BasicCombobox = <T>(p: BasicComboboxProps<T>, optionContent?: (opti
   const input = rememberElementRef<TextElement>();
   const combobox = rememberCombobox(p);
   const { expanded, query, status, isFixed } = combobox;
-  const { decorationBox, field, optionText = String } = p;
+  const { decorationBox, field, optionLabel = String } = p;
   const label = p.label ?? (field && "label" in field ? field.label : undefined);
   const toggle = () => {
     input.current?.focus({ preventScroll: true });
@@ -94,7 +94,7 @@ export const BasicCombobox = <T>(p: BasicComboboxProps<T>, optionContent?: (opti
     attrs: { role: "listbox", id: combobox.listId, "aria-label": label, "aria-multiselectable": p.multiple ? "true" : null },
   }, () => Options({
     ...p, options: combobox.options, query,
-    content: optionContent ?? ((option) => Element("span", { text: optionText(option) })),
+    content: optionContent ?? ((option) => Element("span", { text: optionLabel(option) })),
   }));
   PopupSurface({
     open: expanded, presence, onDismiss: combobox.close, anchor: () => input.current?.closest<HTMLElement>("[data-k-decoration]") ?? input.current,

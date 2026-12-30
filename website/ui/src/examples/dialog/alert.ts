@@ -32,7 +32,7 @@ const DeleteDraft = () => {
     confirmLabel: "Delete",
     dismissLabel: "Keep",
     destructive: true,
-    pending: isDeleting.value,
+    loading: isDeleting.value,
     onConfirm: remove,
   });
 };
