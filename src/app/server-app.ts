@@ -210,7 +210,8 @@ export const createServerApp = (app: AppParts): ComposeApp => {
           for (const p of params) urls.push(joinLocale(fillPattern(route, p), locale, i18n));
         }
       }
-      return { urls, skipped };
+      // A page with a name in brackets may list an address that another page answers.
+      return { urls: [...new Set(urls)], skipped };
     },
 
     async loadPayload(url) {

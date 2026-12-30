@@ -107,9 +107,12 @@ export const createBundleReport = (framework) => {
       const strip = (list = []) => list.map((file) => file.slice(config.base.length));
       const report = { compression: "gzip", everyPage: await measure(shared), pages: {}, later: {} };
       const shown = new Set(shared);
-      for (const { pattern, rendering, addresses } of routes) {
+      // The first one that fits, as in the router: /about does not belong to /[...rest].
+      const routeOf = (url) => routes.find(({ pattern, addresses }) => pattern !== "/404" && new RegExp(addresses).test(config.base.slice(0, -1) + url));
+      for (const route of routes) {
+        const { pattern, rendering } = route;
         const own = [...strip(files.pages[pattern]), ...strip(files.texts[pattern]?.[""])];
-        const exported = pages.filter(({ url }) => new RegExp(addresses).test(config.base.slice(0, -1) + url));
+        const exported = pages.filter(({ url }) => routeOf(url) === route);
         const found = [];
         for (const { url, html } of exported.length ? exported : [{ html: rendering === "browser" ? shell : undefined }]) {
           const names = [...new Set([...shared, ...own, ...(html ? filesIn(html, config.base) : [])])];

@@ -1,5 +1,5 @@
-import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { readdir, readFile, stat } from "node:fs/promises";
+import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { networkOf } from "./dev-network.js";
 import { isPageFile } from "./page-exports.js";
@@ -75,8 +75,19 @@ export const serveDevPages = (server, entry, serverEntry, addFailure) => {
     await network.watch(req, res, { kind, path: page }, (how) => answer(req, res, url, page, during, how));
   };
 
+  /** Hosts look for a file first, so a picture that is opened on its own is not a page of "/[...rest]" here either. */
+  const isPublicFile = async (pathname) => {
+    const { publicDir } = server.config;
+    if (!publicDir || !pathname.startsWith(base)) return false;
+    try {
+      const file = resolve(publicDir, `./${decodeURIComponent(pathname.slice(base.length))}`);
+      return file.startsWith(resolve(publicDir) + sep) && (await stat(file)).isFile();
+    } catch {
+      return false;
+    }
+  };
   const isServerPage = async (pathname) => {
-    if (!(await mayRenderOnServer(root, entry))) return false;
+    if (!(await mayRenderOnServer(root, entry)) || (await isPublicFile(pathname))) return false;
     const { default: app } = await server.ssrLoadModule(entry);
     const route = (await app.listRoutes()).find((r) => r.pattern !== "/404" && new RegExp(r.addresses).test(pathname));
     return route?.rendering === "server";
