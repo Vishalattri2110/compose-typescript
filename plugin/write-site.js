@@ -3,6 +3,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { SERVER_BUNDLE } from "./server-file.js";
 import { describeError } from "./error-place.js";
+import { createPictureHints } from "./pictures/picture-hints.js";
 
 const SERVER_FILES = fileURLToPath(new URL("./server/", import.meta.url));
 
@@ -144,6 +145,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report 
     const exported = [];
     const findable = [];
     const made = [];
+    const pictures = createPictureHints({ outDir, base: config.base, isComplete: !hasServer });
     for (const url of urls) {
       const payload = await forPage(config, url, () => app.loadPayload(url));
       if (payload.status === 404) {
@@ -161,6 +163,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report 
       const html = app.fillTemplate(template, page);
       await write(join(folder, "index.html"), html);
       if (report) made.push({ url, html });
+      await pictures.look(url, html);
       if (page.hasData) await write(join(folder, "data.json"), JSON.stringify(payload));
       exported.push(url);
       if (!page.noindex) findable.push(url);
@@ -180,6 +183,7 @@ export const writeSite = async (config, { entry, lazyCode, plugins, pwa, report 
     if (!urls.includes("/")) await rm(join(outDir, "index.html"), { force: true });
     await writeSiteFiles(findable);
 
+    for (const line of pictures.lines()) config.logger.warn(line);
     for (const pattern of skipped) {
       const { rendering } = routes.find((r) => r.pattern === pattern);
       if (rendering === "export") config.logger.warn(`  Skipped: ${pattern} has no staticPaths()`);
