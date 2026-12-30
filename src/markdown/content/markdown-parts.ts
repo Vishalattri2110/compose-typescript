@@ -43,6 +43,7 @@ export interface MarkdownComponents {
   emphasis?: (mark: MarkdownMark, content: Content) => void;
   strong?: (mark: MarkdownMark, content: Content) => void;
   strike?: (mark: MarkdownMark, content: Content) => void;
+  underline?: (mark: MarkdownMark, content: Content) => void;
   inlineHtml?: (html: MarkdownInlineHtml) => void;
 }
 

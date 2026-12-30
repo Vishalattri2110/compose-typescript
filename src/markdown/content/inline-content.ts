@@ -20,13 +20,13 @@ export const InlineContent = (nodes: readonly MarkdownInline[], look: MarkdownLo
   nodes.forEach((node, i) => key(i, () => InlineNode(node, look)));
 };
 
-const TAGS = { emphasis: "em", strong: "strong", strike: "del" } as const;
+const TAGS = { emphasis: "em", strong: "strong", strike: "del", underline: "u" } as const;
 const InlineNode = (node: MarkdownInline, look: MarkdownLook): void => {
   const { components } = look;
   switch (node.type) {
     case "text": return emit("span", { text: node.text });
     case "lineBreak": return emit("br", {});
-    case "emphasis": case "strong": case "strike": {
+    case "emphasis": case "strong": case "strike": case "underline": {
       const own = components[node.type];
       return own ? own(node, () => InlineContent(node.children, look)) : emitInlines(TAGS[node.type], Modifier, node.children, look);
     }
@@ -54,6 +54,6 @@ const MarkdownImageContent = (node: MarkdownImage, look: MarkdownLook): void => 
   if (look.components.image) return look.components.image(node);
   Element("img", {
     modifier: Modifier.css({ "max-width": "100%", height: "auto" }).then(modifierOf(look, "image", node)),
-    attrs: { src: node.src, alt: node.alt, title: node.title, loading: "lazy", decoding: "async" },
+    attrs: { src: node.src, alt: node.alt, title: node.title, width: node.width, height: node.height, loading: "lazy", decoding: "async" },
   });
 };
