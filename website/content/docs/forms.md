@@ -57,6 +57,8 @@ const afterStart: Rule<string, { start: string; end: string }> = (end, { values 
 | `Rules.matches("password", text)` | that it is the same as the field next to it |
 | `Rules.async(check)` | whatever a server knows |
 
+An [editor](/docs/editor#in-a-form) gives its text as JSON, so its length has a rule of its own, `EditorRules.length()`.
+
 All but `required` accept an empty field, so a field that may stay empty needs nothing else. A text can be a function, for apps whose language can change: `() => getString(locale, "required")`.
 
 `Rules.async()` waits until people pause, runs after the other rules are fine, and drops an answer that comes too late.

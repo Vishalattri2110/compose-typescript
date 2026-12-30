@@ -41,6 +41,8 @@ export const examples: Record<string, () => void> = {
   "dialog/alert": lazyComposable(() => import("./dialog/alert.ts"), { placeholder }),
   "dialog/kinds": lazyComposable(() => import("./dialog/kinds.ts"), { placeholder }),
   "divider/lines": lazyComposable(() => import("./divider/lines.ts"), { placeholder }),
+  "editor/article": lazyComposable(() => import("./editor/article.ts"), { placeholder }),
+  "editor/comment": lazyComposable(() => import("./editor/comment.ts"), { placeholder }),
   "empty-state/inbox": lazyComposable(() => import("./empty-state/inbox.ts"), { placeholder }),
   "file-upload/drop-zone": lazyComposable(() => import("./file-upload/drop-zone.ts"), { placeholder }),
   "file-upload/uploads": lazyComposable(() => import("./file-upload/uploads.ts"), { placeholder }),

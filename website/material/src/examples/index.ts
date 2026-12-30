@@ -58,6 +58,8 @@ export const examples: Record<string, () => void> = {
   "divider/places": lazyComposable(() => import("./divider/places.ts"), { placeholder }),
   "drawer/beside": lazyComposable(() => import("./drawer/beside.ts"), { placeholder }),
   "drawer/temporary": lazyComposable(() => import("./drawer/temporary.ts"), { placeholder }),
+  "editor/article": lazyComposable(() => import("./editor/article.ts"), { placeholder }),
+  "editor/comment": lazyComposable(() => import("./editor/comment.ts"), { placeholder }),
   "floating-action-button/place": lazyComposable(() => import("./floating-action-button/place.ts"), { placeholder }),
   "floating-action-button/sizes": lazyComposable(() => import("./floating-action-button/sizes.ts"), { placeholder }),
   "form-parts/own": lazyComposable(() => import("./form-parts/own.ts"), { placeholder }),

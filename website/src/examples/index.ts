@@ -44,6 +44,8 @@ export const examples: Record<string, () => void> = {
   "concepts/keys": lazyComposable(() => import("./concepts/keys.ts"), { placeholder }),
   "concepts/modifiers": lazyComposable(() => import("./concepts/modifiers.ts"), { placeholder }),
   "devices/status": lazyComposable(() => import("./devices/status.ts"), { placeholder }),
+  "editor/own": lazyComposable(() => import("./editor/own.ts"), { placeholder }),
+  "editor/shown": lazyComposable(() => import("./editor/shown.ts"), { placeholder }),
   "gestures/drop": lazyComposable(() => import("./gestures/drop.ts"), { placeholder }),
   "gestures/reorder": lazyComposable(() => import("./gestures/reorder.ts"), { placeholder }),
   "home/counter": lazyComposable(() => import("./home/counter.ts"), { placeholder }),

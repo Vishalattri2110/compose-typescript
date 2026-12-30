@@ -207,6 +207,10 @@ const EXCEPTIONS: Record<string, { colors?: Words; parts?: Words }> = {
   pieChart: { colors: WITHOUT_AXES }, radarChart: { colors: { ...WITHOUT_AXES, grid: "The rings and the lines from the middle.", label: "The description, and the names around it." }, parts: { axis: "The names around it.", grid: "The rings and the lines from the middle.", area: "What is inside of a line. By default it is empty." } },
   gauge: { colors: { content: "The title, and the number in the middle.", label: "The description.", track: "The rest of the ring." }, parts: { track: "The ring behind the value." } },
   sparkline: { colors: { indicator: "The line, the area, or the bars." }, parts: { line: "The line.", area: "The area.", point: "The point on the last value." } },
+  editor: {
+    colors: { container: "Behind the text.", content: "The text.", focused: "The line and the name while people are in the text.", toolbar: "Behind the buttons." },
+    parts: { field: "The box around the buttons and the text.", toolbar: "The bar with the buttons.", button: "Every button in the bar.", text: "What people write in.", counter: "How much of the length is used." },
+  },
   markdown: {
     colors: { content: "The text.", heading: "The headings.", link: "Every link.", quote: "The text of a quote.", border: "The line next to a quote.", code: "Behind code in a text." },
     parts: {
