@@ -64,7 +64,9 @@ export const MonthTable = (p: MonthTableProps): void => {
     // New cells for another month: a screen reader then also reads the day when it is in the same place as the one before.
     key(month ?? "", () => Element("tbody", {}, () => {
       for (const week of weeks) {
-        key(week[0].date, () => Element("tr", {}, () => {
+        // Every month has room for six weeks. One without a day is only that room.
+        const isRoom = !p.showOutsideDates && week.every((d) => d.isOutside);
+        key(week[0].date, () => Element("tr", { attrs: { "aria-hidden": isRoom ? "true" : null } }, () => {
           if (p.weekLabel !== undefined) WeekNumber(month && week, p.weekLabel, locale, Boolean(p.showOutsideDates));
           for (const { date, isOutside } of week) {
             key(date, () => {

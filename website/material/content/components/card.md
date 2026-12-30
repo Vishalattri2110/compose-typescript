@@ -43,6 +43,7 @@ do: Make the title a heading: `Typography("A radio", { variant: "h5", as: "h2" }
 do: Say what is in the picture with `contentDescription`, or pass `""` when it is only decoration.
 not: Put a card into a card.
 not: Use cards for rows that people compare. Take a [Table](/components/table) or a [List](/components/list).
+not: Put buttons into a card with `onClick`. A screen reader reads the card as one button, and those inside cannot be reached.
 
 ## Colors and parts
 

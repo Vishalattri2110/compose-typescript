@@ -15,6 +15,8 @@ const search = () => $<HTMLInputElement>("input[role=combobox]");
 const options = () => all("[role=option]");
 const texts = () => options().map((o) => o.textContent);
 const active = () => document.getElementById(search().getAttribute("aria-activedescendant") ?? "")?.textContent ?? null;
+/** Counts are said when the person has stopped typing. */
+const pause = () => new Promise((done) => setTimeout(done, 520));
 const status = () => $("[role=dialog] [role=status], dialog [role=status]").textContent;
 const click = (el: HTMLElement) => {
   el.click();
@@ -53,10 +55,11 @@ describe.each(Object.entries(singles))("%s", (_, Component) => {
     expect([trigger().getAttribute("aria-expanded"), document.activeElement === trigger(), all("[role=dialog]").length]).toEqual(["false", true, 0]);
   });
 
-  it("knows the choice by its id, also when two have the same label", () => {
+  it("knows the choice by its id, also when two have the same label", async () => {
     const { onValueChange } = setup();
     click(trigger());
     type("spring");
+    await pause();
     expect([texts().length, status(), active()]).toEqual([2, "2 results", options()[0].textContent]);
     key("ArrowDown");
     expect(key("Enter").defaultPrevented).toBe(true);
@@ -66,7 +69,7 @@ describe.each(Object.entries(singles))("%s", (_, Component) => {
     expect([options().map((o) => o.getAttribute("aria-selected")), active()]).toEqual([["false", "false", "false", "true", "false"], options()[3].textContent]);
   });
 
-  it("finds words in any order, without accents, and in the description", () => {
+  it("finds words in any order, without accents, and in the description", async () => {
     setup();
     click(trigger());
     type("cafe");
@@ -74,6 +77,7 @@ describe.each(Object.entries(singles))("%s", (_, Component) => {
     type("ohio spring");
     expect(texts().length).toBe(1);
     type("zzz");
+    await pause();
     expect([texts().length, status(), search().getAttribute("aria-expanded"), search().hasAttribute("aria-controls")]).toEqual([0, "Nothing found", "false", false]);
   });
 
@@ -355,11 +359,11 @@ describe("rememberRemoteOptions", () => {
     await settle();
     isDown = true;
     source.onLoadMore!();
-    await settle();
+    await settle(500);
     expect([texts(), status(), source.onLoadMore]).toEqual([["a", "b"], "This could not be loaded", undefined]);
     isDown = false;
     source.onRetry();
-    await settle();
+    await settle(500);
     expect([texts(), source.onLoadMore, status()]).toEqual([["a", "b", "c"], undefined, "3 results"]);
   });
 });

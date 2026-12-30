@@ -23,6 +23,8 @@ const input = () => box.querySelector<HTMLInputElement>("[role=combobox]")!;
 const options = () => [...box.querySelectorAll<HTMLElement>("[role=option]")];
 const texts = () => options().map((o) => o.textContent);
 const active = () => document.getElementById(input().getAttribute("aria-activedescendant") ?? "")?.textContent ?? null;
+/** Counts are said when the person has stopped typing. */
+const pause = () => new Promise((done) => setTimeout(done, 520));
 const status = () => box.querySelector("[role=status]")!.textContent;
 const press = (key: string, init: KeyboardEventInit = {}) => {
   const e = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true, ...init });
@@ -163,13 +165,14 @@ describe("Autocomplete", () => {
     expect(removeLast).toHaveBeenCalledOnce();
   });
 
-  it("skips unavailable options, and says so when there is nothing", () => {
+  it("skips unavailable options, and says so when there is nothing", async () => {
     const { onSelect } = setup({ optionEnabled: (c) => c !== "Bandung", emptyText: "No city found" });
     clickInput();
     options()[0].click();
     press("ArrowDown");
     expect([onSelect.mock.calls.length, active()]).toEqual([0, "Bali"]);
     type("zzz");
+    await pause();
     expect([options().length, status()]).toEqual([0, "No city found"]);
   });
 });

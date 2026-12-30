@@ -4,6 +4,7 @@ import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import { Element } from "../../foundation/element.ts";
 import { BasicTextInput, type BasicFieldProps } from "../text/basic-text-field.ts";
 import type { DecorationBox, TextFieldState } from "../text/decoration.ts";
+import { rememberSettledWords } from "../text/settled-words.ts";
 import { visuallyHidden } from "../../foundation/announcement.ts";
 import type { TextElement } from "../text/text-input.ts";
 import { Options, type OptionLook, type OptionState } from "./combobox-list.ts";
@@ -85,7 +86,7 @@ export const BasicCombobox = <T>(p: BasicComboboxProps<T>, optionContent?: (opti
     tag: "input", inputRef: input, attrs: { type: "text", role: "combobox", autocomplete: p.autocomplete ?? "off", ...combobox.attributes }, onKeyDown: combobox.onKeyDown,
   }, decorationBox && ((text, state) => decorationBox(text, { ...state, isExpanded: expanded, toggle })));
   // Always there, because screen readers only announce changes inside an existing role=status.
-  Element("span", { modifier: visuallyHidden, attrs: { role: "status" }, text: expanded ? status ?? "" : "" });
+  Element("span", { modifier: visuallyHidden, attrs: { role: "status" }, text: rememberSettledWords(expanded ? status ?? "" : "") });
 
   const presence = rememberPresence(expanded);
   if (!presence) return;

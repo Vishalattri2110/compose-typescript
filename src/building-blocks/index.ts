@@ -29,6 +29,11 @@ export { pressedState } from "../basic/choice/toggle-button.ts";
 export { ENDS as SLIDER_ENDS, rememberRangeControl, type RangeBehavior } from "../basic/choice/range-slider.ts";
 export { turnedArrows } from "../basic/choice/slider-layout.ts";
 export { fractionOf, type Scale } from "../basic/choice/slider-math.ts";
+/** A number as a BasicNumberStepper shows it, for words around it. */
+export { writeNumber } from "../basic/steps/number-steps.ts";
+
+/** How many results there are, said only when the person has stopped typing. */
+export { rememberSettledWords } from "../basic/text/settled-words.ts";
 
 /** Things above the page: what closes them, what keeps the focus, and where they are. */
 export { rememberPresence } from "../basic/overlay/presence.ts";
@@ -36,6 +41,8 @@ export { addBackEntry } from "../basic/overlay/back-entry.ts";
 export { isTopLayer, pushLayer } from "../basic/overlay/layers.ts";
 export { lockPageScroll } from "../basic/overlay/page-scroll.ts";
 export { scrollStop } from "../basic/overlay/scroll-stop.ts";
+/** For what covers the whole screen without being a dialog. */
+export { followKeyboard } from "../basic/overlay/follow-keyboard.ts";
 export { closeWhenLeft, holdFocus } from "../basic/overlay/hold-focus.ts";
 export type { ModalParts, ModalProps } from "../basic/overlay/modal-controller.ts";
 export { ModalSurface } from "../basic/overlay/modal-surface.ts";

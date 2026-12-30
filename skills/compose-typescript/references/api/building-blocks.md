@@ -48,6 +48,7 @@ rememberMounted(): State<boolean>
 rememberPresence(open: boolean): Presence | null
 rememberRangeControl(p, look: { scale: Scale; enabled: boolean; thumbSize: number; vertical?: boolean }): RangeControl
 rememberRangeControl p: value: Range; onValueChange: (value: Range) => void; onValueChangeFinished?: (value: Range) => void; minDistance?: number
+rememberSettledWords(words: string): string
 rememberSubMenu(enabled: boolean): SubMenu
 ```
 
@@ -100,6 +101,7 @@ emitLoadingLabel(options)
 emitLoadingLabel options: onClick?: () => void; enabled?: boolean; type?: "button" | "submit"; loading?: boolean; loadingLabel?: string; modifier?
 flowPlacer(list: HTMLElement, placement, slots: readonly LazySlot[])
 flowPlacer placement: model: LazyModel; slots: readonly LazySlot[]; axis: "horizontal" | "vertical"; holeBefore: (slot: LazySlot) => number; tail: number; drift: number
+followKeyboard(dialog: HTMLElement): () => void
 forcedShape(kind: "fill" | "rest" | "knob"): ModifierChain
 fractionOf(value: number, options: { min: number; max: number; step: number }): number
 holdFocus(popup: HTMLElement, before: Element | null): () => void
@@ -123,6 +125,7 @@ textCss p: style?: TextStyle; color?: string; fontStyle?: "normal" | "italic"; t
 turnedArrows: ModifierChain
 tweenFromTheme(motion: { duration: string; easing: string }, fallback?: { duration: string; easing: string }): (element: HTMLElement) => AnimationSpec
 useForcedColors()
+writeNumber(n: number, locale: string): string
 ```
 
 ## Types

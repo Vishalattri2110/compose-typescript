@@ -1,6 +1,7 @@
 import { Modifier, rememberIsCurrentPath, type Content, type ModifierChain } from "../../framework.ts";
 import { BadgedBox } from "../content/badge.ts";
 import { Pressable, type PressableProps } from "../content/pressable.ts";
+import { hint } from "./hint.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Text } from "../text/text.ts";
 import { Colors, Sizes, Spacing, Typography } from "../theme/theme.ts";
@@ -67,12 +68,13 @@ export const StackedNavigationItem = (p: NavigationItemProps, place: ModifierCha
       .css({ display: "flex", "flex-direction": "column", "align-items": "center", "justify-content": "center", gap: "1px", "min-width": "0" })
       // More at the top, where a badge stands above the icon.
       .heightIn({ min: Sizes.row }).padding({ horizontal: 2, top: 7, bottom: 4 })
-      .attrs({ title: labelVisibility === "never" ? label : undefined }).then(isShare ? Modifier.css({ "container-type": "inline-size" }) : undefined).then(place)
+      .position("relative").then(isShare ? Modifier.css({ "container-type": "inline-size" }) : undefined).then(place)
       .overrideWith(lookModifier({ ...p, textStyle: undefined })).overrideWith(p.modifier),
   }, () => {
     const icon = iconOf(p, selected);
     if (badge) BadgedBox({ badge }, icon);
     else icon();
+    if (labelVisibility === "never") hint(label);
     if (showLabel) {
       Text(label, {
         style: { ...Typography.labelSmall, fontWeight: selected ? 700 : 500, lineHeight: 1.2, ...(isShare && { fontSize: SHARE_SIZE }), ...p.textStyle }, softWrap: false, overflow: "ellipsis",

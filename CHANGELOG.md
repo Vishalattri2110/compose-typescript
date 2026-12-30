@@ -32,6 +32,11 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 - The service worker treats pages in the order of the router.
 - `hover(() => Modifier.background(...))`, and the same for `md()` and the others, is an error while developing. It dropped the modifiers before it without a word. Go on from the modifier that you get: `hover((m) => m.background(...))`.
 - `aria-` attributes with the value `true` are written as `"true"`. They were empty, which means nothing to a screen reader.
+- Safari: dialogs, sheets, menus, and popups give the focus back to the button that opened them.
+- A button that its own press switches off keeps the focus, with `aria-disabled` until the focus moves on. A stepper and `UploadList` go to the next step or upload.
+- The number of results is announced when typing has stopped, not for every letter. Months, required choices, and "Copied" are no longer said twice or too early.
+- A sheet can be dragged by its content when the page behind it is scrolled down, and the last suggestions of a full-screen `SearchBar` end above the keyboard of a phone.
+- Lists without markers are lists in Safari too.
 
 ## 0.3.1
 
