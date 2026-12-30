@@ -58,21 +58,27 @@ export class DomHost implements Host {
     this.cursors?.set(parent as Element, null);
   }
 
+  adopt(tag: string, parent: HostNode): HostNode | null {
+    const { cursors } = this;
+    if (!cursors) return null;
+    const existing = cursors.get(parent as Element);
+    // HTML mismatch: from here on new elements are made, and place() cleans up the leftovers.
+    if (existing?.localName !== tag) return cursors.set(parent as Element, null), null;
+    cursors.set(parent as Element, existing.nextElementSibling);
+    cursors.set(existing, existing.firstElementChild);
+    this.meta.set(existing, { props: {}, handlers: {} });
+    return existing;
+  }
+
   create(tag: string, parent: HostNode): HostNode {
-    const existing = this.cursors?.get(parent as Element);
-    let el: Element;
-    if (existing && existing.localName === tag) {
-      this.cursors!.set(parent as Element, existing.nextElementSibling);
-      this.cursors!.set(existing, existing.firstElementChild);
-      el = existing;
-    } else {
-      // HTML mismatch: create a new element; place() cleans up the leftovers.
-      this.cursors?.set(parent as Element, null);
-      const svg = tag === "svg" || ((parent as Element).namespaceURI === SVG && (parent as Element).localName !== "foreignObject");
-      el = svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
-    }
+    const svg = tag === "svg" || ((parent as Element).namespaceURI === SVG && (parent as Element).localName !== "foreignObject");
+    const el = svg ? document.createElementNS(SVG, tag) : document.createElement(tag);
     this.meta.set(el, { props: {}, handlers: {} });
     return el;
+  }
+
+  append(parent: HostNode, node: HostNode): void {
+    (parent as Element).appendChild(node as Element);
   }
 
   update(node: HostNode, next: HostProps): void {

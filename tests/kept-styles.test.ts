@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Element, Modifier, defineTheme, extendModifier, flushSync, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/framework.ts";
-import { StyleRegistry, keptNames, setRegistry } from "../src/style/css-registry.ts";
+import { STYLE_ID, StyleRegistry, keptNames, setRegistry } from "../src/style/css-registry.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;
@@ -145,4 +145,34 @@ it("a style that changes in every frame leaves nothing behind on the element or 
   }
   expect(p.style.left).toBe("500px");
   expect(keptNames()).toBe(names);
+});
+
+describe("a page that came with its styles", () => {
+  it("gets no rule twice, and only the new ones, also from another page in it", () => {
+    const [chain, later] = [Modifier.padding(5).hover((m) => m.color("red")), Modifier.color("plum")];
+    const isMore = mutableStateOf(false);
+    const Page = () => Element("p", { modifier: isMore.value ? chain.then(later) : chain, text: "a" });
+    // As on the server, which uses the same chain before.
+    const { html, css } = renderToString(Page);
+    document.getElementById(STYLE_ID)?.remove();
+    const style = document.createElement("style");
+    style.id = STYLE_ID;
+    style.textContent = css;
+    document.head.append(style);
+    box.innerHTML = html;
+    const p = box.querySelector("p")!;
+    const insert = vi.spyOn(CSSStyleSheet.prototype, "insertRule");
+    show(Page);
+    expect([box.innerHTML, box.querySelector("p"), insert.mock.calls.length]).toEqual([html, p, 0]);
+    isMore.value = true;
+    flushSync();
+    expect(insert.mock.calls.map(([rule]) => /\{color:(\w+)\}/.exec(rule)?.[1])).toEqual(["plum"]);
+    const other = document.createElement("div");
+    document.body.append(other);
+    const second = renderComposable(other, () => Element("b", { modifier: chain.then(later) }));
+    expect(insert).toHaveBeenCalledTimes(1);
+    expect(other.querySelector("b")!.className.split(" ").sort()).toEqual(p.className.split(" ").sort());
+    second.dispose();
+    style.remove();
+  });
 });

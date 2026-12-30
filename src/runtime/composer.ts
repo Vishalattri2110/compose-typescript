@@ -8,7 +8,7 @@
 import { syncAttachments } from "./attachments.ts";
 import type { ErrorMoment } from "./error-report.ts";
 import { findBoundary, isInApp, logHandled, markReported, noteMaker, notePlace, raise, tell, wasReported, type Catcher } from "./failures.ts";
-import { clearDeps, withObserver, type Observer } from "./state.ts";
+import { clearDeps, NO_DEPS, swapObserver, withObserver, type Observer } from "./state.ts";
 import type { Host, HostNode, HostProps } from "../host/types.ts";
 
 type Fn = (...args: any[]) => any;
@@ -16,11 +16,16 @@ export type Content = () => void;
 
 let nextOrder = 0;
 
+/** Most groups have no children, arguments, or states that they read. They share these, and whoever adds something makes a list of its own. */
+const NONE: any[] = [];
+if (import.meta.env.DEV) Object.freeze(NONE);
+
 export class Group implements Observer {
-  deps = new Set<any>();
-  children: Group[] = [];
+  deps: Set<any> = NO_DEPS;
+  /** While it runs, still the list of the last time for as long as nothing is different. */
+  children: Group[] = NONE;
   fn: Fn | null = null;
-  args: unknown[] = [];
+  args: unknown[] = NONE;
   result: unknown;
   dirty = false;
   disposed = false;
@@ -31,7 +36,7 @@ export class Group implements Observer {
   locals: Map<object, unknown> | null = null;
   onDispose: (() => void) | null = null;
   /** Lambdas made while this group ran, kept for its next run. See $m. */
-  lambdas: Map<unknown, KeptLambda[]> | null = null;
+  lambdas: KeptLambda[] | null = null;
   /** Owns one remembered value or effect and nothing on the page. */
   isSlot = false;
   /** Holds the content of movableContentOf(): leaving a place does not end it right away. */
@@ -40,19 +45,19 @@ export class Group implements Observer {
   hidden = false;
   /** Set on the group of an ErrorBoundary. */
   catcher: Catcher | null = null;
-  depth: number;
   readonly order = nextOrder++;
   /** How often it ran, and how often nothing had changed for it. For the dev server; builds do not have these. */
   declare runs: number;
   declare skips: number;
 
   // Only used while composition is running.
-  old: Group[] = [];
-  pos = 0;
-  used: Set<Group> | null = null;
-  byKey: Map<unknown, Group[]> | null = null;
-  moved = false;
-  oldLambdas: Map<unknown, KeptLambda[]> | null = null;
+  old: Group[] = NONE;
+  /** Found again before its turn. */
+  taken = false;
+  /** Its element was just made, and everything inside goes to its end. */
+  isNew = false;
+
+  depth: number;
 
   constructor(
     readonly key: unknown,
@@ -80,40 +85,54 @@ export const currentGroup = (api: string): Group => {
 /** What is running right now. For tools. */
 export const runningGroup = (): Group | null => current;
 
-/** Find the previous group with the same key, or create a new one. */
+// Where the group that runs is in what it had the last time.
+let at = 0;
+/** From the first difference on: what is left, by key and in its order. */
+let left: Map<unknown, Group[]> | null = null;
+let oldLambdas: KeptLambda[] | null = null;
+let lambdaAt = 0;
+
+/** Find the first group with the same key that is left from the last time, or create a new one. `parent` is the group that runs. */
 export const takeChild = (parent: Group, key: unknown, restartable: boolean): Group => {
-  const used = (parent.used ??= new Set());
-  while (parent.pos < parent.old.length && used.has(parent.old[parent.pos])) parent.pos++;
-
-  let found: Group | undefined = parent.old[parent.pos];
-  if (found && Object.is(found.key, key)) {
-    parent.pos++;
-  } else {
-    if (!parent.byKey) {
-      parent.byKey = new Map();
-      for (const g of parent.old) {
-        if (used.has(g)) continue;
-        const list = parent.byKey.get(g.key);
-        if (list) list.push(g);
-        else parent.byKey.set(g.key, [g]);
+  const { old } = parent;
+  let found: Group | undefined;
+  if (!left && at < old.length) {
+    if (Object.is(old[at].key, key)) {
+      found = old[at++];
+      // Everything is as it was, so the list can stay too.
+      if (parent.children === old) return found;
+    } else {
+      left = new Map();
+      for (const g of old.slice(at)) {
+        const same = left.get(g.key);
+        if (same) same.push(g);
+        else left.set(g.key, [g]);
       }
     }
-    const list = parent.byKey.get(key);
-    found = undefined;
-    while (list?.length) {
-      const g = list.shift()!;
-      if (!used.has(g)) {
-        found = g;
-        break;
-      }
-    }
-    parent.moved = true;
   }
-
+  if (left) {
+    found = left.get(key)?.shift();
+    if (found) found.taken = true;
+  }
+  if (parent.children === old) parent.children = old.slice(0, at);
   const group = found ?? new Group(key, parent, parent.root, restartable);
-  if (found) used.add(found);
   parent.children.push(group);
   return group;
+};
+
+/** Ends what was not found again. The first `end` groups were. */
+const sweep = (g: Group, end: number, isMoved: boolean): void => {
+  const { old } = g;
+  g.old = NONE;
+  if (end < old.length && g.children === old) g.children = old.slice(0, end);
+  for (let i = end; i < old.length; i++) {
+    if (!old[i].taken) {
+      isMoved = true;
+      dispose(old[i]);
+    }
+    old[i].taken = false;
+  }
+  if (isMoved) g.root.markPlacement(g);
 };
 
 /** In dev, hot reload swaps old functions for their latest version. Set by hot.ts. */
@@ -156,23 +175,27 @@ export const compose = (g: Group, fn: Fn, args: unknown[]): unknown => {
     g.runs++;
     runObserver?.started(g, fn, args);
   }
-  const prev = current;
-  if (g.restartable) clearDeps(g);
+  const outer = current;
+  const outerAt = at;
+  const outerLeft = left;
+  const outerLambdas = oldLambdas;
+  const outerLambdaAt = lambdaAt;
+  let outerObserver: Observer | null = null;
+  if (g.restartable) {
+    clearDeps(g);
+    outerObserver = swapObserver(g);
+  }
   g.dirty = false;
   g.fn = fn;
   g.args = args;
   g.old = g.children;
-  g.children = [];
-  g.pos = 0;
-  g.used = null;
-  g.byKey = null;
-  g.moved = false;
-  g.oldLambdas = g.lambdas;
+  oldLambdas = g.lambdas;
   g.lambdas = null;
   current = g;
+  at = lambdaAt = 0;
+  left = null;
   try {
-    const run = () => fn(...args);
-    g.result = g.restartable ? withObserver(g, run) : run();
+    g.result = args.length ? fn(...args) : fn();
     g.composed = true;
     return g.result;
   } catch (error) {
@@ -181,18 +204,16 @@ export const compose = (g: Group, fn: Fn, args: unknown[]): unknown => {
     if (import.meta.env.DEV) notePlace(g, error);
     throw error;
   } finally {
-    current = prev;
-    const used = g.used as Set<Group> | null;
-    for (const child of g.old) {
-      if (used?.has(child)) continue;
-      dispose(child);
-      g.moved = true;
-    }
-    if (g.moved) g.root.markPlacement(g);
-    g.old = [];
-    g.used = null;
-    g.byKey = null;
-    g.oldLambdas = null;
+    if (g.restartable) swapObserver(outerObserver);
+    const end = at;
+    const isMoved = left !== null;
+    current = outer;
+    at = outerAt;
+    left = outerLeft;
+    oldLambdas = outerLambdas;
+    lambdaAt = outerLambdaAt;
+    g.isNew = false;
+    sweep(g, end, isMoved);
     if (import.meta.env.DEV && runObserver && g.restartable) runObserver.ended?.(g);
   }
 };
@@ -207,7 +228,11 @@ export const dispose = (g: Group): void => {
   clearDeps(g);
   for (const c of g.children) dispose(c);
   runCleanup(g);
-  g.onDispose = null;
+  // Whoever still has this group does not have the rest of the page with it.
+  g.children = g.args = NONE;
+  g.onDispose = g.lambdas = g.locals = g.slot = g.result = null;
+  if (g.parent) g.node = null;
+  if (!import.meta.env.DEV) g.fn = null;
 };
 
 /** A cleanup that fails must not stop the others, or their effects would go on forever. */
@@ -277,6 +302,7 @@ export const $c = (key: unknown, fn: Fn, ...args: unknown[]): unknown => {
 };
 
 interface KeptLambda {
+  key: unknown;
   lambda: Fn;
   captures: unknown[];
 }
@@ -287,15 +313,20 @@ interface KeptLambda {
  */
 export const $m = <F extends Fn>(key: unknown, lambda: F, ...captures: unknown[]): F => {
   if (!current) return lambda;
-  const lambdas = (current.lambdas ??= new Map());
-  let list = lambdas.get(key);
-  if (!list) lambdas.set(key, (list = []));
-  // One call site can run many times here, in a loop without key(). Those are matched by position, like groups.
-  const before = current.oldLambdas?.get(key)?.[list.length];
-  const kept = before && before.captures.every((v, i) => Object.is(v, captures[i])) ? before : { lambda, captures };
-  list.push(kept);
+  let kept: KeptLambda = { key, lambda, captures };
+  // One call site can run many times here, in a loop without key(). Mostly it is the next one.
+  for (let i = lambdaAt; oldLambdas && i < oldLambdas.length && i < lambdaAt + FAR; i++) {
+    if (oldLambdas[i].key !== key) continue;
+    if (oldLambdas[i].captures.every((v, n) => Object.is(v, captures[n]))) kept = oldLambdas[i];
+    lambdaAt = i + 1;
+    break;
+  }
+  if (current.lambdas) current.lambdas.push(kept);
+  else current.lambdas = [kept];
   return kept.lambda as F;
 };
+/** A lambda that is not found only costs a run of whoever gets it. */
+const FAR = 100;
 
 /** For composables that return a value (`remember*`): not restartable, never skipped. */
 export const $r = (key: unknown, fn: Fn, ...args: unknown[]): unknown => {
@@ -306,7 +337,7 @@ export const $r = (key: unknown, fn: Fn, ...args: unknown[]): unknown => {
 /** Gives an item its identity, like `key(id) { ... }` in Compose. */
 export const key = <T>(id: unknown, content: () => T): T => {
   const parent = currentGroup("key()");
-  return compose(takeChild(parent, `key:${typeof id}:${String(id)}`, false), content, []) as T;
+  return compose(takeChild(parent, `key:${typeof id}:${String(id)}`, false), content, NONE) as T;
 };
 
 /** A small group holding one value, the basis of remember and effects. */
@@ -322,19 +353,32 @@ export const emit = (tag: string, props: HostProps, content?: Content): void => 
   if (import.meta.env.DEV && content && props.text !== undefined) {
     throw new Error(`<${tag}>: "text" and content cannot be used together. Use Text() inside the content.`);
   }
-  const g = takeChild(parent, `<${tag}>`, false);
+  const key = (tagKeys[tag] ??= `<${tag}>`);
+  const g = takeChild(parent, key, false);
   const { host } = g.root;
-  if (!g.node) {
-    g.node = host.create(tag, nearestNode(parent));
-    g.moved = true;
-    g.root.markPlacement(g);
-    if (import.meta.env.DEV) noteMaker(g.node, g);
-  }
-  host.update(g.node, props);
-  if (host.interactive && (props.attachments || g.slot)) syncAttachments(g, g.node, props.attachments);
-  compose(g, content ?? noop, []);
+  if (!g.node) makeNode(g, tag, content !== undefined);
+  host.update(g.node!, props);
+  if (host.interactive && (props.attachments || g.slot)) syncAttachments(g, g.node!, props.attachments);
+  if (content || g.fn) compose(g, content ?? noop, NONE);
 };
 const noop = () => {};
+
+const tagKeys: Record<string, string> = {};
+
+const makeNode = (g: Group, tag: string, hasContent: boolean): void => {
+  const { host } = g.root;
+  const holder = nearestHostGroup(g.parent!);
+  const existing = host.adopt?.(tag, holder.node!);
+  g.node = existing ?? host.create(tag, holder.node!);
+  // Finished HTML can have more in it than what is composed now.
+  if (existing) g.root.markPlacement(g);
+  // A <select> gets its value when its options are placed.
+  else g.isNew = hasContent && !/^(select|optgroup)$/.test(tag);
+  // What is new is put together before it goes on the page, in one piece.
+  if (holder.isNew) host.append(holder.node!, g.node);
+  else g.root.markPlacement(holder);
+  if (import.meta.env.DEV) noteMaker(g.node, g);
+};
 
 const nearestHostGroup = (g: Group): Group => {
   let p = g;
@@ -391,7 +435,7 @@ export class Composition {
   render(content: Content): void {
     compositions.add(this);
     try {
-      compose(this.root, content, []);
+      compose(this.root, content, NONE);
     } catch (error) {
       // Nothing is on the page yet, and the caller has to know. A server tells about the error itself.
       if (this.host.interactive) tell(this.root, error, "compose", false);

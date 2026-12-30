@@ -37,6 +37,10 @@ export interface Host {
   /** false during export: effects do not run. */
   readonly interactive: boolean;
   create(tag: string, parent: HostNode): HostNode;
+  /** The next element of finished HTML inside `parent`, when it is one like this. */
+  adopt?(tag: string, parent: HostNode): HostNode | null;
+  /** Puts a new element at the end of another new one. */
+  append(parent: HostNode, node: HostNode): void;
   update(node: HostNode, props: HostProps): void;
   place(parent: HostNode, children: HostNode[]): void;
 }
