@@ -197,4 +197,21 @@ describe("nestedScroll", () => {
     expect(touch("touchmove", 50)).toBe(false);
     expect(list.scrollTop).toBe(20);
   });
+
+  it("does not count on the page behind a dialog, which is held in place", () => {
+    const { list, post } = setup();
+    const page = document.documentElement;
+    sized(page, 100, 500);
+    page.scrollTop = 50;
+    const pullDown = () => {
+      wheel(list, -30);
+      return post.mock.lastCall?.[1].y;
+    };
+    // The page has room, so nothing is left for a sheet.
+    expect(pullDown()).toBeUndefined();
+    page.style.overflowY = "hidden";
+    expect(pullDown()).toBe(30);
+    page.style.overflowY = "";
+    page.scrollTop = 0;
+  });
 });
