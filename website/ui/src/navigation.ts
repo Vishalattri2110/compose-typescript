@@ -24,7 +24,7 @@ export const SECTIONS: NavigationSection[] = [
   {
     title: "Fields and choices",
     pages: pages("components", {
-      "text-field": "Text field", checkbox: "Checkbox", switch: "Switch", "radio-group": "Radio group", select: "Select", autocomplete: "Autocomplete",
+      "text-field": "Text field", editor: "Editor", checkbox: "Checkbox", switch: "Switch", "radio-group": "Radio group", select: "Select", autocomplete: "Autocomplete",
       "search-bar": "Search bar", slider: "Slider", "number-stepper": "Number stepper", "otp-field": "Code field", rating: "Rating",
       "date-picker": "Date picker", "time-picker": "Time picker", "file-upload": "File upload",
     }),
