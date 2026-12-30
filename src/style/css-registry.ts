@@ -59,6 +59,22 @@ const hash = (str: string): string => {
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 };
 
+/** Names are the same on every page, so they are kept for all of them. Limited, because a value may be another one in every frame. */
+const names = new Map<string, string>();
+const MOST_NAMES = 4000;
+const LONGEST = 200;
+const nameOf = (declaration: string): string => {
+  let name = names.get(declaration);
+  if (name) return name;
+  name = `k${hash(declaration)}`;
+  if (declaration.length > LONGEST) return name;
+  if (names.size >= MOST_NAMES) names.clear();
+  names.set(declaration, name);
+  return name;
+};
+/** For tests. */
+export const keptNames = (): number => names.size;
+
 export type Declaration = readonly [condition: Condition, property: string, value: string];
 
 export class StyleRegistry {
@@ -114,9 +130,10 @@ export class StyleRegistry {
 
   /** `whileEnabled`: only while the element is not switched off. */
   classFor(condition: Condition, property: string, value: string, whileEnabled = false): string {
-    const wrap = whileEnabled && condition in WHILE_ENABLED ? WHILE_ENABLED[condition as keyof typeof WHILE_ENABLED] : LAYERS[condition];
-    const name = `k${hash(`${condition}${wrap === LAYERS[condition] ? "" : "+"}|${property}|${value}`)}`;
+    const limited = whileEnabled ? WHILE_ENABLED[condition as keyof typeof WHILE_ENABLED] : undefined;
+    const name = nameOf(`${condition}${limited ? "+" : ""}|${property}|${value}`);
     if (!this.seen.has(name)) {
+      const wrap: Wrap = limited ?? LAYERS[condition];
       if (!PROPERTY.test(property)) throw new Error(`Invalid name of a CSS property: ${property}`);
       this.seen.add(name);
       if (/[{}<]/.test(value) || !isSingleValue(value)) {
