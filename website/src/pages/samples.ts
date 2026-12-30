@@ -41,6 +41,9 @@ const SamplesPage = () => {
   PageColumn({ title: "Sample projects", description: "Three projects that are larger than an example on a page. Everything in them is made up. Each can be started with one command of Docker; its README says how." }, () => {
     Column({ modifier: Modifier.fillMaxWidth().widthIn({ max: Width.home }).css({ gap: "64px" }).xl((m) => m.padding({ right: 40 })), horizontalAlignment: "stretch" }, () => {
       for (const sample of SAMPLES) key(sample.repository, () => SampleProject(sample));
+      Element("p", { modifier: Modifier.margin(0) }, () => {
+        SiteLink({ href: "/gallery", modifier: textLink }, () => Text("Projects of other people are in the gallery", { as: "span", style: Type.body }));
+      });
     });
   });
 };

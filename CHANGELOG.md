@@ -2,6 +2,12 @@
 
 What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). What needs your hand is in [From 0.2 to 0.3](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions#from-0-2-to-0-3) and [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
 
+## Next
+
+### Added
+
+- New projects have `.vscode/launch.json`: F5 starts the dev server and Chrome, and breakpoints stop in composables and in `load()`. The page [Debugging](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/debugging) says how.
+
 ## 0.3.1
 
 **This version repairs security problems. Please update, above all when your site takes forms, runs `dist-server/server.mjs`, or has a service worker with a queue.**

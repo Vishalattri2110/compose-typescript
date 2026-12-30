@@ -55,4 +55,4 @@ The framework uses CSS that is a few years old at most: layers, `light-dark()`, 
 - A `streaming` page needs JavaScript to show its content, and its status is always 200.
 - The order of modifiers has no meaning. See [Coming from Compose](/docs/compose#modifiers-have-no-order).
 - The page data is in the HTML twice: once as elements, and once as JSON for the takeover by the browser. For long texts this shows in the size of the file.
-- Names can still change. There is no list of changes and no promise about versions yet.
+- Names can still change before 1.0. [Versions](/docs/versions) says what may change when, and [the list of changes](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md) says what did.

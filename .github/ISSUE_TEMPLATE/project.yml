@@ -1,0 +1,46 @@
+name: Add a project to the gallery
+description: You made something with Compose TypeScript and want to show it
+labels: [gallery]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Your project is shown in the [gallery](https://ahmadnathanfirdaus.github.io/compose-typescript/gallery). It has to run, use the framework, and be yours to show. Links that stop working are taken out.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+    validations: { required: true }
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      placeholder: https://example.com
+    validations: { required: true }
+  - type: input
+    id: sentence
+    attributes:
+      label: What is it? One sentence
+    validations: { required: true }
+  - type: input
+    id: author
+    attributes:
+      label: Who made it? The name that should be shown
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: Link to the code, if it is open
+  - type: textarea
+    id: picture
+    attributes:
+      label: A picture, 1280 by 800 if possible
+      description: Drop it here. Without personal data of anybody.
+    validations: { required: true }
+  - type: checkboxes
+    id: agreed
+    attributes:
+      label: Permission
+      options:
+        - label: It is mine, or I may show it, and the picture may be on the website of Compose TypeScript.
+          required: true

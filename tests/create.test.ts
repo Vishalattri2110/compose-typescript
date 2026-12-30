@@ -51,6 +51,7 @@ describe("npm create compose-typescript", () => {
     await createLinked(project, "site", design);
     expect(JSON.parse(await read(`${project}/package.json`)).name).toBe(`my-site-${design}`);
     expect(await read(`${project}/.gitignore`)).toContain("node_modules");
+    expect(JSON.parse(await read(`${project}/.vscode/launch.json`)).configurations).toHaveLength(2);
     await Promise.all([tool(project, "tsc", ["-p", "tsconfig.json"]), tool(project, "vite", ["build", "--sourcemap"])]);
     expect(await read(`${project}/dist/index.html`)).toContain(design === "none" ? "Packing list" : "Pressed 0 times");
     expect(await read(`${project}/dist/notes/index.html`)).toContain('href="/notes/fern"');
