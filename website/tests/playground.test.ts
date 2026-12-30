@@ -1,9 +1,9 @@
 import { closeBrackets, CompletionContext } from "@codemirror/autocomplete";
 import { typescriptLanguage } from "@codemirror/lang-javascript";
-import { ensureSyntaxTree } from "@codemirror/language";
+import { ensureSyntaxTree, syntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { standsAlone } from "../shared/content/stands-alone.ts";
 import { MAX_CODE, readCode, writeCode } from "../shared/playground/code-in-link.ts";
 import { readDraft, saveDraft } from "../shared/playground/draft.ts";
@@ -119,6 +119,16 @@ describe("completion", () => {
     expect(labels("But|")).toEqual(expect.arrayContaining(["Button", "Column", "mutableStateOf"]));
     expect(labels("But|")).not.toContain("$c");
     for (const text of ['"But|"', "// But|", "`But|`", "a.But|", "|"]) expect(labels(text), text).toBeUndefined();
+  });
+  test("reads on by itself when the editor had no time to read the text", () => {
+    // The editor gives up after 20 ms, which are over at once here.
+    let now = 0;
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => (now += 1000));
+    const text = `${"const a = [1, 2, 3].map((x) => x + 1);\n".repeat(20)}Modifier.hover((m) => m.`;
+    const state = EditorState.create({ doc: text, extensions: [typescriptLanguage] });
+    clock.mockRestore();
+    expect(syntaxTree(state).length).toBeLessThan(text.length);
+    expect(completeNames(names)(new CompletionContext(state, text.length, false))?.options.map(({ label }) => label)).toEqual(["padding", "id"]);
   });
   test("offers what is behind a dot", () => {
     for (const text of ["Modifier.|", "Modifier.padding(8).pa|", "Modifier.hover((m) => m.|)"]) expect(labels(text), text).toEqual(["padding", "id"]);
