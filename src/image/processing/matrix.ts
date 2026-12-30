@@ -48,7 +48,7 @@ const cosAndSin = (degrees: number): [number, number] => {
   return [Math.cos(radians), Math.sin(radians)];
 };
 
-/** Size of the box that holds a picture after turning it. A cropper needs this to place its frame. */
+/** @internal Size of the box that holds a picture after turning it. A cropper needs this to place its frame. */
 export const turnedSize = ({ width, height }: ImageSize, degrees: number): ImageSize => {
   const [cos, sin] = cosAndSin(degrees).map(Math.abs);
   return { width: Math.max(1, Math.round(width * cos + height * sin)), height: Math.max(1, Math.round(width * sin + height * cos)) };

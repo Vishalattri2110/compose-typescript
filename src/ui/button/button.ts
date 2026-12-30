@@ -70,7 +70,7 @@ const SWITCHED_OFF = Modifier.css({ ...PRESSED, cursor: "not-allowed", opacity: 
 /** Down and still in full color: it was pressed, and works on it. */
 const LOADING = Modifier.css({ ...PRESSED, cursor: "progress", opacity: "1" });
 
-/** Button look. Can also be applied to a Link so it looks like a button. */
+/** @internal Button look. Can also be applied to a Link so it looks like a button. */
 export const ButtonDefaults = {
   modifier: (variant: ButtonVariant = "filled", enabled = true, size: ButtonSize = "medium", look: ButtonLook = {}): ModifierChain => {
     const m = lookOf(variant, size, look);

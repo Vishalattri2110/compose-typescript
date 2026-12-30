@@ -25,7 +25,7 @@ class NavigationBlockerState {
   readonly stay = (): void => {
     this.attempt.value = null;
   };
-  /** Not public: called by the router. */
+  /** @internal Called by the router. */
   readonly hold = (href: string, proceed: () => void): void => {
     this.attempt.value = { href, proceed };
   };

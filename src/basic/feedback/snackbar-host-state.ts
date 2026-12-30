@@ -36,11 +36,11 @@ export class SnackbarHostState {
     this.shown.value = false;
   }
 
-  /** Internal: it does not go away while someone is reading or using it. */
+  /** @internal It does not go away while someone is reading or using it. */
   pause(): void {
     clearTimeout(this.timer);
   }
-  /** Internal. Starts from the beginning. */
+  /** @internal Starts from the beginning. */
   resume(): void {
     this.pause();
     if (this.shown.value && Number.isFinite(this.duration)) this.timer = setTimeout(() => this.dismiss(), this.duration);

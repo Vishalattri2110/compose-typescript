@@ -75,7 +75,7 @@ export const keyLook = ({ isInvalid, isEnabled = true, isOpen }: KeyFieldState =
   return (isEnabled && !isOpen ? m : m.overrideWith(Modifier.css({ ...PRESSED, ...(!isEnabled && { cursor: "not-allowed" }) }))).overrideWith(lookModifier(look));
 };
 
-/** For people who draw a field themselves, such as with the decorationBox of BasicTextField. */
+/** @internal For people who draw a field themselves, such as with the decorationBox of BasicTextField. */
 export const TextFieldDefaults = {
   shape: Shapes.small,
   contentPadding: { horizontal: PADDING },

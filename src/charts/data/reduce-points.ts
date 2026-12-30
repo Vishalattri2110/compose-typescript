@@ -1,5 +1,5 @@
 /**
- * Picks the points that can be seen, for lines with thousands of them. The width is cut into `slices`, and of each the first, the lowest, the
+ * @internal Picks the points that can be seen, for lines with thousands of them. The width is cut into `slices`, and of each the first, the lowest, the
  * highest, and the last point stay, so no peak is lost and the line enters and leaves every slice where it did. Returns the
  * numbers of the points, in their order. Gaps (null or NaN) stay gaps.
  *

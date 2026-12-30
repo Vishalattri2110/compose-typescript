@@ -184,7 +184,7 @@ export class DataTableState {
     return isSameView(readView(view, columns), this.saveView(), columns ?? []);
   }
 
-  /** Not public: called by the table while it composes. */
+  /** @internal Called by the table while it composes. */
   meet(known: Known): void {
     const { early } = this;
     if (early) {
@@ -201,7 +201,7 @@ export class DataTableState {
     this.met.value = known.columns.map((c) => `${c.id} ${c.pin} ${c.initiallyHidden}`).join() + JSON.stringify(known.sorting?.sort);
     this.renameColumns();
   }
-  /** Not public: called once the table is on the page. */
+  /** @internal Called once the table is on the page. */
   tellSort(): void {
     if (this.wantedSort) this.known?.sorting?.onSort(this.wantedSort);
     this.wantedSort = null;
@@ -223,7 +223,7 @@ export class DataTableState {
     this.setup.value = { ...this.setup.value, ...change };
     if (this.storageKey) writeSetup(this.storageKey, this.setup.value);
   }
-  /** Called once the table is in the browser. */
+  /** @internal Called once the table is in the browser. */
   loadSetup(): void {
     if (this.storageKey) this.setup.value = { ...this.setup.value, ...readSetup(this.storageKey) };
     this.renameColumns();
@@ -253,7 +253,9 @@ export class DataTableState {
     this.open.value = next;
   }
 
+  /** @internal */
   save(): Visit { return this.visit.value; }
+  /** @internal */
   load(visit: Visit): this {
     this.pageSizeGiven = true;
     this.visit.value = visit;
@@ -261,6 +263,7 @@ export class DataTableState {
     this.wantedSort = null;
     return this;
   }
+  /** @internal */
   [ADOPT](restored: DataTableState): void { this.load(restored.save()); }
 }
 

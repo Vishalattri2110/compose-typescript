@@ -3,6 +3,7 @@ import type { Attachment } from "../../host/types.ts";
 /** Scrolls everything around an element just far enough to show it. Create it with remember(). */
 export class BringIntoViewRequester {
   private element: HTMLElement | null = null;
+  /** @internal */
   readonly attachment: Attachment = {
     name: "bringIntoViewRequester+", key: this, value: null,
     setup: (el) => {

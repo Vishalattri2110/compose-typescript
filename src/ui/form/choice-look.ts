@@ -5,7 +5,7 @@ import { sunken } from "../look/relief.ts";
 import { asText, readableOn } from "../theme/color-from-accent.ts";
 import { Colors, Motion, Shapes, Sizes } from "../theme/theme.ts";
 
-/** Next to a switch, a checkbox, or a radio button: the first line of the text stays level with it, also when there are more. */
+/** @internal Next to a switch, a checkbox, or a radio button: the first line of the text stays level with it, also when there are more. */
 export const choiceRow = Modifier
   .css({ display: "inline-flex", "align-items": "flex-start", gap: "10px", cursor: "pointer" })
   .heightIn({ min: Sizes.row }).padding({ vertical: `max(0px, (${Sizes.row} - 1lh) / 2)` });
@@ -43,7 +43,7 @@ export const boxLook = ({ shape = Shapes.extraSmall, colors = {} }: Look<ChoiceC
   else if (!colors.border) m = m.hover((h) => h.css({ "border-color": Colors.muted }));
   return m.attr("data-k-mark", "");
 };
-/** For a checkbox without anything of its own. Needs useMarkCss(). */
+/** @internal For a checkbox without anything of its own. Needs useMarkCss(). */
 export const choiceInput = boxLook();
 
 // Drawn with borders, because contrast themes take backgrounds away.

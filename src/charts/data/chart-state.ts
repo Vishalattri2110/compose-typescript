@@ -36,12 +36,13 @@ export class ChartState {
     else this.hide(id);
   }
 
-  /** Internal, for the saver. */
+  /** @internal For the saver. */
   static restored(hidden: string[]): ChartState {
     const state = new ChartState(hidden);
     state.saved = hidden;
     return state;
   }
+  /** @internal */
   [ADOPT](restored: ChartState): void { if (restored.saved) this.off.value = new Set(restored.saved); }
 }
 

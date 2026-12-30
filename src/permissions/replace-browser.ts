@@ -4,7 +4,7 @@ import { resetTrackers } from "./permission-tracker.ts";
 
 const originals: { target: object; name: string; descriptor: PropertyDescriptor | undefined }[] = [];
 
-/** Replaces a property until restoreBrowser(). `undefined` makes it look like the browser does not have it. */
+/** @internal Replaces a property until restoreBrowser(). `undefined` makes it look like the browser does not have it. */
 export const replaceInBrowser = (target: object, name: string, value: unknown): void => {
   if (!originals.some((o) => o.target === target && o.name === name)) {
     originals.push({ target, name, descriptor: Object.getOwnPropertyDescriptor(target, name) });

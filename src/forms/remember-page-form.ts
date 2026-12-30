@@ -23,9 +23,9 @@ export interface PageFormOptions extends Pick<FormOptions<unknown>, "showErrors"
 }
 /** A FormState whose values go to an action of the page. */
 export class PageForm<T, Out = T> extends FormState<T, Out> {
-  /** Internal: what is left to do once the form counts as sent. */
+  /** @internal What is left to do once the form counts as sent. */
   afterwards: (() => void) | null = null;
-  /** Internal: the server has it, so nothing of it is worth keeping. */
+  /** @internal The server has it, so nothing of it is worth keeping. */
   isDone = false;
   constructor(options: FormOptions<T, Out>, /** Its name in `actions`. */ readonly action: string) { super(options); }
 

@@ -24,6 +24,7 @@ const isHourMark = (word: string, locale: string): boolean =>
   word === "h" || [undefined, true].some((hour12) => plainFormat(locale, { hour: "numeric", minute: "2-digit", hour12 }).formatToParts(0)
     .some((p) => p.type === "literal" && clean(p.value, locale) === word));
 
+/** @internal */
 export const readTypedTime = (text: string, locale: string): TypedTime | null => {
   const rest = toAsciiDigits(text, locale);
   // The letter between hours and minutes, as in 19h30, is not a part of the day.

@@ -6,7 +6,7 @@ import { EMPTY_RANGE, type DateRange } from "./date-range.ts";
 import { startOfMonth, type LocalDate } from "./local-date.ts";
 import type { LocalTime } from "./local-time.ts";
 
-/** Which month a calendar shows. null follows the chosen date, and today when there is none. */
+/** @internal Which month a calendar shows. null follows the chosen date, and today when there is none. */
 export class DisplayedMonth {
   private readonly month = mutableStateOf<LocalDate | null>(null);
 
@@ -39,6 +39,7 @@ export class DatePickerState extends DisplayedMonth {
   /** What a click does. */
   select(date: LocalDate | null): void { this.selected.value = date; }
 
+  /** @internal */
   [ADOPT](saved: DatePickerState): void {
     this.selected.value = saved.selectedDate;
     this.displayedMonth = saved.displayedMonth;
@@ -63,6 +64,7 @@ export class DateRangePickerState extends DisplayedMonth {
   }
   select(range: DateRange): void { this.selected.value = range; }
 
+  /** @internal */
   [ADOPT](saved: DateRangePickerState): void {
     this.selected.value = saved.selectedRange;
     this.displayedMonth = saved.displayedMonth;
@@ -76,6 +78,7 @@ export class TimePickerState {
   get selectedTime(): LocalTime | null { return this.selected.value; }
   set selectedTime(time: LocalTime | null) { this.selected.value = time; }
 
+  /** @internal */
   [ADOPT](saved: TimePickerState): void { this.selected.value = saved.selectedTime; }
 }
 
