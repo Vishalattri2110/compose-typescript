@@ -1,4 +1,4 @@
-import type { LazyItemKey } from "../../lazy/types.ts";
+import type { ItemKey } from "../../lazy/types.ts";
 import type { SortOrder } from "../../paging/remember-pagination.ts";
 import { DisposableEffect } from "../../runtime/effects.ts";
 import { mutableStateOf } from "../../runtime/state.ts";
@@ -69,9 +69,9 @@ export class DataTableState {
   private readonly visit;
   private readonly setup;
   private readonly chosen = mutableStateOf<Selection>(NOTHING);
-  private readonly open = mutableStateOf<ReadonlySet<LazyItemKey>>(new Set());
+  private readonly open = mutableStateOf<ReadonlySet<ItemKey>>(new Set());
   /** Where a range starts when Shift is held. */
-  private lastSelected: LazyItemKey | null = null;
+  private lastSelected: ItemKey | null = null;
   private storageKey: string | undefined;
   private readonly closed = mutableStateOf<ReadonlySet<string>>(new Set());
   private known: Known | null = null;
@@ -184,7 +184,7 @@ export class DataTableState {
     return isSameView(readView(view, columns), this.saveView(), columns ?? []);
   }
 
-  /** Not public: called by the table while it composes. */
+  /** @internal Called by the table while it composes. */
   meet(known: Known): void {
     const { early } = this;
     if (early) {
@@ -201,7 +201,7 @@ export class DataTableState {
     this.met.value = known.columns.map((c) => `${c.id} ${c.pin} ${c.initiallyHidden}`).join() + JSON.stringify(known.sorting?.sort);
     this.renameColumns();
   }
-  /** Not public: called once the table is on the page. */
+  /** @internal Called once the table is on the page. */
   tellSort(): void {
     if (this.wantedSort) this.known?.sorting?.onSort(this.wantedSort);
     this.wantedSort = null;
@@ -223,7 +223,7 @@ export class DataTableState {
     this.setup.value = { ...this.setup.value, ...change };
     if (this.storageKey) writeSetup(this.storageKey, this.setup.value);
   }
-  /** Called once the table is in the browser. */
+  /** @internal Called once the table is in the browser. */
   loadSetup(): void {
     if (this.storageKey) this.setup.value = { ...this.setup.value, ...readSetup(this.storageKey) };
     this.renameColumns();
@@ -232,11 +232,11 @@ export class DataTableState {
   get selection(): Selection { return this.chosen.value; }
   get hasSelection(): boolean { return this.chosen.value.isAll || this.chosen.value.keys.size > 0; }
   /** `known` are the rows on this page. With `isRange`, everything since the last one follows. */
-  toggleRow(key: LazyItemKey, on: boolean, known: readonly LazyItemKey[], isRange = false): void {
+  toggleRow(key: ItemKey, on: boolean, known: readonly ItemKey[], isRange = false): void {
     this.chosen.value = select(this.chosen.value, isRange ? rangeBetween(known, this.lastSelected, key) : [key], on, known);
     this.lastSelected = key;
   }
-  selectRows(keys: readonly LazyItemKey[], on = true, known: readonly LazyItemKey[] = keys): void {
+  selectRows(keys: readonly ItemKey[], on = true, known: readonly ItemKey[] = keys): void {
     this.chosen.value = select(this.chosen.value, keys, on, known);
   }
   /** Everything that matches, also what only the server knows. */
@@ -246,14 +246,16 @@ export class DataTableState {
     this.lastSelected = null;
   }
 
-  get expandedRows(): ReadonlySet<LazyItemKey> { return this.open.value; }
-  setExpanded(key: LazyItemKey, isExpanded: boolean): void {
+  get expandedRows(): ReadonlySet<ItemKey> { return this.open.value; }
+  setExpanded(key: ItemKey, isExpanded: boolean): void {
     const next = new Set(this.open.value);
     isExpanded ? next.add(key) : next.delete(key);
     this.open.value = next;
   }
 
+  /** @internal */
   save(): Visit { return this.visit.value; }
+  /** @internal */
   load(visit: Visit): this {
     this.pageSizeGiven = true;
     this.visit.value = visit;
@@ -261,6 +263,7 @@ export class DataTableState {
     this.wantedSort = null;
     return this;
   }
+  /** @internal */
   [ADOPT](restored: DataTableState): void { this.load(restored.save()); }
 }
 

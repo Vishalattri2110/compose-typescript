@@ -82,7 +82,7 @@ const reader = storedStateOf<Reader>("reader", { size: "m", serif: false }, {
   version: 2,
   migrate: (old, from) => (from === 1 ? { size: old, serif: false } : undefined),
   // Forget it when nobody has changed it for 30 days.
-  expiresAfterMs: 30 * 24 * 60 * 60 * 1000,
+  expiresAfterMillis: 30 * 24 * 60 * 60 * 1000,
 });
 ```
 

@@ -1,6 +1,6 @@
 import { joinLocale } from "../i18n/locale.ts";
 import type { ShareCard } from "../router/page.ts";
-import { renderingOf, type RouteMatch } from "../router/routes.ts";
+import { renderingOf, type MatchedRoute } from "../router/routes.ts";
 import { downloadPage } from "../router/page-code.ts";
 import { withBase } from "../router/urls.ts";
 import { RequestValues } from "../router/request-values.ts";
@@ -21,7 +21,7 @@ const MOST_WAITING = 8;
 const MOST_A_MINUTE = 60;
 
 interface Kept { until: number; picture: Promise<Uint8Array | null>; bytes: number }
-type Drawer = (match: RouteMatch, load: (signal: AbortSignal) => Promise<unknown>, readFile: ReadFile) => Promise<Uint8Array | null>;
+type Drawer = (match: MatchedRoute, load: (signal: AbortSignal) => Promise<unknown>, readFile: ReadFile) => Promise<Uint8Array | null>;
 
 type ReadFile = (address: string) => Promise<Uint8Array>;
 
@@ -75,7 +75,7 @@ export const createShareImageAnswer = ({ site }: AppParts, { loadData }: ServerP
   const keep = createCardStore();
   const plain = (status: number, text: string, headers: Record<string, string> = {}) => new Response(text, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...headers } });
 
-  return async (request: Request, match: RouteMatch, { shareKey: key, cardFiles }: BuiltFiles, onError: (error: unknown) => void, around?: AroundRequest): Promise<Response> => {
+  return async (request: Request, match: MatchedRoute, { shareKey: key, cardFiles }: BuiltFiles, onError: (error: unknown) => void, around?: AroundRequest): Promise<Response> => {
     const isDev = import.meta.env.DEV;
     if (request.method !== "GET" && request.method !== "HEAD") return plain(405, "Method not allowed", { Allow: "GET, HEAD" });
     const module = match.status === 200 && match.route ? await downloadPage(match.route) : null;

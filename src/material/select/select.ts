@@ -117,7 +117,7 @@ const ListControl = (p: SelectProps, enabled: boolean, { field, modifier, around
     .css(isDrawn ? { position: "absolute", inset: "0", width: "100%", height: "100%", opacity: "0", "z-index": "1" } : { height: "auto", "min-height": "1.4375em", "box-sizing": "content-box", "min-width": "16px" });
 
   BasicCombobox<Choice>({
-    accepts: "select", value: chosen.map((o) => o.label).join(", "), onValueChange: () => {}, options, optionText: (o) => o.label, optionKey: (o) => o.value, optionEnabled: (o) => o.enabled !== false,
+    accepts: "select", value: chosen.map((o) => o.label).join(", "), onValueChange: () => {}, options, optionLabel: (o) => o.label, optionId: (o) => o.value, optionEnabled: (o) => o.enabled !== false,
     optionGroup: options.some((o) => o.group !== undefined) ? (o) => o.group : undefined, isSelected: (o) => values.includes(o.value), multiple: p.multiple, maxOptions: Infinity,
     onSelect: ({ value }) => {
       if (p.multiple) p.onValueChange(values.includes(value) ? values.filter((x) => x !== value) : [...values, value]);

@@ -1,4 +1,5 @@
-import { BasicAvatar, Element, Icon, initialsOf, Modifier, numberOfName, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
+import { BasicAvatar, Element, Icon, initialsOf, Modifier, type Content, type ModifierChain, type WithModifier } from "../../framework.ts";
+import { numberOfName } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Colors } from "../theme/theme.ts";
 import { avatarLabels, type AvatarLabels, type AvatarStatus } from "./avatar-labels.ts";

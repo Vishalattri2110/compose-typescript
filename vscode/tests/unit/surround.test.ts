@@ -132,7 +132,8 @@ const Page = () => {
     expect(unwrapped('const Page = () => Co|lumn(() => Text("a"));')).toBe('const Page = () => Text("a");');
     expect(unwrapped('const Page = () => Co|lumn(() => {\n  Text("a");\n  Text("b");\n});')).toBe('const Page = () => {\n  Text("a");\n  Text("b");\n};');
     expect(unwrapped('const Page = () => {\n  if (a) Co|lumn(() => Text("a"));\n};')).toBe('const Page = () => {\n  if (a) Text("a");\n};');
-    expect(unwrapped('const Page = () => {\n  Animated|Visibility(a, () => {\n    Text("a");\n  }, { modifier });\n};')).toBe('const Page = () => {\n  Text("a");\n};');
+    expect(unwrapped('const Page = () => {\n  Animated|Visibility(a, { modifier }, () => {\n    Text("a");\n  });\n};')).toBe('const Page = () => {\n  Text("a");\n};');
+    expect(unwrapped('const Page = () => {\n  Animated|Visibility(a, () => {\n    Text("a");\n  });\n};')).toBe('const Page = () => {\n  Text("a");\n};');
     expect(unwrapped("const Page = () => {\n  A();\n  Co|lumn(() => {});\n  B();\n};")).toBe("const Page = () => {\n  A();\n  B();\n};");
   });
 

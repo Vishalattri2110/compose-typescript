@@ -67,7 +67,7 @@ export const Breadcrumbs = <T extends Breadcrumb>(props: BreadcrumbsProps<T>, co
   };
   const isLong = items.length > maxItems;
   BasicBreadcrumbs<T>({
-    items, label: p.contentDescription ?? "breadcrumb", structuredData: p.structuredData, wraps: isExpanded.value, keepAtStart: itemsBeforeCollapse, maxItems: isLong ? itemsBeforeCollapse + itemsAfterCollapse : undefined,
+    items, label: p.contentDescription ?? "breadcrumb", structuredData: p.structuredData, wrap: isExpanded.value, keepAtStart: itemsBeforeCollapse, maxItems: isLong ? itemsBeforeCollapse + itemsAfterCollapse : undefined,
     modifier: variantModifier("body1").color(colors.content ?? Colors.textSecondary).ref(ref).overrideWith(lookModifier(p)).overrideWith(p.modifier),
     itemModifier: ({ href }, { isCurrent }) => {
       if (isCurrent) return crumb.color(colors.current ?? colors.content ?? Colors.textPrimary).css({ "text-decoration": "none" }).overrideWith(parts.current);

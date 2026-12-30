@@ -1,0 +1,2824 @@
+compose-typescript
+  ActionHandler
+  AlignValue: block inline
+  Alignment: Bottom BottomCenter BottomEnd BottomStart Center CenterEnd CenterHorizontally CenterStart CenterVertically End Start Stretch Top TopCenter TopEnd TopStart
+  AnchoredDraggableModifierOptions
+  AnchoredDraggableOptions: anchors animationSpec confirmValueChange initialValue positionalThreshold velocityThreshold
+  AnchoredDraggableState: anchors animateTo currentValue dispatchRawDelta isAnimationRunning moveBy offset progress settle snapTo targetValue updateAnchors
+  Animatable: animateDecay animateTo asState isRunning snapTo stop targetValue updateBounds value velocity
+  AnimateAsStateProps
+  AnimateBoundsOptions: animationSpec resize
+  AnimateContentSizeOptions
+  AnimateItemOptions: fadeInSpec fadeOutSpec placementSpec
+  AnimateToOptions: animationSpec initialVelocity signal
+  AnimatedContent: contentAlignment contentKey label modifier transitionSpec
+  AnimatedContentProps
+  AnimatedItems: animationSpec as axis key modifier
+  AnimatedItemsProps
+  AnimatedVisibility: animationSpec enter exit label modifier
+  AnimatedVisibilityProps
+  AnimationEndReason
+  AnimationResult: endReason value velocity
+  AnimationSpec: absolute durationOf timing valueAt
+  Announcement
+  AnyRule
+  AppOptions: breakpoints error globalStyles i18n layout loadLayout onError pages rendering site theme themes
+  AppTheme
+  Arrangement: Bottom Center End SpaceAround SpaceBetween SpaceEvenly Start Top gap justify spacedBy
+  ArticleJsonLd: author dateModified datePublished description headline image mainEntityOfPage publisher
+  AsyncRule: check delayMillis
+  AsyncRuleContext: signal
+  Attachment: key name setup value
+  AvatarState: hasPicture
+  BasicAccordion: allowMultiple modifier
+  BasicAccordionProps
+  BasicAvatar: contentDescription imageModifier modifier priority sizes src srcSet
+  BasicAvatarGroup: count itemKey itemModifier label max modifier more total
+  BasicAvatarGroupProps
+  BasicAvatarProps
+  BasicBadgedBox: badge grows horizontal modifier overlap vertical
+  BasicBadgedBoxProps
+  BasicBreadcrumbs: itemModifier items keepAtStart label maxItems modifier more separator structuredData wrap
+  BasicBreadcrumbsProps
+  BasicButton: contentDescription enabled loading loadingLabel modifier onClick onLongClick onLongClickLabel type
+  BasicButtonProps
+  BasicCheckbox: checked contentDescription enabled inputModifier modifier name onCheckedChange required value
+  BasicCheckboxProps
+  BasicCombobox: accepts animationSpec autocomplete autofocus chosenText color decorationBox emptyText enabled enter exit field filter gap groupHeading inputModifier inputTransformation invalid isSelected label listBox listModifier loading loadingText matchFieldWidth maxHeight maxLength maxOptions modifier multiple name onBlur onFocus onKeyEvent onQueryChange onRemoveLast onSelect onSubmit onValueChange optionEnabled optionGroup optionId optionLabel optionModifier options placeholder readOnly required resultsText side statusContent textStyle value visualTransformation
+  BasicComboboxProps
+  BasicContextMenu: allowNative animationSpec as enabled enter exit includeOuter label maxHeight menu menuModifier modifier onlyItems separator
+  BasicContextMenuOptions: allowNative animationSpec as enabled enter exit includeOuter label maxHeight menuModifier modifier separator
+  BasicContextMenuProps
+  BasicDataTable: animationSpec caption captionModifier cardControls cardsBelow cellModifier checkbox columnMenu columns contentModifier detailsAnimationSpec detailsButton empty exportFileName failed failure footerModifier frameModifier groupHeader groupModifier headerCellModifier headerContent headerModifier labels lazyFrom loading loadingRows maxHeight modifier navigation noticeModifier onExport onQueryChange pages pagination placeholder refreshIndicator rowDetails rowKey rowLabel rowModifier rows selectable selectionBar sortButtonModifier state text toolbar
+  BasicDataTableProps
+  BasicDialog: animationSpec contentAlignment describedBy dismissOnBack dismissOnClickOutside dismissible enter exit initialFocus label labelledBy modal modifier onDismissRequest onKeyEvent onShown open panelModifier role scrimEnter scrimExit scrimModifier takesFocus
+  BasicDialogProps
+  BasicDisclosure: animationSpec enabled expanded group header headerModifier initiallyExpanded modifier onExpandedChange
+  BasicDisclosureProps
+  BasicDismissibleNavigationDrawer: duration easing label modifier open side width
+  BasicDismissibleNavigationDrawerProps
+  BasicFieldLabel: breakWords color controlModifier fontStyle id isInvalid label labelId maxLines message messageId minLines modifier overflow selectable softWrap style textAlign textDecoration
+  BasicFieldMessage: as breakWords color controlModifier fontStyle id isInvalid label labelId maxLines message messageId minLines modifier overflow selectable softWrap style textAlign textDecoration
+  BasicFieldProps
+  BasicMenu: align anchor animationSpec enter exit expanded gap label maxHeight modifier onDismissRequest side
+  BasicMenuActionProps
+  BasicMenuCheckboxItem: checked enabled modifier onCheckedChange
+  BasicMenuCheckboxItemProps
+  BasicMenuGroup: heading label modifier
+  BasicMenuGroupProps
+  BasicMenuItem: autofocus enabled href modifier newTab onClick
+  BasicMenuItemProps
+  BasicMenuLinkProps
+  BasicMenuList: label modifier
+  BasicMenuListProps
+  BasicMenuProps
+  BasicMenuRadioItem: autofocus enabled href modifier onClick selected
+  BasicMenuRadioItemProps
+  BasicMenubar: label modifier
+  BasicMenubarItem: enabled modifier onClick
+  BasicMenubarItemProps
+  BasicMenubarMenu: align animationSpec enabled enter exit gap item label maxHeight menuModifier modifier side
+  BasicMenubarMenuProps
+  BasicMenubarProps
+  BasicModalNavigationDrawer: duration easing label modifier onDismissRequest open scrim side
+  BasicModalNavigationDrawerProps
+  BasicMultiSelect: animationSpec clearable enabled enter exit failed field fieldBox filter footer gap groupHeading invalid label labelFor labels listModifier loading maxChosen maxHeight modifier name onLoadMore onQueryChange onRetry onValueChange opensAs optionContent optionDescription optionEnabled optionGroup optionIcon optionId optionLabel optionModifier optionSearchText options panelModifier placeholder readOnly required searchBox searchModifier sheet side statusContent value
+  BasicMultiSelectProps
+  BasicNumberStepper: buttonModifier decreaseLabel enabled field increaseLabel inputModifier invalid label largeStep locale max min modifier name onValueChange readOnly required step value valueText
+  BasicNumberStepperProps
+  BasicOtpField: accepts autocomplete autofocus cellModifier enabled field groups invalid label length masked modifier name onComplete onValueChange required separator value
+  BasicOtpFieldProps
+  BasicPage: itemModifier label modifier to
+  BasicPageProps
+  BasicPagination: enabled hrefFor label listModifier modifier onPageChange page pageCount
+  BasicPaginationProps
+  BasicPickerProps
+  BasicPopup: align anchor animationSpec dismissOnClickOutside dismissOnEscape enter exit expanded focus gap label matchAnchorWidth maxHeight modifier onDismissRequest side
+  BasicPopupProps
+  BasicRadio: contentDescription enabled inputModifier modifier value
+  BasicRadioGroup: enabled label modifier name onValueChange required value
+  BasicRadioGroupProps
+  BasicRadioProps
+  BasicRangeSlider: enabled endLabel endName fill label mark marks max min minDistance modifier onValueChange onValueChangeFinished orientation startLabel startName step thumb thumbSize track value valueText
+  BasicRangeSliderProps
+  BasicRating: clearable enabled heading inputModifier itemModifier label max modifier name onHoverChange onValueChange required rowModifier step value valueText
+  BasicRatingProps
+  BasicRichText: as breakWords color fontStyle maxLines minLines modifier overflow selectable softWrap style textAlign textDecoration
+  BasicSearchableSelect: animationSpec clearable enabled enter exit failed field fieldBox filter footer gap groupHeading invalid label labelFor labels listModifier loading maxHeight modifier name onLoadMore onQueryChange onRetry onValueChange opensAs optionContent optionDescription optionEnabled optionGroup optionIcon optionId optionLabel optionModifier optionSearchText options panelModifier placeholder readOnly required searchBox searchModifier sheet side statusContent value
+  BasicSearchableSelectProps
+  BasicSecureTextField: autocomplete autofocus color decorationBox enabled enterKeyHint field inputMode inputModifier inputTransformation invalid label maxLength modifier name onBlur onFocus onKeyEvent onSubmit onValueChange placeholder readOnly required textStyle value visible
+  BasicSecureTextFieldProps
+  BasicSelect: contentDescription enabled inputModifier modifier name onValueChange options placeholder required value
+  BasicSelectProps
+  BasicSlider: contentDescription enabled fill inputModifier mark marks max min modifier name onValueChange onValueChangeFinished orientation step thumb thumbSize track value valueText
+  BasicSliderProps
+  BasicSnackbarHost: animationSpec enter exit modifier
+  BasicSnackbarHostProps
+  BasicSpeedDial: button buttonModifier direction expanded label listModifier modifier onExpandedChange opensOnHover
+  BasicSpeedDialAction: enabled label modifier onClick
+  BasicSpeedDialActionProps
+  BasicSpeedDialProps
+  BasicStepHeader: clickable modifier
+  BasicStepHeaderProps
+  BasicStepper: after current hasOwnHeaders headerModifier label labels listModifier modifier navigation onStepClick stepModifier steps
+  BasicStepperProps
+  BasicSubMenu: align animationSpec enabled enter exit gap item label menuModifier modifier
+  BasicSubMenuProps
+  BasicSwitch: checked contentDescription enabled inputModifier modifier name onCheckedChange required value
+  BasicSwitchProps
+  BasicTab: contentDescription enabled id modifier
+  BasicTabList: label modifier
+  BasicTabListProps
+  BasicTabPanel: id keep modifier
+  BasicTabPanelProps
+  BasicTabProps
+  BasicTable: caption captionModifier cellModifier columns empty footerModifier headerModifier initialSort isSelected modifier moreRows onRowClick onSortChange rowHeader rowKey rowModifier rows sort sortButtonModifier stickyHeader
+  BasicTableColumn: cell cellModifier descendingFirst footer footerModifier header headerContent headerModifier id sortBy sortable width
+  BasicTableProps
+  BasicTabs: activation hasPanels id onSelect orientation selected
+  BasicTabsProps
+  BasicText: as breakWords color fontStyle maxLines minLines modifier overflow selectable softWrap style textAlign textDecoration
+  BasicTextArea: autoGrow autofocus color decorationBox enabled field inputModifier inputTransformation invalid label maxLength maxRows modifier name onBlur onFocus onKeyEvent onValueChange placeholder readOnly required rows textStyle value verticalPadding visualTransformation
+  BasicTextAreaProps
+  BasicTextCounter: as breakWords color counterLabel fontStyle max maxLines minLines modifier overflow selectable softWrap style textAlign textDecoration used
+  BasicTextCounterProps
+  BasicTextField: autocomplete autofocus color decorationBox enabled enterKeyHint field inputMode inputModifier inputTransformation invalid label maxLength modifier name onBlur onFocus onKeyEvent onSubmit onValueChange placeholder readOnly required textStyle type value visualTransformation
+  BasicTextFieldProps
+  BasicTextProps
+  BasicToggleButton: checked contentDescription enabled loading loadingLabel modifier onCheckedChange onLongClick onLongClickLabel
+  BasicToggleButtonGroup: label modifier orientation selectionMode
+  BasicToggleButtonGroupProps
+  BasicToggleButtonProps
+  BasicTooltip: align animationSpec enter exit gap label modifier openDelayMillis side text tooltip
+  BasicTooltipProps
+  BasicTransferButton: all modifier to
+  BasicTransferButtonProps
+  BasicTransferList: enabled labels modifier name onValueChange optionEnabled optionId optionLabel options value
+  BasicTransferListProps
+  BasicTransferOptions: modifier optionModifier side
+  BasicTransferOptionsProps
+  BasicTreeView: animationSpec canMove checked dragPreview expandOnClick label labels lazyFrom loadChildren modifier nameFieldModifier nodes onCheckedChange onMove onOpen onRename onSelectedChange rowModifier scroll selected selectionMode state
+  BasicTreeViewProps
+  BasicTriStateCheckbox: contentDescription enabled inputModifier modifier name onClick required state value
+  BasicTriStateCheckboxProps
+  Box: as contentAlignment modifier
+  BoxConstraints: maxHeight maxWidth
+  BoxProps
+  BoxWithConstraints: as contentAlignment initial measureHeight modifier
+  BoxWithConstraintsProps
+  BranchStatus
+  Breadcrumb: href label
+  BreadcrumbListJsonLd: itemListElement
+  BreadcrumbState: index isCurrent
+  BreadcrumbStep: isCurrent params path segment
+  Breakpoint
+  Breakpoints
+  BringIntoViewRequester: bringIntoView
+  ButtonState: isEnabled isLoading
+  Canvas: contentDescription modifier
+  CanvasProps
+  CellValue
+  ChildrenOf
+  ChoiceProps
+  ChosenOption: id label option remove
+  ClickableOptions: enabled interactionSource onClickLabel role
+  ColorMode
+  Column: as horizontalAlignment modifier verticalArrangement
+  ColumnFilter
+  ColumnPins
+  ColumnProps
+  CombinedClickableOptions: enabled interactionSource onClick onClickLabel onDoubleClick onDoubleClickLabel onLongClick onLongClickLabel role
+  ComboboxFieldState: isEnabled isExpanded isFocused isInvalid toggle
+  Composition: dispose host
+  CompositionLocal: current provides
+  CompositionLocalProvider
+  Constraints: maxHeight maxWidth minHeight minWidth
+  Content
+  ContentTransform: enter exit sizeTransform
+  ContextMenuContent
+  ContextMenuOptions: allowNative as enabled includeOuter label modifier
+  ContextMenuTarget: close element item
+  CookieOptions: domain httpOnly maxAgeSeconds path sameSite secure
+  Cookies: delete get set
+  CoroutineScope: launch
+  CreatedApp
+  Crossfade: animationSpec label modifier
+  CrossfadeProps
+  CssProperties
+  CssTiming: delay duration easing
+  CubicBezierEasing
+  CursorPage: items nextCursor totalItems
+  DataColumn: align cell cellModifier compare descendingFirst filter footer footerModifier formerIds groupable header headerContent headerModifier hideable id initiallyHidden interactive minWidth movable pin pinnable resizable searchable sortable value width
+  DataOf
+  DataTableBehavior: caption cardsBelow columns empty exportFileName failed labels lazyFrom loading loadingRows maxHeight navigation onExport onQueryChange pagination rowDetails rowKey rowLabel rows selectable state
+  DataTableCheckbox: enabled isRow label modifier onToggle state
+  DataTableColumnAction: enabled label name run
+  DataTableColumnChoice: column enabled isShown onShownChange
+  DataTableColumnMenu: actions buttonModifier column label table
+  DataTableDetailsButton: isOpen label modifier onClick
+  DataTableGroup: isClosed rows text
+  DataTableHeader: canSort column name position sorted
+  DataTableLabels: any ascending clearFilters clearSelection columnMenu columnMoved columns comfortable compact copied copy density descending details detailsHeader export filters groupBy groupCount hideColumn loading maximum minimum moveToEnd moveToStart no noMatches pinToEnd pinToStart resize results retry search selectAll selectPage selectRow selected sortBy ungroup unpin view yes
+  DataTablePaging: hrefFor labels onPageChange onPageSizeChange page pageSize pageSizes siblings totalItems
+  DataTableQuery: filters search sort
+  DataTableScope: columnChoices columns exportRows isServer labels locale matching pageCheckbox paging rows selectedCount selection setSort sort sortChoices state totalItems visibleColumns
+  DataTableSelection: clear isAll keys rows
+  DataTableSelectionTools: clear copy count isAll keys rows selectAll totalItems
+  DataTableSortChoice: column descending label value
+  DataTableState: activeFilterCount clearFilters clearSelection closedGroups density expandedRows filters groupBy hasSelection hidden isShowing order page pageSize pins saveView search selectEverything selectRows selection setDensity setExpanded setFilter setGroupBy setGroupClosed setHidden setOrder setPage setPageSize setPin setSearch setSort setWidth showView sort toggleRow widths
+  DataTableStateOptions: initialDensity initialGroupBy initialPageSize initialSort initialView storageKey
+  DataTableView: density filters groupBy hidden name order pins search sort widths
+  DecayAnimationSpec: durationOf targetOf valueAt
+  DecorationBox
+  DefinedTheme: ThemeScope theme useTheme
+  DelayedVisibleOptions: delayMillis minVisibleMillis
+  DisableSelection: as modifier
+  DisclosureState: isEnabled isExpanded
+  DisposableEffect
+  DragAndDropSourceOptions: announcements data enabled external kind label onDragEnded onDragStarted preview
+  DragAndDropTargetOptions: accepts canDrop label onDrop onEnded onEntered onExited onMoved onStarted state
+  DragAnnouncements: cancelled dropped instructions over pickedUp
+  DragDetection: orientation startImmediately
+  DragGestures: onDrag onDragCancel onDragEnd onDragStart
+  DragKind: data name
+  Draggable2DOptions: enabled interactionSource keyboardStep onDelta onDragStarted onDragStopped startDragImmediately
+  DraggableAnchors
+  DraggableOptions: enabled interactionSource keyboardStep onDelta onDragStarted onDragStopped orientation reverseDirection startDragImmediately
+  DraggableSheet: content handle onShown panel scrim state toggle
+  DraggableSheetOptions: enabled keyboard onDismissRequest open skipPartiallyExpanded state
+  DrawBlock
+  DrawScope: center color context drawCircle drawLine drawPath drawRect size
+  DrawerMotion: duration easing
+  DropEvent: isFromOutside kind position
+  DropTargetState: isOver isPossible
+  DroppedFiles: data name
+  DroppedLinks: data name
+  DroppedText: data name
+  Easing: css
+  Element: attrs checked modifier on ref text value
+  ElementAnimationSpec
+  ElementProps
+  ElementRef: current
+  Embed: allow modifier sandbox src title
+  EmbedProps
+  EnterTransition: None effects plus togetherWith
+  ErrorBoundary: fallback onError resetKeys
+  ErrorBoundaryProps
+  ErrorHandler
+  ErrorListener
+  ErrorMoment
+  ErrorReport: composables during error isHandled
+  ErrorScreen
+  EventJsonLd: description endDate eventAttendanceMode eventStatus image location name offers organizer performer previousStartDate startDate url
+  ExitTransition: None effects plus
+  ExpandableContent: animationSpec as axis initiallyExpanded modifier onGone
+  ExpandableContentProps
+  Expansion: isPresent modifier
+  ExpansionOptions: animationSpec axis initiallyExpanded onGone
+  ExponentialDecayOptions: absVelocityThreshold frictionMultiplier
+  ExtendedModifier
+  FaqPageJsonLd: mainEntity
+  FastOutLinearInEasing
+  FastOutSlowInEasing
+  Field: controlModifier id isInvalid label labelId message messageId
+  FieldIds: id labelId messageId
+  FieldOptions: error label supportingText
+  FieldPath
+  FieldScope: at field info list value
+  FloatConverter: convertFromVector convertToVector reset
+  FocusGroupOptions: orientation selectOnFocus wrap
+  FocusProperties: canFocus down left next previous right up
+  FocusRequester: freeFocus requestFocus
+  FocusState: hasFocus isFocused
+  FocusTarget
+  FontFamily: fallback family files metrics
+  FontFile: metrics src style unicodeRange weight
+  FontMetrics: ascent boldLetterWidth descent letterWidth lineGap unitsPerEm
+  Form: label modifier onSubmit state
+  FormChanges
+  FormConnection: action errorSummary leave reset submit wrongPaths
+  FormErrors
+  FormFieldInfo: error isChanged isChecking isTouched value
+  FormFieldProps
+  FormList: add error items move remove size
+  FormListItem: at field id index info list moveTo remove value
+  FormMessage
+  FormOptions: errorSummary initial onSubmit rules schema scope showErrors
+  FormProps
+  FormRules
+  FormSaving: except saver
+  FormScope: launch
+  FormState: at changes error errors field info isChanged isChecking isSubmitting isValid leave list markSaved reset set setErrors submit validate values
+  GlobalStyles
+  GraphicsLayer: alpha blur cameraDistance rotationX rotationY rotationZ scaleX scaleY transformOrigin translationX translationY
+  Grid: as columns gap minColumnWidth modifier rowGap
+  GridColumns
+  GridProps
+  HeaderState: sorted
+  HorizontalAlignment
+  HorizontalPager: beyondViewportPageCount contentPadding label modifier pageKey pageLabel pageSpacing state userScrollEnabled
+  I18nConfig: locales
+  Icon: contentDescription modifier size strokeWidth viewBox
+  IconProps
+  Image: contentDescription contentScale height modifier priority sizes sources src srcSet width
+  ImageProps
+  ImageSource: media sizes srcSet type
+  InfiniteAnimationProps
+  InfiniteTransition: animateColor animateFloat animateValue label
+  InputTransformation
+  IntConverter: convertFromVector convertToVector reset
+  Interaction: active kind
+  InteractionKind
+  ItemKey
+  Job: cancel
+  JsonLd
+  JsonLdReference
+  KeyHandler
+  Keyframe: at easing fraction value
+  KeyframesOptions: delayMillis durationMillis frames
+  LaunchedEffect
+  LaunchedScope: signal
+  Layout: as measurePolicy modifier
+  LayoutCoordinates: positionInRoot positionInWindow size
+  LayoutProps
+  LayoutSize: height width
+  LazyColumn: contentPadding estimatedItemSize initialItemCount keepAllItems label modifier reverseLayout scroll state verticalArrangement
+  LazyColumnProps
+  LazyComposable: preload
+  LazyComposableOptions: error placeholder
+  LazyGridItemOptions: contentType key span
+  LazyGridItemsOptions: contentType key span
+  LazyGridScope: item items itemsIndexed
+  LazyGridState
+  LazyItemOptions: contentType key
+  LazyItemsOptions: contentType key
+  LazyLayoutProps
+  LazyListItemInfo: index key offset size
+  LazyListLayoutInfo: totalItemsCount viewportSize visibleItemsInfo
+  LazyListScope: item items itemsIndexed stickyHeader
+  LazyListState: animateScrollToItem canScrollBackward canScrollForward firstVisibleItemIndex firstVisibleItemScrollOffset isScrollInProgress layoutInfo scrollBy scrollToItem
+  LazyRow: contentPadding estimatedItemSize horizontalArrangement initialItemCount keepAllItems label modifier state verticalAlignment
+  LazyRowProps
+  LazySpan
+  LazyVerticalGrid: columns contentPadding estimatedItemSize gap initialItemCount keepAllItems label minColumnWidth modifier scroll state
+  LazyVerticalGridProps
+  LazyVerticalStaggeredGrid: columns contentPadding estimatedItemSize gap initialItemCount keepAllItems label minColumnWidth modifier scroll state
+  LinearEasing
+  LinearOutSlowInEasing
+  Link: contentDescription href locale modifier newTab onClick
+  LinkProps
+  LoadChildren
+  LoadContext: locale params signal
+  LoadState
+  LocalBusinessJsonLd: address aggregateRating description email geo image menu name openingHoursSpecification priceRange review sameAs servesCuisine telephone url
+  LocalContentColor: current provides
+  LocalDataTableLabels: current provides
+  LocalPaging: labels pageSizes
+  LocalRouter: current provides
+  LocalSelectLabels: current provides
+  LocalSharedTransitionScope: current provides
+  LocalTextStyle: current provides
+  MarqueeOptions: delayMillis iterations velocity
+  Measurable: element measure
+  MeasurePolicy
+  MeasureResult: height width
+  MenuItemState: isEnabled
+  Modifier: active align alpha aspectRatio attach attr attrs background blur border borderRadius bringIntoViewRequester checked clickable clip color css dark disabled expanded fillMaxHeight fillMaxScreen fillMaxSize fillMaxWidth focus focusRequester focusWithin focusable graphicsLayer gridSpan height heightIn horizontalScroll hover id indeterminate interactionSource invalid lg margin matchParentSize md offset on overrideWith padding position ref revealOnScroll rotate scale selected semantics shadow size sizeIn sm style testTag then transition verticalScroll weight width widthIn wrapContentHeight wrapContentSize wrapContentWidth xl zIndex
+  ModifierChain: active align alpha aspectRatio attach attr attrs background blur border borderRadius bringIntoViewRequester checked clickable clip color css dark disabled expanded fillMaxHeight fillMaxScreen fillMaxSize fillMaxWidth focus focusRequester focusWithin focusable graphicsLayer gridSpan height heightIn horizontalScroll hover id indeterminate interactionSource invalid lg margin matchParentSize md offset on overrideWith padding position ref revealOnScroll rotate scale selected semantics shadow size sizeIn sm style testTag then transition verticalScroll weight width widthIn wrapContentHeight wrapContentSize wrapContentWidth xl zIndex
+  MutableInteractionSource: collectIsDraggedAsState collectIsFocusedAsState collectIsHoveredAsState collectIsPressedAsState emit subscribe
+  MutableState: value
+  NativeMenuPlace
+  NavigationBlocker
+  NavigationDirection
+  NestedScrollConnection: onPostScroll onPreScroll
+  NestedScrollSource
+  NumberRange: max min
+  NumberRules: max min step
+  NumberTransformationOptions: locale maximumFractionDigits
+  NumberVisualTransformation: locale maximumFractionDigits
+  NumberedPage: items page pageSize totalItems
+  NumberedSource
+  OffsetConverter: convertFromVector convertToVector reset
+  OffsetMapping: originalToTransformed transformedToOriginal
+  OnVisible: margin watch
+  OnVisibleProps
+  OptionContent
+  OptionId
+  OptionReaders: optionDescription optionEnabled optionGroup optionIcon optionId optionLabel optionSearchText
+  OptionSource: failed filter loading onLoadMore onQueryChange onRetry options
+  OptionState: isActive isEnabled isSelected query
+  OrganizationJsonLd: address alternateName contactPoint description email foundingDate legalName logo name sameAs taxID telephone url vatID
+  Orientation
+  OtpCell: character hasCaret index isActive isEnabled isInvalid
+  OverlaySpec
+  OwnOptionReaders
+  PageAction: maxBytes run
+  PageForm: action at changes error errors field info isChanged isChecking isSubmitting isValid leave list markSaved reset set setErrors submit validate values
+  PageFormDefinition: except initial maxBytes rules schema
+  PageFormOptions: errorSummary failed saveable showErrors
+  PageMeta: description image jsonLd noindex title type
+  PageMetaBuilder
+  PageProps
+  PageRendering
+  PageSlot
+  PageState: isCurrent isEnabled
+  PageStep
+  PageStyle: globalStyles theme themes
+  PageSwap
+  PageTitle
+  PageTransition: animationSpec modifier transition
+  PageTransitionKind
+  PageTransitionProps
+  Pager: appendState error hasLoaded hasMore isEmpty itemKey items loadMore onItemVisible prefetchDistance prepend refresh refreshState remove retry totalItems update
+  PagerOptions: autoStart initialPage itemKey prefetchDistance scope source
+  PagerProps
+  PagerScope: launch
+  PagerState: animateScrollToPage canScrollBackward canScrollForward currentPage currentPageOffsetFraction isAttached isScrollInProgress pageCount scrollToPage settledPage targetPage
+  PagerStateOptions: initialPage pageCount
+  PaginationLabels: first last navigation next page pageSize position previous range
+  PaginationOptions: defaultPageSize defaultSort pageSizes prefix sortColumns
+  PaginationState: hrefFor onPageChange onPageSizeChange onSortChange page pageSize pageSizes sort
+  PagingSource
+  Params
+  PasswordVisualTransformation
+  PatternVisualTransformation
+  PhysicalSide
+  PickerBehavior: clearable enabled failed filter label labelFor labels loading onLoadMore onQueryChange onRetry opensAs optionDescription optionEnabled optionGroup optionIcon optionId optionLabel optionSearchText options readOnly
+  PickerFieldBox
+  PickerFieldState: boxModifier chosen clear isEmpty isEnabled isExpanded isInvalid labels text
+  PickerListLook
+  PickerPanelLook
+  PickerPanelState: addableCount chooseShown chosenCount clear clearQuery close isFull isLoading isSheet labels query
+  PickerStatus: kind labels query retry text
+  PictureFile: height sizes sources src width
+  Placeable: height place width
+  PluralCategory
+  PluralForms
+  Point: x y
+  PointerInputScope: capture element on positionOf signal size
+  PointerOffset: x y
+  PopupAlign
+  PopupAnchor
+  PopupMotion: animationSpec enter exit
+  PopupPlacement: align gap side
+  PopupSide
+  ProduceStateScope: signal value
+  ProductJsonLd: aggregateRating brand category color description gtin image mpn name offers review sku url
+  ProvideTextStyle: fontFamily fontSize fontWeight letterSpacing lineHeight
+  ProvidedValue: local value
+  RadioState: isEnabled isSelected
+  RangeThumb: end fraction isDragging isEnabled value
+  RatingMark: fill place
+  RememberFormOptions: errorSummary initial onSubmit rules saveable schema showErrors
+  RemoteOptions
+  RemoteOptionsConfig: delayMillis load
+  ReorderGroup
+  ReorderLabels: cancelled dropped instructions moved pickedUp
+  ReorderListId
+  ReorderTransfer: from item to
+  ReorderableColumn: dragFrom enabled gap group itemKey items label labels listId modifier onDragStarted onDragStopped onMove
+  ReorderableContent
+  ReorderableGrid: columns dragFrom enabled gap group itemKey items label labels listId minColumnWidth modifier onDragStarted onDragStopped onMove
+  ReorderableGridProps
+  ReorderableItemScope: dragHandle index isDragging moveTo
+  ReorderableProps
+  ReorderableRow: dragFrom enabled gap group itemKey items label labels listId modifier onDragStarted onDragStopped onMove
+  RepeatMode: Restart Reverse
+  RepeatOptions: initialStartOffset repeatMode
+  RetainOptions: onRelease
+  ReusableContent
+  ReusableContentHost
+  RouteMatch: locale params path route status
+  Router: back direction href isNavigating locale locales match navigate prefetch query refresh retry setPageTransition
+  Row: as horizontalArrangement modifier verticalAlignment wrap
+  RowProps
+  RowState: isSelected
+  Rule
+  RuleContext: path sibling values
+  RulePath
+  Rules: async email length matches pattern range required
+  SaveableOptions: key saver stateSaver
+  SaveableStateHolder: ReusableStateProvider SaveableStateProvider removeState
+  SavedForm: touched values
+  Saver: restore save
+  SchemaIssue: message path
+  SchemaResult
+  ScopeOptions: as mode
+  ScrollState: animateScrollBy animateScrollTo canScrollBackward canScrollForward isScrollInProgress maxValue scrollBy scrollTo value viewportSize
+  SearchableOption: description enabled group icon id label
+  SecureTextFieldState: isEnabled isFocused isInvalid isVisible toggleVisibility
+  SelectLabels: chooseAll chosen clear close done empty failed limit loading remove removed results retry search
+  SelectOption: enabled label value
+  SelectOptionGroup: enabled label options
+  SelectState: isEnabled label selected
+  SelectableGroupOptions: label orientation role selectOnFocus wrap
+  SelectableOptions: enabled interactionSource onClick onClickLabel role selected
+  SelectionContainer: as modifier
+  SemanticsProps
+  ServerLoadContext: clientAddress cookies get locale params request response signal
+  ServerPaging: hrefFor labels onPageChange onPageSizeChange onSortChange page pageSize pageSizes siblings sort totalItems
+  SeveralChoices: maxChosen onValueChange value
+  SharedBoundsOptions: animationSpec key resize visible zIndex
+  SharedElementOptions: animationSpec key visible zIndex
+  SharedKey
+  SharedTransitionLayout: animationSpec
+  SharedTransitionLayoutProps
+  SharedTransitionScope: animate isTransitionActive
+  SheetEdge
+  SheetState: currentValue expand hide isMeasured offset partialExpand snapTo targetValue visibility
+  SheetValue
+  SideEffect
+  Sides: bottom horizontal left right top vertical
+  SingleChoice: onValueChange value
+  SiteConfig: image name ogLocales robots rss url
+  SitemapPath: lastModified params
+  SitemapPaths
+  Size
+  SizeConverter: convertFromVector convertToVector reset
+  SizeTransform: animationSpec clip
+  SliderEnd
+  SliderMark: fraction isInside value
+  SliderOrientation
+  SliderPoint: fraction value
+  SliderRange: end start
+  SliderSlots: fill mark marks thumb thumbSize track
+  SliderThumb: fraction isDragging isEnabled value
+  SnackbarActions: act dismiss
+  SnackbarHostState: current dismiss show visible
+  SnackbarMessage: action dismissLabel text
+  SnapshotMutationPolicy: equivalent
+  SnapshotStateList: addAll clear remove removeIf replaceAll
+  SnapshotStateMap: clear delete entries forEach get has keys putAll removeIf replaceAll set size values
+  SnapshotStateSet: add addAll clear delete entries forEach has keys removeIf replaceAll size values
+  SortOrder: column descending
+  Spacer: modifier
+  SpeedDialDirection
+  SpeedDialState: isExpanded
+  Spring: DampingRatioHighBouncy DampingRatioLowBouncy DampingRatioMediumBouncy DampingRatioNoBouncy DefaultDisplacementThreshold StiffnessHigh StiffnessLow StiffnessMedium StiffnessMediumLow StiffnessVeryLow
+  SpringOptions: dampingRatio stiffness visibilityThreshold
+  StaggeredGrid: columns gap itemKey items label minColumnWidth modifier
+  StaggeredGridProps
+  StandardSchema
+  State: value
+  Step: description enabled id label optional status
+  StepButtonState: direction isEnabled
+  StepDirection
+  StepLabels: done error optional
+  StepNavigation
+  StepState: count index isClickable isCurrent status
+  StepStatus
+  StringResources: getPluralString getString getStringArray pluralStringResource stringArrayResource stringResource
+  SubcomposeLayout: as initial measurePolicy modifier
+  SubcomposeLayoutProps
+  SubcomposeMeasureScope: subcompose
+  SubmitContext: changes signal
+  SubmitResult: errors
+  SubmittedChoiceProps
+  Subscribable: subscribe
+  SuggestionOptions: delayMillis load minLength
+  Suggestions: error isLoading options
+  TabState: isEnabled isSelected
+  TableDensity
+  TagName
+  TapGestures: onDoubleTap onLongPress onPress onTap
+  TextFieldState: isEnabled isFocused isInvalid
+  TextInputBehavior: autofocus inputTransformation maxLength onKeyEvent onValueChange value visualTransformation
+  TextStyle: fontFamily fontSize fontWeight letterSpacing lineHeight
+  ThemeChanges: colors corners fonts groups motion shadows space text
+  ThemeTokens
+  ToggleButtonState: isChecked isEnabled isLoading
+  ToggleState: isChecked isEnabled
+  ToggleableOptions: enabled interactionSource onClickLabel onValueChange role value
+  ToggleableState
+  TransferColumn: allChecked checkAll checkedCount count label
+  TransferLabels: available chosen move moved
+  TransferOptionState: isChecked isEnabled
+  TransferSide
+  TransferState
+  TransformChange: centroid pan rotation zoom
+  TransformGestures: canPan onEnd onStart onTransform
+  TransformableOptions: canPan enabled keyboard onEnd onStart onTransform
+  TransformedText: offsetMapping text
+  Transition: animateColor animateDp animateFloat animateInt animateValue currentState isRunning label segment targetState
+  TransitionAnimationProps
+  TransitionSegment: initialState targetState
+  TranslationLoader
+  TreeBehavior: animationSpec canMove checked expandOnClick label lazyFrom loadChildren nodes onCheckedChange onMove onOpen onRename onSelectedChange scroll selected selectionMode state
+  TreeLabels: cut failed loaded loading moved rename
+  TreeNode: children data enabled id isBranch label
+  TreeNodeState: checked hasFailed isBranch isCut isDropTarget isEnabled isExpanded isLoading isRenaming isSelected level
+  TreeState: childrenOf collapse collapseAll expand expandAll expanded isExpanded listState reload renamingId reveal startRename statusOf toggle
+  TreeStateOptions: initiallyExpanded
+  TriState: isChecked isEnabled isIndeterminate
+  TriStateToggleableOptions: enabled interactionSource onClick onClickLabel role state
+  TweenOptions: delayMillis easing
+  TwoWayConverter: convertFromVector convertToVector reset
+  UiState: error failed loading refreshing success
+  ValueAt
+  VerticalAlignment
+  VerticalPager: beyondViewportPageCount contentPadding label modifier pageKey pageLabel pageSpacing state userScrollEnabled
+  Video: autoplay captions contentDescription controls height loop modifier poster src width
+  VideoProps
+  ViewModel: clear viewModelScope
+  ViewModelScope: cancel launch
+  VisibleRange: display from until
+  VisualTransformation: clean filter isPassword limit
+  WebSiteJsonLd: alternateName inLanguage name publisher url
+  WithModifier: modifier
+  WithTag: as modifier
+  allCaps
+  anchoredDraggable: enabled interactionSource keyboard orientation reverseDirection startDragImmediately
+  animateBounds: animationSpec resize
+  animateColorAsState: animationSpec finishedListener label
+  animateContentSize: animationSpec clip
+  animateDpAsState: animationSpec finishedListener label
+  animateFloatAsState: animationSpec finishedListener label
+  animateIntAsState: animationSpec finishedListener label
+  animateItem: fadeInSpec fadeOutSpec placementSpec
+  animateValueAsState: animationSpec finishedListener label
+  animatedStyle
+  autoSaver
+  basicMarquee: delayMillis iterations velocity
+  checkedLeaves
+  collectAsState
+  colorConverter
+  combinedClickable: enabled interactionSource onClick onClickLabel onDoubleClick onDoubleClickLabel onLongClick onLongClickLabel role
+  compositionLocalOf
+  contextMenuItem
+  copyTheme
+  createApp: breakpoints error globalStyles i18n layout loadLayout onError pages rendering site theme themes
+  createStringResources: default translations
+  defineTheme: colors corners css fonts groups moreContrast motion name ownsPage page shadows space text
+  derivedStateOf
+  detectDragGestures: onDrag onDragCancel onDragEnd onDragStart orientation startImmediately
+  detectTapGestures: onDoubleTap onLongPress onPress onTap
+  detectTransformGestures: canPan onEnd onStart onTransform
+  digitsOnly
+  dragAndDropSource: announcements data enabled external kind label onDragEnded onDragStarted preview
+  dragAndDropTarget: accepts canDrop label onDrop onEnded onEntered onExited onMoved onStarted state
+  dragKind
+  draggable: enabled interactionSource keyboardStep onDelta onDragStarted onDragStopped orientation reverseDirection startDragImmediately
+  draggable2D: enabled interactionSource keyboardStep onDelta onDragStarted onDragStopped startDragImmediately
+  drawBehind
+  expandHorizontally: animationSpec clip expandFrom initialWidth
+  expandVertically: animationSpec clip expandFrom initialHeight
+  exponentialDecay: absVelocityThreshold frictionMultiplier
+  extendModifier
+  fadeIn: animationSpec initialAlpha
+  fadeOut: animationSpec targetAlpha
+  floatingLabel
+  flushSync
+  focusGroup: orientation selectOnFocus wrap
+  focusProperties: canFocus down left next previous right up
+  formAction: except initial maxBytes rules schema
+  infiniteRepeatable: initialStartOffset repeatMode
+  initialsOf
+  keepFocusInside
+  keepOnly
+  key
+  keyframes: delayMillis durationMillis frames
+  lazyComposable: error placeholder
+  listSaver: restore save
+  loadTranslations
+  mapSaver: restore save
+  mix
+  movableContentOf
+  moveItem
+  mutableStateListOf
+  mutableStateMapOf
+  mutableStateOf
+  mutableStateSetOf
+  nestedScroll: onPostScroll onPreScroll
+  neverEqualPolicy
+  notFound
+  numberedPages
+  offerThemeChoice
+  onErrorReport
+  onFocusChanged
+  onGloballyPositioned
+  onKeyEvent
+  onPreviewKeyEvent
+  onSizeChanged
+  pageCountOf
+  pageSlots
+  pageTransition
+  pointerInput
+  prefersReducedMotion
+  produceState
+  publicUrl
+  px
+  ratingFill
+  redirect
+  referentialEqualityPolicy
+  remember
+  rememberColorMode
+  rememberCoroutineScope
+  rememberDataTableState: initialDensity initialGroupBy initialPageSize initialSort initialView storageKey
+  rememberDelayedVisible: delayMillis minVisibleMillis
+  rememberDraggableSheet: enabled keyboard onDismissRequest open skipPartiallyExpanded state
+  rememberElementRef
+  rememberExpansion: animationSpec axis initiallyExpanded onGone
+  rememberField: error label supportingText
+  rememberFormState: errorSummary initial onSubmit rules saveable schema showErrors
+  rememberId
+  rememberInfiniteTransition
+  rememberIsCurrentPath
+  rememberIsScreenFrom
+  rememberLazyGridState
+  rememberLazyListState
+  rememberLocale
+  rememberMediaQuery
+  rememberNavigationBlocker
+  rememberPageForm: errorSummary except failed initial maxBytes rules saveable schema showErrors
+  rememberPager: initialPage itemKey prefetchDistance source
+  rememberPagerState: initialPage pageCount
+  rememberPagination: defaultPageSize defaultSort pageSizes prefix sortColumns
+  rememberQuery
+  rememberRemoteOptions: delayMillis load
+  rememberReorderGroup
+  rememberRoute
+  rememberRouteBreadcrumbs
+  rememberSaveable: key saver stateSaver
+  rememberSaveableStateHolder
+  rememberScrollState
+  rememberSuggestions: delayMillis load minLength
+  rememberTreeState: initiallyExpanded
+  rememberUnsavedChangesBlocker
+  rememberUpdatedState
+  rememberViewModel
+  renderComposable: globalStyles theme themes
+  renderToString: globalStyles theme themes
+  repeatable: initialStartOffset repeatMode
+  retain: onRelease
+  scaleIn: animationSpec initialScale transformOrigin
+  scaleOut: animationSpec targetScale transformOrigin
+  screenFrom
+  selectable: enabled interactionSource onClick onClickLabel role selected
+  selectableGroup: label orientation role selectOnFocus wrap
+  setColorMode
+  sharedBounds: animationSpec key resize visible zIndex
+  sharedElement: animationSpec key visible zIndex
+  shrinkHorizontally: animationSpec clip shrinkTowards targetWidth
+  shrinkVertically: animationSpec clip shrinkTowards targetHeight
+  singleSpaces
+  slideIn: animationSpec
+  slideInHorizontally: animationSpec
+  slideInVertically: animationSpec
+  slideOut: animationSpec
+  slideOutHorizontally: animationSpec
+  slideOutVertically: animationSpec
+  snap
+  snapshotFlow
+  spring: dampingRatio stiffness visibilityThreshold
+  staticCompositionLocalOf
+  structuralEqualityPolicy
+  toCsv
+  toMutableStateList
+  toMutableStateMap
+  toMutableStateSet
+  toggleable: enabled interactionSource onClickLabel onValueChange role value
+  toggleableStateOf
+  touchTarget
+  transformable: canPan enabled keyboard onEnd onStart onTransform
+  transformedText
+  treeCheck: active align alpha aspectRatio attach attr attrs background blur border borderRadius bringIntoViewRequester checked clickable clip color css dark disabled expanded fillMaxHeight fillMaxScreen fillMaxSize fillMaxWidth focus focusRequester focusWithin focusable graphicsLayer gridSpan height heightIn horizontalScroll hover id indeterminate interactionSource invalid lg margin matchParentSize md offset on overrideWith padding position ref revealOnScroll rotate scale selected semantics shadow size sizeIn sm style testTag then transition verticalScroll weight width widthIn wrapContentHeight wrapContentSize wrapContentWidth xl zIndex
+  treeToggle: active align alpha aspectRatio attach attr attrs background blur border borderRadius bringIntoViewRequester checked clickable clip color css dark disabled expanded fillMaxHeight fillMaxScreen fillMaxSize fillMaxWidth focus focusRequester focusWithin focusable graphicsLayer gridSpan height heightIn horizontalScroll hover id indeterminate interactionSource invalid lg margin matchParentSize md offset on overrideWith padding position ref revealOnScroll rotate scale selected semantics shadow size sizeIn sm style testTag then transition verticalScroll weight width widthIn wrapContentHeight wrapContentSize wrapContentWidth xl zIndex
+  triStateToggleable: enabled interactionSource onClick onClickLabel role state
+  tween: delayMillis easing
+  updateTransition: label
+  visibleIn: display from until
+  visuallyHidden: active align alpha aspectRatio attach attr attrs background blur border borderRadius bringIntoViewRequester checked clickable clip color css dark disabled expanded fillMaxHeight fillMaxScreen fillMaxSize fillMaxWidth focus focusRequester focusWithin focusable graphicsLayer gridSpan height heightIn horizontalScroll hover id indeterminate interactionSource invalid lg margin matchParentSize md offset on overrideWith padding position ref revealOnScroll rotate scale selected semantics shadow size sizeIn sm style testTag then transition verticalScroll weight width widthIn wrapContentHeight wrapContentSize wrapContentWidth xl zIndex
+  widgetCss
+
+compose-typescript/ui
+  Accordion: animationSpec colors contentPadding group initiallyExpanded modifier parts shape textStyle title titleStyle
+  AccordionLook
+  AccordionProps
+  AlertDialog: colors confirmEnabled confirmLabel contentPadding destructive dismissLabel dismissOnBack dismissOnClickOutside icon loading modifier onConfirm onDismiss onDismissRequest open parts shape text textStyle title
+  AlertDialogLook
+  AlertDialogProps
+  AssistChip: colors contentDescription contentPadding elevated enabled href label leadingIcon locale modifier newTab onClick parts shape textStyle trailingIcon
+  Autocomplete: accepts animationSpec autocomplete autofocus chips chosenText colors contentPadding emptyText enabled error filter hideLabel inputTransformation isSelected label leadingIcon loading loadingText maxLength maxOptions modifier multiple name onKeyEvent onQueryChange onRemoveLast onSelect onSubmit onValueChange optionContent optionEnabled optionId optionLabel options parts placeholder prefix readOnly required resultsText shape suffix supportingText textStyle trailingIcon value variant visualTransformation
+  AutocompleteLook
+  AutocompleteProps
+  Avatar: colors contentPadding decorative icon labels modifier name parts priority shape size sizes src srcSet status textStyle
+  AvatarGroup: avatars colors contentPadding label labels max modifier onMoreClick parts shape size textStyle total
+  AvatarGroupLook
+  AvatarGroupProps
+  AvatarLabels: more
+  AvatarLook
+  AvatarProps
+  AvatarSize
+  AvatarStatus
+  Badge: color colors contentColor contentPadding count label max modifier parts shape textStyle
+  BadgeLook
+  BadgeProps
+  BadgedBox: badge modifier
+  BadgedBoxProps
+  BorderStroke: color width
+  BottomAppBar: color colors contentColor contentPadding floatingActionButton hideOnScroll label modifier parts shape textStyle
+  BottomAppBarProps
+  BottomSheetScaffold: colors contentPadding dragHandleLabel modifier parts shape sheetContent sheetLabel sheetModifier sheetPeekHeight state textStyle
+  BottomSheetScaffoldLook
+  BottomSheetScaffoldProps
+  BreadcrumbItem: hideLabel href icon label
+  Breadcrumbs: colors contentPadding items label maxItems modifier moreLabel parts separator shape structuredData textStyle
+  BreadcrumbsLook
+  BreadcrumbsProps
+  BulletList: colors contentPadding gap marker modifier parts shape textStyle
+  Button: colors contentPadding enabled leadingIcon loading loadingLabel modifier onClick parts shape size textStyle trailingIcon type variant
+  ButtonColors
+  ButtonGroup: connected gap label modifier
+  ButtonGroupProps
+  ButtonLook
+  ButtonProps
+  ButtonSize
+  ButtonVariant
+  Card: as border color colors contentColor contentDescription contentPadding enabled horizontalAlignment href locale modifier newTab onClick parts role selected shadowElevation shape textStyle variant verticalArrangement
+  CardLook
+  CardProps
+  CardVariant
+  Carousel: autoplay colors controls gap indicatorLabel itemKey itemShape itemWidth items label lazy modifier nextLabel parts previousLabel state textStyle variant
+  CarouselAutoplay: intervalMillis pauseLabel playLabel
+  CarouselLook
+  CarouselProps
+  CarouselState: advance currentItem next previous scrollToItem stopCount
+  CarouselVariant
+  CellAlign
+  CellVerticalAlign
+  Checkbox: animationSpec checked colors contentPadding enabled error hideLabel label modifier name onCheckedChange parts required shape supportingText textStyle value
+  CheckboxLook
+  CheckboxProps
+  ChipGroup: gap label modifier scrollable selectionMode
+  ChipGroupProps
+  ChipLook
+  ChipProps
+  ChipSelection
+  ChoiceColors
+  ChoiceSummary: maxChips summary
+  CircularProgressIndicator: colors contentPadding label modifier parts progress shape size strokeWidth textStyle valueText
+  CircularProgressIndicatorProps
+  CodeBlock: code colors contentPadding copiedLabel copyLabel highlight label language maxHeight modifier parts shape textStyle title wrap
+  CodeBlockLook
+  CodeBlockProps
+  ColorRole
+  Colors
+  ComponentLooks: accordion alertDialog areaChart audioPlayer autocomplete avatar avatarGroup badge barChart bottomAppBar bottomSheetScaffold breadcrumbs button calendar card carousel chart checkbox chip circularProgressIndicator codeBlock comboChart dataTable datePickerDialog datePickerField dateTimePickerField dialog dismissibleNavigationDrawer divider drawer dropdownMenu dropdownMenuGroup dropdownMenuItem emptyState extendedFloatingActionButton fieldIconButton fileDropZone fileThumbnail floatingActionButton fullScreenDialog gauge highlightedText iconButton iconToggleButton imageCropper imageQualityPicker imageViewer infiniteList kbd lineChart linearProgressIndicator list listItem loadingOverlay markdown modalBottomSheet modalNavigationDrawer multiSelect navigationBar navigationBarItem navigationDrawerItem navigationProgress navigationRail navigationRailItem navigationTabs numberStepper otpField pagerIndicator pagination permanentNavigationDrawer permissionGate pieChart popup pullToRefreshBox qrScanner radarChart radioGroup rangeSlider rating richTooltip scaffold scatterChart searchBar searchSuggestion searchableSelect secureTextField seekBar segmentedButton segmentedButtonRow select skeleton skeletonCard slider snackbar sparkline splitButton stepper surface swipeToDismissBox switch table tabs textArea textField timePicker timePickerField timeline toggleButton tooltip topAppBar treeView uploadItem uploadSummary videoPlayer waveformBar
+  ComponentName
+  ComposeUiChanges
+  ComposeUiTheme: as colors components corners density fonts groups mode motion shadows space text
+  ComposeUiThemeProps
+  ContextMenuArea: allowNative as colors contentPadding enabled includeOuter label menu menuModifier modifier onlyItems parts shape textStyle
+  ContextMenuAreaProps
+  DataTable: animationSpec caption cardsBelow colors columns contentPadding empty exportFileName failed hasColumnMenu hasViewMenu hideCaption labels lazyFrom loading loadingRows maxHeight modifier navigation onExport onQueryChange onRetry pagination parts rowDetails rowKey rowLabel rowModifier rows searchable selectable selectionActions shape state textStyle toolbar verticalAlign
+  DataTableColors
+  DataTableLook
+  DataTableParts
+  DataTableProps
+  Dialog: colors contentPadding dismissOnBack dismissOnClickOutside label modifier onDismissRequest open parts shape textStyle
+  DialogLook
+  DialogProps
+  DismissibleNavigationDrawer: color colors contentColor contentPadding label modifier open parts shape textStyle width
+  DismissibleNavigationDrawerProps
+  DividerLook
+  DividerProps
+  Drawer: colors contentPadding dismissOnBack dismissOnClickOutside label modifier onDismissRequest open parts shape textStyle
+  DropdownMenu: align colors contentPadding expanded label modifier onDismissRequest parts shape textStyle
+  DropdownMenuCheckboxItem: checked colors contentPadding enabled leadingIcon modifier onCheckedChange parts shape shortcut textStyle trailingIcon
+  DropdownMenuCheckboxItemProps
+  DropdownMenuGroup: colors contentPadding hideLabel label modifier parts shape textStyle
+  DropdownMenuGroupLook
+  DropdownMenuGroupProps
+  DropdownMenuItem: colors contentPadding enabled leadingIcon modifier onClick parts shape shortcut textStyle trailingIcon
+  DropdownMenuItemLook
+  DropdownMenuItemProps
+  DropdownMenuLook
+  DropdownMenuProps
+  DropdownMenuRadioItem: colors contentPadding enabled leadingIcon modifier onClick parts selected shape shortcut textStyle trailingIcon
+  DropdownMenuRadioItemProps
+  DropdownSubMenu: colors contentPadding enabled label leadingIcon modifier parts shape shortcut textStyle trailingIcon
+  DropdownSubMenuProps
+  Elevation
+  EmptyState: actions colors contentPadding icon modifier parts picture shape size text textStyle title titleAs
+  EmptyStateLook
+  EmptyStateProps
+  ExtendedFloatingActionButton: color colors contentColor contentDescription contentPadding enabled expanded href icon locale modifier newTab onClick parts shadowElevation shape text textStyle
+  ExtendedFloatingActionButtonLook
+  ExtendedFloatingActionButtonProps
+  FieldColors
+  FieldDecoration: leadingIcon prefix suffix trailingIcon variant
+  FieldIconButton: colors contentDescription contentPadding enabled modifier onClick parts pressed shape textStyle
+  FieldIconButtonLook
+  FieldIconButtonProps
+  FieldLook
+  FieldParts
+  FieldState: isEnabled isInvalid isReadOnly
+  FieldVariant
+  FilterChip: colors contentDescription contentPadding elevated enabled label leadingIcon locale modifier onClick parts selected selectedColor selectedContentColor shape showCheck textStyle trailingIcon
+  FilterChipProps
+  FloatingActionButton: color colors contentColor contentDescription contentPadding enabled href locale modifier newTab onClick parts shadowElevation shape size textStyle
+  FloatingActionButtonLook
+  FloatingActionButtonProps
+  FloatingColors
+  FullScreenDialog: colors contentPadding dismissOnBack dismissOnClickOutside label modifier onDismissRequest onKeyEvent onlyOnPhones open parts shape textStyle
+  FullScreenDialogProps
+  HighlightedText: as color colors fontFamily fontSize fontStyle fontWeight letterSpacing lineHeight maxLines minLines modifier overflow parts query selectable softWrap style textAlign textDecoration textStyle
+  HighlightedTextLook
+  HighlightedTextProps
+  HorizontalDivider: color colors modifier thickness
+  IconButton: colors contentDescription contentPadding enabled loading loadingLabel modifier onClick parts shape size textStyle type variant
+  IconButtonProps
+  IconButtonVariant
+  IconToggleButton: checked checkedVariant colors contentDescription contentPadding enabled loading loadingLabel modifier onCheckedChange parts shape size textStyle variant
+  IconToggleButtonProps
+  InfiniteList: autoLoad columns empty end estimatedItemSize failed gap itemKey label labels lazy loading loadingMore minColumnWidth modifier pager parts state
+  InfiniteListLabels: empty end failed loadMore loaded loadedMore loading retry
+  InfiniteListLook
+  InfiniteListProps
+  InputChip: colors contentPadding elevated enabled label leadingIcon locale modifier onClick onRemove parts removeLabel selected shape textStyle
+  InputChipProps
+  Kbd: colors contentDescription contentPadding modifier parts shape textStyle
+  KbdLook
+  KbdProps
+  KeyFieldLook
+  LinearProgressIndicator: colors contentPadding label modifier parts progress shape textStyle valueText
+  LinkButton: colors contentDescription contentPadding enabled href leadingIcon locale modifier newTab onClick parts shape size textStyle trailingIcon variant
+  LinkButtonProps
+  ListItem: as colors contentDescription contentPadding enabled href leading locale modifier newTab onClick overline parts selected shape supporting textStyle trailing trailingAction
+  ListItemLook
+  ListItemProps
+  ListLook
+  ListProps
+  LoadingLabels: empty failed loaded loading retry
+  LoadingOverlay: active colors contentPadding delayMillis label minVisibleMillis modifier parts shape textStyle
+  LoadingOverlayLook
+  LoadingOverlayProps
+  LocalAvatarLabels: current provides
+  LocalLoadingLabels: current provides
+  LocalStepperLabels: current provides
+  LocalTreeLabels: current provides
+  Look
+  MenuItemLook
+  ModalBottomSheet: colors contentPadding dismissOnBack dismissOnClickOutside dragHandleLabel label modifier onDismissRequest onWideScreens open parts shape skipPartiallyExpanded state textStyle
+  ModalBottomSheetLook
+  ModalBottomSheetProps
+  ModalNavigationDrawer: color colors contentColor contentPadding label modifier onDismissRequest open parts shape textStyle width
+  ModalNavigationDrawerLook
+  ModalNavigationDrawerProps
+  Motion
+  MultiChoiceSegmentedButtonRow: colors contentPadding label modifier parts shape textStyle
+  MultiSelect: animationSpec clearable colors contentPadding emptyContent enabled error failed filter hideLabel label labelFor labels leadingIcon loading maxChips maxChosen modifier name onLoadMore onQueryChange onRetry onValueChange opensAs optionContent optionDescription optionEnabled optionGroup optionIcon optionId optionLabel optionSearchText options parts placeholder readOnly required shape showChooseAll summary supportingText textStyle trailingIcon value
+  MultiSelectLook
+  MultiSelectProps
+  NavigationBar: color colors contentColor contentPadding label modifier parts shape textStyle
+  NavigationBarItem: badge color colors contentDescription contentPadding enabled href icon indicatorColor label labelVisibility locale modifier newTab onClick parts selected selectedColor selectedIcon shape textStyle
+  NavigationContainerLook
+  NavigationContainerProps
+  NavigationDrawerItem: badge color colors contentDescription contentPadding enabled href icon indicatorColor label labelVisibility locale modifier newTab onClick parts selected selectedColor selectedIcon shape textStyle
+  NavigationItemLook
+  NavigationItemProps
+  NavigationProgress: color colors contentPadding delayMillis height label modifier parts shape textStyle
+  NavigationProgressLook
+  NavigationProgressProps
+  NavigationRail: color colors contentColor contentPadding header label modifier parts shape textStyle
+  NavigationRailItem: badge color colors contentDescription contentPadding enabled href icon indicatorColor label labelVisibility locale modifier newTab onClick parts selected selectedColor selectedIcon shape textStyle
+  NavigationRailProps
+  NavigationSuiteItem: badge color colors contentDescription contentPadding enabled href icon id indicatorColor label labelVisibility locale modifier newTab onClick parts selected selectedColor selectedIcon shape textStyle
+  NavigationSuiteScaffold: bottomBarHeight color colors contentAs contentColor contentId contentModifier contentPadding drawerFrom drawerHeader floatingActionButton floatingActionButtonPosition items modifier navigationLabel parts railFrom railHeader shape sidePlacement skipLinkLabel snackbarHost textStyle topBar topBarHeight
+  NavigationSuiteScaffoldProps
+  NavigationTab: badge contentDescription enabled href icon label selected
+  NavigationTabs: colors contentPadding fill hideLabels iconPosition label modifier parts shape tabs textStyle variant
+  NavigationTabsProps
+  NumberStepper: animationSpec colors contentPadding decreaseLabel enabled error fill hideLabel increaseLabel label largeStep locale max min modifier name onValueChange parts readOnly required shape step suffix supportingText textStyle value valueText
+  NumberStepperLook
+  NumberStepperProps
+  NumberedList: colors contentPadding gap marker modifier parts shape textStyle
+  Option: enabled label value
+  OtpField: accepts animationSpec autocomplete autofocus colors contentPadding enabled error groups hideLabel label length masked modifier name onComplete onValueChange parts required separator shape supportingText textStyle value
+  OtpFieldLook
+  OtpFieldProps
+  PagerIndicator: colors contentPadding label maxDots modifier parts shape state textStyle
+  PagerIndicatorLook
+  PagerIndicatorProps
+  Pagination: colors contentPadding hrefFor labels modifier onPageChange onPageSizeChange page pageSize pageSizes parts shape siblings textStyle totalItems
+  PaginationColors
+  PaginationLook
+  PaginationParts
+  PaginationProps
+  PermanentNavigationDrawer: color colors contentColor contentPadding label modifier parts shape textStyle width
+  PermanentNavigationDrawerProps
+  PermissionGate: alternative animationSpec askLabel colors contentPadding deniedText failedText icon modifier parts reason shape state textStyle title unsupportedText
+  PermissionGateColors
+  PermissionGateLook
+  PermissionGateProps
+  PickerLook
+  PickerProps
+  PlaceColors
+  Popup: align anchor colors contentPadding expanded focus gap label matchAnchorWidth maxHeight modifier onDismissRequest parts shape side textStyle
+  PopupLook
+  PopupProps
+  ProgressIndicatorProps
+  ProgressLook
+  PullToRefreshBox: button colors contentPadding enabled indicator isRefreshing labels modifier onRefresh parts shape state textStyle threshold
+  PullToRefreshBoxProps
+  PullToRefreshLabels: refresh refreshed refreshing
+  PullToRefreshLook
+  PullToRefreshState: distanceFraction isPulling offset
+  RadioGroup: animationSpec colors contentPadding enabled error label modifier name onValueChange options parts required shape supportingText textStyle value
+  RadioGroupLook
+  RadioGroupProps
+  RaisedOptions: color contentColor edge height shadow shape
+  RangeSlider: colors enabled endLabel endName label marks max min minDistance modifier onValueChange onValueChangeFinished parts shape showSteps startLabel startName step textStyle value valueText
+  RangeSliderProps
+  Rating: colors enabled hideLabel label max modifier name onValueChange parts required size textStyle value valueText
+  RatingLook
+  RatingProps
+  RichText: as color fontFamily fontSize fontStyle fontWeight letterSpacing lineHeight maxLines minLines modifier overflow selectable softWrap style textAlign textDecoration
+  RichTooltip: action align colors contentPadding gap modifier openDelayMillis parts shape side text textStyle title
+  RichTooltipLook
+  RichTooltipProps
+  Scaffold: bottomBar bottomBarHeight color colors contentAs contentColor contentId contentModifier contentPadding drawer floatingActionButton floatingActionButtonPosition modifier navigationRail parts shape sidePlacement skipLinkLabel snackbarHost textStyle topBar topBarHeight
+  ScaffoldDefaults: snackbar
+  ScaffoldLook
+  ScaffoldProps
+  SearchBar: clearLabel closeLabel collapsedToIcon colors contentPadding dismissOnBack expanded inlineFrom label maxLength modifier onExpandedChange onSearch onValueChange panelWidth parts placeholder shape textStyle value variant
+  SearchBarLook
+  SearchBarProps
+  SearchSuggestion: colors contentPadding leadingIcon modifier onClick parts shape textStyle
+  SearchSuggestionList: label modifier
+  SearchSuggestionLook
+  SearchSuggestionProps
+  SearchWidth
+  SearchableSelect: animationSpec clearable colors contentPadding emptyContent enabled error failed filter hideLabel label labelFor labels leadingIcon loading modifier name onLoadMore onQueryChange onRetry onValueChange opensAs optionContent optionDescription optionEnabled optionGroup optionIcon optionId optionLabel optionSearchText options parts placeholder readOnly required shape supportingText textStyle trailingIcon value
+  SearchableSelectLook
+  SearchableSelectProps
+  SecureTextField: animationSpec autocomplete autofocus colors contentPadding counterLabel enabled error hideLabel inputMode inputTransformation label leadingIcon maxLength modifier name onBlur onFocus onKeyEvent onSubmit onValueChange parts placeholder prefix readOnly required revealLabel shape showCounter suffix supportingText textStyle value variant
+  SecureTextFieldProps
+  SegmentedButton: colors contentDescription contentPadding enabled icon modifier onClick parts selected shape textStyle
+  SegmentedButtonLook
+  SegmentedButtonProps
+  SegmentedButtonRowLook
+  SegmentedButtonRowProps
+  Select: animationSpec colors contentPadding enabled error hideLabel label leadingIcon modifier name onValueChange options parts placeholder required shape supportingText textStyle trailingIcon value
+  SelectLook
+  SelectProps
+  SeveralLook
+  Shapes: full none
+  SheetColors
+  SingleChoiceSegmentedButtonRow: colors contentPadding label modifier parts shape textStyle
+  Sizes
+  Skeleton: colors contentPadding height modifier parts shape textStyle width
+  SkeletonAvatar: modifier size
+  SkeletonCard: colors contentPadding hasHeader lines mediaHeight modifier parts shape textStyle
+  SkeletonCardLook
+  SkeletonCardProps
+  SkeletonListItem: avatarSize count lines modifier
+  SkeletonListItemProps
+  SkeletonLook
+  SkeletonProps
+  SkeletonTable: columns modifier rows
+  SkeletonTableProps
+  SkeletonText: gap lineHeight lines modifier
+  SkeletonTextProps
+  Slider: animationSpec colors enabled error label marks max min modifier name onValueChange onValueChangeFinished parts shape showSteps step supportingText textStyle value valueText
+  SliderColors
+  SliderLook
+  SliderMarks: marks showSteps
+  SliderProps
+  SnackbarHost: colors contentPadding modifier parts shape textStyle
+  SnackbarHostProps
+  SnackbarLook
+  Spacing
+  SplitButton: colors contentPadding enabled leadingIcon loading loadingLabel menu menuExpanded menuLabel modifier onClick onMenuExpandedChange parts shape size textStyle variant
+  SplitButtonLook
+  SplitButtonProps
+  StepItem: description enabled icon id label optional status
+  Stepper: animationSpec colors compact contentPadding current label labels modifier navigation onStepClick orientation parts shape steps textStyle
+  StepperColors
+  StepperLabels: done error optional progress
+  StepperLook
+  StepperProps
+  SuggestionChip: colors contentDescription contentPadding elevated enabled href label leadingIcon locale modifier newTab onClick parts shape textStyle
+  Surface: as border color colors contentColor contentDescription contentPadding enabled href locale modifier newTab onClick parts role selected shadowElevation shape textStyle
+  SurfaceLook
+  SurfaceProps
+  SwipeAction: background confirm label onDismiss removes
+  SwipeDirection
+  SwipeToDismissBox: actions colors contentPadding enabled endToStart modifier parts positionalThreshold shape startToEnd state textStyle velocityThreshold
+  SwipeToDismissBoxProps
+  SwipeToDismissLook
+  SwipeToDismissState: direction dismiss isDismissed isPastThreshold offset reset
+  Switch: animationSpec checked colors contentPadding enabled error hideLabel label modifier name onCheckedChange parts required shape supportingText textStyle value
+  SwitchColors
+  SwitchLook
+  SwitchProps
+  TabContent: badge contentDescription icon label
+  TabItem: badge contentDescription enabled icon id label
+  Table: caption colors columns contentPadding empty initialSort labels loading loadingRows modifier onSortChange pagination parts rowKey rowModifier rows shape sort textStyle verticalAlign
+  TableColors
+  TableColumn: align cell cellModifier descendingFirst header headerContent headerModifier id sortBy sortable
+  TableLook
+  TableParts
+  TableProps
+  Tabs: colors contentPadding fill hideLabels iconPosition label modifier onSelect parts selected shape tabs textStyle variant
+  TabsColors
+  TabsLook
+  TabsProps
+  TabsVariant
+  Text: as color fontFamily fontSize fontStyle fontWeight letterSpacing lineHeight maxLines minLines modifier overflow selectable softWrap style textAlign textDecoration
+  TextArea: animationSpec autoGrow autofocus colors contentPadding counterLabel enabled error hideLabel inputTransformation label leadingIcon maxLength maxRows modifier name onBlur onFocus onKeyEvent onValueChange parts placeholder prefix readOnly required rows shape showCounter suffix supportingText textStyle trailingIcon value variant visualTransformation
+  TextAreaProps
+  TextField: animationSpec autocomplete autofocus colors contentPadding counterLabel enabled error hideLabel inputMode inputTransformation label leadingIcon maxLength modifier name onBlur onFocus onKeyEvent onSubmit onValueChange parts placeholder prefix readOnly required shape showCounter suffix supportingText textStyle trailingIcon type value variant visualTransformation
+  TextFieldProps
+  TextProps
+  Timeline: colors contentPadding items label modifier parts shape textStyle
+  TimelineItem: color content dateTime icon id time title
+  TimelineLook
+  TimelineProps
+  ToggleButton: checked checkedVariant colors contentPadding enabled leadingIcon loading loadingLabel modifier onCheckedChange parts shape size textStyle trailingIcon variant
+  ToggleButtonLook
+  ToggleButtonProps
+  Tooltip: align colors contentPadding gap modifier openDelayMillis parts shape side text textStyle
+  TooltipLook
+  TooltipProps
+  TopAppBar: actions color colors contentColor contentPadding modifier navigationIcon parts scrollBehavior scrolledColor shape textStyle title titleAs titleStyle variant
+  TopAppBarLook
+  TopAppBarProps
+  TopAppBarScrollBehavior
+  TopAppBarVariant
+  TrayKeyOptions: color contentColor edge selected shape
+  TreeView: animationSpec canMove checked colors contentPadding expandOnClick icon indent label labels lazyFrom loadChildren modifier nodes onCheckedChange onMove onOpen onRename onSelectedChange parts scroll selected selectionMode shape state textStyle trailing
+  TreeViewColors
+  TreeViewLook
+  TreeViewProps
+  TriStateCheckbox: animationSpec colors contentPadding enabled error hideLabel label modifier name onClick parts required shape state supportingText textStyle value
+  TriStateCheckboxProps
+  Typography: body bodyLarge bodySmall displayLarge displayMedium displaySmall headline headlineSmall label labelLarge labelSmall title titleSmall
+  UiStateContent: animationSpec delayMillis empty failed isEmpty labels loading minVisibleMillis modifier onRetry state
+  UiStateContentProps
+  VerticalDivider: color colors modifier thickness
+  VerticalSlider: animationSpec colors enabled error height hideLabel label marks max min modifier name onValueChange onValueChangeFinished parts shape showSteps step supportingText textStyle value valueText
+  VerticalSliderProps
+  asText
+  classicLook: colors corners groups motion shadows text
+  composeUiTheme: colors components corners density fonts groups moreContrast motion page shadows space text
+  edgeOf
+  floating
+  heldDown
+  plate
+  quiet
+  raised: color contentColor edge height shadow shape
+  readableOn
+  rememberCarouselState
+  rememberPullToRefreshState
+  rememberSwipeToDismissState
+  sunken
+  tray
+  trayKey: color contentColor edge selected shape
+
+compose-typescript/ui/date
+  CalendarColors
+  CalendarLook
+  CalendarParts
+  DatePicker: autofocus colors contentPadding dayContent dayDescription dayHeight dayModifier enabled firstDay initialView isSelectable label labels locale max min modifier name onValueChange parts shape showOutsideDates showWeekNumbers state textStyle timeZone today value
+  DatePickerDialog: colors contentPadding dayContent dayDescription dayHeight dayModifier dismissOnBack dismissOnClickOutside firstDay initialMonth initialView isSelectable label labels locale max min modifier onConfirm onDismissRequest open parts shape showOutsideDates showWeekNumbers textStyle timeZone today value
+  DatePickerDialogLook
+  DatePickerDialogProps
+  DatePickerField: animationSpec autocomplete autofocus colors contentPadding dayContent dayDescription dayHeight dayModifier enabled error firstDay format hideLabel initialMonth initialView inputMode invalid isSelectable label labels locale max min modifier name onProblemChange onValueChange parts picker placeholder required shape showOutsideDates showWeekNumbers state supportingText textStyle timeZone today value variant
+  DatePickerFieldProps
+  DatePickerProps
+  DateRangePicker: allowGaps autofocus colors contentPadding dayContent dayDescription dayHeight dayModifier enabled endName firstDay initialView isSelectable label labels locale max min modifier months onValueChange parts presets shape showOutsideDates showWeekNumbers startName state textStyle timeZone today value
+  DateRangePickerProps
+  DateTimePickerField: animationSpec colors contentPadding dayContent dayDescription dayHeight dayModifier dial enabled error firstDay format hideLabel hour12 initialView isSelectable label labels locale max min minuteStep modifier name onProblemChange onValueChange parts required shape showOutsideDates showTimeZone showWeekNumbers supportingText textStyle timeZone today value
+  DateTimePickerFieldProps
+  MultipleDatePicker: autofocus colors contentPadding dayContent dayDescription dayHeight dayModifier enabled firstDay initialView isSelectable label labels locale max maxCount min modifier name onValuesChange parts shape showOutsideDates showWeekNumbers textStyle timeZone today values
+  MultipleDatePickerProps
+  TimePicker: colors contentPadding dial enabled hour12 label labels locale max min minuteStep modifier name onValueChange parts shape state textStyle value
+  TimePickerColors
+  TimePickerField: animationSpec autocomplete autofocus colors contentPadding dial enabled error hideLabel hour12 inputMode invalid label labels locale max min minuteStep modifier name onProblemChange onValueChange parts picker placeholder required shape state supportingText textStyle value variant
+  TimePickerFieldProps
+  TimePickerLook
+  TimePickerParts
+  TimePickerProps
+
+compose-typescript/ui/video
+  PreviewPicture: area src
+  SeekBar: colors durationMs label modifier parts player pointContent positionText shape
+  SeekBarColors: buffered edge fill thumb track
+  SeekBarDefaults: colors onPicture
+  SeekBarLook
+  SeekBarProps
+  SeekPreviews
+  SpritePreviews: columns count height intervalMs src width
+  VideoPlayer: aspectRatio autoplayWhenVisible captions colors contentDescription contentScale controls crossOrigin durationMs endContent height labels loop mediaInfo modifier parts player poster preload previews shape sources speeds src streamAdapter textStyle width
+  VideoPlayerColors
+  VideoPlayerDefaults: labels
+  VideoPlayerLabels: captions captionsOff error exitFullscreen exitPictureInPicture fullscreen live loading mute pause pictureInPicture play position replay retry seek speed unmute volume
+  VideoPlayerLook
+  VideoPlayerParts
+  VideoPlayerProps
+  VttPreviews: vtt
+
+compose-typescript/ui/audio
+  AudioPlayer: colors contentDescription contentPadding durationMs labels loop mediaInfo modifier parts player playlist preload shape sources speeds src textStyle variant waveform
+  AudioPlayerColors
+  AudioPlayerDefaults: labels
+  AudioPlayerLabels: error mute next pause play position previous repeat replay retry seek shuffle speed unmute volume
+  AudioPlayerLook
+  AudioPlayerParts
+  AudioPlayerProps
+  SeekBar: colors durationMs label modifier parts player pointContent positionText shape
+  SeekBarColors: buffered edge fill thumb track
+  SeekBarDefaults: colors onPicture
+  SeekBarLook
+  SeekBarProps
+  Waveform: color modifier peaks
+  WaveformBar: color colors durationMs label modifier peaks player positionText restColor
+  WaveformBarLook
+  WaveformBarProps
+  WaveformProps
+
+compose-typescript/ui/files
+  DropState
+  FileDropZone: accept colors contentPadding dropLabel enabled folder hint label maxBytes maxFiles modifier multiple onPick parts refusedLabel shape textStyle wholePage
+  FileDropZoneColors
+  FileDropZoneLook
+  FileDropZoneProps
+  FileDropZoneScope: dropState open
+  FileThumbnail: colors file modifier shape size
+  FileThumbnailLook
+  FileThumbnailProps
+  UploadItem: animationSpec canPause colors contentPadding labels modifier offline onRemove parts shape textStyle thumbnail upload
+  UploadItemColors
+  UploadItemLook
+  UploadItemProps
+  UploadLabels: cancel cancelled done failed offline pause paused remaining remove resume retry waiting
+  UploadList: animationSpec canPause colors contentPadding label labels modifier offline onRemove parts shape textStyle thumbnail uploads
+  UploadListProps
+  UploadSummary: animationSpec colors label manager modifier parts text textStyle
+  UploadSummaryLook
+  UploadSummaryProps
+  UploadTotals: bytesPerSecond done failed files isOffline progress secondsLeft sentBytes totalBytes
+
+compose-typescript/ui/image
+  ImageCropper: colors controls grid height labels modifier parts shape src state
+  ImageCropperColors
+  ImageCropperLabels: area corners failed hint reset rotateLeft rotateRight zoom
+  ImageCropperLook
+  ImageCropperProps
+  ImageQualityPicker: choices colors contentPadding descriptions files label labels modifier onValueChange parts shape sizeText storageKey textStyle value
+  ImageQualityPickerColors
+  ImageQualityPickerLook
+  ImageQualityPickerProps
+  ImageViewer: actions colors customItem index items labels modifier onDismissRequest onDownload onIndexChange open parts pictureModifier thumbnails
+  ImageViewerColors
+  ImageViewerLabels: close download failed loading next position previous viewer zoomIn zoomOut
+  ImageViewerLook
+  ImageViewerParts
+  ImageViewerProps
+  ViewerItem: caption contentDescription fileName height id isCustom src thumbnailSrc width
+
+compose-typescript/ui/qr
+  QrScanner: autoStart colors contentPadding haptics imagePicker labels modifier parts scanner shape textStyle
+  QrScannerColors
+  QrScannerDefaults: labels
+  QrScannerDialog: colors contentPadding dismissOnBack haptics imagePicker labels modifier onDismissRequest open parts scanner shape textStyle
+  QrScannerDialogProps
+  QrScannerLabels: aim cameras chooseImage close error found hint imageNotReadable intro light noCodeInImage otherCamera paused picture readingImage resume retry scanner start starting zoom
+  QrScannerLook
+  QrScannerParts
+  QrScannerProps
+
+compose-typescript/ui/markdown
+  Markdown: children colors components contentPadding headingLevel highlight labels limited modifier parts schemes shape textStyle type
+  MarkdownColors
+  MarkdownLabels: code copied copy
+  MarkdownLook
+  MarkdownParts
+  MarkdownProps
+
+compose-typescript/ui/charts
+  AreaChart: animationSpec colors contentDescription contentPadding curve data description empty endAxis grid hasCursor height highlight interactive legend legendItem loading maxTableRows modifier onItemClick palette parts patterns pointModifier pointRadius points references series seriesColor shape stacked state summary table textStyle texts title titleAs tooltip tooltipFor x xAxis yAxis
+  AreaChartLook
+  AreaChartParts
+  AreaChartProps
+  AxesParts
+  BarChart: animationSpec barGap barModifier barRadius colors contentDescription contentPadding data description empty endAxis grid hasCursor height highlight interactive legend legendItem loading maxBarSize maxTableRows modifier onItemClick orientation palette parts patterns references series seriesColor shape stackGap stacked state summary table textStyle texts title titleAs tooltip tooltipFor valueLabels x xAxis yAxis
+  BarChartLook
+  BarChartParts
+  BarChartProps
+  ChartColors
+  ChartLook
+  ChartParts
+  ComboChart: animationSpec barGap barModifier barRadius colors contentDescription contentPadding curve data description empty endAxis grid hasCursor height highlight interactive legend legendItem loading maxBarSize maxTableRows modifier onItemClick orientation palette parts patterns pointModifier pointRadius points references series seriesColor shape stackGap stacked state summary table textStyle texts title titleAs tooltip tooltipFor valueLabels x xAxis yAxis
+  ComboChartLook
+  ComboChartParts
+  ComboChartProps
+  Gauge: animationSpec center colors contentDescription contentPadding cornerRadius description endAngle format height max min modifier parts shape startAngle textStyle thickness title titleAs value valueText
+  GaugeColors
+  GaugeLook
+  GaugeParts
+  GaugeProps
+  LineChart: animationSpec colors contentDescription contentPadding curve data description empty endAxis grid hasCursor height highlight interactive legend legendItem loading maxTableRows modifier onItemClick palette parts patterns pointModifier pointRadius points references series seriesColor shape stacked state summary table textStyle texts title titleAs tooltip tooltipFor x xAxis yAxis
+  LineChartLook
+  LineChartParts
+  LineChartProps
+  PieChart: animationSpec center colors contentDescription contentPadding cornerRadius data description empty endAngle format height highlight id innerRadius interactive label legend legendItem loading maxTableRows modifier onItemClick padAngle palette parts patterns seriesColor shape sliceModifier startAngle state summary table textStyle texts title titleAs tooltip tooltipFor value valueLabels
+  PieChartLook
+  PieChartParts
+  PieChartProps
+  RadarChart: animationSpec colors contentDescription contentPadding data description empty format height highlight interactive label legend legendItem loading max maxTableRows min modifier onItemClick palette parts patterns pointModifier pointRadius points ringShape rings series seriesColor shape state summary table textStyle texts title titleAs tooltip tooltipFor
+  RadarChartLook
+  RadarChartParts
+  RadarChartProps
+  ScatterChart: animationSpec colors contentDescription contentPadding description empty grid hasCursor height highlight interactive label legend legendItem loading maxPointRadius maxTableRows modifier onItemClick palette parts patterns pointModifier pointRadius references series seriesColor shape size state summary table textStyle texts title titleAs tooltip tooltipFor x xAxis y yAxis
+  ScatterChartLook
+  ScatterChartParts
+  ScatterChartProps
+  Sparkline: animationSpec barModifier barRadius colors contentDescription contentPadding curve data height kind lastPointRadius loading max min modifier parts pointModifier shape textStyle
+  SparklineColors
+  SparklineLook
+  SparklineParts
+  SparklineProps
+  ValueLabels: valueLabels
+  chartColors
+
+compose-typescript/material/markdown
+  Markdown: children colors components contentPadding headingLevel headingVariants highlight labels limited modifier parts schemes shape textStyle type
+  MarkdownColors
+  MarkdownDefaults
+  MarkdownLabels: code copied copy
+  MarkdownParts
+  MarkdownProps
+
+compose-typescript/material/charts
+  AreaChart: animationSpec colors contentDescription contentPadding curve data description empty endAxis grid hasCursor height highlight interactive legend legendItem loading maxTableRows modifier onItemClick palette parts patterns pointModifier pointRadius points references series seriesColor shape stacked state summary table textStyle texts title titleAs tooltip tooltipFor x xAxis yAxis
+  AreaChartLook
+  AreaChartParts
+  AreaChartProps
+  AxesParts
+  BarChart: animationSpec barGap barModifier barRadius colors contentDescription contentPadding data description empty endAxis grid hasCursor height highlight interactive legend legendItem loading maxBarSize maxTableRows modifier onItemClick orientation palette parts patterns references series seriesColor shape stackGap stacked state summary table textStyle texts title titleAs tooltip tooltipFor valueLabels x xAxis yAxis
+  BarChartLook
+  BarChartParts
+  BarChartProps
+  ChartColors
+  ChartLook
+  ChartParts
+  ComboChart: animationSpec barGap barModifier barRadius colors contentDescription contentPadding curve data description empty endAxis grid hasCursor height highlight interactive legend legendItem loading maxBarSize maxTableRows modifier onItemClick orientation palette parts patterns pointModifier pointRadius points references series seriesColor shape stackGap stacked state summary table textStyle texts title titleAs tooltip tooltipFor valueLabels x xAxis yAxis
+  ComboChartLook
+  ComboChartParts
+  ComboChartProps
+  Gauge: animationSpec center colors contentDescription contentPadding cornerRadius description endAngle format height max min modifier parts shape startAngle textStyle thickness title titleAs value valueText
+  GaugeColors
+  GaugeLook
+  GaugeParts
+  GaugeProps
+  LineChart: animationSpec colors contentDescription contentPadding curve data description empty endAxis grid hasCursor height highlight interactive legend legendItem loading maxTableRows modifier onItemClick palette parts patterns pointModifier pointRadius points references series seriesColor shape stacked state summary table textStyle texts title titleAs tooltip tooltipFor x xAxis yAxis
+  LineChartLook
+  LineChartParts
+  LineChartProps
+  PieChart: animationSpec center colors contentDescription contentPadding cornerRadius data description empty endAngle format height highlight id innerRadius interactive label legend legendItem loading maxTableRows modifier onItemClick padAngle palette parts patterns seriesColor shape sliceModifier startAngle state summary table textStyle texts title titleAs tooltip tooltipFor value valueLabels
+  PieChartLook
+  PieChartParts
+  PieChartProps
+  RadarChart: animationSpec colors contentDescription contentPadding data description empty format height highlight interactive label legend legendItem loading max maxTableRows min modifier onItemClick palette parts patterns pointModifier pointRadius points ringShape rings series seriesColor shape state summary table textStyle texts title titleAs tooltip tooltipFor
+  RadarChartLook
+  RadarChartParts
+  RadarChartProps
+  ScatterChart: animationSpec colors contentDescription contentPadding description empty grid hasCursor height highlight interactive label legend legendItem loading maxPointRadius maxTableRows modifier onItemClick palette parts patterns pointModifier pointRadius references series seriesColor shape size state summary table textStyle texts title titleAs tooltip tooltipFor x xAxis y yAxis
+  ScatterChartLook
+  ScatterChartParts
+  ScatterChartProps
+  Sparkline: animationSpec barModifier barRadius colors contentDescription contentPadding curve data height kind lastPointRadius loading max min modifier parts pointModifier shape textStyle
+  SparklineColors
+  SparklineLook
+  SparklineParts
+  SparklineProps
+  ValueLabels: valueLabels
+  chartColors
+
+compose-typescript/material/date
+  DateCalendar: autofocus colors contentDescription contentPadding dayContent dayDescription dayHeight dayModifier enabled firstDay initialView isSelectable labels locale max min modifier monthsPerRow name onValueChange parts reduceAnimations selection shape showOutsideDates showWeekNumbers state textStyle timeZone today value weekdayStyle yearsPerRow
+  DateCalendarColors
+  DateCalendarDefaults
+  DateCalendarParts
+  DateCalendarProps
+  DatePicker: animationSpec autocomplete autofocus calendar color colors contentPadding dayContent dayDescription dayHeight dayModifier disableUnderline enabled endAdornment error firstDay format fullWidth helperText hiddenLabel initialMonth initialView inputMode invalid isSelectable label labels locale margin max min modifier name onProblemChange onValueChange parts placeholder required shape showOutsideDates showWeekNumbers size startAdornment state textStyle timeZone today toolbar value variant
+  DatePickerProps
+  DateRangeCalendar: allowGaps autofocus calendars colors contentDescription contentPadding dayContent dayDescription dayHeight dayModifier enabled endName firstDay initialView isSelectable labels locale max min modifier monthsPerRow onValueChange parts presets reduceAnimations shape showOutsideDates showWeekNumbers startName state textStyle timeZone today value weekdayStyle yearsPerRow
+  DateRangeCalendarProps
+  DateRangeOptions: allowGaps calendars presets
+  DateRangePicker: allowGaps animationSpec autocomplete autofocus calendar calendars color colors contentPadding dayContent dayDescription dayHeight dayModifier disableUnderline enabled endLabel endName error firstDay format fullWidth helperText hiddenLabel initialMonth initialView inputMode invalid isSelectable label labels locale margin max min modifier onValueChange parts placeholder presets required shape showOutsideDates showWeekNumbers size startLabel startName textStyle timeZone today toolbar value variant
+  DateRangePickerProps
+  DateTimePicker: animationSpec autocomplete autofocus calendar clock color colors contentPadding dayContent dayDescription dayHeight dayModifier digitalClock disableUnderline enabled endAdornment error firstDay format fullWidth helperText hiddenLabel hour12 initialView inputMode invalid isSelectable label labels locale margin max min minuteStep modifier name onProblemChange onValueChange parts placeholder required shape showOutsideDates showWeekNumbers size startAdornment textStyle timeZone today toolbar value variant
+  DateTimePickerProps
+  MultiSectionDigitalClock: colors contentDescription contentPadding enabled hour12 labels locale max min minuteStep modifier name onValueChange parts shape state textStyle timeStep value
+  MultiSectionDigitalClockDefaults
+  MultiSectionDigitalClockProps
+  PickerFieldDefaults
+  PickerFieldOptions: animationSpec autocomplete autofocus color colors contentPadding disableUnderline enabled endAdornment error fullWidth helperText hiddenLabel inputMode invalid label margin modifier name onProblemChange parts placeholder required shape size startAdornment textStyle variant
+  PickersToolbarDefaults
+  StaticDatePicker: autofocus colors contentPadding dayContent dayDescription dayHeight dayModifier enabled firstDay initialView isSelectable label labels locale max min modifier monthsPerRow name onValueChange parts reduceAnimations shape showOutsideDates showWeekNumbers state textStyle timeZone today toolbar value weekdayStyle yearsPerRow
+  StaticDatePickerProps
+  StaticTimePicker: colors contentPadding enabled hideViewSwitcher hour12 label labels locale max min minuteStep modifier name onValueChange parts shape state textStyle toolbar value
+  StaticTimePickerProps
+  TimeClock: colors contentDescription contentPadding enabled hideViewSwitcher hour12 labels locale max min minuteStep modifier name onValueChange parts shape state textStyle value
+  TimeClockColors
+  TimeClockDefaults
+  TimeClockParts
+  TimeClockProps
+  TimePicker: animationSpec autocomplete autofocus clock color colors contentPadding digitalClock disableUnderline enabled endAdornment error fullWidth helperText hiddenLabel hour12 inputMode invalid label labels locale margin max min minuteStep modifier name onProblemChange onValueChange parts placeholder required shape size startAdornment state textStyle toolbar value variant
+  TimePickerProps
+  WithCalendarLook
+  WithClockLook
+
+compose-typescript/material
+  Accordion: colors contentPadding disableGutters elevation enabled expanded group initiallyExpanded modifier onExpandedChange parts shape square summary textStyle timeout variant
+  AccordionActions: as colors contentPadding disableSpacing modifier parts shape textStyle
+  AccordionActionsDefaults
+  AccordionActionsProps
+  AccordionDefaults
+  AccordionDetails: as colors contentPadding modifier parts shape textStyle
+  AccordionDetailsDefaults
+  AccordionDetailsProps
+  AccordionGroup: allowMultiple modifier
+  AccordionGroupProps
+  AccordionProps
+  AccordionSummary: colors contentPadding expandIcon modifier parts shape textStyle
+  AccordionSummaryDefaults
+  AccordionSummaryProps
+  Adornments: endAdornment startAdornment
+  Alert: action closeText color colors contentPadding icon modifier onClose parts role severity shape textStyle variant
+  AlertDefaults
+  AlertProps
+  AlertSeverity
+  AlertTitle: align as color colors contentPadding gutterBottom modifier noWrap parts shape textStyle variant
+  AlertTitleDefaults
+  AlertTitleProps
+  AppBar: anchor as color colors contentPadding elevateOnScroll elevation enableColorOnDark hideOnScroll modifier parts position shape textStyle
+  AppBarColor
+  AppBarDefaults
+  AppBarPosition
+  AppBarProps
+  Autocomplete: animationSpec autofocus color colors contentPadding disableClearable disableUnderline enabled endAdornment error failed filter filterSelectedOptions freeSolo fullWidth helperText hiddenLabel highlightMatches label labelFor labels limitTags loading margin maxOptions modifier multiple name onBlur onLoadMore onQueryChange onValueChange optionContent optionDescription optionEnabled optionGroup optionIcon optionId optionLabel optionSearchText options parts placeholder readOnly required shape size startAdornment textStyle value variant
+  AutocompleteDefaults
+  AutocompleteLabels: clear close empty failed loading open remove results
+  AutocompleteOption
+  AutocompleteOptions: animationSpec autofocus color colors contentPadding disableClearable disableUnderline enabled endAdornment error failed filter filterSelectedOptions fullWidth helperText hiddenLabel highlightMatches label labelFor labels limitTags loading margin maxOptions modifier name onBlur onLoadMore onQueryChange optionContent optionDescription optionEnabled optionGroup optionIcon optionId optionLabel optionSearchText options parts placeholder readOnly required shape size startAdornment textStyle variant
+  AutocompleteProps
+  Avatar: colors contentDescription contentPadding modifier parts priority shape sizes src srcSet textStyle variant
+  AvatarDefaults
+  AvatarGroup: colors contentDescription contentPadding itemKey items max modifier parts shape spacing surplus surplusLabel textStyle total variant
+  AvatarGroupDefaults
+  AvatarGroupProps
+  AvatarProps
+  AvatarVariant
+  Backdrop: colors contentPadding easing invisible modifier onClick open parts shape textStyle timeout
+  BackdropDefaults
+  BackdropProps
+  Badge: anchorOrigin badgeContent color colors contentDescription contentPadding invisible max modifier overlap parts shape showZero textStyle variant
+  BadgeDefaults
+  BadgeProps
+  BottomNavigation: colors contentDescription contentPadding modifier onValueChange parts shape showLabels textStyle value
+  BottomNavigationAction: colors contentDescription contentPadding disableRipple enabled href icon label loading loadingLabel locale modifier newTab onClick parts shape showLabel textStyle type value
+  BottomNavigationActionDefaults
+  BottomNavigationActionProps
+  BottomNavigationDefaults
+  BottomNavigationProps
+  Box: as modifier
+  BoxProps
+  Breadcrumbs: colors contentDescription contentPadding expandText items itemsAfterCollapse itemsBeforeCollapse maxItems modifier parts separator shape structuredData textStyle underline
+  BreadcrumbsDefaults
+  BreadcrumbsProps
+  Button: color colors contentDescription contentPadding disableElevation disableRipple enabled endIcon fullWidth href loading loadingLabel loadingPosition locale modifier newTab onClick parts shape size startIcon textStyle type variant
+  ButtonColor
+  ButtonDefaults
+  ButtonGroup: color colors contentDescription contentPadding disableElevation disableRipple fullWidth modifier orientation parts shape size textStyle variant
+  ButtonGroupDefaults
+  ButtonGroupProps
+  ButtonLook
+  ButtonProps
+  ButtonSize
+  ButtonVariant
+  Card: as colors contentPadding elevation modifier parts raised shape square textStyle variant
+  CardActionArea: colors contentDescription contentPadding disableRipple enabled href loading loadingLabel locale modifier newTab onClick parts shape textStyle type
+  CardActionAreaDefaults
+  CardActionAreaProps
+  CardActions: as colors contentPadding disableSpacing modifier parts shape textStyle
+  CardActionsDefaults
+  CardActionsProps
+  CardContent: as colors contentPadding modifier parts shape textStyle
+  CardContentDefaults
+  CardContentProps
+  CardDefaults
+  CardHeader: action as avatar colors contentPadding modifier parts shape subheader textStyle title
+  CardHeaderDefaults
+  CardHeaderProps
+  CardMedia: contentDescription contentPadding height image modifier priority shape sizes sources srcSet
+  CardMediaDefaults
+  CardMediaProps
+  CardProps
+  CellAlign
+  CellPadding
+  Checkbox: animationSpec checked checkedIcon color colors contentDescription contentPadding disableRipple edge enabled error helperText icon indeterminate indeterminateIcon label labelPlacement modifier name onCheckedChange parts required shape size textStyle value
+  CheckboxDefaults
+  CheckboxProps
+  Chip: avatar color colors contentDescription contentPadding deleteIcon deleteLabel disableRipple enabled href icon label locale modifier newTab onClick onDelete parts shape size textStyle variant
+  ChipDefaults
+  ChipProps
+  ChoiceDefaults
+  ChoiceOptions: animationSpec contentDescription enabled error helperText label modifier name required value
+  CircularProgress: color colors contentDescription disableShrink enableTrackSlot max min modifier parts size thickness value valueText variant
+  CircularProgressDefaults
+  CircularProgressProps
+  Collapse: as easing modifier orientation timeout
+  CollapseProps
+  ColorName
+  ColorRole: contrastText dark light main text
+  Colors
+  ColumnTableProps
+  Container: as colors contentPadding disableGutters fixed maxWidth modifier parts shape textStyle
+  ContainerDefaults
+  ContainerProps
+  ContainerWidth
+  ContextMenu: allowNative as colors contentDescription contentPadding dense elevation enabled includeOuter menu menuModifier modifier onlyItems parts shape textStyle
+  ContextMenuProps
+  ControlMessage: animationSpec error helperText
+  CssBaseline
+  DataGrid: animationSpec caption cardsBelow colors columns contentPadding disableColumnMenu disableColumnSelector disableDensitySelector disableQuickFilter empty exportFileName failed labels lazyFrom loading loadingRows maxHeight modifier navigation onExport onQueryChange onRetry pagination parts rowDetails rowHeight rowKey rowLabel rowModifier rows selectable selectionActions shape showCaption showToolbar state textStyle toolbar
+  DataGridColors
+  DataGridDefaults
+  DataGridLabels: any ascending clearFilters clearSelection columnMenu columnMoved columns comfortable compact copied copy density descending details detailsHeader export filterColumn filters groupBy groupCount hideColumn loading manageColumns maximum minimum moveToEnd moveToStart no noMatches noRows pinToEnd pinToStart resetColumns resize results retry search selectAll selectPage selectRow selected sortAscending sortBy sortDescending ungroup unpin unsort view yes
+  DataGridParts
+  DataGridProps
+  Dialog: colors contentDescription contentPadding dismissOnBack dismissOnClickOutside dismissible fullScreen fullWidth initialFocus maxWidth modifier onDismissRequest open parts role scroll shape textStyle transition
+  DialogActions: as colors contentPadding disableSpacing modifier parts shape textStyle
+  DialogActionsDefaults
+  DialogActionsProps
+  DialogContent: as colors contentPadding dividers modifier parts shape textStyle
+  DialogContentDefaults
+  DialogContentProps
+  DialogContentText: align as color colors contentPadding gutterBottom modifier noWrap parts shape textStyle variant
+  DialogContentTextDefaults
+  DialogContentTextProps
+  DialogDefaults
+  DialogProps
+  DialogTitle: as colors contentPadding modifier parts shape textStyle
+  DialogTitleDefaults
+  DialogTitleProps
+  DialogTransition
+  DisplayedRows: count from page to
+  Divider: colors contentPadding flexItem modifier orientation parts shape textAlign textStyle variant
+  DividerDefaults
+  DividerProps
+  Drawer: anchor colors contentDescription contentPadding elevation hideBackdrop miniWidth modifier onDismissRequest open parts shape textStyle variant width
+  DrawerAnchor
+  DrawerDefaults
+  DrawerProps
+  Duration
+  EasingName
+  Elevation
+  ExclusiveToggleButtonGroupProps
+  Fab: color colors contentDescription contentPadding disableRipple enabled href loading loadingLabel locale modifier newTab onClick parts shape size textStyle type variant
+  FabDefaults
+  FabProps
+  Fade: easing modifier timeout
+  FadeProps
+  FieldColors
+  FieldDefaults
+  FieldLook
+  FieldOptions: animationSpec enabled error helperText hiddenLabel label required
+  FieldParts
+  FieldSize
+  FieldVariant
+  FontWeights
+  FormControlLabel: colors contentPadding enabled invalid label labelPlacement modifier parts required shape textStyle
+  FormControlLabelDefaults
+  FormControlLabelProps
+  FormGroup: animationSpec colors contentDescription contentPadding enabled error helperText label modifier parts required row shape textStyle
+  FormGroupDefaults
+  FormGroupProps
+  FormHelperText: animationSpec colors contained contentPadding enabled field invalid modifier parts shape size textStyle
+  FormHelperTextDefaults
+  FormHelperTextProps
+  FormLabel: as colors contentPadding enabled field invalid modifier parts required shape textStyle
+  FormLabelDefaults
+  FormLabelProps
+  FreeTextProps
+  FreeTextsProps
+  Grid: alignItems as columnSpacing columns container direction justifyContent modifier offset rowSpacing size spacing wrap
+  GridDefaults
+  GridProps
+  Grow: easing modifier timeout transformOrigin
+  GrowProps
+  IconButton: color colors contentDescription contentPadding disableRipple edge enabled href loading loadingLabel locale modifier newTab onClick parts shape size textStyle type
+  IconButtonDefaults
+  IconButtonProps
+  ImageList: as colors cols contentDescription contentPadding gap modifier parts rowHeight shape textStyle variant
+  ImageListDefaults
+  ImageListItem: as colors cols contentPadding modifier parts rows shape textStyle
+  ImageListItemBar: actionIcon actionPosition colors contentPadding modifier parts position shape subtitle textStyle title
+  ImageListItemBarDefaults
+  ImageListItemBarProps
+  ImageListItemDefaults
+  ImageListItemProps
+  ImageListProps
+  ImageListVariant
+  LabelPlacement
+  LinearProgress: color colors contentDescription contentPadding max min modifier parts shape textStyle value valueBuffer valueText variant
+  LinearProgressDefaults
+  LinearProgressProps
+  Link: color colors contentDescription contentPadding href locale modifier newTab onClick parts shape textStyle underline variant
+  LinkDefaults
+  LinkProps
+  List: as colors contentDescription contentPadding dense disablePadding modifier parts shape subheader textStyle
+  ListAlign
+  ListDefaults
+  ListItem: alignItems as colors contentPadding dense disableGutters disablePadding divider modifier parts secondaryAction shape textStyle
+  ListItemAvatar: colors contentPadding modifier parts shape textStyle
+  ListItemButton: alignItems colors contentDescription contentPadding dense disableGutters disableRipple divider enabled expandIcon expanded href loading loadingLabel locale modifier newTab onClick parts selected shape textStyle type
+  ListItemButtonDefaults
+  ListItemButtonProps
+  ListItemDefaults
+  ListItemIcon: colors contentPadding modifier parts shape textStyle
+  ListItemProps
+  ListItemSlotDefaults
+  ListItemSlotProps
+  ListItemText: colors contentPadding inset modifier parts secondary shape textStyle
+  ListItemTextDefaults
+  ListItemTextProps
+  ListProps
+  ListSubheader: as color colors contentPadding disableGutters disableSticky inset modifier parts shape textStyle
+  ListSubheaderDefaults
+  ListSubheaderProps
+  Masonry: columns contentDescription itemKey items modifier spacing
+  MasonryDefaults
+  MasonryProps
+  MaterialComponentName
+  MaterialComponents: accordion accordionActions accordionDetails accordionSummary alert alertTitle appBar areaChart autocomplete avatar avatarGroup backdrop badge barChart bottomNavigation bottomNavigationAction breadcrumbs button buttonGroup card cardActionArea cardActions cardContent cardHeader cardMedia chart checkbox chip circularProgress comboChart container dataGrid dateCalendar datePicker dateRangePicker dateTimePicker dialog dialogActions dialogContent dialogContentText dialogTitle divider drawer fab formControlLabel formGroup formHelperText formLabel gauge grid iconButton imageList imageListItem imageListItemBar lineChart linearProgress link list listItem listItemAvatar listItemButton listItemIcon listItemText listSubheader markdown masonry menu menuItem menubar menubarItem mobileStepper modal multiSectionDigitalClock numberField pagination paginationItem paper pickersToolbar pieChart popover radarChart radio radioGroup rating richTreeView scaffold scatterChart select skeleton slider snackbar snackbarContent sparkline speedDial speedDialAction stack stepper svgIcon switch tab tabPanel table tableCell tableContainer tablePagination tableRow tableSortLabel tabs textField timeClock timePicker timeline timelineConnector timelineContent timelineDot timelineItem timelineOppositeContent toggleButton toggleButtonGroup toolbar tooltip transferList typography
+  MaterialTheme: as colors components corners density fonts groups mode motion shadows space text
+  MaterialThemeChanges
+  MaterialThemeProps
+  Menu: anchor colors contentDescription contentPadding dense elevation maxHeight modifier onDismissRequest open parts placement shape textStyle
+  MenuCheckboxItem: checked colors contentPadding dense disableGutters disableRipple divider enabled modifier onCheckedChange parts shape shortcut textStyle
+  MenuCheckboxItemProps
+  MenuDefaults
+  MenuGroup: hideLabel label modifier
+  MenuGroupProps
+  MenuItem: colors contentPadding dense disableGutters disableRipple divider enabled href modifier newTab onClick parts selected shape shortcut textStyle
+  MenuItemDefaults
+  MenuItemOptions: colors contentPadding dense disableGutters disableRipple divider enabled modifier parts shape shortcut textStyle
+  MenuItemProps
+  MenuList: colors contentDescription contentPadding dense elevation modifier parts shape textStyle
+  MenuListProps
+  MenuProps
+  MenuRadioItem: colors contentPadding dense disableGutters disableRipple divider enabled modifier onClick parts selected shape shortcut textStyle
+  MenuRadioItemProps
+  Menubar: colors contentDescription contentPadding modifier parts shape textStyle
+  MenubarDefaults
+  MenubarItem: colors contentPadding disableRipple enabled modifier onClick parts shape textStyle
+  MenubarItemDefaults
+  MenubarItemProps
+  MenubarMenu: colors contentPadding disableRipple enabled label menu modifier parts shape textStyle
+  MenubarMenuProps
+  MenubarProps
+  MobileStepper: activeStep backButton colors contentPadding modifier nextButton parts position shape stepLabel steps textStyle variant
+  MobileStepperDefaults
+  MobileStepperProps
+  Modal: colors contentDescription contentPadding dismissOnBack dismissOnClickOutside dismissible hideBackdrop modifier onDismissRequest open parts shape textStyle
+  ModalDefaults
+  ModalProps
+  NumberField: animationSpec buttons color colors contentPadding decreaseLabel disableUnderline enabled endAdornment error fullWidth helperText hiddenLabel increaseLabel label largeStep locale margin max min modifier name onValueChange parts readOnly required shape size startAdornment step textStyle value valueText variant
+  NumberFieldDefaults
+  NumberFieldProps
+  OneChoiceProps
+  OneChoiceSelectProps
+  OneValueSliderProps
+  PageLabel
+  Pagination: boundaryCount color colors contentDescription contentPadding count disableRipple enabled hideNextButton hidePrevButton hrefFor modifier onPageChange page pageLabel parts shape showFirstButton showLastButton siblingCount size textStyle variant
+  PaginationDefaults
+  PaginationItem: color colors contentPadding disableRipple modifier parts shape size textStyle to variant
+  PaginationItemDefaults
+  PaginationItemProps
+  PaginationPlace
+  PaginationProps
+  PaginationSize
+  Paper: as colors contentPadding elevation modifier parts shape square textStyle variant
+  PaperDefaults
+  PaperProps
+  PaperVariant
+  Popover: anchor colors contentDescription contentPadding elevation focus gap maxHeight modifier onDismissRequest open parts placement shape textStyle
+  PopoverDefaults
+  PopoverPlacement
+  PopoverProps
+  Radio: animationSpec checkedIcon color colors contentDescription contentPadding disableRipple edge enabled helperText icon label labelPlacement modifier parts shape size textStyle value
+  RadioDefaults
+  RadioGroup: animationSpec colors contentDescription contentPadding enabled error helperText label modifier name onValueChange parts required row shape textStyle value
+  RadioGroupDefaults
+  RadioGroupProps
+  RadioProps
+  Rating: animationSpec clearable colors emptyIcon enabled error helperText hiddenLabel icon label max modifier name onHoverChange onValueChange parts precision required size textStyle value valueText
+  RatingDefaults
+  RatingProps
+  RequiredToggleButtonGroupProps
+  Responsive
+  RichTreeView: animationSpec canMove checked collapseIcon colors contentDescription contentPadding endIcon expandIcon expandOnClick itemAction itemChildrenIndentation itemIcon labels lazyFrom loadChildren modifier nodes onCheckedChange onMove onOpen onRename onSelectedChange parts scroll selected selectionMode shape state textStyle
+  RichTreeViewDefaults
+  RichTreeViewProps
+  RippleOptions: centered color pulses
+  Scaffold: appBar appBarHeight bottomBar colors contentAs contentId contentPadding drawer drawerPlacement floatingActionButton modifier parts shape skipLinkLabel textStyle
+  ScaffoldDefaults
+  ScaffoldProps
+  Select: animationSpec color colors contentPadding disableUnderline enabled endAdornment error fullWidth helperText hiddenLabel label margin modifier multiple name native onBlur onValueChange optionContent options parts placeholder readOnly renderValue required shape size startAdornment textStyle value variant
+  SelectDefaults
+  SelectOptions: animationSpec color colors contentPadding disableUnderline enabled endAdornment error fullWidth helperText hiddenLabel label margin modifier name native onBlur optionContent options parts placeholder readOnly renderValue required shape size startAdornment textStyle variant
+  SelectProps
+  SeveralChoicesProps
+  SeveralChoicesSelectProps
+  SeveralToggleButtonGroupProps
+  Shadows
+  Shape
+  Skeleton: animation colors contentPadding height modifier parts shape textStyle variant width
+  SkeletonDefaults
+  SkeletonProps
+  Slide: container direction easing modifier timeout
+  SlideProps
+  Slider: animationSpec color colors contentDescription enabled endLabel error helperText label marks max min minDistance modifier name onValueChange onValueChangeFinished orientation parts shape size startLabel step textStyle track value valueLabelDisplay valueText
+  SliderDefaults
+  SliderMarkOption: label value
+  SliderOptions: animationSpec color colors contentDescription enabled error helperText label marks max min modifier name orientation parts shape size step textStyle track valueLabelDisplay valueText
+  SliderProps
+  Snackbar: anchorOrigin colors contentPadding modifier parts shape textStyle
+  SnackbarContent: action colors contentPadding message modifier parts role shape textStyle
+  SnackbarContentDefaults
+  SnackbarContentProps
+  SnackbarDefaults
+  SnackbarProps
+  SortDirection
+  SpeedDial: color colors contentDescription contentPadding direction hidden icon modifier onOpenChange open opensOnHover parts shape textStyle
+  SpeedDialAction: colors contentPadding enabled icon label labelPlacement modifier onClick parts shape showLabel textStyle
+  SpeedDialActionDefaults
+  SpeedDialActionProps
+  SpeedDialDefaults
+  SpeedDialIcon: icon modifier openIcon
+  SpeedDialIconProps
+  SpeedDialProps
+  Stack: alignItems as direction justifyContent modifier spacing wrap
+  StackDefaults
+  StackDirection
+  StackProps
+  StepButton: icon modifier optional
+  StepContent: modifier
+  StepIcon: modifier text
+  StepIconProps
+  StepItem: completed description enabled error expanded id label optional
+  StepLabel: icon modifier optional
+  StepLabelProps
+  Stepper: activeStep alternativeLabel colors connector contentDescription contentPadding labels modifier nonLinear onStepClick orientation parts shape steps textStyle
+  StepperDefaults
+  StepperProps
+  SubMenu: colors contentPadding dense disableGutters disableRipple divider enabled item label modifier parts shape shortcut textStyle
+  SubMenuProps
+  SvgIcon: color colors fontSize modifier titleAccess viewBox
+  SvgIconDefaults
+  SvgIconProps
+  SvgIconSize
+  Switch: animationSpec checked color colors contentDescription contentPadding disableRipple edge enabled error helperText label labelPlacement modifier name onCheckedChange parts required shape size textStyle value
+  SwitchDefaults
+  SwitchProps
+  Tab: colors contentDescription contentPadding disableRipple enabled href icon iconPosition label locale modifier newTab onClick parts shape textStyle value wrapped
+  TabContext: onValueChange value
+  TabContextProps
+  TabDefaults
+  TabPanel: colors contentPadding keep modifier parts shape textStyle value
+  TabPanelDefaults
+  TabPanelProps
+  TabProps
+  Table: caption colors columns contentPadding empty hover initialSort isSelected modifier moreRows onRowClick onSortChange padding parts rowHeader rowKey rowModifier rows shape size sort stickyHeader textStyle
+  TableBody: modifier
+  TableCell: align as colSpan colors contentPadding modifier padding parts rowSpan scope shape size sortDirection textStyle variant
+  TableCellDefaults
+  TableCellProps
+  TableColumn: align cell cellModifier descendingFirst footer footerModifier header headerContent headerModifier id padding sortBy sortable width
+  TableContainer: colors contentDescription contentPadding elevation modifier parts shape square textStyle variant
+  TableContainerDefaults
+  TableContainerProps
+  TableDefaults
+  TableFooter: modifier
+  TableHead: modifier
+  TablePagination: as colSpan colors contentDescription contentPadding count enabled labelDisplayedRows labelRowsPerPage modifier onPageChange onRowsPerPageChange page pageLabel parts rowsPerPage rowsPerPageOptions shape showFirstButton showLastButton textStyle
+  TablePaginationDefaults
+  TablePaginationProps
+  TableProps
+  TableRow: colors contentPadding hover modifier parts selected shape textStyle
+  TableRowDefaults
+  TableRowProps
+  TableSize
+  TableSortLabel: active colors contentPadding direction hideSortIcon modifier onClick parts shape textStyle
+  TableSortLabelDefaults
+  TableSortLabelProps
+  Tabs: allowScrollButtonsMobile as centered colors contentDescription contentPadding indicatorColor modifier onValueChange orientation parts scrollButtons selectionFollowsFocus shape textColor textStyle value variant
+  TabsDefaults
+  TabsProps
+  TextColor
+  TextField: animationSpec autoGrow autocomplete autofocus color colors contentPadding disableUnderline enabled endAdornment enterKeyHint error fullWidth helperText hiddenLabel inputMode inputTransformation label margin maxLength maxRows modifier multiline name onBlur onFocus onKeyEvent onSubmit onValueChange parts placeholder readOnly required rows shape shrink size startAdornment textStyle type value variant visualTransformation
+  TextFieldDefaults
+  TextFieldProps
+  TextStyles: body1 body2 button caption h1 h2 h3 h4 h5 h6 overline subtitle1 subtitle2
+  Timeline: as colors contentDescription contentPadding modifier parts position shape textStyle
+  TimelineConnector: colors modifier shape
+  TimelineConnectorDefaults
+  TimelineConnectorProps
+  TimelineContent: align as color colors contentPadding gutterBottom modifier noWrap parts shape textStyle variant
+  TimelineContentProps
+  TimelineDefaults
+  TimelineDot: color colors contentPadding modifier parts shape textStyle variant
+  TimelineDotDefaults
+  TimelineDotProps
+  TimelineItem: as colors contentPadding modifier parts position shape textStyle
+  TimelineItemDefaults
+  TimelineItemProps
+  TimelineOppositeContent: align as color colors contentPadding gutterBottom modifier noWrap parts shape textStyle variant
+  TimelinePosition
+  TimelineProps
+  TimelineSeparator: modifier
+  TimelineTextDefaults
+  Tint
+  ToggleButton: checked color colors contentDescription contentPadding disableRipple enabled fullWidth modifier onCheckedChange parts shape size textStyle value
+  ToggleButtonDefaults
+  ToggleButtonGroup: color colors contentDescription contentPadding disableRipple enabled exclusive fullWidth modifier onValueChange orientation parts required shape size textStyle value
+  ToggleButtonGroupDefaults
+  ToggleButtonGroupProps
+  ToggleButtonProps
+  Toolbar: as colors contentPadding disableGutters modifier parts shape textStyle variant
+  ToolbarDefaults
+  ToolbarProps
+  Tooltip: arrow colors contentDescription contentPadding enterDelay modifier parts placement shape textStyle title tooltip
+  TooltipDefaults
+  TooltipPlacement
+  TooltipProps
+  TransferList: animationSpec colors contentPadding enabled error helperText labels modifier name onValueChange optionContent optionEnabled optionId optionLabel options parts shape showSelectAll textStyle value
+  TransferListDefaults
+  TransferListLabels: available chosen count move moved
+  TransferListProps
+  TransitionEasing
+  TransitionTimeout
+  Transitions
+  TreeViewLabels
+  TwoValuesSliderProps
+  Typography: align as color colors contentPadding gutterBottom modifier noWrap parts shape textStyle variant
+  TypographyDefaults
+  TypographyProps
+  TypographyVariant
+  ZIndex
+  Zoom: easing modifier timeout
+  ZoomProps
+  colorRole
+  contrastTextOn
+  createSvgIcon
+  createTransition: delay duration easing
+  materialBreakpoints: lg md sm xl
+  materialTheme: colors components corners density fonts groups moreContrast motion page shadows space text
+  ripple: centered color pulses
+  spacing
+  tintOf
+
+compose-typescript/building-blocks
+  ADOPT
+  BarScrollOptions: duration easing hasTimeline hide threshold
+  ColumnDrag: canDrop onMove
+  Combobox: attributes close expanded isFixed listId onBlur onClick onKeyDown onType options query status
+  ComboboxBehavior: accepts chosenText emptyText enabled filter isSelected loading loadingText maxOptions multiple onQueryChange onRemoveLast onSelect onSubmit onValueChange optionEnabled optionId optionLabel options readOnly resultsText value
+  ComboboxState: active choose highlight listId move reset
+  ContainerWidget
+  DismissWhenHidden
+  FormValue
+  HostProps
+  LazyConfig: animator axis createLanes estimate initialCount isBoxed isQuietWhenShort items keepAll minimum placer
+  LazyLayout: animateTo attach columnCount committed compose elementAt isLazy makeRoom restore save scrollBy scrollTo
+  LazyRows: config holder itemModifier layout modifierAt setSize
+  LazyRowsProps
+  LocalCombobox: current provides
+  Look
+  Looks: keepLooks lookFor provideLooks
+  MenuSurface: align anchor animationSpec enter exit expanded focusable gap label maxHeight modifier onDismissRequest onKey point presence side takesFocus
+  MenuSurfaceProps
+  ModalParts: animationSpec aria dialog dismissible enter exit floats frame initialFocus onKeyEvent onShown panel scrim scrimEnter scrimExit surface takesFocus
+  ModalProps
+  ModalSurface: animationSpec aria dialog dismissOnBack dismissOnClickOutside dismissible enter exit floats frame initialFocus modifier onDismissRequest onKeyEvent onShown open panel scrim scrimEnter scrimExit surface takesFocus
+  PopupSurface: align anchor animationSpec attrs dismissOnClickOutside dismissOnEscape enter exit gap matchAnchorWidth maxHeight modifier on onDismiss onShown onlyAnchorKeepsOpen open point presence side takesPress
+  PopupSurfaceProps
+  Presence: leave remove stay
+  PresenceAnimator: enter exit stop
+  PressProps
+  RangeBehavior: minDistance onValueChange onValueChangeFinished value
+  RangeControl: drag set
+  RowOrder: compare descending value
+  SLIDER_ENDS
+  Scale: max min step
+  ScrollEnds: end start
+  ScrollEndsOptions: key orientation
+  ScrollToTabOptions: align animated orientation
+  SheetScroll: connection end modifier
+  SortValue
+  TextElement
+  TextInput: attrs autofocus inputRef inputTransformation maxLength modifier on onKeyEvent onValueChange tag value visualTransformation
+  TextInputProps
+  TooltipSurface: align animationSpec enter exit gap label modifier openDelayMillis side text tooltip
+  TooltipSurfaceProps
+  VelocityTracker: add velocity
+  addBackEntry
+  announce
+  barScroll: duration easing hasTimeline hide threshold
+  canMove
+  closeWhenLeft
+  collectItems
+  columnDrag: canDrop onMove
+  defineLooks
+  directionOf
+  dragsSheet
+  emit: attachments attrs checked classes on ref style text value
+  emitButton: enabled loading loadingLabel modifier onClick type
+  emitLoadingLabel: enabled loading loadingLabel modifier onClick type
+  findMatches
+  flowPlacer: axis drift holeBefore model slots tail
+  followKeyboard
+  forcedShape
+  fractionOf: max min step
+  holdFocus
+  holdToRepeat
+  isTextEntry
+  isTopLayer
+  lazyAttachment
+  lockPageScroll
+  lookModifier: colors contentPadding parts shape textStyle
+  measureSheet
+  numberOfName
+  onReached
+  onScrollEnds: key orientation
+  prepareLiveRegion
+  pressReset
+  pressedState
+  pushLayer
+  rememberCombobox: accepts chosenText emptyText enabled filter isSelected loading loadingText maxOptions multiple onQueryChange onRemoveLast onSelect onSubmit onValueChange optionEnabled optionId optionLabel options readOnly resultsText value
+  rememberDataTableLabels: any ascending clearFilters clearSelection columnMenu columnMoved columns comfortable compact copied copy density descending details detailsHeader export filters groupBy groupCount hideColumn loading maximum minimum moveToEnd moveToStart no noMatches pinToEnd pinToStart resize results retry search selectAll selectPage selectRow selected sortBy ungroup unpin view yes
+  rememberMounted
+  rememberPresence
+  rememberRangeControl: enabled minDistance onValueChange onValueChangeFinished scale thumbSize value vertical
+  rememberSame
+  rememberSettledWords
+  rememberSubMenu
+  rowPlacer: current
+  scrollStop
+  scrollTabs: orientation
+  scrollToOpenTab: align animated orientation
+  scrollerOf
+  selectedAttribute
+  sortRowsBy
+  specFor
+  splitArgs
+  tableNameOf: align head rows type
+  textCss: breakWords color fontStyle maxLines minLines overflow selectable softWrap style textAlign textDecoration
+  textProps: as breakWords color fontStyle maxLines minLines modifier overflow selectable softWrap style textAlign textDecoration
+  turnedArrows: active align alpha aspectRatio attach attr attrs background blur border borderRadius bringIntoViewRequester checked clickable clip color css dark disabled expanded fillMaxHeight fillMaxScreen fillMaxSize fillMaxWidth focus focusRequester focusWithin focusable graphicsLayer gridSpan height heightIn horizontalScroll hover id indeterminate interactionSource invalid lg margin matchParentSize md offset on overrideWith padding position ref revealOnScroll rotate scale selected semantics shadow size sizeIn sm style testTag then transition verticalScroll weight width widthIn wrapContentHeight wrapContentSize wrapContentWidth xl zIndex
+  tweenFromTheme: duration easing
+  useForcedColors
+  writeNumber
+
+compose-typescript/network
+  BearerTokenConfig: refresh token
+  CacheLimits: maxChars maxEntries
+  CachePolicy: staleMillis tags ttlMillis
+  CacheTarget
+  DownloadedFile: blob fileName
+  EventStream: connect disconnect isConnected on
+  EventStreamConfig: createSource retryDelayMillis url withCredentials
+  GetOptions: cache headers merge onDownloadProgress onRevalidated onUploadProgress query signal skipInterceptors timeoutMillis
+  HttpCache: clear invalidate
+  HttpClient: cache delete download get patch post put
+  HttpClientConfig: baseUrl cache createXhr fetch headers interceptors retries retryDelayMillis timeoutMillis
+  HttpError: body isRetryable kind status
+  HttpErrorKind
+  HttpRequest: body headers method signal url
+  Interceptor
+  ProgressListener
+  RealtimeClient: connect disconnect isConnected on send
+  RealtimeClientConfig: createSocket retryDelayMillis url
+  RealtimeEvent: type
+  RequestOptions: headers onDownloadProgress onUploadProgress query signal skipInterceptors timeoutMillis
+  SendRequest
+  bearerToken: refresh token
+  createEventStream: createSource retryDelayMillis url withCredentials
+  createHttpClient: baseUrl cache createXhr fetch headers interceptors retries retryDelayMillis timeoutMillis
+  createRealtimeClient: createSocket retryDelayMillis url
+  fileNameOf
+  saveBlob
+
+compose-typescript/log
+  ConsoleLogOptions: json level
+  Log: d e i isLoggable setLevel v w
+  LogConfig: level redact tags targets
+  LogEntry: details level message tag time
+  LogLevel
+  LogMessage
+  LogTarget: flush isOnDevice level write
+  LogThreshold
+  MemoryLogTarget: clear entries flush isOnDevice level write
+  Plain
+  ServerLogOptions: headers intervalMillis level maxWaiting url
+  addLogTarget
+  configureLog: level redact tags targets
+  consoleLogTarget: json level
+  flushLog
+  logErrors: tag
+  memoryLogTarget: level limit
+  serverLogTarget: headers intervalMillis level maxWaiting url
+  toPlain
+
+compose-typescript/testing
+  ExpectedRuns
+  FrameClock: requestFrame
+  LeakOptions: times url use
+  ManualFrameClock: advanceBy isActive requestFrame
+  RunCount: byName total
+  TestScreen: container dispose router
+  countRuns
+  createManualFrameClock
+  expectNoLeaks: times url use
+  expectRuns
+  renderWithRouter: i18n url
+  setFrameClock
+
+compose-typescript/viewmodel
+  Job: cancel
+  UiState: error failed loading refreshing success
+  ViewModel: clear viewModelScope
+  ViewModelScope: cancel launch
+  rememberViewModel
+
+compose-typescript/files
+  FileLimits: accept maxBytes
+  FilePicker: open
+  FilePickerOptions: accept capture folder maxBytes maxFiles multiple onPick
+  FileProblem
+  LocalUploadRecordsOptions: maxAgeMillis maxRecords storageKey
+  PasteFilesOptions: accept maxBytes maxFiles wholePage
+  PickLimits: accept maxBytes maxFiles
+  PickProblem
+  PickedFiles: files rejected
+  PlainUpload
+  RejectedFile: file reason
+  ResumableSession: chunkBytes id receivedBytes
+  ResumableTransport: cancel complete create send status
+  UploadHandle: cancel error file id pause progress result resume retry sentBytes status
+  UploadManager: add addAll cancelAll dispose isActive isOffline pauseAll progress remove removeFinished resumeAll uploads
+  UploadManagerConfig: maxConcurrent progressIntervalMillis records resumableFromBytes retries retryDelayMillis scope transport upload
+  UploadMethod: transport upload
+  UploadOptions: scope transport upload
+  UploadRecordStore: clear find remove save
+  UploadStatus
+  checkFile: accept maxBytes name size type
+  checkFiles: accept maxBytes maxFiles
+  createUploadManager: maxConcurrent progressIntervalMillis records resumableFromBytes retries retryDelayMillis scope transport upload
+  formatBytes
+  localUploadRecords: maxAgeMillis maxRecords storageKey
+  matchesAccept: name type
+  onPasteFiles: accept maxBytes maxFiles wholePage
+  rememberFilePicker: accept capture folder maxBytes maxFiles multiple onPick
+  rememberObjectUrl
+  rememberTransferRate
+  secondsLeft
+
+compose-typescript/image
+  CropOptions
+  EncodableType
+  EncodeOn
+  EstimateOptions: choices signal
+  ExifOrientation
+  IMAGE_PRESETS: high medium original small
+  ImageChange
+  ImageCropperOptions: aspectRatio minSide
+  ImageCropperState: aspectRatio crop isReady maxZoom moveBy pictureSize reset resizeBy rotateLeft rotateRight setAspectRatio toOptions zoom zoomBy zoomTo
+  ImageError: kind
+  ImageErrorKind
+  ImageInfo: animated hasAlpha hasLocation height orientation type width
+  ImageNote
+  ImagePresetName
+  ImageRect: height width x y
+  ImageSize: height width
+  ImageSummary: bytes height type width
+  ImageType
+  ProcessImageHooks: onProgress signal
+  ProcessImageOptions: background crop flip format minQuality quality resize rotate targetBytes
+  ProcessedImage: after applied before file notes quality
+  ResizeExact: enlarge fit height width
+  ResizeWithin: enlarge maxHeight maxWidth
+  SizeEstimate: bytes height type width
+  UploadPictureFormat
+  UploadPictureHooks
+  UploadPictureOptions: encodeOn formats quality widths
+  UploadPictures: files madeIn reason
+  UploadReason
+  canDecode
+  canEncode
+  estimateSize: choices signal
+  picturesForUpload: encodeOn formats onProgress quality signal timeoutMillis widths
+  processImage: background crop flip format minQuality onProgress quality resize rotate signal targetBytes
+  readImageInfo
+  readImageQuality
+  rememberImageCropper: aspectRatio minSide
+  removeMetadata
+  writeImageQuality
+
+compose-typescript/video
+  AutoplayWhenVisible: enabled player visiblePart
+  AutoplayWhenVisibleProps
+  CaptionTrack: label language
+  CaptureFrameOptions: fileName maxSide quality signal type
+  MediaInfo: album artist artwork title
+  MediaSessionControls: info onNext onPrevious player
+  MediaSessionProps
+  PlaybackError: cause kind message
+  PlaybackErrorKind
+  PlaybackOptions: exclusiveSound muted rate rememberPositionAs startAtMs volume
+  PlaybackState: bufferedMs canSetVolume durationMs error hasEnded isLive isLoading isMuted isPlaying pause play positionMs rate retry seekBy seekTo setMuted setRate setVolume smoothPositionMs toggleMuted togglePlaying volume
+  PlayerState: bufferedMs canSetVolume canUsePictureInPicture captionLanguage captionTracks durationMs element error hasEnded isLive isLoading isMuted isPictureInPicture isPlaying pause play positionMs rate retry seekBy seekTo setCaptionLanguage setMuted setRate setVolume size smoothPositionMs toggleCaptions toggleMuted togglePictureInPicture togglePlaying volume
+  RecordingOptions: fileName maxDurationMs
+  RecordingStatus
+  StreamAdapter
+  VideoCaptions: default label src srclang
+  VideoCheck: info problem
+  VideoFileError: kind
+  VideoFileErrorKind
+  VideoInfo: canPlay durationMs height sizeBytes type width
+  VideoLimits: accept maxBytes maxDurationMs minDurationMs mustPlayHere
+  VideoProblem
+  VideoRecorderOptions: deviceId facing fileName maxDurationMs resolution sound videoBitsPerSecond
+  VideoRecorderState: camera cancel elapsedMs error finish isPaused isRecording isSupported microphone open pause remainingMs result resume start status stop switchCamera
+  VideoRecording: durationMs file height width
+  VideoSize: height width
+  VideoSource: src type
+  VideoSurface: captions contentDescription contentScale controls crossOrigin loop modifier player poster preload ref sources src streamAdapter
+  VideoSurfaceProps
+  captureFrame: fileName maxSide quality signal type
+  checkVideo: accept maxBytes maxDurationMs minDurationMs mustPlayHere signal
+  formatMediaTime
+  readVideoInfo: signal
+  rememberPlayerState: exclusiveSound muted rate rememberPositionAs startAtMs volume
+  rememberVideoRecorder: deviceId facing fileName maxDurationMs resolution sound videoBitsPerSecond
+
+compose-typescript/audio
+  AudioPlayerState
+  AudioRecorderOptions: bitsPerSecond deviceId fileName maxDurationMs voiceProcessing waveformBars
+  AudioRecorderState: cancel elapsedMs error finish isPaused isRecording isSupported level microphone pause recentLevels remainingMs result resume start status
+  AudioRecording: durationMs file waveform
+  AudioTrack: album artist artwork durationMs id src title waveform
+  MediaInfo: album artist artwork title
+  MediaSessionControls: info onNext onPrevious player
+  MediaSessionProps
+  PlaySoundOptions: rate volume
+  PlaybackError: cause kind message
+  PlaybackErrorKind
+  PlaybackOptions: exclusiveSound muted rate rememberPositionAs startAtMs volume
+  PlaylistOptions: repeat startIndex
+  PlaylistRepeat
+  PlaylistState: current cycleRepeat hasNext hasPrevious isShuffled next previous repeat select setRepeat setShuffled setTracks tracks
+  RecordingOptions: fileName maxDurationMs
+  RecordingStatus
+  SoundEffectsOptions: enabled volume
+  SoundEffectsState: isEnabled isReady play setEnabled setVolume volume
+  WaveformOptions: bars signal
+  computeWaveform: bars signal
+  formatMediaTime
+  rememberAudioPlayerState: exclusiveSound muted rate rememberPositionAs startAtMs volume
+  rememberAudioRecorder: bitsPerSecond deviceId fileName maxDurationMs voiceProcessing waveformBars
+  rememberPlaylistState: repeat startIndex
+  rememberSoundEffects: enabled volume
+
+compose-typescript/storage
+  StoragePlace
+  StoredMap: clear delete entries get keys set setAll
+  StoredState: clear isRestored update value
+  StoredStateOptions: expiresAfterMillis in migrate oldKey schema version
+  clearStoredState
+  storedMapOf
+  storedStateOf: expiresAfterMillis in migrate oldKey schema version
+
+compose-typescript/passkeys/server
+  PasskeyChecks: domain find list save setCounter site
+  PasskeyRefused
+  PasskeyUser: displayName id name
+  PasskeyVisitor: keep onSignIn origin take user
+  StoredPasskey: algorithm counter id publicKey userId
+  createPasskeys
+
+compose-typescript/passkeys
+  PasskeyError: kind
+  PasskeyErrorKind
+  SignInOptions: fromSuggestions signal
+  addPasskey
+  canUsePasskeys
+  signInWithPasskey: fromSuggestions signal
+
+compose-typescript/server
+  ApiContext: clientAddress cookies get params readBody readForm request response signal
+  ApiMethod
+  ApiMethods
+  ApiOptions: crossSite maxBytes
+  ApiRoute: methods options
+  BodySchema
+  ComposeServer: hasApi
+  Middleware: on run
+  MiddlewareContext: clientAddress cookies get kind path request set signal
+  MiddlewareHandler
+  MiddlewareOptions: on
+  PasskeyChecks: domain find list save setCounter site
+  PasskeyOptions: currentUser domain find list onSignIn save setCounter site store
+  PasskeyUser: displayName id name
+  PolicySources
+  RateLimitMiddlewareOptions: max methods on perSeconds
+  RateLimitOptions: max perSeconds
+  RateLimiter: take
+  RequestValue: initial
+  ScriptNonce: initial
+  ServerOptions: api middleware
+  SessionContext
+  SessionOptions: maxAgeSeconds name store
+  SessionStore: delete read write
+  Sessions: current end middleware read start
+  StoredPasskey: algorithm counter id publicKey userId
+  StoredSession: data expiresAt
+  apiRoute: crossSite maxBytes
+  contentSecurityPolicy
+  createMemorySessionStore
+  createRateLimiter: max perSeconds
+  createServer: api middleware
+  createSessions: maxAgeSeconds name store
+  middleware: on
+  passkeyRoute
+  rateLimit: max methods on perSeconds
+  requestValueOf
+
+compose-typescript/share-image
+  CannotDraw
+  ShareCard: height width
+  ShareCardOptions
+  ShareFont: data family style unicodeRange weight
+  ShareImageOptions: fonts height locale mode readFile style width
+  renderShareImage: fonts height locale mode readFile style width
+  shareCard: fonts height mode style width
+
+compose-typescript/permissions
+  DeviceError: cause kind message
+  DeviceErrorKind
+  MultiplePermissionsState: allGranted isReady permissions request revoked shouldShowRationale
+  PermissionName
+  PermissionState: error isGranted isPermanentlyDenied isReady name request shouldShowRationale status unsupportedReason
+  PermissionStatus
+  rememberMultiplePermissionsState
+  rememberPermissionState
+
+compose-typescript/device
+  Axes: x y z
+  BatteryState: error isCharging isSupported level unsupportedReason
+  BluetoothDevice: gatt id name
+  BluetoothOptions: acceptAllDevices filters optionalServices
+  CameraFacing
+  CameraOptions: audio deviceId facing resolution
+  CameraPreview: camera contentDescription contentScale mirrored modifier
+  CameraPreviewProps
+  CameraState: canSwitch deviceId devices error facing hasTorch isActive isStarting isSupported isTorchOn resolution selectDevice setResolution setTorch setZoom start stop stream switchFacing takePhoto unsupportedReason zoom zoomRange
+  ClipboardState: error isSupported readImage readText unsupportedReason writeImage writeText
+  DeviceError: cause kind message
+  DeviceErrorKind
+  DeviceMotion: acceleration accelerationWithGravity rotationRate
+  DeviceMotionState: error isSupported permission reading unsupportedReason
+  DeviceOrientation: alpha beta gamma headingDegrees
+  DeviceOrientationState: error isSupported permission reading unsupportedReason
+  DevicePickerKind
+  DevicePickerKinds: bluetooth hid midi nfc serial usb
+  DevicePickerState: cancel device error isPicking isSupported kind pick unsupportedReason
+  FullscreenState: error exit isFullscreen isSupported open toggle unsupportedReason
+  HapticFeedback
+  HapticsState: cancel error isSupported perform unsupportedReason
+  HidDevice: close open opened productId productName sendReport vendorId
+  HidOptions: filters
+  KeepScreenOn: enabled
+  KeepScreenOnProps
+  KeepScreenOnState: error isActive isSupported unsupportedReason
+  Location: accuracyMeters altitudeMeters headingDegrees latitude longitude speedMetersPerSecond timeMillis
+  LocationOptions: accuracy maxAgeMillis timeoutMillis
+  LocationState: error follow isFollowing isLocating isSupported locate location unfollow unsupportedReason
+  MediaDevice: id label
+  MicrophoneOptions: deviceId measureLevel voiceProcessing
+  MicrophoneState: deviceId devices error isActive isMuted isStarting isSupported level selectDevice setMuted start stop stream unsupportedReason
+  NetworkDetails: downlinkMbps effectiveType isOnline saveData type
+  NetworkStatusState: downlinkMbps effectiveType error isOnline isSupported saveData type unsupportedReason
+  NfcRecord: data mediaType recordType
+  NfcTag: records serialNumber
+  NotificationContent: badge body href icon onClick requireInteraction silent tag title
+  NotificationsState: close error isSupported permission show unsupportedReason
+  PageVisibilityState: error isSupported isVisible unsupportedReason
+  PersistentStorageState: error isPersisted isSupported persist quotaBytes refresh unsupportedReason usageBytes
+  PhotoOptions: fileName mirrored quality type
+  Resolution: height width
+  ScreenCaptureOptions: audio
+  ScreenCaptureState: error isActive isStarting isSupported start stop stream unsupportedReason
+  SerialDevice: close open readable writable
+  SerialOptions: filters
+  ShareContent: files text title url
+  ShareResult
+  ShareState: canShare error isSupported share unsupportedReason
+  UsbDevice: close manufacturerName open opened productId productName serialNumber vendorId
+  UsbOptions: filters
+  ZoomRange: max min step
+  copyText
+  rememberBattery
+  rememberCamera: audio deviceId facing resolution
+  rememberClipboard
+  rememberDeviceMotion
+  rememberDeviceOrientation
+  rememberDevicePicker
+  rememberFullscreen: current
+  rememberHaptics
+  rememberKeepScreenOn
+  rememberLocation: accuracy maxAgeMillis timeoutMillis
+  rememberMicrophone: deviceId measureLevel voiceProcessing
+  rememberNetworkStatus
+  rememberNotifications
+  rememberPageVisibility
+  rememberPersistentStorage
+  rememberScreenCapture
+  rememberShare
+
+compose-typescript/markdown
+  BasicMarkdown: children components headingLevel highlight limited modifier modifiers schemes type
+  BasicMarkdownProps
+  EntityLookup
+  MARKDOWN_SCHEMES
+  MarkdownAlign
+  MarkdownBlock
+  MarkdownCells: cell head
+  MarkdownCode: language meta text type
+  MarkdownCodeSpan: text type
+  MarkdownComponents: checkbox code codeSpan divider emphasis heading html image inlineHtml item link list paragraph quote strike strong table
+  MarkdownContentProps
+  MarkdownDivider: type
+  MarkdownDocument: children limited type
+  MarkdownHeading: children id level type
+  MarkdownHeadingInfo: id level text
+  MarkdownHtml: text type
+  MarkdownImage: alt src title type
+  MarkdownInline
+  MarkdownInlineHtml: text type
+  MarkdownItem: children isChecked type
+  MarkdownLimit
+  MarkdownLimits: maxCells maxDepth maxLength maxNodes maxReferenceLength
+  MarkdownLineBreak: type
+  MarkdownLink: children href title type
+  MarkdownList: isLoose isOrdered items start type
+  MarkdownMark: children type
+  MarkdownModifiers: cell checkbox code codeSpan divider headCell heading html image inlineHtml item link list paragraph quote table tableFrame task
+  MarkdownNode
+  MarkdownOptions: entities idPrefix linksAddresses maxCells maxDepth maxLength maxNodes maxReferenceLength
+  MarkdownParagraph: children type
+  MarkdownQuote: children type
+  MarkdownTable: align head rows type
+  MarkdownText: text type
+  RememberMarkdownOptions: entities growing idPrefix linksAddresses maxCells maxDepth maxLength maxNodes maxReferenceLength
+  allEntities
+  commonEntities
+  headingsOf: children limited type
+  parseMarkdown: entities idPrefix linksAddresses maxCells maxDepth maxLength maxNodes maxReferenceLength
+  rememberMarkdown: entities growing idPrefix linksAddresses maxCells maxDepth maxLength maxNodes maxReferenceLength
+  textOf
+
+compose-typescript/charts
+  ArcShape: cornerRadius endAngle innerRadius outerRadius padAngle startAngle
+  AreaLook
+  AxesProps
+  BandScaleOptions: domain paddingInner paddingOuter
+  BarLook
+  BasicAreaChart: animationSpec areaModifier axisLineModifier axisModifier axisTitleModifier cellModifier contentDescription cursorModifier curve data empty endAxis grid gridModifier hasCursor header height highlight interactive legend legendItem legendItemModifier legendModifier lineModifier maxTableRows modifier onItemClick patterns placeholder plotModifier pointModifier pointRadius points referenceLabelModifier referenceModifier references series seriesModifier stacked state summary symbols table tableModifier texts tickSize tooltip tooltipFor tooltipModifier x xAxis yAxis
+  BasicAreaChartProps
+  BasicBarChart: animationSpec axisLineModifier axisModifier axisTitleModifier barGap barLabel barLabelModifier barModifier barRadius cellModifier contentDescription cursorModifier data empty endAxis grid gridModifier hasCursor header height highlight interactive legend legendItem legendItemModifier legendModifier maxBarSize maxTableRows modifier onItemClick orientation patterns placeholder plotModifier referenceLabelModifier referenceModifier references series seriesModifier stackGap stacked state summary table tableModifier texts tickSize tooltip tooltipFor tooltipModifier x xAxis yAxis
+  BasicBarChartProps
+  BasicChart: animationSpec areaModifier axisLineModifier axisModifier axisTitleModifier barGap barLabel barLabelModifier barModifier barRadius cellModifier contentDescription cursorModifier curve data empty endAxis grid gridModifier hasCursor header height highlight interactive legend legendItem legendItemModifier legendModifier lineModifier maxBarSize maxTableRows modifier onItemClick orientation patterns placeholder plotModifier pointModifier pointRadius points referenceLabelModifier referenceModifier references series seriesModifier stackGap stacked state summary symbols table tableModifier texts tickSize tooltip tooltipFor tooltipModifier x xAxis yAxis
+  BasicChartProps
+  BasicGauge: animationSpec center centerModifier contentDescription cornerRadius endAngle format header height max min modifier startAngle thickness trackModifier value valueModifier valueText
+  BasicGaugeProps
+  BasicLineChart: animationSpec axisLineModifier axisModifier axisTitleModifier cellModifier contentDescription cursorModifier curve data empty endAxis grid gridModifier hasCursor header height highlight interactive legend legendItem legendItemModifier legendModifier lineModifier maxTableRows modifier onItemClick patterns placeholder plotModifier pointModifier pointRadius points referenceLabelModifier referenceModifier references series seriesModifier stacked state summary symbols table tableModifier texts tickSize tooltip tooltipFor tooltipModifier x xAxis yAxis
+  BasicLineChartProps
+  BasicPieChart: animationSpec cellModifier center centerModifier contentDescription cornerRadius data empty endAngle format header height highlight id innerRadius interactive label legend legendItem legendItemModifier legendModifier maxTableRows modifier onItemClick padAngle patterns placeholder plotModifier seriesModifier sliceLabel sliceLabelModifier sliceModifier startAngle state summary table tableModifier texts tooltip tooltipFor tooltipModifier value
+  BasicPieChartProps
+  BasicRadarChart: animationSpec areaModifier cellModifier contentDescription data empty format gridModifier header height highlight interactive label labelModifier legend legendItem legendItemModifier legendModifier lineModifier max maxTableRows min modifier onItemClick patterns placeholder plotModifier pointModifier pointRadius points ringLabelModifier ringShape rings series seriesModifier state summary table tableModifier texts tooltip tooltipFor tooltipModifier
+  BasicRadarChartProps
+  BasicScatterChart: animationSpec axisLineModifier axisModifier axisTitleModifier cellModifier contentDescription cursorModifier empty grid gridModifier hasCursor header height highlight interactive label legend legendItem legendItemModifier legendModifier maxPointRadius maxTableRows modifier onItemClick patterns placeholder plotModifier pointModifier pointRadius referenceLabelModifier referenceModifier references series seriesModifier size state summary table tableModifier texts tickSize tooltip tooltipFor tooltipModifier x xAxis y yAxis
+  BasicScatterChartProps
+  BasicSparkline: animationSpec areaModifier barModifier barRadius contentDescription curve data height kind lastPointRadius lineModifier max min modifier pointModifier
+  BasicSparklineProps
+  CategoryScale: bandwidth indexAt kind positionAt positionOf ticks valueAt
+  ChartAreaPoint: x y y0
+  ChartAreas: curve modifier series
+  ChartAreasProps
+  ChartAxis: modifier side titleModifier
+  ChartAxisLine: modifier side tickSize
+  ChartAxisLineProps
+  ChartAxisLook
+  ChartAxisProps
+  ChartBarLabelState: index isActive isFaded isInside series
+  ChartBarLabels: maxSize modifier series text
+  ChartBarLabelsProps
+  ChartBars: gap maxSize modifier radius series stackGap
+  ChartBarsProps
+  ChartCursor: modifier
+  ChartCursorProps
+  ChartCurve
+  ChartGrid: lines modifier
+  ChartGridLine: axis isZero value
+  ChartGridProps
+  ChartHighlight
+  ChartItem: index label row series share value valueText
+  ChartItemState: index isActive isFaded series
+  ChartLayer: isClipped modifier viewBox
+  ChartLayerProps
+  ChartLegendItem: count id index isFaded isHidden kind modifier name symbol
+  ChartLines: curve modifier series
+  ChartLinesProps
+  ChartNumberFormat
+  ChartPartModifier
+  ChartPatternUse
+  ChartPlaceholder: kind modifier
+  ChartPlaceholderProps
+  ChartPlaces: bandwidth isHorizontal positionOfX positionOfY series state stateOf
+  ChartPoint: x y
+  ChartPoints: modifier radius series show symbols
+  ChartPointsProps
+  ChartProps
+  ChartReference: axis label labelModifier modifier x y
+  ChartReferenceProps
+  ChartScale: bandwidth kind positionOf ticks valueAt
+  ChartSeries: axis curve id kind modifier name stack value
+  ChartSeriesInfo: count id index kind name symbol
+  ChartSide
+  ChartState: active clear hidden hide highlight isHidden show toggle
+  ChartStateOptions: initiallyHidden
+  ChartSwatch: kind modifier symbol
+  ChartSwatchProps
+  ChartSymbol
+  ChartTarget: index series
+  ChartTexts: category item noValue roleDescription shortened
+  ChartTick: level position value
+  ChartTime
+  ChartTooltip: active items label modifierOf
+  ChartWithoutLook
+  ChartX
+  ChartXAxis: bandPadding format isVisible max min scale tickCount title whenNarrow
+  ChartYAxis: format includeZero isVisible max min scale tickCount title
+  DressedChartProps
+  DressedDataChartProps
+  LineLook
+  LinearScaleOptions: domain
+  LogScaleOptions: domain
+  PointScaleOptions: domain padding
+  RadarSeries: id modifier name value
+  ScatterSeries: data id modifier name symbol
+  SeriesChartProps
+  StackOptions: asPercent splitSigns
+  StackedValue
+  TimeScaleOptions: domain
+  arcPath: cornerRadius endAngle innerRadius outerRadius padAngle startAngle
+  areaPath
+  bandScale: domain paddingInner paddingOuter
+  linePath
+  linearScale: domain
+  logScale: domain
+  pointOnCircle
+  pointScale: domain padding
+  rememberChartPlaces
+  rememberChartState: initiallyHidden
+  stackValues: asPercent splitSigns
+  symbolPath
+  timeScale: domain
+
+compose-typescript/qr
+  AddressWarning
+  CodeCorners
+  CodeFormat
+  CodePoint: x y
+  DetectedCode: corners format text
+  ErrorCorrection
+  PictureProblem
+  QrAddress: host type url warnings
+  QrCode: backgroundColor color contentDescription dots errorCorrection modifier picture quietZone text
+  QrCodeProps
+  QrContact: address emails name organization phones type websites
+  QrContent
+  QrDots
+  QrDownloadOptions: backgroundColor color dots errorCorrection fileName picture quietZone size text type
+  QrEmail: address body subject type
+  QrFileOptions: backgroundColor color dots errorCorrection picture quietZone size text type
+  QrLook
+  QrPhone: number type
+  QrPicture: size src
+  QrScannerOptions: deviceId facing formats framesPerSecond multiple onScan repeatAfterMillis resolution
+  QrScannerPreview: contentDescription contentScale mirrored modifier scanner
+  QrScannerPreviewProps
+  QrScannerState: camera codes error frameSize imageProblem isActive isPaused isReadingImage isStarting isSupported lastScan pause resume scanImage start stop unsupportedReason
+  QrText: type
+  QrTextTooLong
+  QrWifi: isHidden name password security type
+  ScanQrImageOptions: formats
+  createQrCodeFile: backgroundColor color dots errorCorrection picture quietZone size text type
+  downloadQrCode: backgroundColor color dots errorCorrection fileName picture quietZone size text type
+  fitsQrCode
+  readQrContent
+  rememberQrScanner: deviceId facing formats framesPerSecond multiple onScan repeatAfterMillis resolution
+  scanQrImage: formats
+
+compose-typescript/date
+  BasicCalendar: autofocus choiceModifier choicesModifier dayContent dayDescription dayHeight dayModifier enabled firstDay header initialView isSelectable label labels locale max min modifier monthTitle months monthsModifier monthsPerRow name selection showOutsideDates showWeekNumbers timeZone today weekdayModifier weekdayStyle yearsPerRow
+  BasicCalendarProps
+  BasicDateField: autocomplete autofocus enabled format initialMonth inputMode invalid isSelectable labels locale max min name onProblemChange onValueChange picker placeholder required state timeZone today value
+  BasicDateFieldProps
+  BasicDateTimeField: autocomplete autofocus enabled format hour12 inputMode invalid isSelectable labels locale max min minuteStep name onProblemChange onValueChange picker placeholder required timeZone today value
+  BasicDateTimeFieldProps
+  BasicPickerInput: field invalid label modifier
+  BasicPickerInputProps
+  BasicTimeDial: hand modifier numberModifier
+  BasicTimeDialProps
+  BasicTimeField: autocomplete autofocus enabled hour12 inputMode invalid labels locale max min minuteStep name onProblemChange onValueChange picker placeholder required state value
+  BasicTimeFieldProps
+  BasicTimeInput: modifier part
+  BasicTimeInputProps
+  BasicTimeList: choiceModifier minuteStep modifier part
+  BasicTimeListProps
+  BasicTimePicker: dial enabled horizontalAlignment hour12 label labels locale max min minuteStep modifier name onValueChange state value verticalArrangement
+  BasicTimePickerProps
+  CalendarButton: contentDescription enabled modifier onClick
+  CalendarDayState: isEnabled isInRange isOutside isRangeEnd isRangeStart isSelected isToday
+  CalendarHeader: isChoosing next previous title titleButton
+  CalendarMarks: range selected
+  CalendarOptions: dayContent dayDescription dayHeight dayModifier firstDay initialView isSelectable labels locale max min showOutsideDates showWeekNumbers timeZone
+  CalendarSelection: canPick display isMultiple marks onPick
+  ClockChangeChoice
+  CompleteDateRange: end start
+  DateFieldBehavior: autocomplete autofocus enabled format initialMonth inputMode invalid isSelectable labels locale max min name onProblemChange onValueChange placeholder required state timeZone today value
+  DateFieldScope: anchor button choose close enabled initialMonth isOpen labels open opensFrom problem today value
+  DateFormat
+  DateFormatParts: day month weekday year
+  DateLabels: cancel chooseMonth confirm date dayPeriod hours minutes month nextMonth openCalendar openClock previousMonth problem rangeEnd rangeStart time useDial useKeyboard week year
+  DateLimits: isSelectable max min
+  DateParts: day month year
+  DatePickerState: displayedMonth select selectedDate
+  DatePickerStateOptions: initialDate initialMonth
+  DateProblem
+  DateRange: end start
+  DateRangeChoice: enabled isChosen label onClick
+  DateRangePickerState: displayedMonth select selectedRange
+  DateRangePickerStateOptions: initialMonth initialRange
+  DateRangePreset: label rangeOf
+  DateRangeSelection: canPick display isMultiple marks onPick presets range today
+  DateRangeSelectionOptions: allowGaps isSelectable max min onValueChange presets state timeZone today value
+  DateSelection: canPick display isMultiple marks onPick value
+  DateSelectionOptions: onValueChange state value
+  DateTimeFieldBehavior: autocomplete autofocus enabled format hour12 inputMode invalid isSelectable labels locale max min minuteStep name onProblemChange onValueChange placeholder required timeZone today value
+  DateTimeFieldScope: anchor button choose close enabled enterCloses isOpen labels open opensFrom problem today value
+  DateTimeFormat: date hour12
+  DateTimeHalves: date problem time timeZone today
+  DateTimeHalvesOptions: hour12 labels locale max min onProblemChange onValueChange showTimeZone timeZone today value
+  DialHand: angle isBetween left length top value
+  DialNumber: isInner isSelected value
+  EMPTY_RANGE: end start
+  Instant
+  LocalDate
+  LocalDateLabels: current provides
+  LocalDateTime
+  LocalTime
+  MultipleDateSelectionOptions: maxCount onValuesChange values
+  NameStyle
+  ParseDateOptions: latestYear today
+  PickerFieldBehavior: autocomplete autofocus enabled inputMode invalid name onProblemChange placeholder required
+  PickerFieldScope: anchor button choose close enabled isOpen labels open opensFrom problem value
+  PossibleInstants: earlier kind later
+  TimeFieldBehavior: autocomplete autofocus enabled hour12 inputMode invalid labels locale max min minuteStep name onProblemChange onValueChange placeholder required state value
+  TimeFieldScope: anchor button choose close enabled enterCloses isOpen labels open opensFrom problem value
+  TimeFormat: hour12
+  TimeLimits: max min minuteStep
+  TimeOptions: hour12 labels locale max min minuteStep
+  TimePart
+  TimeParts: hour minute
+  TimePickerBehavior: dial enabled hour12 label labels locale max min minuteStep name onValueChange state value
+  TimePickerScope: dayPeriods enabled isHour12 isPm labels part setPm showPart showsDial toggleDial
+  TimePickerState: selectedTime
+  Weekday
+  clipRange: end start
+  coerceDateIn
+  coerceTimeIn
+  dateOf
+  datePartsOf
+  dateProblem: isSelectable max min
+  datesIn: end start
+  dayOfWeek
+  dayPeriodNames
+  daysBetween
+  daysInMonth
+  endOfMonth
+  extendRange: end start
+  firstDayOfWeek
+  formatDate: day month weekday year
+  formatDateRange: day end month start weekday year
+  formatDateTime: date hour12
+  formatDateTimeRange: date hour12
+  formatTime: hour12
+  fromEpochDay
+  isCompleteRange: end start
+  isInRange: end start
+  isLeapYear
+  isLocalDate
+  isLocalDateTime
+  isLocalTime
+  isSameRange: end start
+  isoWeekOf
+  lengthInDays: end start
+  localDate
+  localDateFromIso
+  localDateOrNull
+  localDateTime
+  localDateTimeAt
+  localDateTimeFromIso
+  localTime
+  localTimeFromIso
+  localTimeOrNull
+  minuteOfDay
+  minutesBetween
+  monthAround
+  monthNames
+  monthsBetween
+  nowIn
+  parseDate: latestYear today
+  parseTime
+  plusDays
+  plusMinutes
+  plusMinutesOfDay
+  plusMonths
+  plusWeeks
+  plusYears
+  possibleInstants
+  rangesOverlap: end start
+  rememberDateFieldSelection: anchor button choose close enabled initialMonth isOpen labels open opensFrom problem today value
+  rememberDateLabels: cancel chooseMonth confirm date dayPeriod hours minutes month nextMonth openCalendar openClock previousMonth problem rangeEnd rangeStart time useDial useKeyboard week year
+  rememberDatePickerState: initialDate initialMonth
+  rememberDateRangePickerState: initialMonth initialRange
+  rememberDateRangeSelection: allowGaps isSelectable max min onValueChange presets state timeZone today value
+  rememberDateSelection: onValueChange state value
+  rememberDateTimeHalves: hour12 labels locale max min onProblemChange onValueChange showTimeZone timeZone today value
+  rememberMultipleDateSelection: maxCount onValuesChange values
+  rememberTimePickerState
+  rememberToday
+  roundTime
+  startOfMonth
+  startOfWeek
+  systemTimeZone
+  timeOf
+  timeOfMinute
+  timePartsOf
+  timeProblem: max min minuteStep
+  timeZoneLabel
+  toEpochDay
+  toInstant
+  toIsoWithOffset
+  todayIn
+  usesHour12
+  weekAround
+  weekdayNames
+  yearsBetween
+
+compose-typescript/pwa
+  AppBadge: isSupported
+  AppUpdate
+  InstallGuide
+  InstallPrompt
+  PushError: cause kind message
+  PushSubscriptionOptions: owner publicKey remove save
+  PushSubscriptionState
+  QUEUED_HEADER
+  QueuedRequests: count
+  clearStoredData
+  rememberAppBadge
+  rememberAppUpdate
+  rememberInstallPrompt
+  rememberPushSubscription: owner publicKey remove save
+  rememberQueuedRequests
+  setAppBadge
+
+compose-typescript/pwa/worker
+  PushMessage: badgeCount body href iconUrl tag title
+  PushOptions: onSubscriptionChange toNotification
+  WorkerOptions: push
+  installWorker: push
+
+compose-typescript/permissions/testing
+  FakeAnswer
+  FakePermissions: answer ask asked set statusOf
+  FakePermissionsOptions: insecure unknownNames
+  createFakePermissions: insecure unknownNames
+  refusal
+  restoreBrowser
+
+compose-typescript/device/testing
+  FakeBattery: set
+  FakeCamera: facing label torch zoom
+  FakeClipboard: image text
+  FakeClipboardOptions: legacy permissions
+  FakeFullscreen: element leave
+  FakeLocation: fail moveTo watchCount
+  FakeMediaDevices: plugIn requests running setBusy setLoudness unplug
+  FakeMediaOptions: cameras microphones permissions resolution screen
+  FakeNetwork: set
+  FakeNetworkValues: downlinkMbps effectiveType isOnline saveData type
+  FakeNotifications: click shown
+  FakeNotificationsOptions: needsServiceWorker permissions serviceWorker
+  FakePageVisibility: setVisible
+  FakePlace: accuracyMeters latitude longitude
+  FakeSensors: move turn
+  FakeShare: cancelNext shared
+  FakeStorage: isPersisted quotaBytes usageBytes
+  FakeVibration: patterns
+  FakeWakeLock: isHeld refuse release requestCount
+  ShownNotification: body tag title via
+  createFakeBattery: isCharging level
+  createFakeClipboard: legacy permissions
+  createFakeDevicePicker
+  createFakeFullscreen: supported
+  createFakeLocation: permissions place
+  createFakeMediaDevices: cameras microphones permissions resolution screen
+  createFakeNetwork: details downlinkMbps effectiveType isOnline saveData type
+  createFakeNotifications: needsServiceWorker permissions serviceWorker
+  createFakePageVisibility
+  createFakeSensors
+  createFakeShare: files supported
+  createFakeStorage: permissions quotaBytes usageBytes
+  createFakeVibration
+  createFakeWakeLock
+  restoreBrowser
+
+compose-typescript/lazy/testing
+
+compose-typescript/video/testing
+  FakeMediaInfo: durationMs height width
+  FakePlayback: advance fail load playing setBlocksSound setBuffered setStalled
+  FakePlaybackOptions: blocksSound canPlayType hasFixedVolume infoOf
+  FakeRecorder: recorders
+  FakeRecorderOptions: content types
+  createFakePlayback: blocksSound canPlayType hasFixedVolume infoOf
+  createFakeRecorder: content types
+  restoreBrowser
+
+compose-typescript/qr/testing
+  FakeCode
+  FakeQrCamera: damage plugIn putInto requests running setBusy setLoudness show unplug
+  FakeQrCameraOptions: cameras formats microphones permissions resolution screen
+  createFakePermissions: insecure unknownNames
+  createFakeQrCamera: cameras formats microphones permissions resolution screen
+  restoreBrowser
+
+compose-typescript/audio/testing
+  FakeMediaInfo: durationMs height width
+  FakePlayback: advance fail load playing setBlocksSound setBuffered setStalled
+  FakePlaybackOptions: blocksSound canPlayType hasFixedVolume infoOf
+  FakeRecorder: recorders
+  FakeRecorderOptions: content types
+  FakeSoundOutput: played state
+  createFakeAudioDecoder
+  createFakePlayback: blocksSound canPlayType hasFixedVolume infoOf
+  createFakeRecorder: content types
+  createFakeSoundOutput
+  restoreBrowser
+
+compose-typescript/vite
+  CacheRule: maxAgeSeconds maxEntries personal strategy timeoutSeconds
+  CacheStrategy
+  ComposeTsOptions: bundleReport debugLogs deployTo devPanel entry pictures prerender pwa server
+  PictureOptions: encode formats widths
+  PictureToMake: content file format height width
+  PwaIcon: purpose sizes src
+  PwaOptions: backgroundColor badge categories description dev dir display icons id lang name offline orientation precache queue remove rules screenshots shareTarget shortName shortcuts startUrl themeColor themeColorDark worker
+  default: bundleReport debugLogs deployTo devPanel entry pictures prerender pwa server
+
+compose-typescript/eslint
+  ComposeRuleName
+  default: configs meta rules
+
+compose-typescript-pictures
+  Codec
+  MadePicture: bytes format height type width
+  MakeOptions: encodeOn formats quality widths
+  PictureError: kind
+  PictureFormat
+  PictureLimits: maxBytes maxPixels maxSide
+  Pictures: close make receive
+  ReceivedPicture: bytes format height madeIn type width
+  ServerLimits: atOnce maxBytes maxMemory maxPixels maxSide maxWaiting threads timeoutMillis
+  createPictures: atOnce codecs maxBytes maxMemory maxPixels maxSide maxWaiting threads timeoutMillis
+  picturesForBuild: formats quality threads widths

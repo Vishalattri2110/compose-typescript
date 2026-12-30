@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { CompositionLocalProvider, LocalRouter, Modifier, renderComposable, renderToString, type Composition, type ModifierChain } from "../src/framework.ts";
 import { MaterialTheme, materialTheme, type MaterialComponentName } from "../src/material/index.ts";
 import { matchRoute } from "../src/router/routes.ts";
-import { Router } from "../src/router/router.ts";
+import { AppRouter } from "../src/router/router.ts";
 
 type Draw = () => void;
 const i18n = { locales: ["en"] };
-const router = new Router({ routes: [], i18n }, matchRoute([], "/", i18n), { status: 200 });
+const router = new AppRouter({ routes: [], i18n }, matchRoute([], "/", i18n), { status: 200 });
 /** For content with links. */
 export const routed = (content: Draw): Draw => () => CompositionLocalProvider([LocalRouter.provides(router)], content);
 export const render = (content: Draw, theme?: ReturnType<typeof materialTheme>) => renderToString(routed(content), theme);

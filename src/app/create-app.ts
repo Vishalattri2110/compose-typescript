@@ -39,11 +39,11 @@ export interface AppOptions<L = undefined> extends PageStyle {
   onError?: ErrorHandler;
   /**
    * How pages are made that do not export `rendering` themselves:
-   * - "pages" (default) exports one HTML file per page.
+   * - "export" (default) writes one HTML file per page.
    * - "server" makes them for every request, with the handler that the build writes.
-   * - "app" exports a single empty shell that renders in the browser, for apps whose content depends on who is signed in.
+   * - "browser" exports a single empty shell that renders in the browser, for apps whose content depends on who is signed in.
    */
-  rendering?: "pages" | "server" | "app";
+  rendering?: PageRendering;
 }
 
 export interface PageInfo {
@@ -99,8 +99,10 @@ export interface ComposeApp {
   fillTemplate(template: string, page: RenderedPage): string;
 }
 
-/** What createApp() returns. */
-export interface CreatedApp extends ComposeApp {
+/** What createApp() returns. Make it the default export of `src/main.ts`, where the build finds it. What is in it is for the build alone. */
+export interface CreatedApp {}
+
+export interface BuiltApp extends ComposeApp, CreatedApp {
   /** Where errors are written that an ErrorBoundary took while a page was made. The default is the console. */
   setErrorLog(write: (error: unknown) => void): void;
 }
@@ -114,16 +116,16 @@ export interface AppParts extends HeadConfig {
   error?: ErrorScreen;
 }
 
-const DEFAULT_RENDERING = { pages: "export", server: "server", app: "browser" } as const;
 /** false in the browser bundle of a build, so everything only the server needs is dropped from it. */
 const HAS_SERVER_CODE = import.meta.env.SSR || !import.meta.env.PROD;
 
 /** The dev server runs the file of the app again after every edit, so the listener of the previous run has to go. */
 let stopListening: (() => void) | undefined;
 
-export const createApp = <L = undefined>(options: AppOptions<L>): CreatedApp => {
-  const { pages, layout = (page) => page(), loadLayout, i18n = DEFAULT_I18N, site, theme, themes, globalStyles, breakpoints, error, onError, rendering = "pages" } = options;
-  const routes = buildRoutes(pages, DEFAULT_RENDERING[rendering]);
+/** createApp() with the inside of what it returns, for the framework and its tests. */
+export const buildApp = <L = undefined>(options: AppOptions<L>): BuiltApp => {
+  const { pages, layout = (page) => page(), loadLayout, i18n = DEFAULT_I18N, site, theme, themes, globalStyles, breakpoints, error, onError, rendering } = options;
+  const routes = buildRoutes(pages, rendering);
   const parts: AppParts = { config: { routes, i18n, hasLayoutData: Boolean(loadLayout) }, layout, loadLayout, i18n, site, error, style: { theme, themes, globalStyles } };
   setBreakpoints(breakpoints);
 
@@ -135,5 +137,7 @@ export const createApp = <L = undefined>(options: AppOptions<L>): CreatedApp => 
     if (!container) throw new Error('index.html needs a <div id="app"></div>.');
     void startInBrowser(container, parts);
   }
-  return HAS_SERVER_CODE ? Object.assign(createServerApp(parts), { setErrorLog }) : ({} as CreatedApp);
+  return HAS_SERVER_CODE ? Object.assign(createServerApp(parts), { setErrorLog }) : ({} as BuiltApp);
 };
+
+export const createApp: <L = undefined>(options: AppOptions<L>) => CreatedApp = buildApp;

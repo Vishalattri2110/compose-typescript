@@ -20,7 +20,7 @@ export const withErrorLine = <P extends ControlMessage & Look<"error" | "border"
 
 /** The line below a field or a control. */
 export const Message = (p: Animated, text: string | null | undefined, look: Pick<TextProps, "color" | "modifier">): void => {
-  ExpandableContent(Boolean(text), () => Text(text!, { style: Typography.bodySmall, ...look }), { animationSpec: motionOf(p, "fast") });
+  ExpandableContent(Boolean(text), { animationSpec: motionOf(p, "fast") }, () => Text(text!, { style: Typography.bodySmall, ...look }));
 };
 
 export const ErrorText = (p: ControlMessage & MessageLook, id: string): void => {

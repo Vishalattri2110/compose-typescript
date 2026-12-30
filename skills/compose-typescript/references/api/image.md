@@ -30,7 +30,7 @@ canEncode(type: "avif" | "jpeg" | "png" | "webp"): Promise<boolean>
 estimateSize(file: Blob, options?: { choices?: Record<K, ProcessImageOptions>; signal?: AbortSignal }): Promise<Record<K, SizeEstimate>>
 fitView(rect: { x: number; y: number; width: number; height: number }, area: { width: number; height: number }, padding: number): CropView
 pictureTransform(options: { rotate: 0 | 90 | 180 | 270; rect: ImageRect }, options: { scale: number; left: number; top: number }, picture: { width: number; height: number }, base: { width: number; height: number }): string
-picturesForUpload(file: File, options?, options?: { signal?: AbortSignal; onProgress?: (fraction: number) => void; timeoutMs?: number }): Promise<UploadPictures>
+picturesForUpload(file: File, options?, options?: { signal?: AbortSignal; onProgress?: (fraction: number) => void; timeoutMillis?: number }): Promise<UploadPictures>
 picturesForUpload options: widths?: readonly number[]; formats?: readonly UploadPictureFormat[]; quality?: number | Partial<Record<UploadPictureFormat, number>>; encodeOn?: "auto" | "browser" | "server"
 processImage(file: Blob, options?): Promise<ProcessedImage>
 processImage options: flip?: "horizontal" | "vertical" | "both"; rotate?: number; crop?: ImageRect; resize?: ResizeWithin | ResizeExact; format?: EncodableType | "keep" | "auto"; quality?: number; targetBytes?: number; minQuality?: number; background?: string; signal?: AbortSignal
@@ -52,6 +52,7 @@ type CropView: scale: number; left: number; top: number
 type EncodableType = "jpeg" | "png" | "webp" | "avif"
 type EncodeOn = "browser" | "server" | "auto"
 type EstimateOptions: choices?: Record<K, ProcessImageOptions>; signal?: AbortSignal
+type ExifOrientation = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 type ImageChange = "flipped" | "rotated" | "cropped" | "resized" | "converted" | "compressed" | "metadata-removed"
 type ImageCropperOptions: aspectRatio?: number; minSide?: number
 type ImageErrorKind = "unsupported" | "decode" | "too-large" | "blocked" | "encode" | "worker"
@@ -62,14 +63,13 @@ type ImageRect: x: number; y: number; width: number; height: number
 type ImageSize: width: number; height: number
 type ImageSummary: type: "avif" | "gif" | "heic" | "jpeg" | "png" | "webp"; bytes: number; width: number; height: number
 type ImageType = "jpeg" | "png" | "webp" | "gif" | "avif" | "heic"
-type Orientation = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 type ProcessImageHooks: signal?: AbortSignal; onProgress?: (fraction: number) => void
 type ProcessedImage: file: File; before: ImageSummary; after: ImageSummary; applied: ImageChange[]; notes: ImageNote[]; quality: number | null
 type ResizeExact: fit: "cover" | "contain"; width: number; height: number; enlarge?: boolean
 type ResizeWithin: maxWidth?: number; maxHeight?: number; enlarge?: boolean
 type SizeEstimate: bytes: number; width: number; height: number; type: "avif" | "gif" | "heic" | "jpeg" | "png" | "webp"
 type UploadPictureFormat = "avif" | "webp" | "jpeg" | "png"
-type UploadPictureHooks: signal?: AbortSignal; onProgress?: (fraction: number) => void; timeoutMs?: number
+type UploadPictureHooks: signal?: AbortSignal; onProgress?: (fraction: number) => void; timeoutMillis?: number
 type UploadPictures: files: File[]; madeIn: "browser" | "server"; reason: "able" | "asked" | "download" | "failed" | "format" | "memory" | "time"
 type UploadReason = "asked" | "able" | "format" | "memory" | "download" | "time" | "failed"
 ```

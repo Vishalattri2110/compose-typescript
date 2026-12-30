@@ -45,13 +45,13 @@ behavesLikeSelect("BasicSelect", ({ label, ...p }) => BasicSelect({ ...p, conten
 behavesLikeSelect("BasicSelect with content", (p) => BasicSelect({ ...p, contentDescription: p.label }, ({ label }) => Tag("b", { text: label })));
 
 behavesLikeSlider("Slider", (p) => Slider(p));
-behavesLikeSlider("BasicSlider", ({ label, valueText, ...p }) => BasicSlider({ ...p, contentDescription: label, valueText: () => valueText ?? "" }));
-behavesLikeSlider("BasicSlider with parts", ({ label, valueText, ...p }) => BasicSlider({ ...p, contentDescription: label, valueText: () => valueText ?? "", thumb: knob }));
+behavesLikeSlider("BasicSlider", ({ label, ...p }) => BasicSlider({ ...p, contentDescription: label }));
+behavesLikeSlider("BasicSlider with parts", ({ label, ...p }) => BasicSlider({ ...p, contentDescription: label, thumb: knob }));
 behavesLikeSlider("VerticalSlider", (p) => VerticalSlider(p), "vertical");
-behavesLikeSlider("vertical BasicSlider", ({ label, valueText, ...p }) =>
-  BasicSlider({ ...p, orientation: "vertical", contentDescription: label, valueText: () => valueText ?? "" }), "vertical");
-behavesLikeSlider("vertical BasicSlider with parts", ({ label, valueText, ...p }) =>
-  BasicSlider({ ...p, orientation: "vertical", contentDescription: label, valueText: () => valueText ?? "", thumb: knob }), "vertical");
+behavesLikeSlider("vertical BasicSlider", ({ label, ...p }) =>
+  BasicSlider({ ...p, orientation: "vertical", contentDescription: label }), "vertical");
+behavesLikeSlider("vertical BasicSlider with parts", ({ label, ...p }) =>
+  BasicSlider({ ...p, orientation: "vertical", contentDescription: label, thumb: knob }), "vertical");
 behavesLikeRangeSlider("RangeSlider", (p) => RangeSlider(p));
 behavesLikeRangeSlider("BasicRangeSlider", (p) => BasicRangeSlider({ ...p, thumb: knob }));
 
@@ -62,7 +62,7 @@ const PlainTabs = ({ label, tabs, ...p }: Parameters<Parameters<typeof behavesLi
 });
 behavesLikeTabs("BasicTabs", PlainTabs);
 behavesLikeDisclosure("Accordion", (p, content) => Accordion(p, content));
-behavesLikeDisclosure("BasicDisclosure", ({ title, initiallyOpen, group }, content) => BasicDisclosure({ header: say(title), initiallyExpanded: initiallyOpen, group }, content));
+behavesLikeDisclosure("BasicDisclosure", ({ title, initiallyExpanded, group }, content) => BasicDisclosure({ header: say(title), initiallyExpanded, group }, content));
 
 const { show, $, $$, takeOver } = screen();
 const submitted = (form: HTMLFormElement) => [...new FormData(form)].map(([name, value]) => `${name}=${String(value)}`).join("&");

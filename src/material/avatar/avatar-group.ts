@@ -1,4 +1,5 @@
-import { BasicAvatarGroup, emit, Modifier, type WithModifier } from "../../framework.ts";
+import { BasicAvatarGroup, Modifier, type WithModifier } from "../../framework.ts";
+import { emit } from "../../building-blocks/index.ts";
 import { lookFor, provideLooks, type Look } from "../look/customize.ts";
 import { Colors } from "../theme/theme.ts";
 import { Avatar, type AvatarVariant } from "./avatar.ts";

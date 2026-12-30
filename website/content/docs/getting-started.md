@@ -99,7 +99,7 @@ The build looks for `<div id="app"></div>` and puts the page there, so write it 
 </html>
 ```
 
-`src/main.ts` starts the app. The export is not decoration: the build imports this file to find out which pages there are.
+`src/main.ts` starts the app. The export is not decoration: the build imports this file to find out which pages there are. Keep it for `createApp()` and the settings of the app. A script that every page needs, such as one that counts visits, belongs in `index.html`.
 
 ```ts src/main.ts
 import { createApp } from "compose-typescript";

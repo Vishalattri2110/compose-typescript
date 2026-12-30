@@ -4,7 +4,7 @@ import { CompositionLocalProvider } from "../runtime/composition-local.ts";
 import { checkedSize, renderShareImage, type ShareImageOptions } from "./render-share-image.ts";
 
 /** Files and language come from the page, and the style from the app, unless the card has another one. */
-export type ShareCardOptions = Omit<ShareImageOptions, "readFile" | "language">;
+export type ShareCardOptions = Omit<ShareImageOptions, "readFile" | "locale">;
 
 /**
  * The picture that others see when they share a link to this page:
@@ -20,7 +20,7 @@ export const shareCard = <L = undefined>(content: (props: PageProps<L>) => void,
     width, height,
     draw: (props, { style, readFile }) => renderShareImage(
       () => CompositionLocalProvider([LocalLocale.provides(props.locale)], () => content(props as PageProps<L>)),
-      { style, ...options, language: props.locale, readFile },
+      { style, ...options, locale: props.locale, readFile },
     ),
   };
 };

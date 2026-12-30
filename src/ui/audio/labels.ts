@@ -1,4 +1,4 @@
-import type { RepeatMode } from "../../audio/index.ts";
+import type { PlaylistRepeat } from "../../audio/index.ts";
 
 /** Every word of the player, so an app can give them in the language of the page. */
 export interface AudioPlayerLabels {
@@ -16,7 +16,7 @@ export interface AudioPlayerLabels {
   previous: string;
   shuffle: string;
   /** Says what is on now. */
-  repeat: Record<RepeatMode, string>;
+  repeat: Record<PlaylistRepeat, string>;
   error: string;
   retry: string;
 }

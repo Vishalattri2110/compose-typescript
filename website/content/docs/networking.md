@@ -93,7 +93,7 @@ const Chat = () => {
     realtime.connect();
     return () => { stop(); realtime.disconnect(); };
   });
-  Text(realtime.isConnected.value ? "Connected" : "Connecting");
+  Text(realtime.isConnected ? "Connected" : "Connecting");
   for (const line of lines) Text(line, { as: "p" });
 };
 ```

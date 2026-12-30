@@ -11,7 +11,7 @@ import { InheritText } from "../typography/inherited-text.ts";
 import { Typography, variantModifier } from "../typography/typography.ts";
 
 /** `selected` is the color that the chosen item has a tint of. For all kinds of items, also those with a mark and those that open another menu. */
-export interface MenuItemDefaults extends Look<"container" | "content" | "border" | "selected", "check" | "hint" | "arrow">, WithRipple {
+export interface MenuItemDefaults extends Look<"container" | "content" | "border" | "selected", "check" | "shortcut" | "arrow">, WithRipple {
   /** Lower, with smaller text. The menu can say it for all items. */
   dense?: boolean;
   /** A line below it. */
@@ -27,7 +27,7 @@ export interface MenuItemOptions extends WithModifier, MenuItemDefaults {
   /** false for one that cannot be chosen now. */
   enabled?: boolean;
   /** At the end, for the keys that do the same, e.g. "Ctrl+S". The app handles the keys itself. */
-  hint?: string;
+  shortcut?: string;
 }
 
 const ITEM = "data-m-menu-item";
@@ -72,7 +72,7 @@ export interface ItemMarks {
 }
 /** Internal: what is in an item. */
 export const itemContent = (p: MenuItemOptions, content: Content, { checked, opens }: ItemMarks = {}): Content => () => {
-  const { parts = {}, hint } = p;
+  const { parts = {}, shortcut } = p;
   const quiet = p.colors?.content ?? (p.colors?.container ? "inherit" : Colors.textSecondary);
   // The room for the mark is always there, so the texts of a group line up.
   if (checked !== undefined) {
@@ -81,7 +81,7 @@ export const itemContent = (p: MenuItemOptions, content: Content, { checked, ope
   }
   CompositionLocalProvider([LocalList.provides({ ...LocalList.current, isMenu: true })], () => InheritText(content));
   const atEnd = Modifier.css({ "margin-inline-start": "auto", "padding-inline-start": "24px", "flex-shrink": "0" });
-  if (hint) Typography(hint, { variant: "body2", as: "span", color: quiet, modifier: atEnd.overrideWith(parts.hint) });
+  if (shortcut) Typography(shortcut, { variant: "body2", as: "span", color: quiet, modifier: atEnd.overrideWith(parts.shortcut) });
   if (opens) {
     Element("span", { modifier: atEnd.css({ display: "inline-flex", "margin-inline-end": "-8px" }).color(quiet).attr("data-m-menu-arrow", "").overrideWith(parts.arrow) }, () => SvgIcon(CHEVRON_RIGHT, { fontSize: "small" }));
   }

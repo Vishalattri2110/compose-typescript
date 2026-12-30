@@ -36,7 +36,7 @@ export interface ServerLimits extends PictureLimits {
   /** Pictures that wait. More than that are refused with the kind "busy". Default: 20 */
   maxWaiting?: number;
   /** For one picture, waiting included. Default: 30 s */
-  timeoutMs?: number;
+  timeoutMillis?: number;
   /** Of one codec, whatever a file says about itself. Default: 1 GB */
   maxMemory?: number;
 }

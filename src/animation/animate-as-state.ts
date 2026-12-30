@@ -45,7 +45,7 @@ export const rememberAnimatedValue = <T>(
     if (isSameValue(converter, animatable.targetValue, targetValue)) return;
     tracker?.started(animatable);
     void animatable.animateTo(targetValue, { animationSpec: latest.value.specOf() }).then(({ endReason, value }) => {
-      if (endReason === "Interrupted") return;
+      if (endReason === "interrupted") return;
       tracker?.ended(animatable);
       latest.value.finished?.(value);
     });

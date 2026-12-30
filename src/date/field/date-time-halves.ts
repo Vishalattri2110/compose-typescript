@@ -62,7 +62,7 @@ export const problemWith = (value: LocalDateTime, { min, max, timeZone }: Pick<D
 export const rememberDateTimeHalves = (p: DateTimeHalvesOptions): DateTimeHalves => {
   const locale = p.locale ?? rememberLocale();
   const labels = rememberDateLabels("rememberDateTimeHalves", p.labels, ["problem"]);
-  const today = p.today ?? rememberToday(p.timeZone).value;
+  const today = p.today ?? rememberToday(p.timeZone);
   const own = remember(() => mutableStateOf<LocalDateTime | null>(null));
   const value = p.value === undefined ? own.value : p.value;
   // One half can be there before the other. Once the app has another value than the one these led to, that one counts.

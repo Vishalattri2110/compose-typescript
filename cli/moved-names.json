@@ -32,6 +32,14 @@
       "TriStateCheckbox", "TriStateCheckboxProps", "Typography", "UiStateContent", "UiStateContentProps", "VerticalDivider", "VerticalSlider",
       "VerticalSliderProps", "choiceInput", "choiceRow", "contentColorFor", "rememberCarouselState", "rememberPullToRefreshState",
       "rememberSwipeToDismissState", "stateLayer"
+    ],
+    "compose-typescript/building-blocks": [
+      "BarScrollOptions", "ColumnDrag", "HostProps", "RowOrder", "ScrollEnds", "ScrollEndsOptions", "ScrollToTabOptions", "SortValue",
+      "barScroll", "columnDrag", "emit", "findMatches", "holdToRepeat", "numberOfName", "onReached", "onScrollEnds", "scrollTabs",
+      "scrollToOpenTab", "scrollerOf", "sortRowsBy", "textProps"
+    ],
+    "compose-typescript/testing": [
+      "FrameClock", "ManualFrameClock", "createManualFrameClock", "setFrameClock"
     ]
   },
   "compose-typescript/audio": {

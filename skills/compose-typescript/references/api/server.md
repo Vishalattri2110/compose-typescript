@@ -27,6 +27,7 @@ type ApiMethods = { readonly [M in "get" | "post" | "put" | "patch" | "delete"]?
 type ApiOptions: crossSite?: boolean; maxBytes?: number
 type ApiRoute: methods: ApiMethods; options: ApiOptions
 type BodySchema = StandardSchema<any, T> | ((sent: unknown) => T | undefined)
+type ComposeServer: hasApi: boolean
 type Middleware: on: readonly string[] | null; run: MiddlewareHandler
 type MiddlewareContext: path: string; kind: "page" | "api"; set: <T>(value: RequestValue<T>, next: T) => void; signal: AbortSignal; request: Request; cookies: Cookies; get: <T>(value: RequestValue<T>) => T; clientAddress: string | null
 type MiddlewareHandler = (context: MiddlewareContext, next: () => Promise<Response>) => Response | Promise<Response>
@@ -37,6 +38,7 @@ type RateLimitOptions: max: number; perSeconds: number
 type RateLimiter: take(visitor: string | null): number
 type RequestValue: initial: () => T
 type ServerOptions: api?: Record<string, unknown>; middleware?: readonly Middleware[]
+type SessionContext: request: Request; cookies: Cookies
 type SessionOptions: store: SessionStore; maxAgeSeconds?: number; name?: string
 type SessionStore: read(key: string): StoredSession | null | Promise<StoredSession | null>; write(key: string, session: StoredSession): void | Promise<void>; delete(key: string): void | Promise<void>
 type Sessions: readonly middleware: Middleware; readonly current: RequestValue<T | null>; start(context: SessionContext, data: T): Promise<void>; read(context: SessionContext): Promise<T | null>; end(context: SessionContext): Promise<void>

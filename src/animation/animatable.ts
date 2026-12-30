@@ -10,7 +10,7 @@ import type { AnimationSpec } from "./types.ts";
  * Why an animation ended: it reached its target, ran into a bound, was replaced by another call (or stop()),
  * or its AbortSignal was aborted.
  */
-export type AnimationEndReason = "Finished" | "BoundReached" | "Interrupted" | "Cancelled";
+export type AnimationEndReason = "finished" | "bound-reached" | "interrupted" | "cancelled";
 
 export interface AnimationResult<T> {
   endReason: AnimationEndReason;
@@ -94,7 +94,7 @@ export class Animatable<T = number> {
     if (animationSpec.absolute && typeof targetValue !== "number") {
       throw new Error("keyframes() with value only works for a single number. Use fraction for colors and other values.");
     }
-    if (signal?.aborted) return Promise.resolve(this.result("Cancelled", this.velocityVector));
+    if (signal?.aborted) return Promise.resolve(this.result("cancelled", this.velocityVector));
     this.startFromRest();
     const goal = this.converter.convertToVector(targetValue);
     const size = Math.max(goal.length, this.vector.length);
@@ -112,7 +112,7 @@ export class Animatable<T = number> {
   animateDecay(
     initialVelocity: T, { animationSpec = exponentialDecay(), signal }: { animationSpec?: DecayAnimationSpec; signal?: AbortSignal } = {},
   ): Promise<AnimationResult<T>> {
-    if (signal?.aborted) return Promise.resolve(this.result("Cancelled", this.velocityVector));
+    if (signal?.aborted) return Promise.resolve(this.result("cancelled", this.velocityVector));
     this.startFromRest();
     const from = this.vector;
     const speed = pad(this.converter.convertToVector(initialVelocity), from.length);
@@ -126,7 +126,7 @@ export class Animatable<T = number> {
 
   /** Changes the value at once and ends the running animation. */
   snapTo(targetValue: T): void {
-    this.end("Interrupted");
+    this.end("interrupted");
     this.converter.reset?.();
     const vector = this.converter.convertToVector(targetValue);
     const clamped = this.clamp(vector);
@@ -138,7 +138,7 @@ export class Animatable<T = number> {
 
   /** Ends the running animation and stays at the current value. */
   stop(): void {
-    this.end("Interrupted");
+    this.end("interrupted");
   }
 
   /** Animations end when they reach a bound. Leave one out to remove it. */
@@ -158,7 +158,7 @@ export class Animatable<T = number> {
   private run(motion: Motion, speed: number[], targetValue: T, signal?: AbortSignal): Promise<AnimationResult<T>> {
     // Taking over in the middle of a movement continues its time, so no frame is lost.
     const continueFrom = this.running?.lastTime ?? null;
-    this.end("Interrupted");
+    this.end("interrupted");
     this.velocityVector = speed;
     this.target.value = targetValue;
     this.active.value = true;
@@ -183,7 +183,7 @@ export class Animatable<T = number> {
           resolve(result);
         },
       };
-      const abort = () => running.finish("Cancelled");
+      const abort = () => running.finish("cancelled");
       const stopFrames = onEachFrame((time) => {
         running.startTime ??= time;
         running.lastTime = time;
@@ -196,9 +196,9 @@ export class Animatable<T = number> {
         this.write(clamped, done && clamped === next ? targetValue : this.converter.convertFromVector(clamped));
         if (clamped !== next) {
           this.target.value = this.converter.convertFromVector(clamped);
-          running.finish("BoundReached");
+          running.finish("bound-reached");
         } else if (done) {
-          running.finish("Finished");
+          running.finish("finished");
         }
       });
       this.running = running;

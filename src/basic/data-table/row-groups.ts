@@ -1,4 +1,4 @@
-import type { LazyItemKey } from "../../lazy/types.ts";
+import type { ItemKey } from "../../lazy/types.ts";
 import { textOf } from "./table-query.ts";
 import type { DataColumn } from "./types.ts";
 
@@ -8,7 +8,7 @@ export interface RowGroup<T> {
   /** On all pages. */
   rows: readonly T[];
 }
-export type TableEntry<T> = { key: LazyItemKey } & ({ group: RowGroup<T> } | { group?: undefined; row: T });
+export type TableEntry<T> = { key: ItemKey } & ({ group: RowGroup<T> } | { group?: undefined; row: T });
 
 /** All groups, for rows that are sorted by this column already. */
 export const groupsOf = <T>(rows: readonly T[], column: DataColumn<T>): ReadonlyMap<string, RowGroup<T>> => {
@@ -23,7 +23,7 @@ export const groupsOf = <T>(rows: readonly T[], column: DataColumn<T>): Readonly
 
 /** What one page shows: a head wherever another group begins, and the rows of those that are open. */
 export const entriesOf = <T>(
-  rows: readonly T[], keys: readonly LazyItemKey[], column: DataColumn<T>, groups: ReadonlyMap<string, RowGroup<T>>, closed: ReadonlySet<string>,
+  rows: readonly T[], keys: readonly ItemKey[], column: DataColumn<T>, groups: ReadonlyMap<string, RowGroup<T>>, closed: ReadonlySet<string>,
 ): TableEntry<T>[] => {
   const entries: TableEntry<T>[] = [];
   let last: string | null = null;

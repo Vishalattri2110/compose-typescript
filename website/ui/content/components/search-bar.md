@@ -11,7 +11,7 @@ The search at the top of this page is a `SearchBar`. From the width in `inlineFr
 For one value in a form, use an [autocomplete](/components/autocomplete).
 
 - `collapsedToIcon: true` leaves only a button on phones.
-- `closeOnBack: true` lets the back button of a phone close it.
+- `dismissOnBack: true` lets the back button of a phone close it.
 - `HighlightedText` marks the letters that fit what was typed.
 
 ## Keyboard

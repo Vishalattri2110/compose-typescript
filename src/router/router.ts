@@ -7,7 +7,7 @@ import { HistoryEntries } from "../saveable/history-entries.ts";
 import { activePage, downloadPageAndTexts, loadPage, needsPayload, readyPage, redirectTarget, type ActivePage, type RouterConfig } from "./load-page.ts";
 import { DownloadError, downloadPage, loadsPerRequest, reloadForNewCode } from "./page-code.ts";
 import type { PagePayload } from "./page.ts";
-import { matchRoute, type RouteMatch } from "./routes.ts";
+import { matchRoute, type MatchedRoute, type RouteMatch } from "./routes.ts";
 import { isScriptAddress, stripBase, withBase } from "./urls.ts";
 
 /** The id that "#caf%C3%A9" names. A visitor can put anything there, also what cannot be decoded. */
@@ -50,7 +50,45 @@ const whenOverlaysClosed = (allowed: number, action: () => void): void => {
   check();
 };
 
-export class Router {
+/** The way around the site: LocalRouter.current. Values that change are followed by the composables that read them. */
+export interface Router {
+  /** The page on screen, with the values from its address. */
+  readonly match: RouteMatch;
+  readonly locale: string;
+  /** Every language of the site. */
+  readonly locales: string[];
+  /** How the page on screen was reached. Changes together with the page. */
+  readonly direction: NavigationDirection;
+  /** true while data for the next page is loading. */
+  readonly isNavigating: boolean;
+  /** Value of one query parameter, e.g. query("q") on /search?q=rain. */
+  query(name: string): string | null;
+  /** Full URL for a path within the site, including base and language prefix. */
+  href(path: string, locale?: string): string;
+  /** A path such as "/projects" means a page of this app, also when the app is in a folder. */
+  navigate(url: string, options?: { replace?: boolean }): void;
+  /**
+   * The page before this one, for a button in the page. Whoever came here through a link from elsewhere has none in this app, and goes to
+   * `fallback` instead of leaving. Then this page is not kept in the history: back(router.href("/projects")).
+   */
+  back(fallback?: string): void;
+  /** Fetches a page early, e.g. while the pointer is over something that leads there. `codeOnly` leaves out its data. */
+  prefetch(url: string, options?: { codeOnly?: boolean }): void;
+  /** Gets the data of this page again, for example after somebody has signed in. What was typed and where the page is scrolled to stay. */
+  refresh(): Promise<void>;
+  /** Loads this page again after it failed. */
+  retry(): void;
+  /**
+   * Lets a composable in the layout decide how pages change, e.g. inside document.startViewTransition(). It is called
+   * when the code and data of the next page are there. When `swap` returns, the page is on screen with its focus and
+   * scroll position. A swap that comes too late, because the person went elsewhere, does nothing.
+   * Returns a function that takes it away again.
+   */
+  setPageTransition(transition: PageSwap): () => void;
+}
+
+/** The router with its inside, which is only for the framework. */
+export class AppRouter implements Router {
   private readonly page: MutableState<ActivePage>;
   private readonly prefetched = new Map<string, Promise<PagePayload>>();
   private request: AbortController | null = null;
@@ -64,31 +102,39 @@ export class Router {
   /** The swap that may still happen. Another navigation takes its place. */
   private pendingSwap: (() => void) | null = null;
   private readonly lastDirection = mutableStateOf<NavigationDirection>("forward");
-  /** Changes together with the page, so both can be read in the same composition. */
-  readonly direction: State<NavigationDirection> = this.lastDirection;
-  /** true while data for the next page is loading. */
-  readonly isNavigating = mutableStateOf(false);
+  private readonly navigating = mutableStateOf(false);
   /** Query string of the address. Empty until the page runs in the browser, to match exported HTML. */
   private readonly search = mutableStateOf("");
-  readonly locale: State<string>;
-  readonly layoutData: State<unknown>;
+  private readonly currentLocale: State<string>;
+  private readonly currentLayout: State<unknown>;
   /** Values of rememberSaveable and retain, per entry of the browser history. */
   readonly entries = new HistoryEntries();
 
-  constructor(private readonly config: RouterConfig, initial: RouteMatch, payload: PagePayload, state: Pick<ActivePage, "error" | "isWaiting"> = {}) {
+  constructor(private readonly config: RouterConfig, initial: MatchedRoute, payload: PagePayload, state: Pick<ActivePage, "error" | "isWaiting"> = {}) {
     this.page = mutableStateOf({ ...activePage(config.routes, initial, payload), ...state });
-    this.locale = derivedStateOf(() => this.page.value.locale);
-    this.layoutData = derivedStateOf(() => this.page.value.layout);
+    this.currentLocale = derivedStateOf(() => this.page.value.locale);
+    this.currentLayout = derivedStateOf(() => this.page.value.layout);
   }
 
   get match(): ActivePage {
     return this.page.value;
   }
+  get locale(): string {
+    return this.currentLocale.value;
+  }
   get locales(): string[] {
     return this.config.i18n.locales;
   }
+  get layoutData(): unknown {
+    return this.currentLayout.value;
+  }
+  get direction(): NavigationDirection {
+    return this.lastDirection.value;
+  }
+  get isNavigating(): boolean {
+    return this.navigating.value;
+  }
 
-  /** Value of one query parameter, e.g. query("q") on /search?q=rain. */
   query(name: string): string | null {
     return new URLSearchParams(this.search.value).get(name);
   }
@@ -109,7 +155,6 @@ export class Router {
     return this.config.routes.some((route) => route.loader);
   }
 
-  /** Full URL for a path within the site, including base and language prefix. */
   href(path: string, locale = this.match.locale): string {
     if (!path.startsWith("/") || path.startsWith("//")) return path;
     const [, pathname, rest] = /^([^?#]*)(.*)$/.exec(path)!;
@@ -138,10 +183,6 @@ export class Router {
     else this.askGuards(target.href, go);
   }
 
-  /**
-   * The page before this one, for a button in the page. Whoever came here through a link from elsewhere has none in this app, and goes to
-   * `fallback` instead of leaving. Then this page is not kept in the history: back(router.href("/projects")).
-   */
   back(fallback = this.href("/")): void {
     // Overlays that are open have entries of their own on top of the page.
     if ((positionOf(history.state) ?? this.position) > 0) history.go(-1 - overlaysIn(history.state));
@@ -153,12 +194,6 @@ export class Router {
     this.guards.add(guard);
     return () => void this.guards.delete(guard);
   }
-  /**
-   * Lets a composable in the layout decide how pages change, e.g. inside document.startViewTransition(). It is called
-   * when the code and data of the next page are there. When `swap` returns, the page is on screen with its focus and
-   * scroll position. A swap that comes too late, because the person went elsewhere, does nothing.
-   * Returns a function that takes it away again.
-   */
   setPageTransition(transition: PageSwap): () => void {
     this.pageTransition = transition;
     return () => {
@@ -233,7 +268,6 @@ export class Router {
     void this.sync(true);
   }
 
-  /** Gets the data of this page again, for example after somebody has signed in. What was typed and where the page is scrolled to stay. */
   refresh(): Promise<void> { return this.showResult(); }
 
   /** After a form was sent: goes where the action says, or shows this page with its new data. Nothing scrolls then, and all else on it stays. */
@@ -250,7 +284,7 @@ export class Router {
     this.request?.abort();
     this.request = null;
     this.pendingSwap = null;
-    this.isNavigating.value = false;
+    this.navigating.value = false;
     const next = this.resolve(location.pathname);
     const now = this.match;
     const isSamePage = !force && this.isSamePage(next);
@@ -268,7 +302,7 @@ export class Router {
     if (ready) return this.show(ready);
 
     const request = (this.request = new AbortController());
-    this.isNavigating.value = true;
+    this.navigating.value = true;
     let page: ActivePage;
     try {
       const { payload, page: loaded } = await loadPage(this.config, next, this.needsPayload(next), () => this.takePayload(next, request.signal));
@@ -283,7 +317,7 @@ export class Router {
     if (request.signal.aborted) return; // the user has already moved on
     this.request = null;
     this.redirects = 0;
-    this.isNavigating.value = false;
+    this.navigating.value = false;
     if (isRefresh && !page.error && page.status === 200) {
       this.page.value = page;
       flushSync();
@@ -293,7 +327,7 @@ export class Router {
   }
 
   private follow(target: URL): void {
-    this.isNavigating.value = false;
+    this.navigating.value = false;
     this.request = null;
     if (++this.redirects > MAX_REDIRECTS) {
       this.show({ ...this.resolve(location.pathname), data: undefined, layout: this.match.layout, error: new Error(`Too many redirects, the last one to ${target.href}`) });
@@ -327,19 +361,19 @@ export class Router {
     this.restoreScroll("auto");
   }
 
-  private resolve(pathname: string): RouteMatch {
+  private resolve(pathname: string): MatchedRoute {
     return matchRoute(this.config.routes, stripBase(pathname), this.config.i18n);
   }
-  private isSamePage(next: RouteMatch): boolean {
+  private isSamePage(next: MatchedRoute): boolean {
     return next.path === this.match.path && next.locale === this.match.locale;
   }
-  private cacheKey(match: RouteMatch, search: string): string {
+  private cacheKey(match: MatchedRoute, search: string): string {
     return `${match.locale}:${match.path}${loadsPerRequest(match.route) ? search : ""}`;
   }
-  private needsPayload(next: RouteMatch): boolean | undefined {
+  private needsPayload(next: MatchedRoute): boolean | undefined {
     return needsPayload(this.config, next, this.match.locale);
   }
-  private takePayload(next: RouteMatch, signal: AbortSignal): Promise<PagePayload> {
+  private takePayload(next: MatchedRoute, signal: AbortSignal): Promise<PagePayload> {
     const key = this.cacheKey(next, location.search);
     const early = this.prefetched.get(key);
     this.prefetched.delete(key);

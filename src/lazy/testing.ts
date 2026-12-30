@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import { flushSync, renderComposable, type Composition } from "../framework.ts";
 
 /**
- * happy-dom has no layout. This gives lists one: items below each other in lines, with margins and gaps, in a page or
+ * @internal happy-dom has no layout. This gives lists one: items below each other in lines, with margins and gaps, in a page or
  * in a box that scrolls. An item is as high as the number in the data-h attribute inside it.
  */
 export class FakePage {

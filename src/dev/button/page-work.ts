@@ -24,7 +24,7 @@ export const watchPageWork = (onChange: (isWorking: boolean) => void): void => {
     const router = (await import("../panel/page-view.ts")).findRouter();
     if (!router) return;
     const observer: Observer = { deps: new Set<Source>(), notify: () => queueMicrotask(read) };
-    const read = (): void => set("navigation", withObserver(observer, () => router.isNavigating.value));
+    const read = (): void => set("navigation", withObserver(observer, () => router.isNavigating));
     read();
   };
   const loaded = (): void => {

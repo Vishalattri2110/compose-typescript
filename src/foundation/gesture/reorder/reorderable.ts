@@ -10,7 +10,7 @@ import { Grid, type GridProps } from "../../layout/grid.ts";
 import { detectItemDrag, HOLD_CSS } from "../drag/item-drag.ts";
 import { prepareLiveRegion } from "../../../basic/text/live-region.ts";
 import { ReorderController, type ItemKey, type ReorderLabels, type ReorderLayout } from "./reorder-controller.ts";
-import type { ListId, ReorderGroup } from "./reorder-group.ts";
+import type { ReorderListId, ReorderGroup } from "./reorder-group.ts";
 
 const useReorderCss = widgetCss("reorder", [
   // Drawn as a copy next to the pointer meanwhile.
@@ -54,7 +54,7 @@ export interface ReorderableProps<T> extends WithModifier {
   /** Lets items move to other lists with the same group. */
   group?: ReorderGroup<T>;
   /** Tells the lists of a group apart. */
-  listId?: ListId;
+  listId?: ReorderListId;
   onDragStarted?: (item: T) => void;
   onDragStopped?: (item: T) => void;
 }

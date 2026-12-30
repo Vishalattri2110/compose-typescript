@@ -28,7 +28,7 @@ for (const variant of ["temporary", "persistent", "permanent", "mini"] as const)
 checkLook("Drawer at the top of the page", { name: "drawer", draw: (p) => Drawer({ variant: "persistent", anchor: "top", open: true, contentDescription: "Menu", ...p }, text()), colors: FACE });
 checkLook("Menu", { name: "menu", draw: (p) => Menu({ open: true, onDismissRequest: none, contentDescription: "More", ...p }, none), colors: FACE, opens: true });
 checkLook("MenuList", { name: "menu", draw: (p) => MenuList({ contentDescription: "More", ...p }, none), colors: FACE });
-checkLook("MenuItem", { name: "menuItem", draw: (p) => MenuItem({ onClick: none, hint: "Ctrl+C", ...p }, text()), colors: FACE, parts: ["hint"] });
+checkLook("MenuItem", { name: "menuItem", draw: (p) => MenuItem({ onClick: none, shortcut: "Ctrl+C", ...p }, text()), colors: FACE, parts: ["shortcut"] });
 checkLook("MenuItem that is chosen", { name: "menuItem", draw: (p) => MenuItem({ onClick: none, selected: true, ...p }, text()), colors: ["selected", "content"] });
 checkLook("MenuCheckboxItem", { name: "menuItem", draw: (p) => MenuCheckboxItem({ checked: true, onCheckedChange: none, ...p }, text()), colors: FACE, parts: ["check"] });
 checkLook("MenubarItem", { name: "menubarItem", draw: (p) => Menubar({ contentDescription: "Document", modifier: p.modifier as never }, () => MenubarItem({ onClick: none, ...p, modifier: undefined }, text())), colors: FACE });

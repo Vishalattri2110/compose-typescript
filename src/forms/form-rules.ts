@@ -20,7 +20,7 @@ export interface AsyncRuleContext {
 }
 /** A rule that has to ask somebody. See Rules.async(). */
 export interface AsyncRule<V = unknown> {
-  readonly delay: number;
+  readonly delayMillis: number;
   readonly check: (value: V, context: AsyncRuleContext) => Promise<FormMessage | null | undefined | false>;
 }
 export type AnyRule<V = unknown, T = unknown> = Rule<V, T> | AsyncRule<V>;
@@ -75,7 +75,7 @@ export const Rules = {
    *
    * For another kind of value, say which: Rules.async<number>(...).
    */
-  async: <V = string>(check: (value: V, context: AsyncRuleContext) => Promise<FormMessage | null | undefined | false>, { delay = 400 }: { /** ms */ delay?: number } = {}): AsyncRule<V> => ({ check, delay }),
+  async: <V = string>(check: (value: V, context: AsyncRuleContext) => Promise<FormMessage | null | undefined | false>, { delayMillis = 400 }: { delayMillis?: number } = {}): AsyncRule<V> => ({ check, delayMillis }),
 };
 
 /** The first thing that is wrong, from the rules that answer right away. */

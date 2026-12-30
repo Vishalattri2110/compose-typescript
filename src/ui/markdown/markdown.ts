@@ -4,7 +4,7 @@ import {
   BasicMarkdown, type MarkdownComponents, type MarkdownContentProps, type MarkdownDocument, type MarkdownHeading, type MarkdownModifiers,
 } from "../../markdown/index.ts";
 import { CodeBlock } from "../code/code-block.ts";
-import { Divider } from "../content/divider.ts";
+import { HorizontalDivider } from "../content/divider.ts";
 import { boxLook, useMarkCss } from "../form/choice-look.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { Table } from "../table/table.ts";
@@ -63,7 +63,7 @@ const componentsFor = ({ parts = {} }: MarkdownLook, labels: MarkdownLabels, hig
     rows: table.rows.map((_, row) => row), rowKey: (row: number) => row,
     columns: table.head.map((_, column) => ({ id: String(column), header: "", headerContent: () => cells.head(column), cell: (row: number) => cells.cell(row, column), align: table.align[column] ?? undefined })),
   }),
-  divider: () => Divider({ modifier: belowOthers.overrideWith(parts.divider) }),
+  divider: () => HorizontalDivider({ modifier: belowOthers.overrideWith(parts.divider) }),
 });
 
 const modifiersFor = ({ colors = {}, parts = {} }: MarkdownLook): MarkdownModifiers => {

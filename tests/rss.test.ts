@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { createApp, type SiteConfig } from "../src/framework.ts";
+import { buildApp as createApp } from "../src/app/create-app.ts";
+import { type SiteConfig } from "../src/framework.ts";
 
 const site = { name: "Rain & Shine", url: "https://weather.test" };
 const files = (site: SiteConfig) => createApp({ pages: {}, site }).siteFiles([]);
@@ -13,7 +14,7 @@ describe("rss.xml", () => {
 
   it("can write a feed for a browser-only app without adding crawler files", () => {
     const app = createApp({
-      rendering: "app", pages: { "./pages/index.ts": { default: () => {} } },
+      rendering: "browser", pages: { "./pages/index.ts": { default: () => {} } },
       site: { ...site, rss: { description: "News", items: [] } },
     });
     expect(app.renderShell()?.head).toContain('title="Rain &amp; Shine" href="https://weather.test/rss.xml"');

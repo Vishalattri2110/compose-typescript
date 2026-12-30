@@ -1,4 +1,5 @@
-import { Modifier, onScrollEnds, widgetCss, type ModifierChain, type ScrollEnds } from "../../framework.ts";
+import { Modifier, widgetCss, type ModifierChain } from "../../framework.ts";
+import { onScrollEnds, type ScrollEnds } from "../../building-blocks/index.ts";
 
 // Only what is see-through in the mask counts, not its color.
 const useMoreCss = widgetCss("more-sideways", [

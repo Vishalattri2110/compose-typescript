@@ -193,4 +193,4 @@ export default defineConfig({
 });
 ```
 
-For animations, `setFrameClock(createManualFrameClock())` gives you a clock that only moves when you tell it to.
+For animations, `setFrameClock(createManualFrameClock())` gives you a clock that only moves when you tell it to. Both are in `compose-typescript/testing`.

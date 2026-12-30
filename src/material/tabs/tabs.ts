@@ -1,7 +1,8 @@
 import {
-  BasicTabList, BasicTabPanel, BasicTabs, CompositionLocalProvider, DisposableEffect, Element, Modifier, mutableStateOf, onScrollEnds, remember, rememberElementRef, rememberId, scrollTabs, scrollToOpenTab,
-  type Content, type ModifierChain, type ScrollEnds, type WithModifier,
+  BasicTabList, BasicTabPanel, BasicTabs, CompositionLocalProvider, DisposableEffect, Element, Modifier, mutableStateOf, remember, rememberElementRef,
+  rememberId, type Content, type ModifierChain, type WithModifier,
 } from "../../framework.ts";
+import { onScrollEnds, scrollTabs, scrollToOpenTab, type ScrollEnds } from "../../building-blocks/index.ts";
 import { CHEVRON_LEFT, CHEVRON_RIGHT } from "../icon/glyphs.ts";
 import { SvgIcon } from "../icon/svg-icon.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";

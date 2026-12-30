@@ -52,7 +52,7 @@ export class SchemaCheck {
 
   asRule(schema: StandardSchema, onMessages: (messages: Record<string, string>) => void): AsyncRule {
     return {
-      delay: DELAY,
+      delayMillis: DELAY,
       check: async (values, { signal }) => {
         const result = await schema["~standard"].validate(values);
         if (!signal.aborted) onMessages(messagesOf(result));

@@ -29,7 +29,7 @@ export interface DatePickerDialogProps extends CalendarOptions, ModalProps, Date
 /** Asks for a date. Nothing changes until the button that confirms is pressed. */
 export const DatePickerDialog = (props: DatePickerDialogProps): void => {
   const p: DatePickerDialogProps = { ...props, ...lookFor("datePickerDialog", props) };
-  const today = p.today ?? rememberToday(p.timeZone).value;
+  const today = p.today ?? rememberToday(p.timeZone);
   const { shape, contentPadding = Spacing.medium, colors, parts, modifier } = p;
   const dialog = inTheMiddle({ shape, contentPadding, modifier, colors: { container: colors?.container }, parts: { scrim: parts?.scrim } }, "min(376px, calc(100vw - 32px))");
   BasicDialog({ ...modalOf(p), label: p.label, ...dialog }, () => DialogContent({ ...p, today }));

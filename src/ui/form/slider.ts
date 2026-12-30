@@ -17,24 +17,24 @@ export interface SliderProps extends WithModifier, SliderLook, SliderMarks, Cont
   max?: number;
   step?: number;
   /** The value shown and read aloud, e.g. "40 mm/h". */
-  valueText?: string;
+  valueText?: (value: number) => string;
   enabled?: boolean;
   /** Forms send the value under this name. */
   name?: string;
 }
 
-const control = (p: SliderProps, valueText: string) => {
-  const { value, onValueChange, onValueChangeFinished, min, max, step, enabled, name } = p;
-  return { value, onValueChange, onValueChangeFinished, min, max, step, enabled, name, contentDescription: p.label, valueText: () => valueText };
+const control = (p: SliderProps) => {
+  const { value, onValueChange, onValueChangeFinished, min, max, step, enabled, name, valueText = String } = p;
+  return { value, onValueChange, onValueChangeFinished, min, max, step, enabled, name, contentDescription: p.label, valueText };
 };
 
 /** A rough value on a scale. */
 export const Slider = (props: SliderProps): void => {
   const p = { ...props, ...lookFor("slider", props) };
-  const { enabled = true, valueText = String(p.value) } = p;
+  const { enabled = true, valueText = String } = p;
   WithMessage(p, (own) => Column({ as: "label", modifier: Modifier.fillMaxWidth().alpha(enabled ? 1 : 0.5).overrideWith(own.modifier) }, () => {
-    SliderHead(p, valueText);
-    BasicSlider({ ...control(p, valueText), ...sliderSlots(p), modifier: sliderPlace(enabled).fillMaxWidth(), inputModifier: own.input, thumb: ({ isDragging }) => sliderThumb(p, isDragging) });
+    SliderHead(p, valueText(p.value));
+    BasicSlider({ ...control(p), ...sliderSlots(p), modifier: sliderPlace(enabled).fillMaxWidth(), inputModifier: own.input, thumb: ({ isDragging }) => sliderThumb(p, isDragging) });
   }), Modifier.fillMaxWidth());
 };
 
@@ -46,14 +46,14 @@ export interface VerticalSliderProps extends SliderProps {
 /** A slider that goes up, e.g. for volume. It has the look of a Slider. */
 export const VerticalSlider = (props: VerticalSliderProps): void => {
   const p = { ...props, ...lookFor("slider", props) };
-  const { enabled = true, valueText = String(p.value) } = p;
+  const { enabled = true, valueText = String } = p;
   WithMessage(p, (own) => Column({
     as: "label", modifier: Modifier.css({ width: "fit-content" }).alpha(enabled ? 1 : 0.5).overrideWith(own.modifier),
     horizontalAlignment: Alignment.CenterHorizontally, verticalArrangement: Arrangement.spacedBy(6),
   }, () => {
-    if (!p.hideLabel) SliderText(valueText, p, true);
+    if (!p.hideLabel) SliderText(valueText(p.value), p, true);
     BasicSlider({
-      ...control(p, valueText), ...sliderSlots(p, true), orientation: "vertical", modifier: sliderPlace(enabled, true).height(p.height ?? 160), inputModifier: own.input,
+      ...control(p), ...sliderSlots(p, true), orientation: "vertical", modifier: sliderPlace(enabled, true).height(p.height ?? 160), inputModifier: own.input,
       thumb: ({ isDragging }) => sliderThumb(p, isDragging, true),
     });
     if (!p.hideLabel) SliderText(p.label, p);

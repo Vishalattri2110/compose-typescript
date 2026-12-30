@@ -5,7 +5,7 @@ import {
 } from "../src/framework.ts";
 import { Dialog, Text } from "../src/ui/index.ts";
 import { notePageRestored } from "../src/saveable/page-position.ts";
-import type { Router } from "../src/router/router.ts";
+import type { AppRouter } from "../src/router/router.ts";
 import { applyUpdate, registerModule, setReloadPage } from "../src/runtime/hot.ts";
 import { renderWithRouter } from "../src/testing/index.ts";
 import { collectListeners, fakeHistory, settle } from "./fake-history.ts";
@@ -249,16 +249,16 @@ describe("redirects and pages made per request", () => {
 });
 
 describe("changing pages with a transition", () => {
-  let router: Router;
+  let router: AppRouter;
   const swaps: { swap: () => void; direction: string }[] = [];
   const hold: PageSwap = (swap, { direction }) => void swaps.push({ swap, direction });
   const open = async (transition: PageSwap, pages: AppOptions["pages"] = {}) => {
     swaps.length = 0;
     start({ "./pages/index.ts": home, "./pages/other.ts": async () => other, "./pages/404.ts": { default: () => Text("missing") }, ...pages }, "/", {
       layout: (page) => {
-        router = LocalRouter.current;
+        router = LocalRouter.current as AppRouter;
         DisposableEffect(router, () => router.setPageTransition(transition));
-        Column({ as: "main" }, () => { Text(`${router.direction.value}: `); page(); });
+        Column({ as: "main" }, () => { Text(`${router.direction}: `); page(); });
       },
     });
     await settle();
@@ -451,7 +451,7 @@ describe("rememberNavigationBlocker", () => {
     const form = {
       default: () => {
         blocker = rememberNavigationBlocker(true);
-        Dialog({ open: true, onDismissRequest: asked, label: "Form", closeOnBack: true }, () => Text("form"));
+        Dialog({ open: true, onDismissRequest: asked, label: "Form", dismissOnBack: true }, () => Text("form"));
       },
     };
     start({ "./pages/index.ts": home, "./pages/other.ts": form });

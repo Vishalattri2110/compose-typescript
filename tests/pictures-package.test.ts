@@ -185,7 +185,7 @@ describe("on a server", () => {
   });
 
   it("ends for every broken file, and goes on with the next one", async () => {
-    const one = pictures({ timeoutMs: 10_000, maxPixels: 2_000_000 });
+    const one = pictures({ timeoutMillis: 10_000, maxPixels: 2_000_000 });
     const good = await one.make(await file(scene(160, 120)), { formats: ["webp", "jpeg", "png"] });
     let seed = 7;
     const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
@@ -200,7 +200,7 @@ describe("on a server", () => {
 
   it("stops a picture that takes too long, and refuses more than it can keep waiting", async () => {
     const large = await file(scene(1500, 1500));
-    const slow = pictures({ timeoutMs: 150 });
+    const slow = pictures({ timeoutMillis: 150 });
     const start = performance.now();
     expect(await kindOf(slow.make(large, { formats: ["avif"] }))).toBe("time");
     expect(performance.now() - start).toBeLessThan(1500);

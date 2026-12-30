@@ -1,6 +1,6 @@
 import type { ElementRef } from "../host/types.ts";
 import type { LazyItems } from "./lazy-items.ts";
-import type { LazyItemKey } from "./types.ts";
+import type { ItemKey } from "./types.ts";
 
 /** One place in the composition that shows an item. Slots with a type show another item once theirs has scrolled away. */
 export interface LazySlot {
@@ -11,8 +11,8 @@ export interface LazySlot {
   readonly extra: ElementRef;
   /** Fills a hole before this item, where margins cannot be used. */
   readonly spacer: ElementRef;
-  type: LazyItemKey | undefined;
-  key: LazyItemKey;
+  type: ItemKey | undefined;
+  key: ItemKey;
   place: number;
   isHeader: boolean;
   /** false while it waits to be used again, with its elements off the page. */
@@ -49,7 +49,7 @@ export class LazySlots {
       });
     });
 
-    const waiting = new Map<LazyItemKey, number>();
+    const waiting = new Map<ItemKey, number>();
     this.pool = free.filter((slot) => {
       const count = waiting.get(slot.type!) ?? 0;
       waiting.set(slot.type!, count + 1);
@@ -59,12 +59,12 @@ export class LazySlots {
     return [...this.shown, ...this.pool];
   }
 
-  private take(free: LazySlot[], type: LazyItemKey | undefined): LazySlot | undefined {
+  private take(free: LazySlot[], type: ItemKey | undefined): LazySlot | undefined {
     if (type === undefined) return undefined;
     const at = free.findIndex((slot) => slot.type === type);
     return at < 0 ? undefined : free.splice(at, 1)[0];
   }
-  private create(key: LazyItemKey, type: LazyItemKey | undefined): LazySlot {
+  private create(key: ItemKey, type: ItemKey | undefined): LazySlot {
     return {
       // Without a type, an item that comes back on the page is a new one.
       id: type === undefined ? `${typeof key}:${key}` : `#${this.nextId++}`,

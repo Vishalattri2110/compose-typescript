@@ -6,6 +6,10 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Added
 
+- The page [Project structure](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/structure): where each file goes, and a test that keeps it that way.
+- Types that could not be imported, such as `Router`, `HorizontalAlignment`, and `ErrorScreen`.
+- A hint for a page that exports a name without a meaning.
+- [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions) says what is promised from 1.0 on.
 - A package of its own for smaller pictures, `compose-typescript-pictures`: WebP and AVIF while building, on a server, or in the browser of the visitor, without native code. `picturesForUpload()` in `compose-typescript/image` chooses the place.
 - Pictures for shared links, drawn from composables: `export const shareImage = shareCard(...)` from `compose-typescript/share-image`. Exported pages get a file, and a server draws the others when somebody asks.
 - `readForm()` in API routes reads a form with files, and no more than `maxBytes`.
@@ -28,6 +32,13 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 
 ### Changed
 
+- **Names, options, and the order of some arguments are different: [From 0.3 to 1.0](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-3).** `npx compose-typescript migrate` changes most of it, from 0.1, 0.2, and 0.3, and lists the rest.
+- `AnimatedVisibility` and ten others take their options before the content.
+- `rememberDelayedVisible()`, `rememberToday()`, `isConnected`, and `visible` and `current` of `SnackbarHostState` are plain values. So are `isNavigating`, `direction`, and `locale` of the router.
+- `horizontalAlignment` and `verticalAlignment` only take values that exist.
+- `Divider` of Compose UI is gone. `HorizontalDivider` has no space of its own.
+- 13 helpers moved to `/building-blocks`, and the frame clock to `/testing`.
+- `route` of `rememberRoute()` only has `pattern` and `file`.
 - Faster and smaller while it runs: creating 1,000 rows takes about 40 % less time, a server renders long tables several times as fast, and a page with many elements needs about a quarter less memory. The smallest app is 0.9 kB larger.
 - What `toProps()` of a modifier gives is shared by all elements with the same chain. Spread it instead of changing it; the dev server refuses changes.
 - A name in brackets no longer takes a part with a hidden slash: `/files/secret%2Fa` is not found by `files/[id].ts`. Middleware on `/files/secret/**` did not see such an address. For values with a slash, name the file `[...id].ts`.

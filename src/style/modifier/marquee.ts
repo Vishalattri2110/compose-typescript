@@ -6,7 +6,7 @@ export interface MarqueeOptions {
   /** Times to repeat; people need to be able to read without something moving, so it does not go on forever. */
   iterations?: number;
   /** Rest at the start and at the end, in ms. */
-  delay?: number;
+  delayMillis?: number;
 }
 
 /**
@@ -17,7 +17,7 @@ export const basicMarquee = (options: MarqueeOptions = {}): ModifierChain =>
   Modifier.css({ display: "block", "max-width": "100%", overflow: "hidden", "white-space": "nowrap", "text-overflow": "ellipsis" }).attach<MarqueeOptions>({
     name: "basicMarquee", key: Object.values(options).join(), value: options,
     setup: (el) => {
-      const { velocity = 30, iterations = 3, delay = 1200 } = options;
+      const { velocity = 30, iterations = 3, delayMillis = 1200 } = options;
       const still = matchMedia("(prefers-reduced-motion: reduce)");
       let animation: Animation | undefined;
       const controller = new AbortController();
@@ -34,10 +34,10 @@ export const basicMarquee = (options: MarqueeOptions = {}): ModifierChain =>
         if (hidden <= 0 || still.matches || !el.animate) return;
         el.style.setProperty("text-overflow", "clip");
         const slide = (hidden / velocity) * 1000;
-        const total = slide + delay * 2;
+        const total = slide + delayMillis * 2;
         animation = el.animate([
-          { textIndent: "0" }, { textIndent: "0", offset: delay / total },
-          { textIndent: `${-hidden}px`, offset: (delay + slide) / total }, { textIndent: `${-hidden}px` },
+          { textIndent: "0" }, { textIndent: "0", offset: delayMillis / total },
+          { textIndent: `${-hidden}px`, offset: (delayMillis + slide) / total }, { textIndent: `${-hidden}px` },
         ], { duration: total, iterations });
         animation.onfinish = stop;
       };

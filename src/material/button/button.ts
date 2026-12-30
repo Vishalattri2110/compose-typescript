@@ -1,4 +1,5 @@
-import { emit, Modifier, touchTarget, type Content, type ModifierChain, type Sides } from "../../framework.ts";
+import { Modifier, touchTarget, type Content, type ModifierChain, type Sides } from "../../framework.ts";
+import { emit } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, type Look } from "../look/customize.ts";
 import { forcedEdge } from "../look/forced-edge.ts";
 import { ICON_SIZE } from "../icon/svg-icon.ts";

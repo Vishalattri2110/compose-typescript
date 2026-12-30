@@ -84,7 +84,7 @@ const http = createHttpClient({ baseUrl: import.meta.env.VITE_API_URL });
 export const articles: ArticleRepository = createArticleApi(http);
 ```
 
-A test can guard the direction by reading the imports of every file.
+A test can guard the direction by reading the imports of every file. [Project structure](/docs/structure) has one, and says where each file goes when an app grows.
 
 ## Longer than a page
 

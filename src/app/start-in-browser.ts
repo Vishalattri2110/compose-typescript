@@ -4,7 +4,7 @@ import { loadPage, needsPayload, readyPage, redirectTarget, type ActivePage, typ
 import { DownloadError, reloadForNewCode } from "../router/page-code.ts";
 import type { PagePayload } from "../router/page.ts";
 import { RouterHost } from "../router/router-host.ts";
-import { Router } from "../router/router.ts";
+import { AppRouter } from "../router/router.ts";
 import { noteTakenOver } from "../saveable/page-takeover.ts";
 import { matchRoute, notFoundMatch } from "../router/routes.ts";
 import { stripBase } from "../router/urls.ts";
@@ -65,7 +65,7 @@ export const startInBrowser = async (container: Element, app: AppParts): Promise
   }
   // Missing pages come without layout data; the page that was served instead has it.
   payload.layout ??= embedded?.layout;
-  const router = new Router(config, match, payload, failure);
+  const router = new AppRouter(config, match, payload, failure);
 
   installPageStyles(style, pageCss(style));
   router.entries.open(isHydrating);

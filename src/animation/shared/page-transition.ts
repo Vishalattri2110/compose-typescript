@@ -1,7 +1,7 @@
 import { key, type Content } from "../../runtime/composer.ts";
 import { remember, rememberElementRef, rememberUpdatedState } from "../../runtime/remember.ts";
 import type { State } from "../../runtime/state.ts";
-import { LocalRouter, type Router } from "../../router/router.ts";
+import { LocalRouter, type AppRouter } from "../../router/router.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import { Element, type WithModifier } from "../../foundation/element.ts";
 import { fadeIn, fadeOut, slideInHorizontally, slideOutHorizontally, type EnterTransition, type ExitTransition } from "../enter-exit.ts";
@@ -82,7 +82,7 @@ class PageTransitions {
   private removeOld: (() => void) | null = null;
 
   constructor(
-    private readonly router: Router, private readonly container: { current: HTMLElement | null }, private readonly latest: State<PageTransitionProps>,
+    private readonly router: AppRouter, private readonly container: { current: HTMLElement | null }, private readonly latest: State<PageTransitionProps>,
   ) {}
 
   /** Lives as long as one page. */
@@ -146,7 +146,7 @@ class PageTransitions {
  * motion on.
  */
 export const PageTransition = (p: PageTransitionProps, page: Content): void => {
-  const router = LocalRouter.current;
+  const router = LocalRouter.current as AppRouter;
   const { path, locale } = router.match;
   const container = rememberElementRef();
   const latest = rememberUpdatedState(p);

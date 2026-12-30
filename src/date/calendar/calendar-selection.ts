@@ -121,7 +121,7 @@ export const rememberDateRangeSelection = (p: DateRangeSelectionOptions = {}): D
   const state = p.state ?? own;
   const picked = remember(() => ({ date: null as LocalDate | null }));
   const range = p.value ?? state.selectedRange;
-  const today = p.today ?? rememberToday(p.timeZone).value;
+  const today = p.today ?? rememberToday(p.timeZone);
   if (p.value) FollowValue(state, p.value.start, picked);
   const change = (next: DateRange) => {
     picked.date = next.start;

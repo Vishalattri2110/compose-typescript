@@ -2,7 +2,7 @@
 export { rememberAudioPlayerState, type AudioPlayerState } from "./audio-player-state.ts";
 export type { PlaybackOptions } from "../video/playback/playback-state.ts";
 export type { PlaybackError, PlaybackErrorKind } from "../video/playback/playback-error.ts";
-export { rememberPlaylistState, type AudioTrack, type PlaylistOptions, type PlaylistState, type RepeatMode } from "./playlist-state.ts";
+export { rememberPlaylistState, type AudioTrack, type PlaylistOptions, type PlaylistState, type PlaylistRepeat } from "./playlist-state.ts";
 export { MediaSessionControls, type MediaInfo, type MediaSessionProps } from "../video/playback/media-session.ts";
 export { formatMediaTime } from "../video/playback/media-time.ts";
 

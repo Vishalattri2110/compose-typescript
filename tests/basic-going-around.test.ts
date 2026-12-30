@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  barScroll, BasicBreadcrumbs, BasicMenu, BasicMenuItem, BasicMenuList, BasicPage, BasicPagination, BasicStepHeader, BasicStepper, BasicSubMenu, BasicTab, BasicTabList, BasicTabs, BasicText, Box, CompositionLocalProvider, Element,
-  key, LocalRouter, mutableStateOf, onScrollEnds, renderToString, scrollTabs, scrollToOpenTab, type BarScrollOptions, type Content, type ScrollEnds, type StepState,
+  BasicBreadcrumbs, BasicMenu, BasicMenuItem, BasicMenuList, BasicPage, BasicPagination, BasicStepHeader, BasicStepper, BasicSubMenu, BasicTab,
+  BasicTabList, BasicTabs, BasicText, Box, CompositionLocalProvider, Element, key, LocalRouter, mutableStateOf, renderToString, type Content,
+  type StepState,
 } from "../src/framework.ts";
+import { barScroll, onScrollEnds, scrollTabs, scrollToOpenTab, type BarScrollOptions, type ScrollEnds } from "../src/building-blocks/index.ts";
 import { hiddenPlaces } from "../src/basic/breadcrumbs/fitting-crumbs.ts";
 import { $, all, button, click, focused, press, show, Trigger, useScreen } from "./basic-overlay-behavior.ts";
 
@@ -117,8 +119,8 @@ describe("BasicMenuItem", () => {
     expect([focused(), all("a").length]).toEqual(["One", 1]);
   });
 
-  it("gets the focus first with `autoFocus`, and never while a page loads", () => {
-    const items = () => { for (const name of ["One", "Two"]) key(name, () => BasicMenuItem({ onClick: none, autoFocus: name === "Two" }, () => BasicText(name))); };
+  it("gets the focus first with `autofocus`, and never while a page loads", () => {
+    const items = () => { for (const name of ["One", "Two"]) key(name, () => BasicMenuItem({ onClick: none, autofocus: name === "Two" }, () => BasicText(name))); };
     start(items);
     expect(focused()).toBe("Two");
     expect(renderToString(() => BasicMenuList({ label: "x" }, items)).html).not.toContain("autofocus");
@@ -129,7 +131,7 @@ describe("BasicMenuList", () => {
   useScreen();
   const chosen = mutableStateOf("Two");
   const List: Content = () => BasicMenuList({ label: "Numbers" }, () => {
-    for (const name of ["One", "Two", "Three"]) key(name, () => BasicMenuItem({ onClick: none, autoFocus: chosen.value === name }, () => BasicText(name)));
+    for (const name of ["One", "Two", "Three"]) key(name, () => BasicMenuItem({ onClick: none, autofocus: chosen.value === name }, () => BasicText(name)));
     BasicSubMenu({ label: "More" }, () => BasicMenuItem({ onClick: none }, () => BasicText("Four")));
   });
   const stops = () => all("[role=menuitem][tabindex='0']").map((item) => item.textContent);
@@ -174,7 +176,7 @@ describe("BasicBreadcrumbs", () => {
     const seen = (html: string) => html.split("<li").slice(1).filter((li) => !/^[^>]*data-k-away/.test(li)).map((li) => `<li${li}`.replace(/<[^>]*>/g, "")).join(" ");
     expect(seen(draw({}))).toBe("a [bc] d e");
     expect(seen(draw({ keepAtStart: 2 }))).toBe("a b [cd] e");
-    expect(seen(draw({ wraps: true }))).toBe("a b c d e");
+    expect(seen(draw({ wrap: true }))).toBe("a b c d e");
   });
 });
 

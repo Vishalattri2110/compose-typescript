@@ -1,4 +1,4 @@
-import { Alignment, Modifier, px, widgetCss, type Arrangement, type Content, type ModifierChain, type Sides, type Size } from "../../framework.ts";
+import { Alignment, Modifier, px, widgetCss, type Arrangement, type Content, type HorizontalAlignment, type ModifierChain, type Sides, type Size } from "../../framework.ts";
 import { splitArgs, type ContainerWidget } from "../../building-blocks/index.ts";
 import { lookFor, lookModifier, withModifierColor, type Look } from "../look/customize.ts";
 import { heldDown, plate, PRESSED, raised } from "../look/relief.ts";
@@ -19,7 +19,7 @@ export interface CardProps extends Omit<SurfaceProps, "colors">, CardLook {
   /** Use 0 for content that touches the edges, such as a picture, together with Modifier.clip(). */
   contentPadding?: Size | Sides;
   verticalArrangement?: Arrangement;
-  horizontalAlignment?: string;
+  horizontalAlignment?: HorizontalAlignment;
 }
 
 const LOOK: Record<CardVariant, { color: string; border?: string }> = {

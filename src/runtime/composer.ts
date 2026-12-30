@@ -494,10 +494,11 @@ export class Composition {
   /** Errors that no boundary took. They come out once everything else is done. */
   private errors: unknown[] = [];
   private scheduled = false;
-  /** Used by rememberId(). */
+  /** @internal Used by rememberId(). */
   nextId = 1;
+  /** @internal */
   movables: MovableGroups | null = null;
-  /** The whole tree is going away, so nothing can move anymore. */
+  /** @internal The whole tree is going away, so nothing can move anymore. */
   closing = false;
 
   constructor(readonly host: Host, container: HostNode) {
@@ -505,6 +506,7 @@ export class Composition {
     this.root.node = container;
   }
 
+  /** @internal */
   render(content: Content): void {
     compositions.add(this);
     try {
@@ -519,7 +521,7 @@ export class Composition {
     this.flush();
   }
 
-  /** Used by hot reload: rerun the nearest scope of every matching group, and what failed before. */
+  /** @internal Used by hot reload: rerun the nearest scope of every matching group, and what failed before. */
   invalidateWhere(matches: (g: Group) => boolean): void {
     const visit = (g: Group) => {
       if (g.hidden) return; // runs from scratch when it is shown again
@@ -534,7 +536,7 @@ export class Composition {
     visit(this.root);
   }
 
-  /** For HTML export: the result is read once and never recomposed. */
+  /** @internal For HTML export: the result is read once and never recomposed. */
   renderOnce(content: Content): void {
     try {
       this.render(content);
@@ -550,6 +552,7 @@ export class Composition {
     dispose(this.root);
   }
 
+  /** @internal */
   invalidate(g: Group): void {
     this.queue.add(g);
     if (this.scheduled) return;
@@ -557,16 +560,17 @@ export class Composition {
     queueMicrotask(() => this.flush());
   }
 
+  /** @internal */
   markPlacement(g: Group): void {
     this.placement.add(nearestHostGroup(g));
   }
 
-  /** Called while composing. An error in it belongs to the group that is running now. */
+  /** @internal Called while composing. An error in it belongs to the group that is running now. */
   afterCommit(effect: () => void): void {
     this.effects.push({ run: effect, owner: current ?? this.root });
   }
 
-  /** Rerun only the scopes that read changed state. */
+  /** @internal Rerun only the scopes that read changed state. */
   flush(): void {
     if (current) return; // composition is in progress; the next microtask picks this up
     this.scheduled = false;
@@ -593,7 +597,7 @@ export class Composition {
     this.surface();
   }
 
-  /** Runs a group on its own. When it fails, the others still get their turn. */
+  /** @internal Runs a group on its own. When it fails, the others still get their turn. */
   attempt(g: Group, work: () => void = () => void compose(g, g.fn!, g.args)): void {
     try {
       work();
@@ -622,12 +626,12 @@ export class Composition {
     else this.errors.push(error);
   }
 
-  /** What it belonged to is leaving, so there is nothing to show a fallback for. */
+  /** @internal What it belonged to is leaving, so there is nothing to show a fallback for. */
   cleanupFailed(g: Group, error: unknown): void {
     this.leaveOpen(g, error, "effect");
   }
 
-  /** For effects that fail later, after an `await`. Returns false when no boundary steps in. */
+  /** @internal For effects that fail later, after an `await`. Returns false when no boundary steps in. */
   failedLater(g: Group, error: unknown, during: ErrorMoment): boolean {
     if (wasReported(error)) return false;
     const boundary = during === "effect" ? findBoundary(g, during) : null;

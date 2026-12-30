@@ -27,7 +27,7 @@ BasicTimeList(p)
 BasicTimeList p: part: "hour" | "minute" | "dayPeriod"; minuteStep?: number; choiceModifier?: ModifierChain; modifier?
 BasicTimePicker(p, content: (time: TimePickerScope) => void)
 BasicTimePicker p: label: string; state?: TimePickerState; value?: LocalTime | null; onValueChange?: (time: LocalTime | null) => void; dial?: boolean; enabled?: boolean; name?: string; locale?: string; hour12?: boolean; labels?: Partial<DateLabels>; min?: LocalTime; max?: LocalTime
-BasicTimePicker p: minuteStep?: number; modifier?; verticalArrangement?: Arrangement; horizontalAlignment?: string
+BasicTimePicker p: minuteStep?: number; modifier?; verticalArrangement?: Arrangement; horizontalAlignment?: "center" | "flex-end" | "flex-start" | "stretch"
 ```
 
 ## Composables that return a value
@@ -50,7 +50,7 @@ rememberDateTimeHalves p: onProblemChange?: (problem: DateProblem | null) => voi
 rememberMultipleDateSelection(options): CalendarSelection
 rememberMultipleDateSelection options: values: readonly LocalDate[]; onValuesChange: (dates: LocalDate[]) => void; maxCount?: number
 rememberTimePickerState(initialTime?: LocalTime | null): TimePickerState
-rememberToday(timeZone?: string): State<`${number}-${number}-${number}` | null>
+rememberToday(timeZone?: string): `${number}-${number}-${number}` | null
 ```
 
 ## Functions, classes, and constants

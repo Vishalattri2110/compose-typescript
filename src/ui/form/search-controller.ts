@@ -8,7 +8,7 @@ interface Latest {
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
   inlineFrom?: SearchWidth;
-  closeOnBack?: boolean;
+  dismissOnBack?: boolean;
 }
 
 /** Opens and closes the search. On narrow screens it lies above everything, and the page behind it stays in place. */
@@ -44,7 +44,7 @@ export class SearchController {
     if (this.isCovering) {
       root.showPopover?.();
       stop.push(() => root.hidePopover?.(), lockPageScroll(), followKeyboard(root));
-      if (this.latest.value.closeOnBack) stop.push(addBackEntry(this.close));
+      if (this.latest.value.dismissOnBack) stop.push(addBackEntry(this.close));
     }
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || e.isComposing || !isTopLayer(root)) return;

@@ -5,7 +5,7 @@ import { collectItems } from "../../lazy/lazy-items.ts";
 import type { LazyConfig } from "../../lazy/lazy-layout.ts";
 import { lazyAttachment } from "../../lazy/lazy-list.ts";
 import { rowPlacer } from "../../lazy/lazy-placer.ts";
-import type { LazyItemKey } from "../../lazy/types.ts";
+import type { ItemKey } from "../../lazy/types.ts";
 import { key } from "../../runtime/composer.ts";
 import { DisposableEffect, SideEffect } from "../../runtime/effects.ts";
 import { remember, rememberElementRef, rememberId } from "../../runtime/remember.ts";
@@ -72,7 +72,7 @@ interface TableRowProps<T> {
   c: TableContext<T>;
   columns: readonly PlacedColumn<T>[];
   row: T;
-  rowKey: LazyItemKey;
+  rowKey: ItemKey;
   place: number;
   element: ElementRef;
   extra: ElementRef;
@@ -126,7 +126,7 @@ const TableRow = <T>(r: TableRowProps<T>): void => {
   }
 };
 
-const RowCheckbox = <T>(c: TableContext<T>, rowKey: LazyItemKey, checked: boolean, name: string): void => {
+const RowCheckbox = <T>(c: TableContext<T>, rowKey: ItemKey, checked: boolean, name: string): void => {
   // Only the click knows about Shift; the change comes right after it.
   const press = remember(() => ({ isRange: false }));
   const box: DataTableCheckbox = {

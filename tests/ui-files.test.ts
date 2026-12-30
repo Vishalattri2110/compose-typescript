@@ -326,7 +326,7 @@ describe("uploads", () => {
 
   it("lets the app draw its own picture", () => {
     const handle = { id: "1", file: png, status: "waiting", sentBytes: 0, progress: 0, error: null };
-    show(() => UploadItem({ upload: handle as never, labels, isOffline: true, thumbnail: () => Text("mine") }));
+    show(() => UploadItem({ upload: handle as never, labels, offline: true, thumbnail: () => Text("mine") }));
     expect([box.textContent!.startsWith("mine"), box.textContent!.includes("No connection")]).toEqual([true, true]);
   });
 });

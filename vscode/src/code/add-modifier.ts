@@ -27,8 +27,8 @@ const editFor = (source: Source, call: Node, method: string, parameters: Paramet
   const name = calledName(call)!;
   const at = parameters.findIndex(({ kind, modifier }) => kind === "options" && modifier);
   if (at < 0) return { problem: `${name} does not take a modifier.` };
-  // Column(content) leaves the options out, so the content is where they would be.
-  const isLeftOut = parameters[at + 1]?.kind === "content" && isContentOf(call.arguments[at]);
+  // Column(content) leaves the options out, so the content is where they would be. That of AnimatedContent gets a value.
+  const isLeftOut = at + 1 < parameters.length && isContentOf(call.arguments[at]);
   const given: Node | undefined = isLeftOut ? undefined : call.arguments[at];
   const option = `modifier: Modifier${method}`;
 

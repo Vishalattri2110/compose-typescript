@@ -45,7 +45,7 @@ CameraState.setResolution(resolution: { width: number; height: number }): Promis
 CameraState.setTorch(on: boolean): Promise<boolean>
 CameraState.setZoom(zoom: number): Promise<boolean>
 CameraState.takePhoto(options?): Promise<File | null>
-CameraState.takePhoto options: type?: "image/jpeg" | "image/webp" | "image/png"; quality?: number; mirrored?: boolean; name?: string
+CameraState.takePhoto options: type?: "image/jpeg" | "image/webp" | "image/png"; quality?: number; mirrored?: boolean; fileName?: string
 CameraState.show(video: HTMLVideoElement, stream: MediaStream): () => void
 CameraState.stop()
 CameraState.enter(): () => void
@@ -104,7 +104,7 @@ NetworkStatusState.enter(): () => void
 NotificationsState = class (permission: PermissionState)
 NotificationsState: permission, isSupported, unsupportedReason, error
 NotificationsState.show(options): Promise<boolean>
-NotificationsState.show options: title: string; body?: string; icon?: string; badge?: string; tag?: string; silent?: boolean; requireInteraction?: boolean; url?: string; onClick?: () => void
+NotificationsState.show options: title: string; body?: string; icon?: string; badge?: string; tag?: string; silent?: boolean; requireInteraction?: boolean; href?: string; onClick?: () => void
 NotificationsState.close(tag: string): Promise<void>
 PageVisibilityState = class ()
 PageVisibilityState: isVisible, isSupported, unsupportedReason, error

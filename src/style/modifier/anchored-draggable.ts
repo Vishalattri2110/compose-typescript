@@ -82,14 +82,14 @@ export class AnchoredDraggableState<T extends string> {
     this.position.value = Math.min(places.at(-1)![1], Math.max(places[0][1], this.position.value + delta));
   }
 
-  /** What anchoredDraggable() gives to draggable(). */
+  /** @internal What anchoredDraggable() gives to draggable(). */
   readonly dragCallbacks = {
     onDragStarted: () => this.startDrag(),
     onDelta: (delta: number) => this.dispatchRawDelta(delta),
     onDragStopped: (velocity: number) => void this.settle(velocity),
   };
 
-  /** A finger takes over from a running animation. */
+  /** @internal A finger takes over from a running animation. */
   startDrag(): void {
     this.stop();
     this.dragging.value = true;

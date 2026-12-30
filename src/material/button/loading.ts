@@ -1,5 +1,5 @@
-import { emit, Modifier, type Content, type ModifierChain } from "../../framework.ts";
-import { emitLoadingLabel, type PressProps } from "../../building-blocks/index.ts";
+import { Modifier, type Content, type ModifierChain } from "../../framework.ts";
+import { emitLoadingLabel, type PressProps, emit } from "../../building-blocks/index.ts";
 import { Spinner } from "../progress/spinner.ts";
 import { Colors } from "../theme/theme.ts";
 

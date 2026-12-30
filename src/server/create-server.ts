@@ -19,9 +19,13 @@ export interface ServerOptions {
   /** Runs in this order, before every page and API route of the server. */
   middleware?: readonly Middleware[];
 }
-/** For the plugin and the request handler. */
+/** What createServer() returns. Make it the default export of `src/server.ts`. */
 export interface ComposeServer {
-  hasApi: boolean;
+  /** Whether it has routes of its own, and not only middleware. */
+  readonly hasApi: boolean;
+}
+/** For the plugin and the request handler. */
+export interface RequestServer extends ComposeServer {
   handle(app: ComposeApp, request: Request, files: BuiltFiles, onError?: ErrorHandler, from?: RequestOrigin): Promise<Response>;
   /** Fails when middleware looks as if it protects a page that never reaches the server. */
   check(app: ComposeApp): Promise<void>;
@@ -59,12 +63,8 @@ const withoutCookies = (request: Request): Request => {
 /** One that middleware can change. Those from fetch() cannot be. */
 const own = (answer: Response): Response => new Response(answer.body, { status: answer.status, statusText: answer.statusText, headers: answer.headers });
 
-/**
- * The part of an app that only runs on the server, as the default export of src/server.ts. Nothing of it gets into the browser.
- *
- *   export default createServer({ api: import.meta.glob("./api/**\/*.ts"), middleware: [session] });
- */
-export const createServer = ({ api = {}, middleware = [] }: ServerOptions): ComposeServer => {
+/** createServer() with the inside of what it returns, for the framework and its tests. */
+export const buildServer = ({ api = {}, middleware = [] }: ServerOptions): RequestServer => {
   const routes = routesOf(api);
   const hasApi = routes.length > 0;
 
@@ -156,3 +156,10 @@ export const createServer = ({ api = {}, middleware = [] }: ServerOptions): Comp
     },
   };
 };
+
+/**
+ * The part of an app that only runs on the server, as the default export of src/server.ts. Nothing of it gets into the browser.
+ *
+ *   export default createServer({ api: import.meta.glob("./api/**\/*.ts"), middleware: [session] });
+ */
+export const createServer: (options: ServerOptions) => ComposeServer = buildServer;

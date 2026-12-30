@@ -84,7 +84,7 @@ Ignore `.vercel` and `.netlify` in git. A site whose pages are all exported does
 
 ## An app in the browser
 
-`createApp({ rendering: "app" })` writes one empty `index.html` for all addresses, and every page renders on the device. The host has to answer every address with that file. There is no `load()` here, because there is no server to run it; load data in a [ViewModel](/docs/architecture).
+`createApp({ rendering: "browser" })` writes one empty `index.html` for all addresses, and every page renders on the device. The host has to answer every address with that file. There is no `load()` here, because there is no server to run it; load data in a [ViewModel](/docs/architecture).
 
 Search engines and people without JavaScript see an empty page. Choose this for apps that need a sign-in anyway.
 

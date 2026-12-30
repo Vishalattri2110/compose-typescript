@@ -161,7 +161,7 @@ describe("other looks", () => {
     HTMLElement.prototype.animate = animate as never;
     let reduced = false;
     vi.stubGlobal("matchMedia", () => ({ get matches() { return reduced; }, addEventListener: () => {} }));
-    mount(() => Text("long", { modifier: Modifier.then(basicMarquee({ velocity: 100, delay: 1000 })) }));
+    mount(() => Text("long", { modifier: Modifier.then(basicMarquee({ velocity: 100, delayMillis: 1000 })) }));
     resized();
     expect(animate.mock.calls[0][0].at(-1)).toMatchObject({ textIndent: "-200px" });
     expect(animate.mock.calls[0][1]).toEqual({ duration: 4000, iterations: 3 });

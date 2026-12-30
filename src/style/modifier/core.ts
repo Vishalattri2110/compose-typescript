@@ -182,7 +182,7 @@ export class ModifierCore {
     });
   }
 
-  /** What this chain says about a CSS property when no state or screen size applies, for components that follow it. */
+  /** @internal What this chain says about a CSS property when no state or screen size applies, for components that follow it. */
   declared(property: string): string | undefined {
     return this.data.decls.get(`base|${property}`);
   }
@@ -201,6 +201,7 @@ export class ModifierCore {
     return this.copy({ decls: new Map([...this.data.decls].filter(([k]) => !isReplaced(k))) }).then(other);
   }
 
+  /** @internal */
   equals(other: unknown): boolean {
     if (!(other instanceof ModifierCore)) return false;
     const [a, b] = [this.data, other.data];
@@ -209,7 +210,7 @@ export class ModifierCore {
       sameMap(a.events, b.events) && sameMap(a.attachments, b.attachments, sameAttachment);
   }
 
-  /** Only the list of classes is a new one every time. The others are shared, so nobody may change them. */
+  /** @internal Only the list of classes is a new one every time. The others are shared, so nobody may change them. */
   toProps(): ModifierProps {
     const registry = currentRegistry();
     if (this.madeFor !== registry.id) {

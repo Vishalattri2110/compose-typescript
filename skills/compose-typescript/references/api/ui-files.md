@@ -8,11 +8,11 @@ FileDropZone props: label: string; onPick: (picked: PickedFiles) => void; hint?:
 FileDropZone props: parts?: { button?, icon?, text?, title? }; maxBytes?: number; accept?: string | readonly string[]; maxFiles?: number; multiple?: boolean; folder?: boolean
 FileThumbnail(p: { file: File; size?: number; modifier?; shape?; colors?: { container?, icon? } })
 UploadItem(props)
-UploadItem props: upload: UploadHandle<R>; labels: UploadLabels; onRemove?: (upload: UploadHandle<R>) => void; thumbnail?: (upload: UploadHandle<R>) => void; canPause?: boolean; isOffline?: boolean; modifier?; shape?; textStyle?; contentPadding?
+UploadItem props: upload: UploadHandle<R>; labels: UploadLabels; onRemove?: (upload: UploadHandle<R>) => void; thumbnail?: (upload: UploadHandle<R>) => void; canPause?: boolean; offline?: boolean; modifier?; shape?; textStyle?; contentPadding?
 UploadItem props: colors?: { container?, content?, error?, indicator?, label?, track? }; parts?: { button?, progress?, text?, title? }; animationSpec?
 UploadList(p)
 UploadList p: uploads: readonly UploadHandle<R>[]; label: string; labels: UploadLabels; modifier?; shape?; textStyle?; contentPadding?; colors?: { container?, content?, error?, indicator?, label?, track? }; parts?: { button?, progress?, text?, title? }; animationSpec?
-UploadList p: onRemove?: (upload: UploadHandle<R>) => void; thumbnail?: (upload: UploadHandle<R>) => void; canPause?: boolean; isOffline?: boolean
+UploadList p: onRemove?: (upload: UploadHandle<R>) => void; thumbnail?: (upload: UploadHandle<R>) => void; canPause?: boolean; offline?: boolean
 UploadSummary(p)
 UploadSummary p: manager: UploadManager<R>; label: string; text: (totals: UploadTotals) => string; modifier?; textStyle?; colors?: { indicator?, label?, track? }; parts?: { label?, progress? }; animationSpec?
 ```

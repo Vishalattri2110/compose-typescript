@@ -1,4 +1,4 @@
-import type { ImageInfo, Orientation } from "../types";
+import type { ImageInfo, ExifOrientation } from "../types";
 import { asciiAt, asciiBytes, joinBytes, viewOf } from "./bytes";
 import { EXIF_PREFIX, orientationTiff, readExif, xmpHasLocation } from "./exif";
 import type { FileReaderWindow } from "./file-reader";
@@ -17,7 +17,7 @@ const isStandalone = (marker: number) => marker === 0x01 || (marker >= 0xd0 && m
 
 export const readJpeg = async (file: FileReaderWindow): Promise<Omit<ImageInfo, "type"> | null> => {
   let size: { width: number; height: number } | null = null;
-  let orientation: Orientation | null = null;
+  let orientation: ExifOrientation | null = null;
   let hasLocation = false;
   try {
     for (let offset = 2; ;) {
@@ -55,7 +55,7 @@ export const readJpeg = async (file: FileReaderWindow): Promise<Omit<ImageInfo, 
   return { ...shown, orientation, animated: false, hasLocation, hasAlpha: false };
 };
 
-const orientationSegment = (orientation: Orientation): Uint8Array =>
+const orientationSegment = (orientation: ExifOrientation): Uint8Array =>
   joinBytes([new Uint8Array([0xff, APP1, 0, 34]), asciiBytes(EXIF_PREFIX), orientationTiff(orientation)]);
 
 const changesHowItLooks = (segment: Uint8Array): boolean => {

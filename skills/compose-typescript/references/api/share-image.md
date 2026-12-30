@@ -5,7 +5,7 @@
 ```text
 CannotDraw = class (what: string)
 renderShareImage(content: Content, options?): Promise<Uint8Array<ArrayBufferLike>>
-renderShareImage options: style?: ThemeOrStyle; width?: number; height?: number; mode?: "light" | "dark"; language?: string; fonts?: readonly ShareFont[]; readFile?: (address: string) => Uint8Array | Promise<Uint8Array>
+renderShareImage options: style?: ThemeOrStyle; width?: number; height?: number; mode?: "light" | "dark"; locale?: string; fonts?: readonly ShareFont[]; readFile?: (address: string) => Uint8Array | Promise<Uint8Array>
 shareCard(content: (props: PageProps<L>) => void, options?): ShareCard
 shareCard options: style?: ThemeOrStyle; width?: number; height?: number; mode?: "light" | "dark"; fonts?: readonly ShareFont[]
 ```

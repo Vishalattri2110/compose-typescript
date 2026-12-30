@@ -1,10 +1,10 @@
 ---
 title: Divider
 description: A thin line between things, across or upright.
-components: HorizontalDivider, VerticalDivider, Divider
+components: HorizontalDivider, VerticalDivider
 looks: divider
 ---
-A thin line between things. `Divider` is a horizontal one, too.
+A thin line between things. It has no space of its own, so the `gap` of the `Column` or `Row` around it counts, or its `modifier`.
 
 ::example divider/lines
 

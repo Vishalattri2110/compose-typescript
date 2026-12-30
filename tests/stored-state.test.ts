@@ -182,7 +182,7 @@ describe("what was stored is not trusted", () => {
     const [old, recent] = [fresh(), fresh()];
     put(old, "l", { at: Date.now() - 2000 });
     put(recent, "l", { at: Date.now() - 500 });
-    expect([old, recent].map((name) => storedStateOf(name, "m", { expiresAfterMs: 1000 }).value)).toEqual(["m", "l"]);
+    expect([old, recent].map((name) => storedStateOf(name, "m", { expiresAfterMillis: 1000 }).value)).toEqual(["m", "l"]);
   });
 });
 

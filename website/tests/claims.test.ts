@@ -89,6 +89,34 @@ test("docs/moving-from-0-1: the table names every place that things moved from a
   }
 });
 
+test("docs/moving-from-0-3: the tables name everything that the command changes or lists", async () => {
+  // @ts-expect-error The command line of the framework is plain JavaScript.
+  const { END_REASONS, MEMBERS, NAMES, OPTIONS, PLAIN, SWAPPED } = await import("../../cli/new-names.js");
+  const rows = textOf("framework", "/docs/moving-from-0-3").split("\n").filter((line) => line.startsWith("| "));
+  const tables = Object.values(OPTIONS).flatMap((table) => Object.values(table as object)) as { rename?: Record<string, string>; values?: Record<string, Record<string, string>>; wrap?: object }[];
+  const renames = [
+    ...Object.values(NAMES), ...tables.flatMap(({ rename = {}, values = {} }) => [rename, ...Object.values(values)]), END_REASONS,
+    ...MEMBERS.flatMap(({ renamed = {}, option = {} }: { renamed?: object; option?: object }) => [renamed, option]),
+  ].flatMap((table) => Object.entries(table as Record<string, string>));
+  expect(renames.length).toBeGreaterThan(50);
+  const words = (text: string) => new Set(text.match(/[\w-]+/g));
+  for (const [from, to] of renames) expect(rows.some((row) => words(row).has(from) && words(row).has(to)), `${from} -> ${to}`).toBe(true);
+  const alone = [...Object.values(SWAPPED), ...Object.values(PLAIN), ...tables.map(({ wrap = {} }) => wrap)].flatMap((table) => Object.keys(table as object));
+  for (const name of alone) expect(rows.some((row) => words(row).has(name)), name).toBe(true);
+});
+
+test("docs/styling: the names for your own CSS are in the source, and other pages describe no more than these", () => {
+  const start = textOf("framework", "/docs/styling").split("\n");
+  const rows = start.slice(start.indexOf("## Names for your own CSS")).filter((line) => line.startsWith("| `"));
+  const named = new Set(rows.flatMap((row) => row.split(" | ")[0].match(/(--k|data-k)-[\w-]+/g) ?? []));
+  expect(named.size).toBeGreaterThan(24);
+  const source = Object.values(import.meta.glob(["../../src/**/*.ts", "!../../src/dev/**"], { query: "?raw", import: "default", eager: true })).join("\n") as string;
+  for (const name of named) expect(source, name).toMatch(new RegExp(`${name}(?![\\w-])`));
+  // The names of 0.1 are on the page about moving away from them.
+  const elsewhere = ALL_TEXTS.filter(([, path]) => path !== "/docs/moving-from-0-1").flatMap(([site, path]) => (textOf(site, path).match(/(?<![\w-])(--k|data-k)-[a-z][\w-]*/g) ?? []).map((name) => `${path}: ${name}`));
+  expect(elsewhere.filter((each) => !named.has(each.split(": ")[1]))).toEqual([]);
+});
+
 test("every remember function, and everything else that gives a value while composing, is explained on a page", () => {
   const texts = ALL_TEXTS.map(([site, path]) => textOf(site, path)).join("\n");
   const names = api.filter((entry) => !/\/(testing|building-blocks|runtime|hot)$/.test(entry.from)).map((entry) => entry.name)

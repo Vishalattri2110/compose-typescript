@@ -5,7 +5,6 @@ export {
   type Keyframe, type KeyframesOptions, type RepeatOptions, type SpringOptions, type TweenOptions,
 } from "./specs.ts";
 export { exponentialDecay, type DecayAnimationSpec, type ExponentialDecayOptions } from "./decay.ts";
-export { createManualFrameClock, setFrameClock, type FrameClock, type ManualFrameClock } from "./frame-clock.ts";
 export { colorConverter, FloatConverter, IntConverter, OffsetConverter, SizeConverter, type TwoWayConverter } from "./converters.ts";
 export { Animatable, type AnimateToOptions, type AnimationEndReason, type AnimationResult } from "./animatable.ts";
 export {
