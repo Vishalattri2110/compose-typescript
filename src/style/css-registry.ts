@@ -77,7 +77,9 @@ export const keptNames = (): number => names.size;
 
 export type Declaration = readonly [condition: Condition, property: string, value: string];
 
+let nextId = 1;
 export class StyleRegistry {
+  readonly id = nextId++;
   private seen = new Set<string>();
   private rules: string[] = [];
   /** What a class stands for. Only on the server, to find out which fonts a page needs. */
