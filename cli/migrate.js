@@ -5,7 +5,7 @@ import { readNewPlaces, VARIABLES } from "./new-places.js";
 import { lineOf } from "./read-code.js";
 import { rewriteOptions, rewriteOrder, rewritePlain } from "./rewrite-calls.js";
 import { rewriteImports } from "./rewrite-imports.js";
-import { rewriteNames } from "./rewrite-names.js";
+import { rewriteNames, takeMarks } from "./rewrite-names.js";
 
 const SKIPPED = /^(node_modules|dist(-.*)?|build|coverage|\..*)$/;
 const CODE = /\.[cm]?[jt]sx?$/;
@@ -47,12 +47,13 @@ const rewriteCode = (code, places) => {
     result = step.code;
     changes.push(...step.changes);
   }
-  return { code: result, changes, notes: imports.notes };
+  return { changes, ...takeMarks(result) };
 };
 
-/** Changes the text of one file. Gives back the new text and what changed. */
+/** Changes the text of one file. Gives back the new text, what changed, and what to look at in it. */
 const rewriteFile = (name, text, places) => {
   let code = text;
+  let notes = [];
   const changes = [];
   if (MARKDOWN.test(name)) {
     code = code.replace(/(^|\n)([ \t]*)(`{3,})(ts|tsx|typescript|js|jsx|javascript)\b([^\n]*\n)([\s\S]*?)(\n[ \t]*\3)/g, (whole, start, indent, fence, language, rest, body, end) => {
@@ -63,14 +64,14 @@ const rewriteFile = (name, text, places) => {
   } else if (CODE.test(name)) {
     const result = rewriteCode(code, places);
     changes.push(...result.changes);
-    code = result.code;
+    ({ code, notes } = result);
   }
   const renamed = renameVariables(code);
-  return { code: renamed.code, changes: [...changes, ...renamed.changes] };
+  return { code: renamed.code, changes: [...changes, ...renamed.changes], notes };
 };
 
-/** What a person has to do in these files: `{ file, line, text }`. */
-const notesFor = (files, places) => {
+/** What a person has to do in these files: `{ file, line, text }`, together with what is `known` already. */
+const notesFor = (files, places, known = []) => {
   const code = files.filter(({ file }) => CODE.test(file));
   const old = code.filter((each) => each.code.includes("compose-typescript")).flatMap(({ file, code: text }) => [
     ...rewriteImports(text, places).notes,
@@ -79,7 +80,7 @@ const notesFor = (files, places) => {
     })),
   ].map((note) => ({ file, ...note })));
   const place = new Map(code.map(({ file }, i) => [file, i]));
-  return [...old, ...findLeftovers(code, places)].sort((a, b) => place.get(a.file) - place.get(b.file) || a.line - b.line);
+  return [...old, ...known, ...findLeftovers(code, places)].sort((a, b) => place.get(a.file) - place.get(b.file) || a.line - b.line);
 };
 
 /** One file by itself. The lines of the notes are those of `text`. */
@@ -93,18 +94,20 @@ export const migrate = async (folder, { write = true } = {}) => {
   const places = readNewPlaces();
   const changed = [];
   const files = [];
+  const known = [];
   for (const path of await filesIn(folder)) {
     const text = await readFile(path, "utf8");
     const file = relative(process.cwd(), path) || path;
     files.push({ file, code: text });
     if (!text.includes("compose-typescript") && !text.includes("--k-")) continue;
-    const { code, changes } = rewriteFile(path, text, places);
+    const { code, changes, notes } = rewriteFile(path, text, places);
     if (code === text) continue;
     changed.push({ file, changes });
     if (!write) continue;
     await writeFile(path, code);
     files.at(-1).code = code;
+    known.push(...notes.map((note) => ({ file, ...note })));
   }
   // Another package may use the same words, so a folder without the framework has nothing to do.
-  return { changed, notes: files.some(({ code }) => code.includes("compose-typescript")) ? notesFor(files, places) : [] };
+  return { changed, notes: files.some(({ code }) => code.includes("compose-typescript")) ? notesFor(files, places, known) : [] };
 };

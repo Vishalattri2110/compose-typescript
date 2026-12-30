@@ -7,6 +7,11 @@ export const NAMES = {
   "compose-typescript/image": { Orientation: "ExifOrientation" },
   "compose-typescript/audio": { RepeatMode: "PlaylistRepeat" },
   "compose-typescript/passkeys": { PasskeyProblem: "PasskeyErrorKind" },
+  [UI]: { Divider: "HorizontalDivider" },
+};
+/** What a person should look at wherever such a name is used, because the new one is not quite the same. */
+export const LOOK_AT = {
+  [UI]: { Divider: "HorizontalDivider has no space of its own. Divider had 0.5em above and below, so add Modifier.margin({ vertical: \"0.5em\" }) where it is missing" },
 };
 
 /** `at` is the place of the options in the call, from 0. */

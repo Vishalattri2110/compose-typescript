@@ -1,4 +1,4 @@
-import { END_REASONS, MEMBERS, OPTIONS, PLAIN, SWAPPED } from "./new-names.js";
+import { END_REASONS, LOOK_AT, MEMBERS, OPTIONS, PLAIN, SWAPPED } from "./new-names.js";
 import { lineOf, objectIn, readOptions, readParts } from "./read-code.js";
 import { optionsOf, readCalls } from "./read-calls.js";
 import { callAt, isKey } from "./read-names.js";
@@ -90,6 +90,12 @@ export const readLeftovers = (code, places) => {
       const order = orderOf(tokens, args, rule);
       if (order === "unknown" || (isOwn && order === "old")) add(sure, i, { text: `${name}() takes its options before the content now. Look which argument is which` });
     }
+  }
+
+  for (const { source, name, i, isOwn } of uses) if (LOOK_AT[source]?.[name] && !isOwn) add(sure, i, { text: LOOK_AT[source][name] });
+  for (const { source, names, kind, start } of imports) for (const { name } of (kind === "export" && names) || []) {
+    const text = LOOK_AT[places?.get(source)?.get(name) ?? source]?.[name];
+    if (text) sure.push({ line: lineOf(code, start), text });
   }
 
   for (const { name, i, open } of readCalls(code, PLAIN, places).calls) {

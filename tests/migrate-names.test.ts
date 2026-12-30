@@ -71,6 +71,27 @@ describe("names that are imported", () => {
   });
 });
 
+describe("a name whose new one is not quite the same", () => {
+  const files = { "a.ts": 'import { Column, Divider } from "compose-typescript";\nColumn(() => {\n  Divider();\n  AnimatedVisibility(a, () => Divider(), { b });\n});' };
+  it("is renamed, with a note for every place, before and after", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "compose-typescript-"));
+    await writeFile(join(dir, "a.ts"), files["a.ts"]);
+    const start = (write: boolean) => migrate(dir, { write }) as Promise<{ changed: object[]; notes: { line: number; text: string }[] }>;
+    expect((await start(false)).notes.map(({ line }) => line)).toEqual([3, 4]);
+    const { notes } = await start(true);
+    expect(notes.map(({ line }) => line)).toEqual([4, 5]);
+    expect(notes[0].text).toContain("0.5em");
+    expect(await readFile(join(dir, "a.ts"), "utf8")).toBe('import { Column } from "compose-typescript";\nimport { HorizontalDivider } from "compose-typescript/ui";\nColumn(() => {\n  HorizontalDivider();\n  AnimatedVisibility(a, () => HorizontalDivider(), { b });\n});');
+    expect(await start(true)).toEqual({ changed: [], notes: [] });
+    await rm(dir, { recursive: true });
+  });
+  it("is told also where the file has another name for it, and the one of Compose Material stays", () => {
+    const alias = run('import { Divider as Line, Text } from "compose-typescript/ui";\nLine();\nexport { Line };');
+    expect([alias.code, linesOf(alias)]).toEqual(['import { HorizontalDivider as Line, Text } from "compose-typescript/ui";\nLine();\nexport { Line };', [2, 3]]);
+    expect(run('import { Divider } from "compose-typescript/material";\nDivider();')).toMatchObject({ changes: [], notes: [] });
+  });
+});
+
 describe("options", () => {
   it("renames them in every way of writing them", () => {
     expect(body(UI, [

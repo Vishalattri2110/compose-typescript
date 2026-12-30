@@ -6,7 +6,7 @@ import { Colors } from "../theme/theme.ts";
 export interface DividerLook extends Pick<Look<"border">, "colors"> {}
 declare module "../look/customize.ts" {
   interface ComponentLooks {
-    /** Divider, HorizontalDivider, and VerticalDivider. */
+    /** HorizontalDivider and VerticalDivider. */
     divider: DividerLook;
   }
 }
@@ -21,10 +21,7 @@ const line = (p: DividerProps, extra: ModifierChain): void => {
 };
 const thick = (p: DividerProps): string => px(p.thickness ?? 1);
 
-/** A line as wide as the Column it is in. */
-export const Divider = (p: DividerProps = {}): void => line(p, Modifier.height(thick(p)).margin({ horizontal: 0 }));
-
-/** A line between rows, without space around it. */
+/** A line as wide as the Column it is in, without space around it. */
 export const HorizontalDivider = (p: DividerProps = {}): void => line(p, Modifier.height(thick(p)).margin(0));
 
 /** A line between things next to each other. As tall as the Row it is in. */

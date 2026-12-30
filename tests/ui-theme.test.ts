@@ -3,7 +3,7 @@ import {
   BasicText, Column, defineTheme, Element, flushSync, Modifier, mutableStateOf, renderComposable, renderToString, type Composition,
 } from "../src/framework.ts";
 import {
-  Accordion, Button, Colors, composeUiTheme, ComposeUiTheme, Divider, Elevation, Motion, NumberedList, RichText, Shapes, Spacing, Text, Typography,
+  Accordion, Button, Colors, composeUiTheme, ComposeUiTheme, HorizontalDivider, Elevation, Motion, NumberedList, RichText, Shapes, Spacing, Text, Typography,
 } from "../src/ui/index.ts";
 import { currentRegistry, setRegistry, StyleRegistry } from "../src/style/css-registry.ts";
 import type { PageStyle } from "../src/style/page-css.ts";
@@ -26,7 +26,7 @@ describe("the theme of Compose UI", () => {
 
   it.each<[string, () => void]>([
     ["a plain text", () => Text("a")], ["a paragraph", () => RichText(() => BasicText("a"))], ["a list", () => NumberedList(() => {})],
-    ["a button", () => Button({}, () => {})], ["a line", () => Divider()], ["a color in a modifier", () => Element("p", { modifier: Modifier.background(Colors.surface) })],
+    ["a button", () => Button({}, () => {})], ["a line", () => HorizontalDivider()], ["a color in a modifier", () => Element("p", { modifier: Modifier.background(Colors.surface) })],
     ["a color in an inline style", () => Element("p", { modifier: Modifier.style({ color: Colors.error }) })],
     ["a color inside of a state", () => Element("p", { modifier: Modifier.hover((m) => m.color(Colors.error)) })],
   ])("comes along with %s, once, together with the look of the page", (_name, content) => {
