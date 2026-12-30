@@ -46,6 +46,7 @@ export default apiRoute({
 | an error | 500. What went wrong is only in the log |
 
 - The functions get `params`, `request`, `cookies`, `signal`, and `response`, whose status and headers you can set.
+- `src/api/files/[...path].ts` answers at `/api/files/a/b` with `params.path` as `"a/b"`, but not at `/api/files`. See [what is checked in it](/docs/pages#the-rest-of-an-address).
 - `readBody()` takes a function as above, or a schema of Zod, Valibot, or ArkType. What does not fit is answered with 422, and with a schema also with the errors by path. Use one of them always, because anyone can send anything.
 - A body may have 1 MB. For more: `apiRoute({ ... }, { maxBytes: 5_000_000 })`.
 - For types in the browser, keep them in a file that both sides import, and call the route with the [network client](/docs/networking).
@@ -85,7 +86,7 @@ const AccountPage = ({ data }: PageProps<typeof load>) => Text(`Hello, ${data.na
 export default AccountPage;
 ```
 
-- `/account/**` is `/account` and everything below it, in every language. `/shops/*` is one part. Without `on` it runs everywhere.
+- `/account/**` is `/account` and everything below it, in every language. `/shops/*` is one part. Without `on` it runs everywhere. A pattern can also name a part of what a page such as `/docs/[...slug]` answers: `/docs/internal/**`.
 - They run in the order of the list. What comes after `next()` runs on the way back, for example `answer.headers.set(...)`.
 - Without `next()`, middleware decides alone: with `redirect()`, `notFound()`, or a `Response`. For a route, `redirect()` becomes 401, because a program cannot do anything with a page.
 - Set cookies before `next()`.

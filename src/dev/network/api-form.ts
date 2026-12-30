@@ -104,7 +104,11 @@ export const createApiForm = (server: ServerRequests) => {
     } catch (error) {
       return complain(`This is not JSON. ${(error as Error).message}`, body);
     }
-    const path = route.value.replace(/\[([^\]]+)\]/g, (_, name: string) => encodeURIComponent(fields.find((field) => field.dataset.id === name)!.value));
+    const path = route.value.replace(/\[([^\]]+)\]/g, (_, name: string) => {
+      const { value } = fields.find((field) => field.dataset.id === name)!;
+      // In "[...path]", a slash is one of the address.
+      return (name.startsWith("...") ? value.split("/").filter(Boolean) : [value]).map(encodeURIComponent).join("/");
+    });
     void ask(`${withBase(path)}${query.value.trim() ? `?${query.value.trim().replace(/^\?/, "")}` : ""}`, { method: method.value, headers: { Accept: "application/json", ...(hasBody && { "Content-Type": "application/json" }) }, ...(hasBody && { body: body.value }) });
   });
   const ask = async (url: string, init: RequestInit): Promise<void> => {

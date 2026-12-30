@@ -151,13 +151,16 @@ export const createDevNetwork = (server) => {
       const { default: route } = await server.ssrLoadModule(file).catch(() => ({}));
       return route?.methods ? [{ pattern, file: nameOf(file), methods: Object.keys(route.methods).map((name) => name.toUpperCase()) }] : [];
     }))).flat();
+  /** The same order as in the router: a fixed name, "[one]", "[...rest]". */
   const apiFileOf = async (path) => {
     const parts = path.split(/[?#]/)[0].split("/").filter(Boolean);
+    const isRest = (part) => part.startsWith("[...");
     const fits = ({ pattern }) => {
       const wanted = pattern.split("/").filter(Boolean);
-      return wanted.length === parts.length && wanted.every((part, i) => part.startsWith("[") || part === parts[i]);
+      return (isRest(wanted.at(-1)) ? wanted.length <= parts.length : wanted.length === parts.length) && wanted.every((part, i) => part.startsWith("[") || part === parts[i]);
     };
-    const found = (await apiFiles()).filter(fits).sort((a, b) => Number(a.pattern.includes("[")) - Number(b.pattern.includes("[")));
+    const rank = ({ pattern }) => pattern.split("/").map((part) => (isRest(part) ? 2 : part.startsWith("[") ? 1 : 0)).join("");
+    const found = (await apiFiles()).filter(fits).sort((a, b) => rank(a).localeCompare(rank(b)));
     return found[0] ? nameOf(found[0].file) : null;
   };
 

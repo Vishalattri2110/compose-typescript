@@ -981,6 +981,8 @@ type AnimationEndReason = "Finished" | "BoundReached" | "Interrupted" | "Cancell
 type AnimationResult: endReason: "BoundReached" | "Cancelled" | "Finished" | "Interrupted"; value: T; velocity: T
 type AnimationSpec: valueAt(elapsed: number, from: number, to: number, initialVelocity: number): { value: number; velocity: number }; durationOf(from: number, to: number, initialVelocity: number): number; readonly timing?: CssTiming; readonly absolute?: boolean
 type AnyRule = Rule<V, T> | AsyncRule<V>
+type ArticleJsonLd: headline: string; @context: "https://schema.org"; @type: "Article" | "BlogPosting" | "NewsArticle"; description?: string; image?: OneOrMore<Picture>; datePublished?: string; dateModified?: string; author?: OneOrMore<PersonOrCompany>; publisher?: PersonOrCompany
+type ArticleJsonLd: mainEntityOfPage?: string; @id?: string
 type AsyncRule: delay: number; check: (value: V, context: AsyncRuleContext) => Promise<FormMessage | null | undefined | false>
 type AsyncRuleContext: signal: AbortSignal
 type AvatarState: hasPicture: boolean
@@ -1018,6 +1020,7 @@ type BoxConstraints: maxWidth: number; maxHeight: number
 type BoxProps: contentAlignment?: AlignValue; as?: TagName; modifier?
 type BranchStatus = "ready" | "loading" | "failed"
 type Breadcrumb: label: string; href?: string
+type BreadcrumbListJsonLd: itemListElement: readonly (Thing<"ListItem"> & { /** Counts from 1. */ position: number; name: string; /** A full address. The last one, the page itself, can do without …; @context: "https://schema.org"; @type: Type; @id?: string
 type BreadcrumbState: isCurrent: boolean; index: number
 type BreadcrumbStep: path: string; segment: string; params: Params; isCurrent: boolean
 type Breakpoint = "sm" | "md" | "lg" | "xl"
@@ -1091,9 +1094,13 @@ type EmbedProps: src: string; title: string; allow?: string; sandbox?: string; m
 type ErrorListener = (report: ErrorReport) => void
 type ErrorMoment = "compose" | "effect" | "event" | "load" | "action" | "request"
 type ErrorReport: error: unknown; during: "action" | "compose" | "effect" | "event" | "load" | "request"; composables: readonly string[]; isHandled: boolean
+type EventJsonLd: name: string; startDate: string; location: OneOrMore<PlaceJsonLd | OnlinePlaceJsonLd>; @context: "https://schema.org"; @type: Type; endDate?: string; description?: string; image?: OneOrMore<Picture>; url?: string
+type EventJsonLd: eventStatus?: SchemaValue<"EventScheduled" | "EventCancelled" | "EventPostponed" | "EventRescheduled">; previousStartDate?: string; eventAttendanceMode?: SchemaValue<"OfflineEventAttendanceMode" | "OnlineEventAttendanceMode" | "MixedEventAttendanceMode">
+type EventJsonLd: offers?: OneOrMore<OfferJsonLd>; organizer?: PersonOrCompany; performer?: OneOrMore<PersonOrCompany | (Thing<"PerformingGroup" | "MusicGroup"> & { name: string; url?: string })>; @id?: string
 type Expansion: isPresent: boolean; modifier: ModifierChain
 type ExponentialDecayOptions: frictionMultiplier?: number; absVelocityThreshold?: number
 type ExtendedModifier = ModifierChain & { [K in keyof M]: (...args: Rest<M[K]>) => ExtendedModifier<M> }
+type FaqPageJsonLd: mainEntity: readonly (Thing<"Question"> & { name: string; acceptedAnswer: Thing<"Answer"> & { text: string } })[]; @context: "https://schema.org"; @type: Type; @id?: string
 type FieldIds: id: string | null; labelId: string | null; messageId: string | null
 type FieldOptions: label: string; error?: string | null; supportingText?: string | null
 type FieldPath = PathOf<T, `${number}`>
@@ -1123,6 +1130,18 @@ type Interaction: kind: "drag" | "focus" | "hover" | "press"; active: boolean
 type InteractionKind = "hover" | "focus" | "press" | "drag"
 type ItemKey = string | number
 type Job: cancel(): void
+type JsonLd: @context: "https://schema.org"
+type JsonLd: @type: "Article" | "BlogPosting" | "NewsArticle" or Type or "BusinessEvent" | "EducationEvent" | "Event" | "ExhibitionEvent" | "Festival" | "MusicEvent" | "SportsEvent" | "TheaterEvent" or "Corporation" | "EducationalOrganization" | "NewsMediaOrganization" | "OnlineBusiness" | "OnlineStore" | "Organization"
+type JsonLd: @id?: string; headline?: string; description?: string; image?: OneOrMore<Picture>; datePublished?: string; dateModified?: string; author?: OneOrMore<PersonOrCompany>; publisher?: PersonOrCompany; mainEntityOfPage?: string
+type JsonLd: itemListElement?: readonly (Thing<"ListItem"> & { /** Counts from 1. */ position: number; name: string; /** A full address. The last one, the page itself, can do without …; name?: string; startDate?: string; endDate?: string; location?: OneOrMore<PlaceJsonLd | OnlinePlaceJsonLd>
+type JsonLd: url?: string; eventStatus?: SchemaValue<"EventScheduled" | "EventCancelled" | "EventPostponed" | "EventRescheduled">; previousStartDate?: string; eventAttendanceMode?: SchemaValue<"OfflineEventAttendanceMode" | "OnlineEventAttendanceMode" | "MixedEventAttendanceMode">
+type JsonLd: offers?: OneOrMore<OfferJsonLd> or OneOrMore<OfferJsonLd> | OffersJsonLd; organizer?: PersonOrCompany; performer?: OneOrMore<PersonOrCompany | (Thing<"PerformingGroup" | "MusicGroup"> & { name: string; url?: string })>
+type JsonLd: mainEntity?: readonly (Thing<"Question"> & { name: string; acceptedAnswer: Thing<"Answer"> & { text: string } })[]; address?: AddressJsonLd or OneOrMore<AddressJsonLd>; telephone?: string; email?: string; priceRange?: string
+type JsonLd: geo?: Thing<"GeoCoordinates"> & { latitude: number; longitude: number }; openingHoursSpecification?: OneOrMore<Thing<"OpeningHoursSpecification"> & { dayOfWeek?: OneOrMore<Weekday>; /** Such as "09:00". */ opens: string; closes: string; /** For a season or a …
+type JsonLd: servesCuisine?: OneOrMore<string>; menu?: string; aggregateRating?: RatingJsonLd; review?: OneOrMore<ReviewJsonLd>; sameAs?: OneOrMore<string>; legalName?: string; alternateName?: string or OneOrMore<string>; logo?: Picture
+type JsonLd: contactPoint?: OneOrMore<Thing<"ContactPoint"> & { contactType?: string; telephone?: string; email?: string; areaServed?: OneOrMore<string>; availableLanguage?: OneOrMore …; foundingDate?: string; taxID?: string; vatID?: string; brand?: Thing<"Brand"> & { name: string }; sku?: string
+type JsonLd: gtin?: string; mpn?: string; category?: string; color?: string; inLanguage?: OneOrMore<string>
+type JsonLdReference: @id: string; @type?: undefined
 type KeyHandler = (event: KeyboardEvent) => boolean | void
 type Keyframe: at: number; fraction?: number; value?: number; easing?: Easing
 type KeyframesOptions: frames: Keyframe[]; durationMillis?: number; delayMillis?: number
@@ -1145,6 +1164,9 @@ type LazySpan = number | "full"
 type LoadChildren = (node: TreeNode<T>, signal: AbortSignal) => Promise<readonly TreeNode<T>[]>
 type LoadContext: params: Params; locale: string; signal: AbortSignal
 type LoadState: status: "idle" or "loading" or "error"; error?: unknown
+type LocalBusinessJsonLd: address: AddressJsonLd; @context: "https://schema.org"; @type: Type; name: string; description?: string; image?: OneOrMore<Picture>; telephone?: string; email?: string; priceRange?: string; geo?: Thing<"GeoCoordinates"> & { latitude: number; longitude: number }
+type LocalBusinessJsonLd: openingHoursSpecification?: OneOrMore<Thing<"OpeningHoursSpecification"> & { dayOfWeek?: OneOrMore<Weekday>; /** Such as "09:00". */ opens: string; closes: string; /** For a season or a …; servesCuisine?: OneOrMore<string>; menu?: string; aggregateRating?: RatingJsonLd
+type LocalBusinessJsonLd: review?: OneOrMore<ReviewJsonLd>; @id?: string; url?: string; sameAs?: OneOrMore<string>
 type LocalPaging: labels: PaginationLabels; pageSizes?: readonly number[]
 type ManualFrameClock: advanceBy(millis: number): void; readonly isActive: boolean
 type MarqueeOptions: velocity?: number; iterations?: number; delay?: number
@@ -1170,6 +1192,9 @@ type OptionReaders: optionId?: (option: T) => Id; optionLabel?: (option: T) => s
 type OptionReaders: optionSearchText?: (option: T) => string
 type OptionSource: options: readonly T[]; filter?: "contains" | "none" | ((option: T, query: string) => boolean); onQueryChange?: (query: string) => void; loading?: boolean; onLoadMore?: () => void; failed?: boolean; onRetry?: () => void
 type OptionState: isActive: boolean; isSelected: boolean; isEnabled: boolean; query: string
+type OrganizationJsonLd: @context: "https://schema.org"; @type: Type; name: string; legalName?: string; alternateName?: string; description?: string; logo?: Picture; email?: string; telephone?: string; address?: OneOrMore<AddressJsonLd>
+type OrganizationJsonLd: contactPoint?: OneOrMore<Thing<"ContactPoint"> & { contactType?: string; telephone?: string; email?: string; areaServed?: OneOrMore<string>; availableLanguage?: OneOrMore …; foundingDate?: string; taxID?: string; vatID?: string; @id?: string; url?: string
+type OrganizationJsonLd: sameAs?: OneOrMore<string>
 type Orientation = "horizontal" | "vertical"
 type OtpCell: index: number; character: string; isActive: boolean; hasCaret: boolean; isEnabled: boolean; isInvalid: boolean
 type OverlaySpec = ElementAnimationSpec
@@ -1204,6 +1229,7 @@ type PickerPanelLook: footer?: (state: PickerPanelState) => void; maxHeight?: nu
 type PickerPanelLook: enter?: EnterTransition | ((side: PhysicalSide) => EnterTransition); exit?: ExitTransition | ((side: PhysicalSide) => ExitTransition); animationSpec?; side?: "bottom" | "end" | "start" | "top"; gap?: number
 type PickerPanelState: isSheet: boolean; query: string; isLoading: boolean; isFull: boolean; chosenCount: number; addableCount: number; chooseShown: () => void; clear: () => void; clearQuery: () => void; close: () => void; labels: SelectLabels
 type PickerStatus: kind: "loading" | "more" | "empty" | "failed"; text: string; query: string; labels: SelectLabels; retry?: () => void
+type PictureFile: src: string; width: number; height: number; sizes?: string; sources?: ImageSource[]
 type Placeable: width: number; height: number; place: (x: number, y: number) => void
 type PluralCategory = "zero" | "one" | "two" | "few" | "many" | "other"
 type PluralForms = { other: string } & { [C in PluralCategory]?: string }
@@ -1217,6 +1243,8 @@ type PopupMotion: enter?: EnterTransition | ((side: PhysicalSide) => EnterTransi
 type PopupPlacement: side?: "bottom" | "end" | "start" | "top"; align?: "center" | "end" | "start"; gap?: number
 type PopupSide = "top" | "bottom" | "start" | "end"
 type ProduceStateScope: value: T; signal: AbortSignal
+type ProductJsonLd: name: string; @context: "https://schema.org"; @type: Type; description?: string; image?: OneOrMore<Picture>; url?: string; offers?: OneOrMore<OfferJsonLd> | OffersJsonLd; review?: OneOrMore<ReviewJsonLd>; aggregateRating?: RatingJsonLd; brand?: Thing<"Brand"> & { name: string }
+type ProductJsonLd: sku?: string; gtin?: string; mpn?: string; category?: string; color?: string; @id?: string
 type RadioState: isSelected: boolean; isEnabled: boolean
 type RangeThumb: end: "end" | "start"; isDragging: boolean; isEnabled: boolean; value: number; fraction: number
 type RatingMark: place: number; fill: number
@@ -1330,6 +1358,7 @@ type TwoWayConverter: convertToVector(value: T): number[]; convertFromVector(vec
 type ValueAt = P extends "" ? T : P extends `${infer K}.${infer Rest}` ? ValueAt<Part<T, K>, Rest> : Part<T, P>
 type VisibleRange: from?: "lg" | "md" | "sm" | "xl"; until?: "lg" | "md" | "sm" | "xl"; display?: string
 type VisualTransformation: filter(value: string): TransformedText; clean?(typed: string, atStart: boolean): string; limit?(value: string): string; isPassword?: boolean
+type WebSiteJsonLd: name: string; url: string; @context: "https://schema.org"; @type: Type; alternateName?: OneOrMore<string>; publisher?: PersonOrCompany; inLanguage?: OneOrMore<string>; @id?: string
 type WithModifier: modifier?
 type WithTag: as?: TagName; modifier?
 ```

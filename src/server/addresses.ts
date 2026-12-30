@@ -27,5 +27,9 @@ const decoded = (part: string): string => {
 };
 /** An address can be written in several ways. What only looks different is covered too. */
 export const covers = (pattern: string, path: string): boolean => fits(pattern, partsOf(path), (name, part) => name === part || name === decoded(part));
-/** Whether an address of this page, such as "/account/[id]", can be covered. */
-export const mayCover = (pattern: string, page: string): boolean => fits(pattern, partsOf(page), (name, part) => name === part || part.startsWith("["));
+/** Whether an address of this page, such as "/account/[id]", can be covered. "/docs/[...slug]" has addresses of any length. */
+export const mayCover = (pattern: string, page: string): boolean => {
+  const parts = partsOf(page);
+  if (parts.at(-1)?.startsWith("[...")) while (parts.length < partsOf(pattern).length) parts.push("[more]");
+  return fits(pattern, parts, (name, part) => name === part || part.startsWith("["));
+};

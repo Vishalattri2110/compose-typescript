@@ -148,3 +148,58 @@ Only in /products, the heaviest: 83.8 kB
 - Of a page with several addresses, the report has the heaviest one.
 
 A part that only some visitors need is a good one for `lazyComposable()`.
+
+## Pictures
+
+Pictures are often the largest part of a page. Put one next to your code, and add `?picture` to its import:
+
+```ts src/pages/index.ts
+import { Image } from "compose-typescript";
+import hills from "../pictures/hills.jpg?picture";
+
+const HomePage = () => {
+  Image({ ...hills, contentDescription: "Hills in the morning", sizes: "(min-width: 832px) 800px, 100vw" });
+};
+export default HomePage;
+```
+
+`hills` has the address and the size of the file, read while building. So the browser keeps the room free, and nothing jumps when the picture arrives. This works for JPEG, PNG, WebP, AVIF, GIF, and SVG files. An import without `?picture` gives only the address, as before.
+
+### Smaller ones, made by the build
+
+The framework has no encoder of its own. Give it one, and the same import also has smaller sizes and newer formats. This uses `sharp`, after `npm install --save-dev sharp`:
+
+```ts vite.config.ts
+import composeTs from "compose-typescript/vite";
+import sharp from "sharp";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [composeTs({
+    pictures: {
+      encode: ({ content, width, format }) => sharp(content).rotate().resize({ width }).toFormat(format).toBuffer(),
+    },
+  })],
+});
+```
+
+| Option | What it does | Default |
+|---|---|---|
+| `encode` | makes one picture. It gets `content`, `file`, `width`, `height`, and `format`, and gives back the bytes | |
+| `widths` | the sizes to make. Those above the width of the original are left out | 480, 800, 1200, 1600, 2400 |
+| `formats` | the browser takes the first one that it knows | `"avif"`, `"webp"` |
+
+- `sizes` says how wide the picture is on the page. The browser needs it to choose, and without it takes one as wide as the window or the original.
+- What was made stays in `node_modules/.compose-typescript/pictures`, so only the first build takes long. Keep that folder between the runs of your CI. When you change something that `encode` only reads, such as a number in another file, delete the folder.
+- GIF and SVG files and moving pictures stay as they are. The dev server always shows the original.
+- Keep `.rotate()`: photos of phones often lie on their side, and the new file no longer says so.
+
+### Hints
+
+After a build, the terminal names pictures on exported pages that are far larger than they are shown, and mistakes in `srcSet`:
+
+```text
+/ and 3 more: assets/hills-BxZ9jXc2.jpg has 4.2 MB and is 6000 × 4000, but no more than 800 wide on the page. 1600 is enough, also for sharp screens.
+```
+
+It knows the width on the page from `width`. Pictures from other websites, and those on pages made per request or in the browser, are not looked at.
