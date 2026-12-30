@@ -9,7 +9,7 @@ import { CompositionLocalProvider } from "../runtime/composition-local.ts";
 import { LaunchedEffect } from "../runtime/effects.ts";
 import { remember, rememberElementRef, rememberUpdatedState } from "../runtime/remember.ts";
 import { mutableStateOf } from "../runtime/state.ts";
-import { Element, type WithModifier } from "../foundation/element.ts";
+import { Element, splitArgs, type WithModifier } from "../foundation/element.ts";
 
 export interface AnimatedVisibilityProps extends WithModifier {
   /** e.g. fadeIn().plus(expandVertically()). A short fade from slightly below by default. */
@@ -32,7 +32,11 @@ const customSpec = spring({ stiffness: Spring.StiffnessMediumLow });
  * Animates in and out. The content is only removed after the exit animation ends. Until then it cannot be clicked or
  * focused, and screen readers skip it. A change midway continues from what is on screen.
  */
-export const AnimatedVisibility = (visible: boolean, content: Content, p: AnimatedVisibilityProps = {}): void => {
+export const AnimatedVisibility: {
+  (visible: boolean, props: AnimatedVisibilityProps, content: Content): void;
+  (visible: boolean, content: Content): void;
+} = (visible: boolean, a: AnimatedVisibilityProps | Content, b?: Content): void => {
+  const [p, content] = splitArgs(a, b);
   const present = remember(() => mutableStateOf(visible));
   const animator = remember(() => new PresenceAnimator(p.label));
   // What is there from the start is not animated.
@@ -41,7 +45,7 @@ export const AnimatedVisibility = (visible: boolean, content: Content, p: Animat
   const ref = rememberElementRef();
 
   if (visible || present.value) {
-    Element("div", { ref, modifier: p.modifier, attrs: { inert: !visible } }, () => CompositionLocalProvider([LocalContentVisible.provides(visible)], content));
+    Element("div", { ref, modifier: p.modifier, attrs: { inert: !visible } }, () => CompositionLocalProvider([LocalContentVisible.provides(visible)], content!));
   }
 
   LaunchedEffect(visible, async ({ signal }) => {

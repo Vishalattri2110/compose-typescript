@@ -9,13 +9,13 @@ import {
   plate, SegmentedButton, SingleChoiceSegmentedButtonRow, Sizes, SplitButton, SuggestionChip, Surface, Text, ToggleButton, VerticalDivider, type ComponentName,
 } from "../src/ui/index.ts";
 import { matchRoute } from "../src/router/routes.ts";
-import { Router } from "../src/router/router.ts";
+import { AppRouter } from "../src/router/router.ts";
 
 let app: Composition | undefined;
 afterEach(() => app?.dispose());
 const none = () => {};
 const i18n = { locales: ["id"] };
-const router = new Router({ routes: [], i18n }, matchRoute([], "/", i18n), { status: 200 });
+const router = new AppRouter({ routes: [], i18n }, matchRoute([], "/", i18n), { status: 200 });
 const routed = (content: () => void) => () => CompositionLocalProvider([LocalRouter.provides(router)], content);
 const show = (content: () => void): HTMLElement => {
   const box = document.createElement("div");

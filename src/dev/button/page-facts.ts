@@ -14,7 +14,7 @@ export interface PageFacts {
 
 const RENDERED = { export: "Once, when you build", server: "On the server, for every request", browser: "In the browser" } as const;
 const DEFAULTS = {
-  export: "the page says nothing else", server: 'createApp({ rendering: "server" }) says so for all pages', browser: 'createApp({ rendering: "app" }) says so for all pages',
+  export: "the page says nothing else", server: 'createApp({ rendering: "server" }) says so for all pages', browser: 'createApp({ rendering: "browser" }) says so for all pages',
 } as const;
 const factsOf = (route: Route): PageFacts["route"] => {
   const { pattern, file, module, loader, defaultRendering } = route;

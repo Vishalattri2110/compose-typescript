@@ -8,13 +8,13 @@ import {
   ModalNavigationDrawer, NavigationBar, NavigationBarItem, NavigationDrawerItem, NavigationProgress, NavigationRail, NavigationRailItem, NavigationTabs, PermanentNavigationDrawer,
   Popup, PullToRefreshBox, RichTooltip, Scaffold, Skeleton, SkeletonCard, SnackbarHost, SwipeToDismissBox, Tabs, Text, Tooltip, TopAppBar, type ComponentName,
 } from "../src/ui/index.ts";
-import { Router } from "../src/router/router.ts";
+import { AppRouter } from "../src/router/router.ts";
 import { matchRoute } from "../src/router/routes.ts";
 
 const nothing = () => {};
 const text = () => Text("x");
 const icon = () => Text("*");
-const router = new Router({ routes: [], i18n: { locales: ["en"] } }, matchRoute([], "/", { locales: ["en"] }), { status: 200 });
+const router = new AppRouter({ routes: [], i18n: { locales: ["en"] } }, matchRoute([], "/", { locales: ["en"] }), { status: 200 });
 const routed = (content: Content): Content => () => CompositionLocalProvider([LocalRouter.provides(router)], content);
 
 type Prop = "shape" | "textStyle" | "contentPadding";

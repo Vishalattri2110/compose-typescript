@@ -36,7 +36,7 @@ For people who asked their device for less motion, the times of the theme are 0.
 A transition is an element of its own around the content. Give it the `modifier` when a size or a place belongs to the outer one:
 
 ```ts
-Fade(isOpen.value, () => Paper(() => Typography("Hello")), { modifier: Modifier.position("absolute") });
+Fade(isOpen.value, { modifier: Modifier.position("absolute") }, () => Paper(() => Typography("Hello")));
 ```
 
 `AnimatedVisibility` of the framework has more ways to move, and can join several of them. See [Animation](framework:/components/animation).

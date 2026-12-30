@@ -73,7 +73,7 @@ export const PermissionGate = (props: PermissionGateProps, content: Content): vo
     Text(canAsk ? p.reason : state.status === "denied" ? p.deniedText : p.unsupportedText, {
       color: colors.label ?? Colors.muted, modifier: Modifier.widthIn({ max: 420 }).attrs({ role: "status" }).overrideWith(parts.text),
     });
-    ExpandableContent(error !== null, () => Text(p.failedText?.(error!) ?? error!.message, { color: colors.error ?? Colors.error, modifier: Modifier.widthIn({ max: 420 }).attrs({ role: "alert" }).overrideWith(parts.error) }), { animationSpec: motionOf(p, "fast") });
+    ExpandableContent(error !== null, { animationSpec: motionOf(p, "fast") }, () => Text(p.failedText?.(error!) ?? error!.message, { color: colors.error ?? Colors.error, modifier: Modifier.widthIn({ max: 420 }).attrs({ role: "alert" }).overrideWith(parts.error) }));
     if (canAsk) Button({ onClick: () => void ask(), loading: isAsking.value, modifier: parts.button }, () => Text(p.askLabel));
     p.alternative?.();
   });

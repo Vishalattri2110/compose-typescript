@@ -119,7 +119,7 @@ interface SliderLayoutProps extends SliderSlots<SliderThumb & { handle: number }
   /** Whether the filled part starts at the first handle, instead of at the start of the track. */
   isRange: boolean;
   enabled: boolean;
-  drag: SliderDrag;
+  drag: Pick<SliderDrag, "active" | "listen">;
   inputs: SliderInput[];
   modifier: ModifierChain;
 }

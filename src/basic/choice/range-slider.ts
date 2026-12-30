@@ -17,8 +17,9 @@ export interface RangeBehavior {
   /** The two ends never come closer than this. */
   minDistance?: number;
 }
-interface RangeControl {
-  drag: SliderDrag;
+export interface RangeControl {
+  /** Follows the pointer: `listen` goes into pointerInput(), and `active` is the place of the end that is held, or null. */
+  drag: Pick<SliderDrag, "active" | "listen" | "finish">;
   /** Moves one end, as far as the other one allows. */
   set: (end: SliderEnd, value: number) => void;
 }

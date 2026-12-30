@@ -1,4 +1,4 @@
-import { mutableStateOf, type State } from "../runtime/state.ts";
+import { mutableStateOf } from "../runtime/state.ts";
 import { tellRealtime } from "./network-observer.ts";
 import type { RealtimeEvent } from "./realtime-client.ts";
 
@@ -16,7 +16,7 @@ export interface EventStreamConfig {
   createSource?: (url: string, init: EventSourceInit) => EventSource;
 }
 export interface EventStream<E extends RealtimeEvent> {
-  readonly isConnected: State<boolean>;
+  readonly isConnected: boolean;
   connect(): void;
   disconnect(): void;
   /** Returns a function that stops listening. */
@@ -81,7 +81,7 @@ export const createEventStream = <E extends RealtimeEvent>(config: EventStreamCo
   };
 
   return {
-    isConnected: connected,
+    get isConnected() { return connected.value; },
     connect() {
       if (wanted) return;
       wanted = true;

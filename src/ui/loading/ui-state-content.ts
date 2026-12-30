@@ -33,7 +33,7 @@ const nothingInside = (data: unknown): boolean => data == null || (Array.isArray
 export const UiStateContent = <T>(p: UiStateContentProps<T>, content: (data: T) => void): void => {
   const { state } = p;
   const labels = rememberLabels<LoadingLabels>("UiStateContent", p.labels, ["loading", "failed", "retry"]);
-  const isLoading = rememberDelayedVisible(state.status === "loading", p).value;
+  const isLoading = rememberDelayedVisible(state.status === "loading", p);
   const last = remember(() => ({ settled: null as UiState<T> | null, wasLoading: false }));
   if (state.status !== "loading") last.settled = state;
   // An answer that came at once needs no words.
@@ -57,10 +57,10 @@ export const UiStateContent = <T>(p: UiStateContentProps<T>, content: (data: T) 
       return;
     }
     RefreshLine(Boolean(shown.isRefreshing), labels.loading);
-    ExpandableContent(shown.refreshError !== undefined, () => {
+    ExpandableContent(shown.refreshError !== undefined, { animationSpec: motionOf(p, "fast") }, () => {
       if (p.failed) p.failed(shown.refreshError, p.onRetry, true);
       else FailedNotice({ text: labels.failed, retryLabel: labels.retry, onRetry: p.onRetry, compact: true });
-    }, { animationSpec: motionOf(p, "fast") });
+    });
     if (!isEmpty) content(shown.data);
     else if (p.empty) p.empty();
     else if (labels.empty) EmptyNotice(labels.empty);

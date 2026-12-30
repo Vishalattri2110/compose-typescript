@@ -8,7 +8,7 @@ import {
   Surface, Text, VerticalDivider, contentColorFor,
 } from "../src/ui/index.ts";
 import { matchRoute } from "../src/router/routes.ts";
-import { Router } from "../src/router/router.ts";
+import { AppRouter } from "../src/router/router.ts";
 
 let box: HTMLElement;
 let app: Composition | undefined;
@@ -22,7 +22,7 @@ afterEach(() => {
   app = undefined;
 });
 const i18n = { locales: ["id"] };
-const router = (path = "/") => new Router({ routes: [], i18n }, matchRoute([], path, i18n), { status: 200 });
+const router = (path = "/") => new AppRouter({ routes: [], i18n }, matchRoute([], path, i18n), { status: 200 });
 const routed = (content: Content, path?: string): Content => () => CompositionLocalProvider([LocalRouter.provides(router(path))], content);
 const show = (content: Content) => (app = renderComposable(box, routed(content)));
 const html = (content: Content) => renderToString(routed(content));

@@ -10,7 +10,7 @@ This makes a package with one component, a page to try it (`demo/`), tests, type
 
 ## A composable with options
 
-A package exports functions whose names start with a capital letter. Options come first, content comes last.
+A package exports functions whose names start with a capital letter. Options come first, content comes last. A value that decides what is shown comes before both: `AnimatedVisibility(isOpen, { enter }, content)`.
 
 ```ts src/plain-tag.ts
 import { BasicText, Modifier, type WithModifier } from "compose-typescript";

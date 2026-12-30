@@ -1,5 +1,5 @@
 import { setBeforeReload } from "../router/page-code.ts";
-import type { Router } from "../router/router.ts";
+import type { AppRouter } from "../router/router.ts";
 import { withBase } from "../router/urls.ts";
 import { catchInstallPrompt } from "./install-prompt.ts";
 import { APPLY_UPDATE, OPEN_PAGE, QUEUE_CHANGED, SEND_QUEUE } from "./messages.ts";
@@ -27,7 +27,7 @@ const followUpdates = (registration: ServiceWorkerRegistration): void => {
 };
 
 /** Called by createApp() when the plugin has the `pwa` option. */
-export const connectServiceWorker = (router: Router): void => {
+export const connectServiceWorker = (router: AppRouter): void => {
   catchInstallPrompt();
   const { serviceWorker } = navigator;
   if (!serviceWorker || !window.isSecureContext) return;

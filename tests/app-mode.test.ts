@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Link, OnVisible, createApp, flushSync, mutableStateOf, rememberQuery, rememberRoute, renderComposable } from "../src/framework.ts";
+import { buildApp as createApp } from "../src/app/create-app.ts";
+import { Link, OnVisible, flushSync, mutableStateOf, rememberQuery, rememberRoute, renderComposable } from "../src/framework.ts";
 import { Text } from "../src/ui/index.ts";
 import { createHttpClient, createRealtimeClient } from "../src/network/index.ts";
 import { renderWithRouter } from "../src/testing/index.ts";
@@ -8,7 +9,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("app rendering", () => {
   const options = {
-    rendering: "app" as const,
+    rendering: "browser" as const,
     site: { name: "A<b" },
     pages: {
       "./pages/index.ts": { default: () => Text("home") },
@@ -130,7 +131,7 @@ describe("network", () => {
       sockets[0].onmessage({ data: '{"type":"ping","n":1}' });
       sockets[0].onmessage({ data: '{"type":"lain"}' });
       sockets[0].onclose();
-      expect([seen, client.isConnected.value]).toEqual([[1], false]);
+      expect([seen, client.isConnected]).toEqual([[1], false]);
       await vi.advanceTimersByTimeAsync(100);
       expect(sockets).toHaveLength(2);
       sockets[1].onopen();

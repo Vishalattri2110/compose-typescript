@@ -1,5 +1,5 @@
 import type { Attachment } from "../host/types.ts";
-import type { Router } from "./router.ts";
+import type { AppRouter } from "./router.ts";
 
 interface Connection {
   saveData?: boolean;
@@ -20,8 +20,8 @@ const whenIdle = (action: () => void): void => {
 };
 
 /** One observer for all links of an app. */
-const observers = new WeakMap<Router, IntersectionObserver>();
-const observerFor = (router: Router): IntersectionObserver => {
+const observers = new WeakMap<AppRouter, IntersectionObserver>();
+const observerFor = (router: AppRouter): IntersectionObserver => {
   let observer = observers.get(router);
   if (!observer) {
     observer = new IntersectionObserver((entries, self) => {
@@ -38,7 +38,7 @@ const observerFor = (router: Router): IntersectionObserver => {
 };
 
 /** Fetches the code of a page once a link to it is in view, on fast connections. */
-export const prefetchWhenVisible = (router: Router): Attachment<Router> => ({
+export const prefetchWhenVisible = (router: AppRouter): Attachment<AppRouter> => ({
   name: "link-prefetch",
   value: router,
   setup: (link) => {

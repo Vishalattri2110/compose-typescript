@@ -11,6 +11,7 @@ export { HighlightedText, type HighlightedTextLook, type HighlightedTextProps } 
 export {
   SearchBar, SearchSuggestion, SearchSuggestionList, type SearchBarLook, type SearchBarProps, type SearchSuggestionLook, type SearchSuggestionProps,
 } from "./search-bar.ts";
+export type { SearchWidth } from "./search-controller.ts";
 export { SearchableSelect, type SearchableSelectLook, type SearchableSelectProps } from "./searchable-select.ts";
 export { MultiSelect, type MultiSelectLook, type MultiSelectProps } from "./multi-select.ts";
 export type { ChoiceSummary, PickerLook, PickerProps, SeveralLook } from "./picker-look.ts";

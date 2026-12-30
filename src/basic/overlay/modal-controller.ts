@@ -10,7 +10,7 @@ import { followKeyboard } from "./follow-keyboard.ts";
 import { isInLayerAbove, isPressForLayerAbove, pushLayer } from "./layers.ts";
 import { openerOf } from "./menu-keys.ts";
 import { lockPageScroll } from "./page-scroll.ts";
-import { AnimatedPart, Presence, type OverlaySpec } from "./presence.ts";
+import { AnimatedPart, PresenceState, type OverlaySpec } from "./presence.ts";
 
 /** What every dialog and sheet has in common. */
 export interface ModalProps extends WithModifier {
@@ -64,7 +64,7 @@ export interface ModalParts {
  */
 export class ModalController {
   readonly dialog: ElementRef<HTMLDialogElement> = { current: null };
-  readonly presence = new Presence();
+  readonly presence = new PresenceState();
   readonly scrim = new AnimatedPart();
   readonly panel = new AnimatedPart();
   private showing = false;

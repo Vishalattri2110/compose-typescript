@@ -69,5 +69,5 @@ export const SpeedDial = (props: SpeedDialProps, content: Content): void => {
     modifier: Modifier.css({ "z-index": ZIndex.speedDial, width: "fit-content" }).overrideWith(modifier),
   }, inside(content));
   if (hidden === undefined) return draw(p.modifier);
-  Zoom(!hidden, () => draw(undefined), { modifier: Modifier.css({ width: "fit-content", "z-index": ZIndex.speedDial }).overrideWith(p.modifier) });
+  Zoom(!hidden, { modifier: Modifier.css({ width: "fit-content", "z-index": ZIndex.speedDial }).overrideWith(p.modifier) }, () => draw(undefined));
 };

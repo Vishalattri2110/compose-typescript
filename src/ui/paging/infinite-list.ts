@@ -117,7 +117,7 @@ const NextPage = <T>(p: InfiniteListProps<T>, items: readonly T[], list: LazyLay
   const { pager, autoLoad = true } = p;
   const labels = rememberLabels<InfiniteListLabels>("InfiniteList", p.labels, ["loading", "failed", "retry", "loadMore"]);
   const { appendState } = pager;
-  const isLoading = rememberDelayedVisible(appendState.status === "loading").value;
+  const isLoading = rememberDelayedVisible(appendState.status === "loading");
   const progress = remember(() => ({ from: -1, added: 0, times: 0, focusAt: -1 }));
   if (appendState.status === "loading") {
     if (progress.from < 0) progress.from = items.length;

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushSync, Form, formAction, rememberPageForm, renderComposable, Rules, type Composition, type PageForm } from "../src/framework.ts";
 import type { PagePayload } from "../src/router/page.ts";
 import { RouterHost } from "../src/router/router-host.ts";
-import { Router } from "../src/router/router.ts";
+import { AppRouter } from "../src/router/router.ts";
 import { buildRoutes, matchRoute } from "../src/router/routes.ts";
 import { Button, Text, TextField } from "../src/ui/index.ts";
 
@@ -11,7 +11,7 @@ interface Name { name: string }
 const definition = (name = "") => ({ initial: { name }, rules: { name: Rules.required("A name, please.") } });
 let app: Composition | undefined;
 let form: PageForm<Name>;
-let router: Router;
+let router: AppRouter;
 const fetched = vi.fn<() => Promise<PagePayload>>();
 const sent = vi.fn<(url: string, init: RequestInit) => Promise<Response>>();
 const answer = (body: object, status = 200) => sent.mockResolvedValueOnce(new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
@@ -29,7 +29,7 @@ const show = (payload: PagePayload, failed?: string) => {
   const routes = buildRoutes({
     "./pages/index.ts": { default: Page, load: true, actions: true }, "./pages/thanks.ts": { default: () => Text("Thank you", { as: "h1" }) },
   }, "server");
-  router = new Router({ routes, i18n, fetchPayload: fetched }, matchRoute(routes, "/", i18n), payload);
+  router = new AppRouter({ routes, i18n, fetchPayload: fetched }, matchRoute(routes, "/", i18n), payload);
   const box = document.body.appendChild(document.createElement("div"));
   app = renderComposable(box, () => RouterHost(router, (page) => page()));
 };
@@ -122,7 +122,7 @@ describe("rememberPageForm", () => {
     const routes = buildRoutes({ "./pages/index.ts": { default: () => { own = rememberPageForm("save", secret, { saveable: true }); }, actions: true }, "./pages/thanks.ts": { default: () => {} } }, "server");
     const open = () => {
       app?.dispose();
-      router = new Router({ routes, i18n, fetchPayload: fetched }, matchRoute(routes, "/", i18n), { status: 200 });
+      router = new AppRouter({ routes, i18n, fetchPayload: fetched }, matchRoute(routes, "/", i18n), { status: 200 });
       router.entries.saveable.restore(kept);
       app = renderComposable(document.createElement("div"), () => RouterHost(router, (page) => page()));
     };

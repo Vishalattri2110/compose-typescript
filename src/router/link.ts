@@ -2,7 +2,7 @@ import type { Content } from "../runtime/composer.ts";
 import { Modifier } from "../style/modifier.ts";
 import { Element, type WithModifier } from "../foundation/element.ts";
 import { prefetchWhenVisible, savesData } from "./link-prefetch.ts";
-import { LocalRouter } from "./router.ts";
+import { LocalRouter, type AppRouter } from "./router.ts";
 import { safeAddress } from "./urls.ts";
 
 export interface LinkProps extends WithModifier {
@@ -21,7 +21,7 @@ const LINK_COLOR = "var(--k-link,revert)";
 
 /** A real <a>: works without JS and can be opened in a new tab. */
 export const Link = (props: LinkProps, content: Content): void => {
-  const router = LocalRouter.current;
+  const router = LocalRouter.current as AppRouter;
   const isSafe = safeAddress(props.href, "Link") !== null;
   const internal = isSafe && props.href.startsWith("/") && !props.href.startsWith("//");
   const match = router.match;

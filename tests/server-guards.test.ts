@@ -1,9 +1,11 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createApp, type ServerLoadContext } from "../src/framework.ts";
+import { buildApp as createApp } from "../src/app/create-app.ts";
+import { type ServerLoadContext } from "../src/framework.ts";
 // @ts-expect-error part of the build output, without types
 import { clientAddressOf } from "../plugin/server/node-http.mjs";
-import { ScriptNonce, apiRoute, contentSecurityPolicy, createRateLimiter, createServer, rateLimit, type Middleware } from "../src/server/index.ts";
+import { buildServer as createServer } from "../src/server/create-server.ts";
+import { ScriptNonce, apiRoute, contentSecurityPolicy, createRateLimiter, rateLimit, type Middleware } from "../src/server/index.ts";
 import { Text } from "../src/ui/index.ts";
 
 const files = { template: '<!doctype html><html><head><script>own()</script><script nonce="x">a()</script></head><body><div id="app"></div><script type="module" src="/a.js"></script></body></html>', pages: {}, texts: {}, lazy: {} };

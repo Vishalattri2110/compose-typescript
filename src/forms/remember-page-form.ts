@@ -1,4 +1,4 @@
-import { LocalRouter, type Router } from "../router/router.ts";
+import { LocalRouter, type AppRouter } from "../router/router.ts";
 import type { ActionAnswer } from "../router/page.ts";
 import { rememberCoroutineScope } from "../runtime/effects.ts";
 import { remember } from "../runtime/remember.ts";
@@ -58,7 +58,7 @@ const post = async (action: string, values: unknown, signal: AbortSignal): Promi
  * After the action, load() of the page runs again and the form begins anew, unless the action has called redirect().
  */
 export const rememberPageForm = <T, Out = T>(action: string, definition: PageFormDefinition<T, Out>, options: PageFormOptions = {}): PageForm<T, Out> => {
-  const router = LocalRouter.current;
+  const router = LocalRouter.current as AppRouter;
   const scope = rememberCoroutineScope();
   const latest = remember(() => ({ definition, options }));
   Object.assign(latest, { definition, options });
@@ -95,7 +95,7 @@ export const rememberPageForm = <T, Out = T>(action: string, definition: PageFor
   return form;
 };
 
-const sendTo = async <T, Out>(router: Router, form: PageForm<T, Out>, initial: () => T, signal: AbortSignal): Promise<SubmitResult | undefined> => {
+const sendTo = async <T, Out>(router: AppRouter, form: PageForm<T, Out>, initial: () => T, signal: AbortSignal): Promise<SubmitResult | undefined> => {
   const answer = await post(form.action, form.values, signal);
   if (signal.aborted) return undefined;
   if (answer.errors) return { errors: answer.errors };

@@ -40,5 +40,5 @@ export const Backdrop = (props: BackdropProps, content: Content = () => {}): voi
     document.addEventListener("keydown", close);
     return () => document.removeEventListener("keydown", close);
   });
-  Fade(open, content, { timeout: p.timeout, easing: p.easing, modifier: m.overrideWith(lookModifier(p)).overrideWith(p.modifier) });
+  Fade(open, { timeout: p.timeout, easing: p.easing, modifier: m.overrideWith(lookModifier(p)).overrideWith(p.modifier) }, content);
 };

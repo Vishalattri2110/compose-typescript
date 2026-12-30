@@ -1,7 +1,7 @@
 import { DisposableEffect } from "../runtime/effects.ts";
 import { remember } from "../runtime/remember.ts";
 import { mutableStateOf } from "../runtime/state.ts";
-import { LocalRouter } from "./router.ts";
+import { LocalRouter, type AppRouter } from "./router.ts";
 
 interface Attempt {
   href: string;
@@ -51,7 +51,7 @@ const warnBeforeClosing = (e: BeforeUnloadEvent): void => {
  * Turn it off before navigating after a successful save.
  */
 export const rememberNavigationBlocker = (enabled: boolean): NavigationBlocker => {
-  const router = LocalRouter.current;
+  const router = LocalRouter.current as AppRouter;
   const blocker = remember(() => new NavigationBlockerState());
   DisposableEffect(enabled, router, () => {
     if (!enabled) return blocker.stay();

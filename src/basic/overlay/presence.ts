@@ -24,7 +24,16 @@ export class AnimatedPart {
 }
 
 /** Keeps the content of an overlay on the page until its exit animation is over. */
-export class Presence {
+export interface Presence {
+  /** It was opened again, so nothing is removed. */
+  stay(): void;
+  /** Removes the content when these are over. `onGone` runs just before. */
+  leave(animations: Promise<void>[], onGone: () => void): Promise<void>;
+  /** Removes the content now. */
+  remove(): void;
+}
+
+export class PresenceState implements Presence {
   private present = false;
   private readonly removals = mutableStateOf(0);
   /** A new object for every exit, to ignore one that was taken back. */
@@ -40,7 +49,6 @@ export class Presence {
   stay(): void {
     this.leaving = null;
   }
-  /** `onGone` runs just before the content is removed. */
   async leave(animations: Promise<void>[], onGone: () => void): Promise<void> {
     const attempt = (this.leaving = {});
     await Promise.all(animations);
@@ -59,7 +67,7 @@ export class Presence {
  * nothing: there is a menu on every post of a feed.
  */
 export const rememberPresence = (open: boolean): Presence | null => {
-  const presence = remember(() => new Presence());
+  const presence = remember(() => new PresenceState());
   return presence.isPresent(open) ? presence : null;
 };
 

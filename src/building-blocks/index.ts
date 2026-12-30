@@ -26,7 +26,7 @@ export { tweenFromTheme } from "../basic/look/tween-from-theme.ts";
 export { emitButton, emitLoadingLabel, type PressProps } from "../basic/choice/button.ts";
 export { pressReset } from "../basic/choice/press-reset.ts";
 export { pressedState } from "../basic/choice/toggle-button.ts";
-export { ENDS as SLIDER_ENDS, rememberRangeControl, type RangeBehavior } from "../basic/choice/range-slider.ts";
+export { ENDS as SLIDER_ENDS, rememberRangeControl, type RangeBehavior, type RangeControl } from "../basic/choice/range-slider.ts";
 export { turnedArrows } from "../basic/choice/slider-layout.ts";
 export { fractionOf, type Scale } from "../basic/choice/slider-math.ts";
 /** A number as a BasicNumberStepper shows it, for words around it. */
@@ -36,7 +36,7 @@ export { writeNumber } from "../basic/steps/number-steps.ts";
 export { rememberSettledWords } from "../basic/text/settled-words.ts";
 
 /** Things above the page: what closes them, what keeps the focus, and where they are. */
-export { rememberPresence } from "../basic/overlay/presence.ts";
+export { rememberPresence, type Presence } from "../basic/overlay/presence.ts";
 export { addBackEntry } from "../basic/overlay/back-entry.ts";
 export { isTopLayer, pushLayer } from "../basic/overlay/layers.ts";
 export { lockPageScroll } from "../basic/overlay/page-scroll.ts";
@@ -46,21 +46,21 @@ export { followKeyboard } from "../basic/overlay/follow-keyboard.ts";
 export { closeWhenLeft, holdFocus } from "../basic/overlay/hold-focus.ts";
 export type { ModalParts, ModalProps } from "../basic/overlay/modal-controller.ts";
 export { ModalSurface } from "../basic/overlay/modal-surface.ts";
-export { PopupSurface } from "../basic/overlay/popup-surface.ts";
-export { MenuSurface } from "../basic/overlay/menu-surface.ts";
+export { PopupSurface, type PopupSurfaceProps } from "../basic/overlay/popup-surface.ts";
+export { MenuSurface, type MenuSurfaceProps } from "../basic/overlay/menu-surface.ts";
 export { rememberSubMenu } from "../basic/overlay/remember-submenu.ts";
-export { TooltipSurface } from "../basic/overlay/tooltip-surface.ts";
+export { TooltipSurface, type TooltipSurfaceProps } from "../basic/overlay/tooltip-surface.ts";
 export { DismissWhenHidden, measureSheet } from "../basic/overlay/draggable-sheet.ts";
 export { dragsSheet, SheetScroll } from "../basic/overlay/sheet-drag.ts";
 export { ComboboxState, LocalCombobox } from "../basic/overlay/combobox-state.ts";
-export { rememberCombobox, type ComboboxBehavior } from "../basic/overlay/remember-combobox.ts";
+export { rememberCombobox, type Combobox, type ComboboxBehavior } from "../basic/overlay/remember-combobox.ts";
 
 /** Long lists and tables, of which only the rows in view are on the page. */
 export { collectItems } from "../lazy/lazy-items.ts";
 export type { LazyConfig, LazyLayout } from "../lazy/lazy-layout.ts";
 export { lazyAttachment } from "../lazy/lazy-list.ts";
 export { flowPlacer, rowPlacer } from "../lazy/lazy-placer.ts";
-export { LazyRows } from "../lazy/lazy-rows.ts";
+export { LazyRows, type LazyRowsProps } from "../lazy/lazy-rows.ts";
 
 /** For tables for data: the words given to one, and those of the app. It says which ones are missing. */
 export { rememberDataTableLabels } from "../basic/data-table/data-table-labels.ts";

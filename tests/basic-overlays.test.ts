@@ -257,7 +257,7 @@ describe("BasicCombobox", () => {
   const setup = (props: Partial<BasicComboboxProps<City>> = {}) => {
     const [text, id] = [mutableStateOf(""), mutableStateOf<number | null>(null)];
     show(() => BasicCombobox<City>({
-      label: "City", value: text.value, onValueChange: (v) => (text.value = v), options: CITIES, optionText: (c) => c.name, optionKey: (c) => c.id,
+      label: "City", value: text.value, onValueChange: (v) => (text.value = v), options: CITIES, optionLabel: (c) => c.name, optionId: (c) => c.id,
       isSelected: (c) => c.id === id.value, onSelect: (c) => (id.value = c.id), ...props,
     }, (c, { isActive, isSelected, isEnabled, query }) => Element("span", { text: `${c.name}/${c.region} ${isActive} ${isSelected} ${isEnabled} ${query}` })));
     return { text, id };

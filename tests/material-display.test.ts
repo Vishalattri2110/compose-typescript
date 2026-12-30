@@ -488,7 +488,7 @@ describe("Snackbar", () => {
     expect(buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent)).toEqual(["Undo", "Close"]);
     buttons[0].click();
     expect(undo).toHaveBeenCalledOnce();
-    expect(state.visible.value).toBe(false);
+    expect(state.visible).toBe(false);
   });
   it("shows an Alert that is read once", () => {
     const state = new SnackbarHostState();
@@ -498,7 +498,7 @@ describe("Snackbar", () => {
     expect($("[role=status]").textContent).toBe("Saved");
     expect(document.querySelector("[role=alert]")).toBeNull();
     $("[aria-label=Close]").click();
-    expect(state.visible.value).toBe(false);
+    expect(state.visible).toBe(false);
   });
   it("has its place at an edge of the screen", () => {
     const place = (anchorOrigin?: object) => { const { css } = render(() => Snackbar(new SnackbarHostState(), { anchorOrigin })); return [/\{(top|bottom):24px\}/.exec(css)![1], /justify-items:(start|center|end)/.exec(css)![1]]; };

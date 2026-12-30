@@ -4,7 +4,7 @@ import { downloadPageAndTexts, type ActivePage } from "../router/load-page.ts";
 import { downloadPage } from "../router/page-code.ts";
 import { NotFoundError, RedirectError, type PageAction, type PagePayload, type Params, type ServerLoadContext } from "../router/page.ts";
 import { RouterHost } from "../router/router-host.ts";
-import { Router } from "../router/router.ts";
+import { AppRouter } from "../router/router.ts";
 import { fillPattern, isDynamic, matchRoute, renderingOf, type RouteMatch } from "../router/routes.ts";
 import { stripBase, withBase } from "../router/urls.ts";
 import { COLOR_MODE_SCRIPT } from "../style/color-mode.ts";
@@ -107,7 +107,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     },
 
     async render(match, payload, files, state = {}) {
-      const router = new Router(config, match, payload, state);
+      const router = new AppRouter(config, match, payload, state);
       const page = router.match;
       const url = joinLocale(match.path, match.locale, i18n);
       await downloadPageAndTexts(page.route, page.locale);

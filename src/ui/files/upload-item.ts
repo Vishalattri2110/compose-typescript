@@ -76,7 +76,7 @@ export const UploadItem = <R>(props: UploadItemProps<R>): void => {
         modifier: Modifier.css({ "font-variant-numeric": "tabular-nums" }).overrideWith(parts.text),
       });
       // Everything is sent, and now the server is busy with it for an unknown time.
-      ExpandableContent(isOpen, () => LinearProgressIndicator({ label: file.name, colors: { track: colors.track, indicator: colors.indicator }, modifier: parts.progress, progress: status === "uploading" && upload.progress >= 1 ? undefined : upload.progress }), { animationSpec: motionOf(p, "fast") });
+      ExpandableContent(isOpen, { animationSpec: motionOf(p, "fast") }, () => LinearProgressIndicator({ label: file.name, colors: { track: colors.track, indicator: colors.indicator }, modifier: parts.progress, progress: status === "uploading" && upload.progress >= 1 ? undefined : upload.progress }));
     });
     // One button that changes, so it keeps the focus when pause turns into resume.
     if (main) ActionButton(main, parts.button);
