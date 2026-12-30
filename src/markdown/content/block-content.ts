@@ -1,0 +1,125 @@
+import { key, type Content } from "../../runtime/composer.ts";
+import { BasicCheckbox } from "../../basic/choice/checkbox.ts";
+import { Element } from "../../foundation/element.ts";
+import { Modifier } from "../../style/modifier.ts";
+import type { MarkdownBlock, MarkdownCode, MarkdownHeading, MarkdownItem, MarkdownList, MarkdownTable } from "../nodes.ts";
+import { textOf } from "../text-of.ts";
+import { emitInlines, InlineContent } from "./inline-content.ts";
+import { LocalMarkdownLook, modifierOf } from "./markdown-look.ts";
+import { directionOf } from "./text-direction.ts";
+
+const AUTO = { dir: "auto" };
+const nothing = (): void => {};
+
+export const BlockContent = (blocks: readonly MarkdownBlock[]): void => {
+  blocks.forEach((block, i) => key(i, () => BlockNode(block)));
+};
+
+const BlockNode = (node: MarkdownBlock): void => {
+  const look = LocalMarkdownLook.current;
+  const { components } = look;
+  switch (node.type) {
+    case "paragraph":
+      if (components.paragraph) return components.paragraph(node, () => InlineContent(node.children));
+      return emitInlines("p", modifierOf(look, "paragraph", node), node.children, AUTO);
+    case "heading": return HeadingNode(node);
+    case "quote":
+      if (components.quote) return components.quote(node, () => BlockContent(node.children));
+      return Element("blockquote", { modifier: modifierOf(look, "quote", node), attrs: { dir: directionOf(node.children) } }, () => BlockContent(node.children));
+    case "list": return ListNode(node);
+    case "code": return CodeNode(node);
+    case "table": return TableNode(node);
+    case "divider":
+      if (components.divider) return components.divider(node);
+      return Element("hr", { modifier: modifierOf(look, "divider", node) });
+    case "html":
+      if (components.html) return components.html(node);
+      return Element("p", { modifier: Modifier.css({ "white-space": "pre-wrap", "overflow-wrap": "anywhere" }).then(modifierOf(look, "html", node)), text: node.text });
+  }
+};
+
+const HeadingNode = (given: MarkdownHeading): void => {
+  const look = LocalMarkdownLook.current;
+  const level = Math.min(6, given.level + look.headingLevel - 1) as MarkdownHeading["level"];
+  const node = level === given.level ? given : { ...given, level };
+  if (look.components.heading) return look.components.heading(node, () => InlineContent(given.children));
+  emitInlines(`h${level}`, modifierOf(look, "heading", node), node.children, { ...AUTO, id: node.id });
+};
+
+const ListNode = (node: MarkdownList): void => {
+  const look = LocalMarkdownLook.current;
+  const items: Content = () => node.items.forEach((item, i) => key(i, () => ItemNode(item, node.isLoose)));
+  if (look.components.list) return look.components.list(node, items);
+  const isTaskList = node.items.every(({ isChecked }) => isChecked !== undefined);
+  // Without markers, Safari no longer calls it a list.
+  const modifier = (isTaskList ? Modifier.css({ "list-style": "none" }).attr("role", "list") : Modifier).then(modifierOf(look, "list", node));
+  const attrs = { dir: directionOf(node.items) };
+  if (node.isOrdered) Element("ol", { modifier, attrs: { ...attrs, start: node.start } }, items);
+  else Element("ul", { modifier, attrs }, items);
+};
+
+const ItemNode = (node: MarkdownItem, isLoose: boolean): void => {
+  const look = LocalMarkdownLook.current;
+  const content: Content = () => {
+    if (node.isChecked === undefined) return ItemBlocks(node.children, isLoose);
+    const [text, ...others] = node.children;
+    TaskNode(node, text);
+    ItemBlocks(others, isLoose);
+  };
+  if (look.components.item) return look.components.item(node, content);
+  Element("li", { modifier: modifierOf(look, "item", node) }, content);
+};
+/** In a list without empty lines, a text is no paragraph of its own. */
+const ItemBlocks = (blocks: readonly MarkdownBlock[], isLoose: boolean): void => {
+  blocks.forEach((block, i) => key(i, () => {
+    if (block.type === "paragraph" && !isLoose) InlineContent(block.children);
+    else BlockNode(block);
+  }));
+};
+/** The text is the name of the box, so a screen reader says both at once. */
+const TaskNode = (node: MarkdownItem, text: MarkdownBlock): void => {
+  const look = LocalMarkdownLook.current;
+  Element("label", { modifier: modifierOf(look, "task", node) }, () => {
+    if (look.components.checkbox) look.components.checkbox(node);
+    else BasicCheckbox({ checked: node.isChecked!, onCheckedChange: nothing, enabled: false, modifier: modifierOf(look, "checkbox", node) });
+    if (text.type === "paragraph") emitInlines("span", Modifier, text.children, AUTO);
+  });
+};
+
+const CodeNode = (node: MarkdownCode): void => {
+  const look = LocalMarkdownLook.current;
+  if (look.components.code) return look.components.code(node);
+  const { highlight } = look;
+  const attrs = { translate: "no", "data-language": node.language } as const;
+  // Safari does not let people reach what scrolls with the keyboard.
+  Element("pre", { modifier: Modifier.css({ overflow: "auto" }).then(modifierOf(look, "code", node)), attrs: { tabindex: 0, dir: "ltr" } }, () => {
+    if (highlight) Element("code", { attrs }, () => highlight(node.text, node.language));
+    else Element("code", { attrs, text: node.text });
+  });
+};
+
+const CSS_ALIGN = { start: "start", center: "center", end: "end" } as const;
+/** What a table is about is not written anywhere, so the names of its columns are its name. */
+export const tableNameOf = ({ head }: MarkdownTable): string => head.map(textOf).filter(Boolean).join(", ");
+const TableNode = (node: MarkdownTable): void => {
+  const look = LocalMarkdownLook.current;
+  const { head, rows, align } = node;
+  if (look.components.table) {
+    return look.components.table(node, { head: (column) => InlineContent(head[column]), cell: (row, column) => InlineContent(rows[row][column]) });
+  }
+  const aligned = (column: number) => (align[column] ? Modifier.css({ "text-align": CSS_ALIGN[align[column]] }) : Modifier);
+  const [headCell, cell] = [modifierOf(look, "headCell", node), modifierOf(look, "cell", node)];
+  Element("div", { modifier: Modifier.css({ "overflow-x": "auto" }).then(modifierOf(look, "tableFrame", node)), attrs: { role: "region", tabindex: 0, "aria-label": tableNameOf(node) || null } }, () => {
+    Element("table", { modifier: modifierOf(look, "table", node), attrs: { dir: directionOf([node]) } }, () => {
+      Element("thead", {}, () => Element("tr", {}, () => head.forEach((name, column) => key(column, () => {
+        // An empty one names nothing.
+        if (name.length) emitInlines("th", aligned(column).then(headCell), name, { ...AUTO, scope: "col" });
+        else Element("td", { modifier: headCell });
+      }))));
+      if (rows.length) Element("tbody", {}, () => rows.forEach((cells, row) => key(row, () => TableRowNode(cells, (column) => aligned(column).then(cell)))));
+    });
+  });
+};
+const TableRowNode = (cells: MarkdownTable["head"], modifierAt: (column: number) => ReturnType<typeof modifierOf>): void => {
+  Element("tr", {}, () => cells.forEach((cell, column) => key(column, () => emitInlines("td", modifierAt(column), cell, AUTO))));
+};
