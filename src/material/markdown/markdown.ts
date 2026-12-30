@@ -58,7 +58,8 @@ const componentsFor = ({ colors = {}, parts = {} }: MarkdownDefaults, labels: Ma
   divider: () => Divider({ modifier: belowOthers.overrideWith(parts.divider) }),
 });
 
-const modifiersFor = ({ colors = {}, parts = {}, headingVariants = HEADINGS }: MarkdownDefaults): MarkdownModifiers => {
+/** Internal: also for the text in an editor. */
+export const modifiersFor = ({ colors = {}, parts = {}, headingVariants = HEADINGS }: MarkdownDefaults): MarkdownModifiers => {
   const headings = Array.from({ length: 6 }, (_, i) => WORDS.then(variantModifier(headingVariants[i] ?? HEADINGS[i])).then(colors.heading ? Modifier.color(colors.heading) : undefined).overrideWith(parts.heading));
   const mono = Modifier.css({ "font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", "font-size": "0.875em" });
   const isTaskList = (items: readonly { isChecked?: boolean }[]) => items.every(({ isChecked }) => isChecked !== undefined);

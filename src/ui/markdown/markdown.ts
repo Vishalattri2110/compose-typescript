@@ -66,7 +66,8 @@ const componentsFor = ({ parts = {} }: MarkdownLook, labels: MarkdownLabels, hig
   divider: () => Divider({ modifier: belowOthers.overrideWith(parts.divider) }),
 });
 
-const modifiersFor = ({ colors = {}, parts = {} }: MarkdownLook): MarkdownModifiers => {
+/** Internal: also for the text in an editor. */
+export const modifiersFor = ({ colors = {}, parts = {} }: MarkdownLook): MarkdownModifiers => {
   const headings = Object.fromEntries(Object.entries(HEADINGS).map(([level, style]) => [level, WORDS.css(textCss({ style })).then(colors.heading ? Modifier.color(colors.heading) : undefined).overrideWith(parts.heading)]));
   const mono = Modifier.css({ "font-family": MONOSPACE, "font-size": "0.875em" });
   return {

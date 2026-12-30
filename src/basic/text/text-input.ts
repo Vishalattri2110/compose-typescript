@@ -106,13 +106,13 @@ class TextEditor {
   }
 }
 
-/** The field itself, without a label or border. */
 /** Nobody chose what has the focus. The router puts it on <main> when a page opens, and a click beside everything does so later. */
-const isFocusFree = (): boolean => {
+export const isFocusFree = (): boolean => {
   const { activeElement, body } = document;
   return !activeElement || activeElement === body || activeElement.matches("main[tabindex='-1']");
 };
 
+/** The field itself, without a label or border. */
 export const TextInput = (p: TextInputProps): void => {
   const own = rememberElementRef<TextElement>();
   const ref: ElementRef<TextElement> = p.inputRef ?? own;
