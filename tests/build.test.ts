@@ -57,7 +57,7 @@ describe("build output", () => {
     expect(js).toContain("Click");
     expect(js).not.toContain("server-only-token");
     expect(js).not.toContain("Feed item");
-    expect(js).not.toMatch(/import\.meta\.hot|Hot reload|__compose-typescript/);
+    expect(js).not.toMatch(/import\.meta\.hot|Hot reload|__compose-typescript|compose-typescript:stage/);
     expect(js).not.toMatch(/compose-typescript-(panel|handle)|compose-typescript:panel|madeAt/);
   });
 });

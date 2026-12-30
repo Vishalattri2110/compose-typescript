@@ -66,6 +66,41 @@ describe("the dev server and the developer panel", { timeout: 60_000 }, () => {
     expect(await (await fetch(`${origin}/@compose-typescript/dev-panel`)).text()).toContain("src/dev/panel/start.ts");
   });
 
+  it("starts every page with a classic script that can put it into a frame", async () => {
+    const page = await (await fetch(`${origin}/`, html)).text();
+    const [first] = /<script[^>]*>/.exec(page)!;
+    const [, address] = /^<script src="([^"]+\/src\/dev\/stage\/boot\.ts)">$/.exec(first)!;
+    const boot = await (await fetch(origin + address)).text();
+    // As a module it would be too late, and as a classic script it may not have what makes a module.
+    expect(() => new Function(boot)).not.toThrow();
+    // The stage has no hot reload: a change of the page would load the window around it again.
+    const [stage] = /[^"]+\/stage\.ts/.exec(boot)!;
+    const asked = new Set<string>();
+    const ask = async (file: string): Promise<void> => {
+      if (asked.has(file)) return;
+      asked.add(file);
+      const code = await (await fetch(origin + file)).text();
+      await Promise.all([...code.matchAll(/^import .*?"(\/[^"]+)"/gm)].map(([, next]) => ask(next)));
+    };
+    await ask(stage);
+    expect(asked.size).toBeGreaterThan(8);
+    expect([...asked].filter((file) => file.includes("/@vite/") || file.includes("/runtime/"))).toEqual([]);
+  });
+
+  it("draws the address in the local network as a code, when it listens there", async () => {
+    const { network } = (await ask({ network: "/about?x=1" })) as unknown as { network: unknown[] };
+    expect(network).toEqual([]); // only on this computer
+    const urls = server.resolvedUrls!;
+    server.resolvedUrls = { ...urls, network: ["http://192.0.2.7:5173/"] };
+    try {
+      const found = (await ask({ network: "/about?x=1" })) as unknown as { network: { address: string; side: number; path: string }[] };
+      expect(found.network).toEqual([{ address: "http://192.0.2.7:5173/about?x=1", side: expect.any(Number), path: expect.stringMatching(/^M[\dMhvz -]+$/) }]);
+      expect(((await ask({ network: "//evil.test/" })) as unknown as { network: unknown[] }).network).toEqual([]);
+    } finally {
+      server.resolvedUrls = urls;
+    }
+  });
+
   it("finds calls, the names of variables, and where a composable is written", async () => {
     const code = await (await fetch(`${origin}/src/pages/about.ts`)).text();
     const key = (name: string) => new RegExp(`\\$[cr]\\("([^"]+)", ${name}\\b`).exec(code)![1];
@@ -100,7 +135,7 @@ describe("the dev server and the developer panel", { timeout: 60_000 }, () => {
     const { started, at } = await start({ devPanel: false });
     try {
       const page = await (await fetch(`${at}/`, html)).text();
-      expect(page).not.toContain("dev-panel");
+      expect(page).not.toMatch(/dev-panel|dev\/stage/);
       expect(page).toContain("dev-overlay");
     } finally {
       await started.close();
@@ -115,7 +150,7 @@ describe("a build", () => {
       const names = (await readdir(join(site.dir, "dist"), { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile());
       const texts = await Promise.all(names.map((entry) => readFile(join(entry.parentPath, entry.name), "utf8")));
       expect(names.some(({ name }) => name.endsWith(".js"))).toBe(true);
-      expect(texts.filter((text) => /dev-panel|compose-typescript-(panel|handle)|compose-typescript:panel|developer panel|madeAt|__compose-typescript/i.test(text))).toEqual([]);
+      expect(texts.filter((text) => /dev-panel|compose-typescript-(panel|handle|marks)|compose-typescript:(panel|stage|hand-over)|dev\/stage|developer panel|madeAt|__compose-typescript/i.test(text))).toEqual([]);
     } finally {
       await site.dispose();
     }
