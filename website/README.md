@@ -45,7 +45,8 @@ material/                 the same for Compose Material
 shared/                   articles, code, option tables, and search of all sites, drawn with the framework alone
   compose-ui/               the frame of the framework and of Compose UI, drawn with Compose UI
   theme-lab/                what both pages to try a theme share
-plugins/                  reads the types of the framework with the TypeScript compiler; makes the search index
+  playground/               the page to write and run code
+plugins/                  reads the types of the framework with the TypeScript compiler; makes the search index and the files of the playground
 ```
 
 ## Adding something
@@ -65,3 +66,21 @@ Pages in `content/components/` with `isMoved` keep the addresses of 0.1 working.
 The headings of `content/docs/eslint.md` are the names of the rules, because each rule links to its heading.
 
 The texts use plain words and short sentences, and only claim what the source or a test shows. Results that a page states are checked in `tests/claims.test.ts`.
+
+## The playground
+
+`/playground` runs what somebody writes, and links carry programs of strangers. So nothing that comes out of the frame is trusted:
+
+- `compile/` takes the types out, checks the imports, and calls the transform of the framework. Lines keep their numbers, so errors need no source map. It also puts a guard into every loop and function.
+- `sandbox.ts` makes a new frame for every run: `sandbox="allow-scripts"`, an origin of its own, no connection. **Never add `allow-same-origin`.** What the frame says goes through `readMessage()` and is shown as text.
+- `frame/` is what runs inside. `plugins/playground-files.ts` builds it together with the framework, as files that the page hands to the frame.
+- A program from a link does not run before somebody presses Run.
+- `starters/` has the programs to start from. A live example gets its link to the playground by itself when it imports only the framework.
+
+The tests that try to break out need real browsers, which this project does not install. With [Playwright](https://playwright.dev) somewhere on the computer:
+
+```bash
+PLAYWRIGHT=/path/to/node_modules/playwright-core/index.mjs bunx vitest run tests/playground-browser.test.ts
+```
+
+Without it they are skipped. Run them after every change in `shared/playground/`.

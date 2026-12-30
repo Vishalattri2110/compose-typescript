@@ -20,6 +20,8 @@ export interface SiteLayoutProps {
   /** Links to every page. `isRoomy` makes them high enough for a finger. */
   PageTree: (options: { isRoomy: boolean }) => void;
   footer: Content;
+  /** Pages that need the whole width, without the menu at the side. The start page is always one. */
+  widePages?: readonly string[];
   /** For the empty search. */
   searchHint: string;
 }
@@ -29,11 +31,12 @@ export const SiteLayout = (p: SiteLayoutProps, page: Content) => CompositionLoca
 
 const Frame = (p: SiteLayoutProps, page: Content) => {
   const isMenuOpen = remember(() => mutableStateOf(false));
-  const isHome = rememberRoute().path === "/";
+  const { path } = rememberRoute();
+  const isHome = path === "/";
   NavigationProgress({ label: "Loading page", color: Colors.primary });
   Scaffold({
     topBar: () => Header(p, isMenuOpen.value, () => { isMenuOpen.value = true; }),
-    drawer: isHome ? undefined : () => SideNavigation(p.PageTree), topBarHeight: HEADER_HEIGHT, sidePlacement: "belowTopBar", skipLinkLabel: "Skip to content",
+    drawer: isHome || p.widePages?.includes(path) ? undefined : () => SideNavigation(p.PageTree), topBarHeight: HEADER_HEIGHT, sidePlacement: "belowTopBar", skipLinkLabel: "Skip to content",
   }, () => {
     page();
     Footer(p.footer, isHome);
