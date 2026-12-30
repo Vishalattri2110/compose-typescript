@@ -20,6 +20,8 @@ interface Wasted {
   /** Arguments that were another object. */
   names: Set<string>;
   count: number;
+  /** Some runs were not compared, so there may have been more. */
+  isAtLeast: boolean;
   ms: number;
   /** Undefined until somebody asked, and null while there is no answer. False for a call that is not in the app: nobody here can repair it. */
   place: Place | null | false | undefined;
@@ -40,6 +42,7 @@ export interface WastedRuns {
   forget(): void;
 }
 
+/** `now` measures the cost and also what the comparing takes, so a clock that stands still never runs out of budget. */
 export const watchWastedRuns = (findings: FindingStore, now: () => number = () => performance.now()): WastedRuns => {
   let calls = new Map<string, Wasted>();
   /** Wasted runs that have not ended yet. */
@@ -55,7 +58,7 @@ export const watchWastedRuns = (findings: FindingStore, now: () => number = () =
       const names = [...wasted.names];
       findings.put({
         id: `waste:${call}`, kind: "waste", cost: wasted.ms, place: wasted.place, advice: keepAdvice(names),
-        words: `${wasted.name} ran ${wasted.count} times for nothing: ${names.join(" and ")} ${names.length > 1 ? "are other objects" : "is another object"} with the same content.`,
+        words: `${wasted.name} ran ${wasted.isAtLeast ? "at least " : ""}${wasted.count} times for nothing: ${names.join(" and ")} ${names.length > 1 ? "are other objects" : "is another object"} with the same content.`,
       });
     }
     changed.clear();
@@ -76,7 +79,12 @@ export const watchWastedRuns = (findings: FindingStore, now: () => number = () =
     started(g, fn, args) {
       // A state, a static CompositionLocal, or new code is reason enough. The rest came because of its arguments.
       // An effect compares its keys itself.
-      if (isResting || !g.composed || g.dirty || g.fn !== fn || isForcing() || isEffect(g)) return;
+      if (!g.composed || g.dirty || g.fn !== fn || isForcing() || isEffect(g)) return;
+      if (isResting) {
+        const known = calls.get(String(g.key));
+        if (known) known.isAtLeast = true;
+        return;
+      }
       const at = now();
       const reasons = changedArguments(g, fn, args);
       const names = reasons.flatMap((reason) => (reason.kind === "argument" && reason.isSame ? [reason.name] : []));
@@ -89,7 +97,7 @@ export const watchWastedRuns = (findings: FindingStore, now: () => number = () =
       if (!names.length || names.length < reasons.length) return;
       const call = String(g.key);
       let wasted = calls.get(call);
-      if (!wasted) calls.set(call, (wasted = { name: fn.name || "(content)", names: new Set(), count: 0, ms: 0, place: undefined }));
+      if (!wasted) calls.set(call, (wasted = { name: fn.name || "(content)", names: new Set(), count: 0, isAtLeast: false, ms: 0, place: undefined }));
       for (const name of names) wasted.names.add(name);
       wasted.count++;
       running.push({ g, wasted, since });

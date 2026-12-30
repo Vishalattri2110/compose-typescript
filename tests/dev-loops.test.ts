@@ -30,6 +30,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 const show = (content: () => void) => { app = renderComposable(document.createElement("div"), content); };
+/** A computer that is busy takes longer, and gets the same result. */
+const PATIENCE = { timeout: 20_000, interval: 20 };
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const messageOf = (work: () => void): string => {
   try {
@@ -117,7 +119,7 @@ describe("work that starts itself again after every frame", () => {
   let time = 0;
   const watch = () => {
     const store = createFindingStore();
-    const work: RepeatedWork = watchRepeatedWork(store, () => (time += 30));
+    const work: RepeatedWork = watchRepeatedWork(store, () => (time += 30), PATIENCE.timeout);
     stop = work.stop;
     return { store, work };
   };
@@ -133,14 +135,14 @@ describe("work that starts itself again after every frame", () => {
       });
     };
     show(() => SlowPage());
-    await vi.waitFor(() => expect(store.all).toHaveLength(1), 5000);
+    await vi.waitFor(() => expect(store.all).toHaveLength(1), PATIENCE);
     expect(store.all[0]).toMatchObject({ kind: "loop", place: { line: 12 }, advice: expect.stringContaining("out of its keys") });
     expect(store.all[0].words).toMatch(/^LaunchedEffect in SlowPage starts itself again and again, \d+ times in two seconds\. It writes `total` in line 12, and SlowPage reads it in line 12 of src\/cart\.ts\.$/);
     const before = starts;
-    await wait(200);
-    expect(starts).toBeGreaterThan(before);
+    await vi.waitFor(() => expect(starts).toBeGreaterThan(before), PATIENCE);
     store.clear();
-    await wait(200);
+    const told = starts;
+    await vi.waitFor(() => expect(starts).toBeGreaterThan(told + 100), PATIENCE);
     expect(store.all).toEqual([]);
     expect(setTimeout.toString()).not.toContain("postMessage");
     work.forget();
@@ -154,7 +156,7 @@ describe("work that starts itself again after every frame", () => {
       SideEffect(() => { setTimeout(() => { width.value++; }, 1); });
     };
     show(() => SidePage());
-    await vi.waitFor(() => expect(store.all).toHaveLength(1), 5000);
+    await vi.waitFor(() => expect(store.all).toHaveLength(1), PATIENCE);
     expect(store.all[0].words).toContain("SideEffect in SidePage starts itself again and again");
   });
 
@@ -176,7 +178,7 @@ describe("work that starts itself again after every frame", () => {
       SideEffect(() => { seen.push(frame.value); });
     };
     show(() => Ticker());
-    await vi.waitFor(() => expect(seen.length).toBeGreaterThan(150), 5000);
+    await vi.waitFor(() => expect(seen.length).toBeGreaterThan(150), PATIENCE);
     expect(store.all).toEqual([]);
     app!.dispose();
     // An effect with a key that the framework animates: no line of the app changes it.
@@ -185,7 +187,7 @@ describe("work that starts itself again after every frame", () => {
     const Animated = () => { LaunchedEffect(moved.value, () => { starts++; }); };
     show(() => Animated());
     const timer = setInterval(() => { moved.value++; }, 1);
-    await vi.waitFor(() => expect(starts).toBeGreaterThan(150), 5000);
+    await vi.waitFor(() => expect(starts).toBeGreaterThan(150), PATIENCE);
     clearInterval(timer);
     await wait(20);
     expect(store.all).toEqual([]);

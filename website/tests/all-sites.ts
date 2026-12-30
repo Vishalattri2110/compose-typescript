@@ -9,7 +9,7 @@ import { pathsOf, SITES } from "../plugins/sites.ts";
 
 /** Pages that are made of code, with the ids that a link can lead to. */
 const OF_CODE: Record<SiteId, Record<string, string[]>> = {
-  framework: { "/": [], "/contents": [], "/components": [] },
+  framework: { "/": [], "/contents": [], "/components": [], "/playground": [] },
   ui: { "/": [], "/contents": [], "/components": [], "/theme": [], "/tokens": ["colors", "contrast", "text", "corners", "spacing", "heights-and-density", "depth", "motion"] },
   material: { "/": [], "/contents": [], "/components": [], "/theme": [] },
 };

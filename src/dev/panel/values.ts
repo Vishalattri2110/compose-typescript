@@ -3,6 +3,7 @@ import { Source, isMutableState, peekState, withObserver } from "../../runtime/s
 import { internalsOf } from "../../runtime/state-list-internals.ts";
 import { SnapshotStateMap } from "../../runtime/state-map.ts";
 import { SnapshotStateSet } from "../../runtime/state-set.ts";
+import { valueBehind } from "../network/unread-parts.ts";
 
 /** Changes the value where it is. Missing when nothing would notice the change. */
 export type Change = (next: unknown) => void;
@@ -33,6 +34,13 @@ const typeOf = (value: object): string => {
   return type?.name || "Object";
 };
 
+/** What is in an object, without calling a getter. Those of the data of a page are ours, and know their value. */
+const partsOf = (value: object): [name: string, part: { value: unknown; isGetter: boolean }][] =>
+  Object.entries(Object.getOwnPropertyDescriptors(value)).map(([name, { value: part, get }]) => {
+    const behind = valueBehind(get);
+    return [name, behind ? { value: behind.value, isGetter: false } : { value: part, isGetter: get !== undefined }];
+  });
+
 const MAX_TEXT = 80;
 const cut = (text: string, length = MAX_TEXT): string => (text.length > length ? `${text.slice(0, length)}…` : text);
 
@@ -57,7 +65,7 @@ const brief = (value: unknown, depth: number): string => {
   }
   if (!isPlain(value)) return typeOf(value);
   if (!depth) return "{…}";
-  const parts = Object.entries(Object.getOwnPropertyDescriptors(value)).slice(0, 6).map(([name, { value: part, get }]) => `${name}: ${get ? "(…)" : brief(part, depth - 1)}`);
+  const parts = partsOf(value).slice(0, 6).map(([name, { value: part, isGetter }]) => `${name}: ${isGetter ? "(…)" : brief(part, depth - 1)}`);
   return parts.length ? cut(`{ ${parts.join(", ")} }`) : "{}";
 };
 
@@ -79,8 +87,8 @@ const fieldsOf = (value: object, change?: Change): Field[] => {
   if (list) return list.items.slice(0, LIMIT).map((part, i) => ({ name: String(i), value: part, change: (next) => void ((value as unknown[])[i] = next) }));
   // Something frozen or of a class is only shown: a copy of it would not be the same thing.
   const isOpen = change && (Array.isArray(value) || isPlain(value));
-  return Object.entries(Object.getOwnPropertyDescriptors(value)).filter(([name]) => !(Array.isArray(value) && name === "length")).slice(0, LIMIT)
-    .map(([name, { value: part, get }]) => (get ? { name, value: undefined, isGetter: true } : { name, value: part, ...(isOpen && { change: (next: unknown) => change(withPart(value, name, next)) }) }));
+  return partsOf(value).filter(([name]) => !(Array.isArray(value) && name === "length")).slice(0, LIMIT)
+    .map(([name, { value: part, isGetter }]) => (isGetter ? { name, value: undefined, isGetter: true } : { name, value: part, ...(isOpen && { change: (next: unknown) => change(withPart(value, name, next)) }) }));
 };
 
 const countOf = (value: object): number =>

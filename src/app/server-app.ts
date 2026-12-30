@@ -14,6 +14,7 @@ import { barColorsOf } from "./bar-colors.ts";
 import type { AppParts, ComposeApp } from "./create-app.ts";
 import { buildHead, metaOf, renderHead } from "./head.ts";
 import { redirectToOneSlash } from "./incoming.ts";
+import { watchLoad } from "./load-observer.ts";
 import { embedPayload, pageAddress } from "./payload.ts";
 import { renderWhenReady } from "./render.ts";
 import { createRequestHandler } from "./request-handler.ts";
@@ -73,7 +74,7 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     leaving: (error, match) => leaving(error, match),
 
     async loadLayout(locale, signal) {
-      return loadLayout ? { layout: await loadLayout({ locale, signal }) } : {};
+      return loadLayout ? { layout: await (import.meta.env.DEV ? watchLoad({ name: "loadLayout()", file: null }, () => loadLayout({ locale, signal })) : loadLayout({ locale, signal })) } : {};
     },
 
     async loadData(match, signal, context) {
@@ -85,7 +86,9 @@ export const createServerApp = (app: AppParts): ComposeApp => {
         throw new Error(`${match.route.file} is rendered in the browser, so its load() never runs. Fetch from a ViewModel, or choose another rendering.`);
       }
       try {
-        return { status: 200, data: await load({ params: match.params, locale: match.locale, signal, ...context }) };
+        return { status: 200, data: await (import.meta.env.DEV
+          ? watchLoad({ name: "load()", file: match.route.file }, () => load({ params: match.params, locale: match.locale, signal, ...context }))
+          : load({ params: match.params, locale: match.locale, signal, ...context })) };
       } catch (e) {
         return leaving(e, match);
       }
@@ -94,7 +97,9 @@ export const createServerApp = (app: AppParts): ComposeApp => {
     async runAction(match, name, data, signal, context) {
       const action = (match.route!.module!.actions as Record<string, PageAction>)[name];
       try {
-        const posted = await action.run(data, { params: match.params, locale: match.locale, signal, ...context });
+        const posted = await (import.meta.env.DEV
+          ? watchLoad({ name: `action ${name}`, file: match.route!.file }, () => action.run(data, { params: match.params, locale: match.locale, signal, ...context }))
+          : action.run(data, { params: match.params, locale: match.locale, signal, ...context }));
         return { status: 200, ...(posted && { form: { action: name, ...posted } }) };
       } catch (e) {
         return leaving(e, match);
@@ -205,7 +210,8 @@ export const createServerApp = (app: AppParts): ComposeApp => {
           for (const p of params) urls.push(joinLocale(fillPattern(route, p), locale, i18n));
         }
       }
-      return { urls, skipped };
+      // A page with a name in brackets may list an address that another page answers.
+      return { urls: [...new Set(urls)], skipped };
     },
 
     async loadPayload(url) {

@@ -1,5 +1,17 @@
 const MAX_BODY = 1_000_000;
 
+/** HTTP/2, which Vite speaks with a certificate, has another name for it. */
+export const hostOf = (headers) => headers.host ?? headers[":authority"] ?? "";
+export const originOf = (address) => (URL.canParse(address) ? new URL(address) : null);
+/**
+ * Only a page of this server. The browser says where a request comes from, and no page can change that. Vite lets every page of this
+ * computer in, whatever its port is, and that may be somebody else's.
+ */
+export const isOwnPage = ({ headers }) => {
+  const from = headers["sec-fetch-site"];
+  if (from) return from === "same-origin";
+  return headers.origin === undefined || originOf(headers.origin)?.host === hostOf(headers);
+};
 /** What the page of the dev server sends as JSON. Null when it was not the page, and then the answer is already given. */
 export const readReport = async (req, res) => {
   // Other websites cannot send this type without asking first, and the answer to that is no.
@@ -8,10 +20,19 @@ export const readReport = async (req, res) => {
     res.end();
     return null;
   }
+  if (!isOwnPage(req)) {
+    res.statusCode = 403;
+    res.end();
+    return null;
+  }
   let body = "";
   for await (const chunk of req.setEncoding("utf8")) {
     body += chunk;
     if (body.length > MAX_BODY) throw new Error("The report of a page is too long.");
   }
-  return JSON.parse(body);
+  const report = JSON.parse(body);
+  if (typeof report === "object" && report !== null) return report;
+  res.statusCode = 400;
+  res.end();
+  return null;
 };

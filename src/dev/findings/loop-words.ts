@@ -22,7 +22,7 @@ export const nameAround = (around: Around, { files }: KnownPlaces = NOTHING): st
 
 /** `total` in `total.value++`, for a state that no composable remembers. */
 const WRITE = /([\w$]+)\.value\s*(?:\+\+|--|(?:[-+*/%&|^]|\*\*|<<|>>|\?\?|&&|\|\|)?=(?!=))|(?:\+\+|--)(?:[\w$]+\.)*([\w$]+)\.value/;
-const stateName = (home: StateHome | null, line: string | undefined, { variables }: KnownPlaces): string => {
+export const stateName = (home: StateHome | null, line: string | undefined, { variables }: KnownPlaces): string => {
   const start = home?.call ? variables.get(home.call) : null;
   const known = home && [start && !/^[[{]/.test(start) ? start : null, ...home.path].filter(Boolean).join(".");
   if (known) return `\`${known}\``;

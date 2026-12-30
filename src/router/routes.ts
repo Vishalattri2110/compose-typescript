@@ -28,6 +28,19 @@ export interface RouteMatch {
   status: 200 | 404;
 }
 
+/** "[...slug]" stands for one part or more, up to the end of the address. */
+const isRest = (segment: string): boolean => segment.startsWith("[...");
+
+/** Part by part, a fixed name comes before "[one]", and that before "[...rest]". */
+export const inOrder = <R extends { file: string; segments: string[] }>(routes: R[]): R[] => {
+  if (import.meta.env.DEV || import.meta.env.SSR) for (const { file, segments } of routes) {
+    if (segments.some((s) => s.startsWith("[["))) throw new Error(`${file}: there are no double brackets. For the address without a rest, add an index.ts next to [...rest].ts.`);
+    if (segments.slice(0, -1).some(isRest)) throw new Error(`${file}: a name such as [...rest] takes everything up to the end of the address, so nothing can come after it.`);
+  }
+  const rank = ({ segments }: R) => segments.map((s) => (isRest(s) ? 2 : s.startsWith("[") ? 1 : 0)).join("");
+  return routes.sort((a, b) => rank(a).localeCompare(rank(b)));
+};
+
 /** "./pages/blog/[slug].ts" becomes "/blog/[slug]" */
 export const buildRoutes = (pages: Record<string, unknown>, defaultRendering: PageRendering = "export"): Route[] => {
   const routes = Object.entries(pages).map(([file, page]): Route => {
@@ -41,9 +54,7 @@ export const buildRoutes = (pages: Record<string, unknown>, defaultRendering: Pa
       module: isLazy ? null : (page as PageModule), loader: isLazy ? (page as PageLoader) : null,
     };
   });
-  // Static routes come before dynamic ones.
-  const rank = (r: Route) => r.segments.map((s) => (s.startsWith("[") ? "1" : "0")).join("");
-  return routes.sort((a, b) => rank(a).localeCompare(rank(b)));
+  return inOrder(routes);
 };
 
 export const renderingOf = (route: Route): PageRendering =>
@@ -51,26 +62,47 @@ export const renderingOf = (route: Route): PageRendering =>
 
 export const isDynamic = (route: Route): boolean => route.pattern.includes("[");
 
+/** Whoever looks up a file with the value stays in the folder: no empty part, none that leads up, and no slash that hides in one. */
+const isPlainPart = (part: string): boolean => !/^\.{0,2}$|[/\\\0]/.test(part);
+
 export const fillPattern = (route: Route, params: Params): string =>
-  route.pattern.replace(/\[(\w+)\]/g, (_, name) => encodeURIComponent(params[name]));
+  route.pattern.replace(/\[(\.{3})?(\w+)\]/g, (_, rest, name) => {
+    const value: unknown = params[name];
+    if (!rest) {
+      if (typeof value === "string" && /[/\\]/.test(value)) throw new Error(`${route.file}: ${name} cannot be ${JSON.stringify(value)}, because it has a slash. Name the file [...${name}].ts for addresses with several parts.`);
+      return encodeURIComponent(value as string);
+    }
+    const parts = typeof value === "string" ? value.split("/") : [];
+    // The last two are files of the framework, so a page cannot have such an address.
+    if (!parts.length || !parts.every(isPlainPart) || /^(data\.json|index\.html)$/.test(parts.at(-1)!)) {
+      throw new Error(`${route.file}: ${name} cannot be ${JSON.stringify(value)}. It needs one part or more with a slash between them, such as "guides/first-steps".`);
+    }
+    return parts.map(encodeURIComponent).join("/");
+  });
 
 /** Several slashes in a row count as one. As the start of a link, "//name" would lead to another site. */
 export const normalizePath = (path: string): string =>
   path.replace(/\/{2,}/g, "/").replace(/\/index\.html$/, "/").replace(/\/$/, "") || "/";
 
 export const matchSegments = (route: Pick<Route, "segments">, parts: string[]): Params | null => {
-  if (route.segments.length !== parts.length) return null;
+  const { segments } = route;
+  if (isRest(segments.at(-1) ?? "") ? parts.length < segments.length : parts.length !== segments.length) return null;
   const params: Params = {};
-  for (const [i, segment] of route.segments.entries()) {
-    if (!segment.startsWith("[")) {
-      if (segment !== parts[i]) return null;
-      continue;
+  try {
+    for (const [i, segment] of segments.entries()) {
+      if (isRest(segment)) {
+        const rest = parts.slice(i).map((part) => decodeURIComponent(part));
+        if (!rest.every(isPlainPart)) return null;
+        params[segment.slice(4, -1)] = rest.join("/");
+      } else if (segment.startsWith("[")) {
+        const part = decodeURIComponent(parts[i]);
+        // "/files/secret%2Fa" would be one part here, and two for middleware on "/files/secret/**".
+        if (!isPlainPart(part)) return null;
+        params[segment.slice(1, -1)] = part;
+      } else if (segment !== parts[i]) return null;
     }
-    try {
-      params[segment.slice(1, -1)] = decodeURIComponent(parts[i]);
-    } catch {
-      return null; // malformed percent-encoding
-    }
+  } catch {
+    return null; // malformed percent-encoding
   }
   return params;
 };
@@ -87,8 +119,8 @@ export const matchRoute = (routes: Route[], url: string, i18n: I18nConfig): Rout
   const { locale, path: rest } = splitLocale(normalizePath(url), i18n);
   const path = normalizePath(rest);
   const parts = path.split("/").filter(Boolean);
-  for (const route of routes) {
-    if (route.pattern === "/404") continue;
+  // That one is never found by its address, also when "[...rest]" would take it.
+  if (path !== "/404") for (const route of routes) {
     const params = matchSegments(route, parts);
     if (params) return { path, locale, params, route, status: 200 };
   }

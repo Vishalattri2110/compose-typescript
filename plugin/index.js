@@ -13,6 +13,7 @@ import { fontImports } from "./font-imports.js";
 import { analyzeModule, hotFooter } from "./hot-modules.js";
 import { createLazyCode } from "./lazy-code.js";
 import { isPageFile } from "./page-exports.js";
+import { pictureFiles } from "./pictures/index.js";
 import { servePreviewPages } from "./preview-pages.js";
 import { createPwa } from "./pwa/index.js";
 import { createKeyTracker, createLambdaKeys, hash } from "./stable-keys.js";
@@ -29,7 +30,7 @@ export { transformComposables };
 /** Where the framework lives: linked next to the app, or installed in node_modules. */
 const FRAMEWORK = fileURLToPath(new URL("..", import.meta.url)).replaceAll("\\", "/");
 
-const composeTs = ({ entry = "/src/main.ts", server: givenServerEntry = "/src/server.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true, bundleReport = false, deployTo } = {}) => {
+const composeTs = ({ entry = "/src/main.ts", server: givenServerEntry = "/src/server.ts", prerender = true, pwa: pwaOptions, debugLogs = false, devPanel = true, bundleReport = false, deployTo, pictures } = {}) => {
   checkDeployTo(deployTo);
   // "src/server.ts" and "./src/server.ts" mean the same file.
   const serverEntry = `/${givenServerEntry.replace(/^(\.?\/)+/, "")}`;
@@ -77,6 +78,7 @@ const composeTs = ({ entry = "/src/main.ts", server: givenServerEntry = "/src/se
   return [
     stripLogs({ keep: debugLogs }),
     fontImports(),
+    pictureFiles(pictures),
     checkSources({ isChecked: (file) => isSource(file) && !isFramework(file) && !file.includes("/node_modules/") }),
     errorOverlay.plugin,
     devPanel && createDevPanel(),
@@ -216,7 +218,7 @@ const composeTs = ({ entry = "/src/main.ts", server: givenServerEntry = "/src/se
       async closeBundle(error) {
         // After a failed build there is nothing to export, and a second error would hide the first.
         if (config.command !== "build" || config.build.ssr || !prerender || !isWritten || error) return;
-        await writeSite(config, { lazyCode, pwa, report, entry, plugins: () => composeTs({ entry, server: serverEntry, prerender: false, debugLogs }) });
+        await writeSite(config, { lazyCode, pwa, report, entry, plugins: () => composeTs({ entry, server: serverEntry, prerender: false, debugLogs, pictures }) });
         const serverDir = serverDirOf(config);
         await writeDeployment(deployTo, config, { outDir: resolve(config.root, config.build.outDir), serverDir, hasServer: existsSync(join(serverDir, "handler.mjs")) });
       },

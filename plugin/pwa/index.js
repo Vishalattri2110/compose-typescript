@@ -104,10 +104,10 @@ export const createPwa = (options, config, { debugLogs = false } = {}) => {
       const fileOf = (url) => (url === base ? "index.html" : url.endsWith("/") ? `${url.slice(base.length)}index.html` : url.slice(base.length));
       const precache = await Promise.all([...start].map(async (url) =>
         [url, isHashed(url.slice(base.length)) ? null : hashOf(await readFile(join(outDir, fileOf(url))))]));
-      const pagesWith = (rendering) => routes.filter((r) => r.rendering === rendering && r.pattern !== "/404").map((r) => r.addresses);
+      const madeAs = (rendering) => (rendering === "export" || (rendering === "browser" && !shell) ? "exported" : rendering);
       const worker = {
         version: hashOf(JSON.stringify(precache)), name: manifest.name, base, precache, assets: assets.map((name) => base + name),
-        shell: shell ?? null, pages: { browser: pagesWith("browser"), exported: [...pagesWith("export"), ...(shell ? [] : pagesWith("browser"))] },
+        shell: shell ?? null, pages: routes.filter((r) => r.pattern !== "/404").map((r) => [r.addresses, madeAs(r.rendering)]),
         files: all.filter((name) => !name.includes("/") && !name.endsWith(".html")).map((name) => base + name), offline, rules, queue,
         badge: options.badge && base + options.badge.slice(1),
       };

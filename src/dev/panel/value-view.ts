@@ -5,6 +5,8 @@ export interface ValueViewOptions {
   /** Which ones are open, by their place. Kept by the caller, because the view is made anew. */
   open: Set<string>;
   onToggle(): void;
+  /** Shows who reads and who writes a state. Without it, nobody can ask. */
+  onUsers?(value: object, name: string): void;
 }
 export interface ValueLine extends Field {
   /** Unique among the lines of a view. */
@@ -81,6 +83,7 @@ const valueLine = (line: ValueLine, options: ValueViewOptions, depth: number): H
       value,
       seen.holder && el("span", { class: "note" }, seen.holder),
       note && note !== seen.holder && el("span", { class: "note" }, note),
+      seen.holder && options.onUsers && el("button", { type: "button", class: "users-of", "data-id": `users:${id}`, "aria-label": `Who uses ${name}`, on: { click: () => options.onUsers!(line.value as object, name) } }, "Used by"),
       link),
     isOpen && valueLines([
       ...inside.map((each) => ({ ...each, id: `${id}/${each.id}` })),

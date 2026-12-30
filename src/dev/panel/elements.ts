@@ -20,6 +20,9 @@ export interface Properties {
   colspan?: number;
   open?: boolean;
   scope?: string;
+  /** Id of a <datalist> with proposals. */
+  list?: string;
+  rows?: number;
   on?: Listeners;
 }
 

@@ -40,15 +40,17 @@ export interface Saved {
   /** The path of a page that turned out not to work in a frame. It is not tried again there. */
   refusedAt: string | null;
   stage: StageSettings;
+  /** The names of composables go into the Performance panel of the browser. */
+  isMarking: boolean;
 }
 
 export const KEY = "compose-typescript:panel";
 const DEFAULTS: Saved = {
   dock: "right", width: 440, height: 360, tab: "tree", shows: "own", isFlashing: true, isOpen: false, page: {},
   corner: "bottom-left", hiddenFor: null,
-  isOver: false, isBeside: false, whyOver: null, refusedAt: null, stage: { width: null, height: null, zoom: "fit", isSideBySide: false },
+  isOver: false, isBeside: false, whyOver: null, refusedAt: null, stage: { width: null, height: null, zoom: "fit", isSideBySide: false }, isMarking: false,
 };
-const OF_THIS_TAB = ["isOpen", "page", "isBeside", "whyOver", "refusedAt", "stage"] as const;
+const OF_THIS_TAB = ["isOpen", "page", "isBeside", "whyOver", "refusedAt", "stage", "isMarking"] as const;
 
 const read = (storage: () => Storage): Partial<Saved> => {
   try {

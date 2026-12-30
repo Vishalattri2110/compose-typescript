@@ -59,7 +59,11 @@ describe("build output", () => {
     expect(js).not.toContain("Feed item");
     expect(js).not.toMatch(/import\.meta\.hot|Hot reload|__compose-typescript|compose-typescript:stage/);
     expect(js).not.toMatch(/compose-typescript-(panel|button)|compose-typescript:panel|madeAt/);
+    // What looks for findings, records, and watches timers. `sizeOf` is what a state list tells it.
+    expect(js).not.toMatch(/sizeOf|compose-typescript recording|trackGroup|setInterval=|probably still in memory|without key\(\)|Nobody since the panel/);
     // Counting, and the watches of the dev server for loops and waste.
     expect(js).not.toMatch(/\.(runs|skips)\b|Developer tools|again and again|for nothing/);
+    // What the tab "Network" notes and pretends. dev-network-build.test.ts looks at a page with requests.
+    expect(js).not.toMatch(/pretend|\[covered\]|probably not read/i);
   });
 });

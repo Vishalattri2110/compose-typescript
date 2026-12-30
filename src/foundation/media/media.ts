@@ -1,3 +1,5 @@
+// Tells TypeScript what `import hills from "./hills.jpg?picture"` gives. The folder of the published types is as deep as this one.
+/// <reference path="../../../plugin/picture-files.d.ts" preserve="true" />
 import { key } from "../../runtime/composer.ts";
 import { Modifier } from "../../style/modifier.ts";
 import { Element, type WithModifier } from "../element.ts";
@@ -17,13 +19,20 @@ export interface ImageProps extends WithModifier {
   height?: number;
   /** The same picture in other sizes: "/hills-400.jpg 400w, /hills-800.jpg 800w". */
   srcSet?: string;
-  /** How wide it is on the page, for `srcSet`: "(min-width: 600px) 400px, 100vw". */
+  /** How wide it is on the page, for `srcSet` and `sources`: "(min-width: 600px) 400px, 100vw". */
   sizes?: string;
   /** Alternative formats or crops; wrapped in <picture>. */
   sources?: ImageSource[];
   contentScale?: "cover" | "contain" | "fill" | "none";
   /** For the main image on the first screen: loaded right away instead of lazily. */
   priority?: boolean;
+}
+/** What `import hills from "./hills.jpg?picture"` gives: Image({ ...hills, contentDescription: "Hills in the morning" }). */
+export interface PictureFile extends Pick<ImageProps, "sizes" | "sources"> {
+  src: string;
+  /** Of the file, as a browser shows it. */
+  width: number;
+  height: number;
 }
 /** A picture with its size, so nothing jumps. */
 export const Image = (p: ImageProps): void => {
@@ -37,7 +46,7 @@ export const Image = (p: ImageProps): void => {
   if (!p.sources?.length) return img();
   Element("picture", { modifier: Modifier.css({ display: "contents" }).attr("data-k-through", "") }, () => {
     for (const s of p.sources!) {
-      key(s.srcSet, () => Element("source", { attrs: { srcset: s.srcSet, type: s.type, media: s.media, sizes: s.sizes } }));
+      key(s.srcSet, () => Element("source", { attrs: { srcset: s.srcSet, type: s.type, media: s.media, sizes: s.sizes ?? p.sizes } }));
     }
     img();
   });

@@ -5,10 +5,14 @@ import { observeChanges, observeReads, type ChangeObserver, type ReadObserver } 
 export interface RuntimeWatcher extends Partial<RunObserver>, Partial<LoopObserver> {
   changed?: ChangeObserver;
   read?: ReadObserver;
+  /** Measures how long things take, so the others stop listening for as long as it is there. */
+  isAlone?: boolean;
+  /** Also listens then. */
+  isNeeded?: boolean;
 }
 
 const watchers = new Set<RuntimeWatcher>();
-type Name = keyof RuntimeWatcher;
+type Name = Exclude<keyof RuntimeWatcher, "isAlone" | "isNeeded">;
 
 const remove = (watcher: RuntimeWatcher): void => {
   if (watchers.delete(watcher)) install();
@@ -22,9 +26,13 @@ const guarded = (watcher: RuntimeWatcher, name: Name): ((...args: any[]) => any)
     console.error("A part of the developer tools stopped.", error);
   }
 };
+const listening = (): RuntimeWatcher[] => {
+  const all = [...watchers];
+  return all.some(({ isAlone }) => isAlone) ? all.filter(({ isAlone, isNeeded }) => isAlone || isNeeded) : all;
+};
 /** Null when nobody listens, so that the runtime has nothing to call. */
 const all = (name: Name): ((...args: any[]) => void) | null => {
-  const calls = [...watchers].filter((watcher) => watcher[name]).map((watcher) => guarded(watcher, name));
+  const calls = listening().filter((watcher) => watcher[name]).map((watcher) => guarded(watcher, name));
   if (calls.length < 2) return calls[0] ?? null;
   return (...args) => { for (const call of calls) call(...args); };
 };
@@ -33,7 +41,7 @@ const noop = (): void => {};
 const install = (): void => {
   const [started, ended, pass, effect] = (["started", "ended", "pass", "effect"] as const).map(all);
   inspectRuns(started || ended ? { started: started ?? noop, ended: ended ?? undefined } : null);
-  const stopped = [...watchers].filter((watcher) => watcher.stopped).map((watcher) => guarded(watcher, "stopped"));
+  const stopped = listening().filter((watcher) => watcher.stopped).map((watcher) => guarded(watcher, "stopped"));
   inspectLoops(pass || effect || stopped.length ? {
     pass: pass ?? noop, effect: effect ?? noop, stopped: (g: Group) => stopped.map((call) => (call(g) as string | undefined) ?? "").join(""),
   } : null);

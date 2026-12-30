@@ -43,6 +43,8 @@ export const observeReads = (observer: ReadObserver | null): void => {
 /** Something that can be read and can change. The state collections use one directly. */
 export class Source {
   protected observers = new Set<Observer>();
+  /** How many entries a state list has. For the dev server; builds do not have it. */
+  declare sizeOf?: () => number;
 
   track(): void {
     if (!activeObserver) return;

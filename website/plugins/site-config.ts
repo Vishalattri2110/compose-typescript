@@ -3,6 +3,8 @@ import { loadEnv, type Plugin, type UserConfigFnObject } from "vite";
 import type { SiteId } from "../shared/site.ts";
 import { FOLDERS } from "../shared/folders.ts";
 import docs from "./docs.ts";
+import playgroundFiles from "./playground-files.ts";
+import playgroundNames from "./playground-names.ts";
 import { ROOT, SITES } from "./sites.ts";
 
 /** Only a stand-in, for builds on a computer. The workflow on GitHub sets VITE_SITE_URL. */
@@ -29,7 +31,7 @@ export const siteConfig = (site: SiteId): UserConfigFnObject => ({ mode }) => {
     base: `/${FOLDERS[site]}`,
     publicDir: `${ROOT}public`,
     server: { port: PORTS[site], strictPort: true },
-    plugins: [otherServer(site), docs(site), composeTs()],
+    plugins: [otherServer(site), docs(site), ...(site === "framework" ? [playgroundFiles(), playgroundNames()] : []), composeTs()],
     define: { "import.meta.env.VITE_SITE_URL": JSON.stringify(url.replace(/\/+$/, "")), "import.meta.env.VITE_SITE_ID": JSON.stringify(site) },
   };
 };

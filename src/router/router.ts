@@ -396,5 +396,5 @@ export const LocalRouter = compositionLocalOf<Router>(() => {
 /** One query parameter of the address; follows navigation. */
 export const rememberQuery = (name: string): string | null => LocalRouter.current.query(name);
 
-/** The active route, including params from [name]. */
+/** The active route, including params from [name] and [...rest]. */
 export const rememberRoute = (): RouteMatch => LocalRouter.current.match;

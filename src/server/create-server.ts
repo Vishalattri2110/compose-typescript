@@ -5,7 +5,7 @@ import { isFromThisSite, redirectToOneSlash } from "../app/incoming.ts";
 import type { BuiltFiles } from "../app/template.ts";
 import { NotFoundError, RedirectError, type Params } from "../router/page.ts";
 import { RequestValues } from "../router/request-values.ts";
-import { matchSegments, normalizePath } from "../router/routes.ts";
+import { inOrder, matchSegments, normalizePath } from "../router/routes.ts";
 import { stripBase } from "../router/urls.ts";
 import { tell, type ErrorHandler } from "../runtime/failures.ts";
 import { covers, mayCover } from "./addresses.ts";
@@ -35,7 +35,7 @@ const TIMEOUT_MS = 30_000;
 const UNSAFE = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 const routesOf = (api: Record<string, unknown>): Route[] => {
-  const routes = Object.entries(api).map(([file, module]): Route => {
+  return inOrder(Object.entries(api).map(([file, module]): Route => {
     const segments = file.replace(/^.*?\/api\//, "").replace(/\.tsx?$/, "").split("/");
     if (segments.at(-1) === "index") segments.pop();
     return {
@@ -46,10 +46,7 @@ const routesOf = (api: Record<string, unknown>): Route[] => {
         return route;
       },
     };
-  });
-  // Fixed names come before those in brackets.
-  const rank = ({ segments }: Route) => segments.map((s) => (s.startsWith("[") ? "1" : "0")).join("");
-  return routes.sort((a, b) => rank(a).localeCompare(rank(b)));
+  }));
 };
 
 const withoutCookies = (request: Request): Request => {

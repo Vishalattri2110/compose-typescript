@@ -15,7 +15,7 @@ const LINKS = [
   { href: "material:/", label: "Compose Material" },
 ];
 
-export const FrameworkLayout = (page: Content) => SiteLayout({ site: SITE, wordmark: Wordmark, links: LINKS, PageTree, footer: Footer, searchHint: "Type a word, such as remember, Row, or upload." }, page);
+export const FrameworkLayout = (page: Content) => SiteLayout({ site: SITE, wordmark: Wordmark, links: LINKS, PageTree, footer: Footer, widePages: ["/playground"], searchHint: "Type a word, such as remember, Row, or upload." }, page);
 
 const Wordmark = () => {
   Link({ href: "/", modifier: Modifier.color(Colors.onSurface).css({ display: "flex", "align-items": "center", gap: "8px", "text-decoration": "none", "white-space": "nowrap", "min-height": "44px" }) }, () => {

@@ -40,7 +40,7 @@ interface Probe {
   stop(): void;
 }
 
-const startProbe = (g: Group, isEffect: boolean): Probe => {
+const startProbe = (g: Group, isEffect: boolean, giveUpMs: number): Probe => {
   const trace = createLoopTrace();
   const work = createCausedWork();
   const isAbove = (reader: Observer): boolean => {
@@ -66,7 +66,7 @@ const startProbe = (g: Group, isEffect: boolean): Probe => {
     trace.stop();
   };
   // It may end by itself, and then nobody comes back to it.
-  const timer = setTimeout(stop, COMPOSABLE_MS);
+  const timer = setTimeout(stop, giveUpMs);
   const probe: Probe = { isProven: false, isPageAlive: false, isInEvent: false, steps: () => trace.stepsTo(g), stop };
   const { port1, port2 } = new MessageChannel();
   port1.onmessage = () => {
@@ -89,7 +89,7 @@ export interface RepeatedWork {
   forget(): void;
 }
 
-export const watchRepeatedWork = (findings: FindingStore, now: () => number = () => performance.now()): RepeatedWork => {
+export const watchRepeatedWork = (findings: FindingStore, now: () => number = () => performance.now(), giveUpMs = COMPOSABLE_MS): RepeatedWork => {
   const rows = new WeakMap<Group, Row>();
   /** By call in the code: a hundred rows of a list with the same mistake are one. */
   let reported = new Set<string>();
@@ -130,7 +130,7 @@ export const watchRepeatedWork = (findings: FindingStore, now: () => number = ()
     row.count++;
     const lasted = at - row.since;
     if (row.isDone || lasted < SUSPICIOUS_MS) return;
-    row.probe ??= startProbe(g, isEffect);
+    row.probe ??= startProbe(g, isEffect, giveUpMs);
     if (lasted < (isEffect ? REPORTED_MS : COMPOSABLE_MS) || row.count < LEAST_RUNS) return;
     const { probe, count } = row;
     row.isDone = true;

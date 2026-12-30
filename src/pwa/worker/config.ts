@@ -28,8 +28,8 @@ export interface WorkerConfig {
   assets: string[];
   /** Page for addresses that render in the browser; null when there is none. */
   shell: string | null;
-  /** Regular expressions for the addresses of pages. */
-  pages: { browser: string[]; exported: string[] };
+  /** Regular expressions for the addresses of pages, in the order of the router: the first one that fits is the page. */
+  pages: [addresses: string, made: "browser" | "exported" | "server"][];
   /** Files at the root that a page address such as /[name] would also match. */
   files: string[];
   /** Offline page per language prefix; "" is the first language. */
@@ -42,5 +42,5 @@ export interface WorkerConfig {
 }
 
 export const EMPTY_CONFIG: WorkerConfig = {
-  version: "dev", name: "", base: "/", precache: [], assets: [], shell: null, pages: { browser: [], exported: [] }, files: [], offline: {}, rules: [], queue: null,
+  version: "dev", name: "", base: "/", precache: [], assets: [], shell: null, pages: [], files: [], offline: {}, rules: [], queue: null,
 };

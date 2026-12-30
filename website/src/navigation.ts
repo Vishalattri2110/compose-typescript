@@ -3,7 +3,10 @@ import { pages, type NavigationSection } from "../shared/navigation.ts";
 export const SECTIONS: NavigationSection[] = [
   {
     title: "Start",
-    pages: pages("docs", { "getting-started": "Getting started", "ai-assistants": "AI assistants", compose: "Coming from Compose", react: "Coming from React", "moving-from-0-1": "Moving from 0.1", versions: "Versions", browsers: "Browsers and limits" }),
+    pages: [
+      ...pages("docs", { "getting-started": "Getting started" }), { path: "/playground", label: "Playground" },
+      ...pages("docs", { "ai-assistants": "AI assistants", compose: "Coming from Compose", react: "Coming from React", "moving-from-0-1": "Moving from 0.1", versions: "Versions", browsers: "Browsers and limits" }),
+    ],
   },
   { title: "Concepts", pages: pages("docs", { composables: "Composables", state: "State and effects", styling: "Modifiers", themes: "Themes" }) },
   {

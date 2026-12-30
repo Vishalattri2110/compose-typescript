@@ -65,7 +65,7 @@ const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&
 /** As a regular expression, also used by the service worker. */
 export const patternSource = (route: Pick<Route, "segments">, i18n: I18nConfig): string => {
   const prefixes = i18n.locales.slice(1).map(escapeRegExp).join("|");
-  const path = route.segments.map((s) => `/${s.startsWith("[") ? "[^/]+" : escapeRegExp(encodeURI(s))}`).join("");
+  const path = route.segments.map((s) => (s.startsWith("[...") ? "(?:/+[^/]+)+" : s.startsWith("[") ? "/[^/]+" : `/${escapeRegExp(encodeURI(s))}`)).join("");
   return `^${escapeRegExp(withBase(""))}${prefixes && `(?:/(?:${prefixes}))?`}${path}/?$`;
 };
 
