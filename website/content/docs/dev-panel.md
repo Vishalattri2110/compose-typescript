@@ -9,7 +9,7 @@ The dev server puts a round button in a corner of every page. It tells you when 
 | What you see | What it means |
 |---|---|
 | A red number | That many errors happened on this page |
-| An orange edge with a dot | Something runs for nothing, or starts itself again and again |
+| An orange edge with a dot | There is a [finding](/docs/dev-panel#findings): something is slow, stays in memory, or keeps people out |
 | A turning ring | The page is being compiled, or takes over your last edit |
 
 Press it for a small menu:
@@ -21,7 +21,7 @@ Press it for a small menu:
 - **Move to the next corner**. You can also drag the button. It stays where you put it
 - **Hide until the next start** of the dev server. An error still shows the button
 
-An edit clears the findings. What is still wrong shows up again.
+An edit clears the findings. What is still wrong shows up again. The Findings tab of the panel has all of them, with what to do.
 
 ### Runs for nothing
 
@@ -50,7 +50,9 @@ When a loop leaves the browser no time at all, the page freezes and the button c
 | Tab | Answers |
 |---|---|
 | Composables | What is this, where is it in the code, and what does it hold? |
+| Findings | What is slow, stays in memory, or keeps people out, and what helps? |
 | Runs | What runs again, and why? |
+| Recording | What did this click start, one after the other, and how long did it take? |
 | Log | What did `Log` write, and what failed? |
 | Page | Which route is this, with which data, and which values does the theme have? |
 
@@ -69,6 +71,10 @@ This also works for a dialog that is open. With the keyboard, the arrow keys go 
 ## Change a state
 
 Texts, numbers, and switches of a state can be changed in the panel, also deep inside: a field of an object in a state, an entry of a state list, or a state in a ViewModel. Press Enter, and the page follows. What is not in a state is only shown, because nothing would run again.
+
+### Who uses a state?
+
+Press "Used by" next to a state to see who reads it and who writes it. Readers are the composables on the page now, also those that read it through `derivedStateOf`. Writers are listed with their line once they write, from the moment the panel is open.
 
 ## The tree
 
@@ -90,6 +96,71 @@ More than ten runs in a second are marked. "ms" is the time a composable took wi
 State that you read inside of `Column(() => { ... })` runs the Column again, and not the composable around it. The list then shows "Column in CartPage".
 
 Press Clear, do one thing on the page, and look at what is in the list.
+
+## Findings
+
+The most expensive ones come first. "Show in the tree" leads to the composable, and the pointer over a finding frames it on the page.
+
+### Work and traffic for nothing
+
+| Finding | When |
+|---|---|
+| Runs for nothing | See [above](/docs/dev-panel#runs-for-nothing) |
+| A state is read too high up | A composable reads a state, one child needs it, and at least 200 others are asked each time whether they have to run too. From 50 on when that takes more than 2 ms |
+| A loop without `key()` | An entry came or went, and the rows after it ran again with what their neighbor had |
+| A long list | More than 300 rows, five windows high or more. [LazyColumn](/docs/lists) keeps only those near the window |
+| A large page | More than 5,000 elements |
+| A picture | Twice as wide and high as its place needs on a fine screen, without a size, or loaded far below the window without `loading: "lazy"` |
+
+"Read too high up" looks like this:
+
+```ts
+const Total = ({ amount }: { amount: number }) => Text(`Total ${amount}`);
+
+const CartPage = ({ names }: { names: string[] }) => {
+  const total = remember(() => mutableStateOf(0));
+  Total({ amount: total.value }); // CartPage runs again with every change, and asks all of its rows
+  for (const name of names) key(name, () => Text(name));
+};
+```
+
+Hand over the state itself, `Total({ amount: total })`, and read `amount.value` inside of `Total`. Then only `Total` runs.
+
+### Stays in memory
+
+Open a page, leave it, and do that again. What its composables and ViewModels started has to be over by then. If not, it becomes a finding with the line that started it:
+
+- intervals, and loops of `setTimeout` or `requestAnimationFrame`
+- listeners on the window, the document, and other things that stay
+- requests that nobody waits for anymore. Only `GET`, because what you save should arrive
+- `WebSocket` and `EventSource`
+
+```ts
+DisposableEffect("tick", () => {
+  const timer = setInterval(() => console.log("tick"), 1000);
+  return () => clearInterval(timer); // without this, one more interval stays with every visit
+});
+```
+
+It takes two visits, because something that you start once for the whole app is no mistake.
+
+ViewModels that are **probably** still in memory are listed too. A page cannot ask the browser to clean up, so this can take minutes, and it is a hint and no proof. For the proof, open the Memory tab in Chrome, take a heap snapshot, look for the name of the ViewModel, and open "Retainers". Pages that `retain()` keeps for the back button are left out.
+
+State lists, maps, and sets that got 1,000 entries one by one and never lost any are found as well. A plain `Map` that you use as a cache is not seen.
+
+### Not everybody can use this
+
+Fields, buttons, and links without a name, a click on something that is no button, and text with too little contrast. Contrast is checked for what is in the window, and only on a plain color. This does not replace trying the page with the keyboard and a screen reader.
+
+## Recording
+
+Press Record, do one thing on the page, and press Stop. You see each click or key press with everything that ran because of it, also later, after a timer or a request. Open one to see which state changed in which line, and the composables that ran, one inside of the other, with their times.
+
+"Save" writes a file, and "Open" reads one, for example from a colleague. It has names, lines, and times, the path of the page, and the texts of the buttons that were pressed, but no values. Choose a second recording to compare the two: record, repair, record again.
+
+While it records, the other tabs count nothing, so that you measure your app and not the tools. The dev server is slower than your build all the same, so compare numbers with each other and not with a goal.
+
+"Names in the Performance panel of the browser" puts your composables next to layout and paint in the tools of the browser. Chrome shows them in a track of their own. The choice lasts until you close the tab.
 
 ## Log
 
@@ -157,7 +228,7 @@ The button is the last stop of the Tab key on every page. Enter opens its menu, 
 
 The page cannot find the panel with its own queries, and neither can Playwright. In a browser that is driven by a test there is no button either, so nothing is in the way of a click. The keys still work.
 
-Turn all of it off, with the button, the counting, and the search for loops:
+Turn all of it off, with the button, the counting, and the search for findings:
 
 ```ts vite.config.ts
 import composeTs from "compose-typescript/vite";
