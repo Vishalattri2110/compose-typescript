@@ -11,6 +11,8 @@ export const comboboxBehavior = (name: string, Combobox: (p: Props) => void) => 
   const input = () => $<HTMLInputElement>("[role=combobox]");
   const texts = () => all("[role=option]").map((o) => o.textContent);
   const active = () => document.getElementById(input().getAttribute("aria-activedescendant") ?? "")?.textContent ?? null;
+  /** Counts are said when the person has stopped typing. */
+  const pause = () => new Promise((done) => setTimeout(done, 520));
   const status = () => $("[role=status]").textContent;
   const key = (k: string, init?: KeyboardEventInit) => press(input(), k, init);
   const type = (text: string) => {
@@ -154,7 +156,7 @@ export const comboboxBehavior = (name: string, Combobox: (p: Props) => void) => 
     expect(onRemoveLast).toHaveBeenCalledOnce();
   });
 
-  it("skips unavailable options, and says so when there is nothing or it is still loading", () => {
+  it("skips unavailable options, and says so when there is nothing or it is still loading", async () => {
     const loading = mutableStateOf(false);
     const { onSelect } = setup({ optionEnabled: (c) => c !== "Bandung", emptyText: "No city found", loadingText: "Searching", get loading() { return loading.value; } });
     type("ba");
@@ -162,6 +164,7 @@ export const comboboxBehavior = (name: string, Combobox: (p: Props) => void) => 
     key("ArrowDown");
     expect([onSelect.mock.calls.length, active()]).toEqual([0, "Bali"]);
     type("zzz");
+    await pause();
     expect([texts(), status()]).toEqual([[], "No city found"]);
   });
 });

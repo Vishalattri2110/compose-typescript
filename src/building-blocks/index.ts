@@ -32,6 +32,9 @@ export { fractionOf, type Scale } from "../basic/choice/slider-math.ts";
 /** A number as a BasicNumberStepper shows it, for words around it. */
 export { writeNumber } from "../basic/steps/number-steps.ts";
 
+/** How many results there are, said only when the person has stopped typing. */
+export { rememberSettledWords } from "../basic/text/settled-words.ts";
+
 /** Things above the page: what closes them, what keeps the focus, and where they are. */
 export { rememberPresence } from "../basic/overlay/presence.ts";
 export { addBackEntry } from "../basic/overlay/back-entry.ts";

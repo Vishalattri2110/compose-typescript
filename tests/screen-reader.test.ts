@@ -7,6 +7,7 @@ import { DateCalendar } from "../src/material/date/index.ts";
 import { LocalDateLabels, type LocalDate } from "../src/date/index.ts";
 import { LocalLocale } from "../src/i18n/locale.ts";
 import { ImageCropper } from "../src/ui/image/index.ts";
+import { rememberSettledWords } from "../src/building-blocks/index.ts";
 import { ImageCropperState } from "../src/image/index.ts";
 import { LABELS } from "./date-labels.ts";
 
@@ -117,4 +118,19 @@ it("a number says its unit, which is only next to it", () => {
     NumberStepper({ label: "Pieces", value: 2, onValueChange: () => {}, locale: "en" });
   });
   expect(all("[role=spinbutton]").map((x) => x.getAttribute("aria-valuetext"))).toEqual(["1,5 kg", "2.5 kg", null]);
+});
+
+it("the number of results is said at once, and while somebody types only the last one", () => {
+  vi.useFakeTimers();
+  const words = mutableStateOf("");
+  show(() => Element("p", { text: rememberSettledWords(words.value) }));
+  const after = (next: string, ms: number) => {
+    words.value = next;
+    flushSync();
+    vi.advanceTimersByTime(ms);
+    flushSync();
+    return $("p").textContent;
+  };
+  expect([after("64 rows", 0), after("36 rows", 200), after("15 rows", 200), after("15 rows", 300)]).toEqual(["64 rows", "64 rows", "64 rows", "15 rows"]);
+  expect(after("", 0)).toBe("");
 });
