@@ -1,4 +1,5 @@
 import { mutableStateOf, type State } from "../runtime/state.ts";
+import { tellRealtime } from "./network-observer.ts";
 
 /** Every message is a JSON object with a `type`, plus whatever belongs to that type. */
 export interface RealtimeEvent {
@@ -42,12 +43,15 @@ export const createRealtimeClient = <E extends RealtimeEvent, Sent extends Realt
     current.onopen = () => {
       failures = 0;
       connected.value = true;
+      if (import.meta.env.DEV) tellRealtime("opened", url.href);
     };
     current.onmessage = (message) => {
+      if (import.meta.env.DEV) tellRealtime("in", url.href, String(message.data));
       const event = JSON.parse(String(message.data)) as E;
       for (const listener of [...(listeners.get(event.type) ?? [])]) listener(event);
     };
     current.onclose = () => {
+      if (import.meta.env.DEV) tellRealtime("closed", url.href);
       if (socket !== current) return; // replaced or closed on purpose
       socket = null;
       connected.value = false;
@@ -77,6 +81,7 @@ export const createRealtimeClient = <E extends RealtimeEvent, Sent extends Realt
       return () => void group.delete(listener);
     },
     send(event) {
+      if (import.meta.env.DEV) tellRealtime(socket && connected.value ? "out" : "dropped", socket?.url ?? config.url, JSON.stringify(event));
       if (socket && connected.value) socket.send(JSON.stringify(event));
     },
   };

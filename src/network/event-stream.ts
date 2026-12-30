@@ -1,4 +1,5 @@
 import { mutableStateOf, type State } from "../runtime/state.ts";
+import { tellRealtime } from "./network-observer.ts";
 import type { RealtimeEvent } from "./realtime-client.ts";
 
 export interface EventStreamConfig {
@@ -44,6 +45,7 @@ export const createEventStream = <E extends RealtimeEvent>(config: EventStreamCo
     if (typeof message.data !== "string") return;
     lastEventId = message.lastEventId || lastEventId;
     const event = { ...JSON.parse(message.data), ...(name && { type: name }) } as E;
+    if (import.meta.env.DEV) tellRealtime("in", source!.url, JSON.stringify(event));
     for (const listener of [...(listeners.get(event.type) ?? [])]) listener(event);
   };
   /** Named events only reach listeners registered under that name. Unnamed ones arrive as "message". */
@@ -61,6 +63,7 @@ export const createEventStream = <E extends RealtimeEvent>(config: EventStreamCo
       if (source !== current) return;
       failures = 0;
       connected.value = true;
+      if (import.meta.env.DEV) tellRealtime("opened", current.url);
     };
     current.onmessage = (message) => {
       if (source === current) receive(message);
@@ -68,6 +71,7 @@ export const createEventStream = <E extends RealtimeEvent>(config: EventStreamCo
     current.onerror = (event) => {
       if (source !== current || typeof (event as MessageEvent).data === "string") return;
       connected.value = false;
+      if (import.meta.env.DEV) tellRealtime("closed", current.url);
       // The browser retries a dropped connection itself, but gives up when the server answers with an error.
       if (current.readyState !== CLOSED) return;
       source = null;
@@ -90,6 +94,7 @@ export const createEventStream = <E extends RealtimeEvent>(config: EventStreamCo
       const current = source;
       source = null;
       connected.value = false;
+      if (import.meta.env.DEV && current) tellRealtime("closed", current.url);
       current?.close();
     },
     on(type, listener) {

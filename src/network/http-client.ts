@@ -3,6 +3,7 @@ import { HttpError } from "./http-error.ts";
 import { bodyBytes, encodeBody, mergeHeaders, type HttpRequest, type ProgressListener, type SendRequest } from "./http-request.ts";
 import { chainInterceptors, type Interceptor } from "./interceptors.ts";
 import { MergedRequests } from "./merged-requests.ts";
+import { callOf, watchClient, watchTry } from "./network-observer.ts";
 import { normalizePath, ResponseCache, type CacheLimits, type CachePolicy, type HttpCache } from "./response-cache.ts";
 import { timeLimit, type TimeLimit } from "./time-limit.ts";
 import { sendWithXhr } from "./xhr-transport.ts";
@@ -187,7 +188,10 @@ export const createHttpClient = (config: HttpClientConfig): HttpClient => {
         ),
         ...(encoded.body !== undefined && { body: encoded.body }),
       };
-      const response = await (options.skipInterceptors ? send : chainInterceptors(interceptors, send))(request);
+      const response = await (options.skipInterceptors
+        ? (import.meta.env.DEV ? watchTry(options, request, send) : send)
+        : chainInterceptors(interceptors, import.meta.env.DEV ? watchTry(options, request, send) : send))(request);
+      if (import.meta.env.DEV) callOf(options)?.answered(response);
       const answer = { response, url: request.url, limit, onProgress };
       try {
         if (response.ok) return await read(answer);
@@ -242,6 +246,7 @@ export const createHttpClient = (config: HttpClientConfig): HttpClient => {
     signal?.throwIfAborted();
     const known = policy ? cache.read(key, policy) : null;
     if (!known) return parseJson(await ask(signal), 200) as T;
+    if (import.meta.env.DEV) callOf(options)?.cached(known.isFresh);
     if (!known.isFresh) {
       ask().then((text) => {
         if (text !== known.text && !signal?.aborted) onRevalidated?.(parseJson(text, 200) as T);
@@ -259,7 +264,7 @@ export const createHttpClient = (config: HttpClientConfig): HttpClient => {
     }
   };
 
-  return {
+  const client: HttpClient = {
     cache,
     get: async <T>(path: string, options: GetOptions<T> = {}) =>
       // Progress belongs to one caller, so such a request is never shared.
@@ -273,4 +278,5 @@ export const createHttpClient = (config: HttpClientConfig): HttpClient => {
     download: (path, options = {}) =>
       request("GET", path, undefined, { ...options, headers: mergeHeaders({ Accept: "*/*" }, options.headers) }, readFile),
   };
+  return import.meta.env.DEV ? watchClient(client, (path, options) => buildUrl(baseUrl, path, options?.query)) : client;
 };
