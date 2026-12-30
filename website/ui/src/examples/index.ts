@@ -52,6 +52,7 @@ export const examples: Record<string, () => void> = {
   "line-chart/energy": lazyComposable(() => import("./line-chart/energy.ts"), { placeholder }),
   "line-chart/visitors": lazyComposable(() => import("./line-chart/visitors.ts"), { placeholder }),
   "list/rows": lazyComposable(() => import("./list/rows.ts"), { placeholder }),
+  "markdown/text": lazyComposable(() => import("./markdown/text.ts"), { placeholder }),
   "menu/view": lazyComposable(() => import("./menu/view.ts"), { placeholder }),
   "navigation-bar/bar": lazyComposable(() => import("./navigation-bar/bar.ts"), { placeholder }),
   "navigation-bar/rail": lazyComposable(() => import("./navigation-bar/rail.ts"), { placeholder }),

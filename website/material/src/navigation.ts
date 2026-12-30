@@ -27,7 +27,7 @@ const ALL: NavigationSection[] = [
     title: "Display",
     pages: pages("components", {
       avatar: "Avatar", badge: "Badge", chip: "Chip", divider: "Divider", "image-list": "Image list", list: "List", masonry: "Masonry", table: "Table", timeline: "Timeline", tooltip: "Tooltip",
-      typography: "Typography", "svg-icon": "SvgIcon",
+      typography: "Typography", markdown: "Markdown", "svg-icon": "SvgIcon",
     }),
   },
   {
