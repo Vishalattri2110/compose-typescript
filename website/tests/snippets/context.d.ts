@@ -12,6 +12,11 @@ declare module "*/data/documents.ts" {
   export const listDocuments: () => Promise<Document[]>;
   export const findDocument: (path: string) => Promise<Document | null>;
 }
+declare module "sharp" {
+  interface Sharp { rotate: () => Sharp; resize: (size: { width: number }) => Sharp; toFormat: (format: "avif" | "webp" | "jpeg" | "png") => Sharp; toBuffer: () => Promise<Uint8Array> }
+  const sharp: (content: Uint8Array) => Sharp;
+  export default sharp;
+}
 declare module "*/data/products.ts" {
   export const listProducts: () => Promise<{ slug: string; changedAt: string }[]>;
 }
