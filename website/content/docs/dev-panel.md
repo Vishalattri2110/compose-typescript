@@ -52,6 +52,7 @@ When a loop leaves the browser no time at all, the page freezes and the button c
 | Composables | What is this, where is it in the code, and what does it hold? |
 | Runs | What runs again, and why? |
 | Log | What did `Log` write, and what failed? |
+| Network | What did the server do, who asked for what, and how does the page look when it goes wrong? |
 | Page | Which route is this, with which data, and which values does the theme have? |
 
 ## What is this?
@@ -94,6 +95,73 @@ Press Clear, do one thing on the page, and look at what is in the list.
 ## Log
 
 The last lines of [`Log`](/docs/logging) and the last errors, also from before the panel was open, with the line they come from. Filter by level, tag, or text.
+
+## Network
+
+The network tab of your browser is better at headers, sizes, and times. This tab shows what it cannot see: the server, the reasons, and what would happen if.
+
+### Pretend
+
+Loading, empty, and error states are hard to see when everything works. Choose what should go wrong, and press Start:
+
+| Choice | What happens |
+|---|---|
+| Slow | Every request takes 1, 3, or 15 seconds longer. 15 seconds is more than [`createHttpClient()`](/docs/networking) waits, unless you gave it another limit |
+| Offline | Requests fail as without a connection |
+| Status 500 | Requests are answered with an error, and `load()` fails |
+| Empty lists | Every list in the answer of a GET and in the data of `load()` is empty. Other values stay, also a number that says how many there were |
+
+Leave the address empty for all requests, or type one, such as `/api/news` or `/api/*`. For `load()` it is the address of the page. Several rules can be on at the same time.
+
+It counts for requests of `createHttpClient()` in the browser and for `load()`. It does not count for `fetch()` that you call yourself, for actions, and for connections that stay open. Status 500 and Offline send nothing, so a POST does not reach your server. A cache is left out while something is pretended, and what is pretended never gets into it.
+
+"Load the page again" shows the page from the start, also the `Placeholder` of a [streaming page](/docs/rendering). "Only load() again" is what happens after a click on a link.
+
+While something is pretended, the page says so at the bottom, also when the panel is closed. It counts for this tab only and ends when you close it.
+
+### Requests
+
+Requests of the browser and of the server, the newest first. Open one to see more.
+
+In the browser, for requests of `createHttpClient()`:
+
+- the ViewModel that asked, and the lines of your code that led to it
+- whether the answer came from the cache, or from the same request that was already on its way
+- every try, with its status
+- what your interceptors added, changed, or took away
+
+On the server, for `load()`, `loadLayout()`, actions, and routes of `src/api`:
+
+- how long it took, and what failed, with the line
+- every `fetch()` that it made: the address, the status, the time, and the answer when it is JSON of up to 64 KB. Other ways to ask, such as a driver of a database, are not seen
+
+The name of the ViewModel is known when the request gets the `signal` of `viewModelScope.launch()`, which it should get anyway.
+
+### Page data
+
+What `load()` and `loadLayout()` gave to the page, how much of the HTML each part takes, and which parts were probably never read. "Probably", because a part that only shows after a click is unread until somebody clicks, and because a part that is copied as a whole counts as read.
+
+To find that out, the fields of the data are getters until they are read for the first time. This only happens while the panel is open, or when the data is larger than 20 KB. In `console.log(data)` you then see `(...)` in place of a value that nobody has read yet.
+
+### Realtime
+
+Messages of `createRealtimeClient()` in both directions, also those that were not sent because there was no connection, and events of `createEventStream()`.
+
+### Try the API
+
+A form for the routes of `src/api`: choose a route and a method, fill in the names in brackets, the query, and the JSON, and send it. The request is real. It comes from the page with the cookies of your browser, under the same rules as every other request.
+
+### What becomes a finding
+
+- the same GET twice at the same time
+- a GET that starts as soon as another one is done, but has nothing of its answer in its address, headers, or body. `Promise.all()` would start both at once. In the browser this is only noticed for requests with the same `signal`
+- more than 10 KB from `load()` that was probably never read
+
+### Secrets
+
+Values of cookies, of `Authorization`, and of everything whose name sounds like a password, a token, or a key are shown as `[covered]`, in headers, addresses, JSON, and messages. The dev server covers them before it sends anything to the page. Names that you added with [`configureLog({ redact })`](/docs/logging) count as well. A secret without such a name, for example in the path of an address, cannot be recognized.
+
+Only pages of the dev server itself get an answer about requests of the server. With `--host`, another device in your network sees only its own requests.
 
 ## The page next to the panel
 
