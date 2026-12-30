@@ -7,8 +7,11 @@ export const rootOf = (el: Node | null | undefined): Document | ShadowRoot => {
   return root && "host" in root ? (root as ShadowRoot) : document;
 };
 
-/** Where to listen for what does not leave a shadow root, such as scrolling. */
-export const rootsAround = (el: Node): (Document | ShadowRoot)[] => [...new Set([document, rootOf(el)])];
+/** Where to listen for what does not leave a shadow root, such as scrolling. With `capture`, because it does not bubble either. */
+export const rootsAround = (el: Node): (Window | ShadowRoot)[] => {
+  const root = rootOf(el);
+  return root === document ? [window] : [window, root as ShadowRoot];
+};
 
 /** What has the focus, seen from this element. */
 export const focusedNear = (el: Node | null | undefined): Element | null => (el?.getRootNode() as Document | undefined)?.activeElement ?? document.activeElement;

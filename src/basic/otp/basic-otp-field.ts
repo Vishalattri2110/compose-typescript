@@ -109,7 +109,7 @@ export const BasicOtpField = (p: BasicOtpFieldProps, content: (cell: OtpCell) =>
         if (from === to && from < el.value.length) return goTo(from);
         active.value = Math.min(from, latest.value.length - 1);
       };
-      for (const root of rootsAround(el)) root.addEventListener("selectionchange", read, { signal });
+      for (const root of rootsAround(el)) root.addEventListener("selectionchange", read, { signal, capture: true });
       for (const type of ["focus", "blur", "input", "keyup", "select"]) el.addEventListener(type, read, { signal });
       el.addEventListener("focus", () => { if (el.matches(":focus-visible")) goTo(el.value.length); }, { signal });
       el.addEventListener("click", (e) => {

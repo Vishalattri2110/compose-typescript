@@ -111,7 +111,7 @@ export default defineConfig({
 
 `vite build` writes `dist/elements.js` with the styles in it. Fonts and larger pictures are files next to it. `vite` shows the elements in your own `index.html` while you work.
 
-The rating above is 21 KB when compressed, of which about 16 KB are there for every element. Put all elements of a site into one file, so they share that, and also their state and their styles.
+The rating above is 22 KB when compressed, of which about 16 KB are there for every element. Put all elements of a site into one file, so they share that, and also their state and their styles.
 
 > Do not use `build.lib`. It leaves spaces in the file, and in some formats looks for fonts in the wrong folder.
 
