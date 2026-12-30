@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompositionLocalProvider, Element, flushSync, mutableStateOf, renderComposable, type Composition, type Content } from "../src/framework.ts";
-import { Checkbox, NavigationBarItem, NumberStepper, RadioGroup, Switch, Tabs } from "../src/ui/index.ts";
-import { Checkbox as MaterialCheckbox, NumberField, TransferList } from "../src/material/index.ts";
+import { BulletList, Carousel, Checkbox, NavigationBarItem, NumberStepper, RadioGroup, Switch, Tabs } from "../src/ui/index.ts";
+import { Checkbox as MaterialCheckbox, List, NumberField, TransferList } from "../src/material/index.ts";
 import { DatePicker } from "../src/ui/date/index.ts";
 import { DateCalendar } from "../src/material/date/index.ts";
 import { LocalDateLabels, type LocalDate } from "../src/date/index.ts";
@@ -133,4 +133,18 @@ it("the number of results is said at once, and while somebody types only the las
   };
   expect([after("64 rows", 0), after("36 rows", 200), after("15 rows", 200), after("15 rows", 300)]).toEqual(["64 rows", "64 rows", "64 rows", "15 rows"]);
   expect(after("", 0)).toBe("");
+});
+
+it("lists stay lists in Safari, which looks for markers, and a named <div> gets a role to go with its name", () => {
+  const item = () => Element("li", { text: "a" });
+  show(() => {
+    BulletList({ marker: "none" }, item);
+    BulletList(item);
+    Carousel({ label: "Days", items: ["Monday"], itemKey: (x) => x, previousLabel: "Back", nextLabel: "On" }, (x) => Element("p", { text: x }));
+    List({ as: "div", contentDescription: "Start" }, () => {});
+    List({ as: "div" }, () => {});
+  });
+  expect(all("ul").map((x) => x.getAttribute("role"))).toEqual(["list", null, "list"]);
+  expect($("[aria-label=Start]").getAttribute("role")).toBe("group");
+  expect(all("div[role=group]")).toHaveLength(1);
 });

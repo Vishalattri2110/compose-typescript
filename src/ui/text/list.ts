@@ -26,6 +26,8 @@ const list = (tag: "ul" | "ol", fallback: string, props: ListProps, content?: Co
   useMarkerCss();
   let m = Modifier.css({ "list-style-type": marker, ...(marker !== "none" && { "padding-inline-start": "1.25em", [MARKER]: p.colors?.icon ?? Colors.muted }) })
     .css({ display: "grid", gap: px(p.gap ?? Spacing.small) }).attr("data-k-list", "");
+  // Safari takes a list without markers for no list.
+  if (marker === "none") m = m.attr("role", "list");
   if (p.colors?.content) m = m.color(p.colors.content);
   emit(tag, m.overrideWith(lookModifier(p)).overrideWith(p.modifier).toProps(), content);
 };

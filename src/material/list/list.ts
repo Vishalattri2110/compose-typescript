@@ -42,8 +42,8 @@ export const List: ContainerWidget<ListProps> = (a: ListProps | Content, b?: Con
   if (colors.container) m = m.css({ "background-color": colors.container }).color(contrastTextOn(colors.container));
   if (colors.content) m = m.color(colors.content);
   if (colors.border) m = m.border(1, colors.border);
-  // Safari takes a list without markers for no list.
-  const says = Modifier.attrs({ role: holdsItems ? "list" : undefined, "aria-label": p.contentDescription });
+  // Safari takes a list without markers for no list, and a <div> without a role has no name.
+  const says = Modifier.attrs({ role: holdsItems ? "list" : as === "div" && p.contentDescription ? "group" : undefined, "aria-label": p.contentDescription });
   Element(as, { modifier: m.then(says).overrideWith(lookModifier(p)).overrideWith(p.modifier) }, () => {
     CompositionLocalProvider([LocalList.provides({ dense, alignItems: "center", holdsItems, hasAction: false })], () => {
       if (subheader) asItem(subheader);
