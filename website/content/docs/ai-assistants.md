@@ -40,12 +40,18 @@ Two more ways do not need the framework to be installed:
 
 ## Convert a project
 
-Two more skills convert a project that you have, one screen at a time. They say what has no counterpart before they begin, and compare the result with the original.
+More skills convert a project that you have, one screen at a time. They say what has no counterpart before they begin, and compare the result with the original.
 
 | From | Skill |
 |---|---|
 | Kotlin and Jetpack Compose | `convert-from-jetpack-compose` |
 | React, also with Next.js or Tailwind | `convert-from-react` |
+| Vue, also with Pinia or Nuxt | `convert-from-vue` |
+| Svelte 4 and 5, also with SvelteKit | `convert-from-svelte` |
+| Astro: pages, layouts, and content | `convert-from-astro` |
+| Anything else, such as Angular, Solid, jQuery, or plain HTML | `convert-to-compose-typescript` |
+
+The last one has no table of names. It works from what a page does and how it looks, so it knows the source less well, and more depends on comparing the result.
 
 They come along with the commands above. In a project with only `AGENTS.md`, say which file to read, for example `node_modules/compose-typescript/skills/convert-from-react/SKILL.md`.
 

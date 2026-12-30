@@ -125,7 +125,7 @@ describe("the skill for people who build apps", () => {
   test("is in the package, and in the marketplace of Claude Code", async () => {
     expect(readJson("package.json").files).toContain("skills");
     const { plugins } = readJson(".claude-plugin/marketplace.json");
-    expect(plugins.map((plugin: { name: string }) => plugin.name)).toEqual(["compose-typescript", "convert-from-jetpack-compose", "convert-from-react"]);
+    expect(plugins.map((plugin: { name: string }) => plugin.name)).toEqual(["compose-typescript", "convert-from-jetpack-compose", "convert-from-react", "convert-from-vue", "convert-from-svelte", "convert-from-astro", "convert-to-compose-typescript"]);
     for (const plugin of plugins) expect(existsSync(join(ROOT, plugin.source, "SKILL.md")), plugin.name).toBe(true);
     expect(await readFile(join(ROOT, plugins[0].source, "SKILL.md"), "utf8")).toBe(TEXTS[0].text);
   });
