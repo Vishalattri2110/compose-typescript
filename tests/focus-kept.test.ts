@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { BasicButton, BasicStepper, BasicText, Element, flushSync, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/framework.ts";
-import { Button } from "../src/ui/index.ts";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BasicButton, BasicDialog, BasicStepper, BasicText, Element, flushSync, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/framework.ts";
+import { Button, SearchBar } from "../src/ui/index.ts";
 import { Button as MaterialButton } from "../src/material/index.ts";
 
 let app: Composition | undefined;
@@ -101,4 +101,64 @@ describe("the content of a step", () => {
     await later();
     expect(document.activeElement!.tagName).toBe("INPUT");
   });
+});
+
+describe("a button in Safari, which gives it no focus when it is pressed", () => {
+  /** As from a finger or the mouse, or with 0 as from a screen reader. */
+  const pressIt = (button: HTMLElement, detail = 1) => {
+    const e = new MouseEvent("click", { bubbles: true, cancelable: true, detail });
+    Object.defineProperty(e, "isTrusted", { value: true });
+    button.dispatchEvent(e);
+    flushSync();
+  };
+
+  it("gets it anyway, so a dialog gives the focus back to it", () => {
+    const open = mutableStateOf(false);
+    show(() => Element("main", { attrs: { tabindex: -1 } }, () => {
+      BasicButton({ onClick: () => { open.value = true; } }, () => BasicText("Open"));
+      BasicDialog({ open: open.value, onDismissRequest: () => { open.value = false; }, label: "Question" }, () => Element("button", { text: "Yes", attrs: { id: "yes" } }));
+    }));
+    // The browser moves it to whatever around the button can have it.
+    $("main").focus();
+    pressIt($("button"));
+    expect(document.activeElement!.closest("dialog")).not.toBeNull();
+    open.value = false;
+    flushSync();
+    expect(document.activeElement!.textContent).toBe("Open");
+  });
+
+  it("leaves it to a text field, which would lose the keyboard of a phone, and to what something else keeps it on", () => {
+    show(() => {
+      Element("input");
+      Element("button", { text: "Other", attrs: { id: "other" } });
+      BasicButton({ onClick: () => {} }, () => BasicText("Send"));
+    });
+    const send = [...document.querySelectorAll("button")].at(-1)!;
+    $("input").focus();
+    pressIt(send);
+    expect(document.activeElement!.tagName).toBe("INPUT");
+    $("#other").focus();
+    pressIt(send);
+    expect(document.activeElement!.id).toBe("other");
+    // A screen reader presses without moving the focus first.
+    pressIt(send, 0);
+    expect(document.activeElement).toBe(send);
+  });
+
+  it("does not get it from click() in the code of an app", () => {
+    show(() => BasicButton({ onClick: () => {} }, () => BasicText("Send")));
+    $("button").click();
+    expect(document.activeElement).toBe(document.body);
+  });
+});
+
+it("SearchBar ends above the keyboard while it covers the screen of a phone", () => {
+  const viewport = Object.assign(new EventTarget(), { height: window.innerHeight, offsetTop: 0, scale: 1 });
+  vi.stubGlobal("visualViewport", viewport);
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+  show(() => SearchBar({ value: "s", onValueChange: () => {}, onSearch: () => {}, expanded: true, onExpandedChange: () => {}, label: "Search", closeLabel: "Close", clearLabel: "Clear" }, () => {}));
+  viewport.height -= 300;
+  viewport.dispatchEvent(new Event("resize"));
+  expect($("search").style.getPropertyValue("--k-keyboard")).toBe("300px");
+  vi.unstubAllGlobals();
 });

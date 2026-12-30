@@ -1,6 +1,7 @@
 import { emit, type Content } from "../../runtime/composer.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import type { WithModifier } from "../../foundation/element.ts";
+import { focusPressed } from "./focus-pressed.ts";
 import { keepFocusWhenOff } from "./keep-focus-when-off.ts";
 import { longClick } from "./long-click.ts";
 import { pressReset } from "./press-reset.ts";
@@ -32,7 +33,7 @@ const ignore = (e: Event) => {
 export const emitButton = (p: PressProps, modifier: ModifierChain, content: Content): void => {
   const { onClick, enabled = true, type = "button", loading } = p;
   const m = (p.enabled === undefined ? modifier : modifier.then(keepFocusWhenOff(enabled))).toProps();
-  const click = !enabled ? ignore : loading ? (e: Event) => e.preventDefault() : onClick && (() => onClick());
+  const click = !enabled ? ignore : loading ? (e: Event) => e.preventDefault() : onClick && ((e: MouseEvent) => { focusPressed(e); onClick(); });
   emit("button", {
     ...m,
     attrs: { type, disabled: !enabled, ...(loading && { "aria-disabled": "true", "aria-busy": "true" }), ...m.attrs },
