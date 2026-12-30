@@ -8,6 +8,12 @@
  * outside of it. See ../stage/stage.ts.
  */
 import type { Group } from "../../runtime/composer.ts";
+import { findings } from "../findings/finding-store.ts";
+import { createFindingsView } from "../findings/findings-view.ts";
+import { createStateWrites } from "../findings/state-users.ts";
+import { STATE_USERS_CSS, stateUsers } from "../findings/state-users-view.ts";
+import { NOBODY, type StartedWorkWatch } from "../findings/started-work.ts";
+import { createRecordingView } from "../recording/recording-view.ts";
 import { handOver, takeOver, whatWouldBeLost } from "../stage/hand-over.ts";
 import { frameBan } from "../stage/frame-rules.ts";
 import { mayHaveStage, stageLink, type StageLink } from "../stage/link.ts";
@@ -23,6 +29,7 @@ import { breakpoints, createPageView } from "./page-view.ts";
 import { PANEL_CSS } from "./panel-css.ts";
 import { startPicking } from "./picker.ts";
 import { watchPointer } from "./pointed-groups.ts";
+import { sourceOf } from "./values.ts";
 import { createRunRecorder } from "./run-recorder.ts";
 import { createRunsView, isRunShown } from "./runs-view.ts";
 import { readSaved, save, type Dock } from "./saved.ts";
@@ -33,6 +40,8 @@ import { treeRows } from "./tree-rows.ts";
 
 export interface PanelOptions {
   lines: KeptLines;
+  /** Tells a recording which click led to something. */
+  origin?: StartedWorkWatch["origin"];
   onOpenChange(isOpen: boolean): void;
 }
 export interface DevPanel {
@@ -71,7 +80,7 @@ const createSidePanel = (link: StageLink): DevPanel => ({
 
 const focusedOnPage = (): HTMLElement | null => (document.activeElement === document.body ? null : (document.activeElement as HTMLElement | null));
 
-export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => {
+export const createPanel = ({ lines, origin = () => NOBODY, onOpenChange }: PanelOptions): DevPanel => {
   const link = stageLink();
   if (link && !link.isMain) return createSidePanel(link);
   /** Where the panel is: around the page, or on it. */
@@ -105,9 +114,14 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
     onActivity: refresh,
   });
 
+  const writes = createStateWrites(origin);
+  /** Whose readers and writers are shown in place of the composable. Weak, because the page may let go of it. */
+  let state: { name: string; value: WeakRef<object> } | null = null;
+
   /** Opens whatever is closed around it. */
   const choose = (g: Group | null, { isRevealed = true } = {}): void => {
     chosen = g;
+    state = null;
     hasLeft = false;
     if (g && isRevealed) for (const parent of parentsOf(g)) closed.delete(parent);
     marks.show(null);
@@ -144,14 +158,33 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
       return refill(details, el("p", { class: "muted" }, hasLeft ? "The composable that was chosen here has left the page. Choose another one." : "Choose a composable in the tree, or an element on the page with the button at the top."));
     }
     const top = details.scrollTop;
-    refill(details, ...composableDetails(chosen, { places, shown, open: openValues, onToggle: drawDetails, onChoose: choose }));
+    const value = state?.value.deref();
+    const source = sourceOf(value);
+    refill(details, ...(state && value && source
+      ? stateUsers({ source, value, name: state.name, writes, places, onChoose: choose, onBack: () => showUsers(null) })
+      : composableDetails(chosen, { places, shown, open: openValues, onToggle: drawDetails, onChoose: choose, onUsers: (of, name) => showUsers({ name, value: new WeakRef(of) }) })));
     details.scrollTop = top;
+  };
+  const showUsers = (next: typeof state): void => {
+    state = next;
+    drawDetails();
+    details.scrollTop = 0;
+    // The button that had the focus is gone.
+    if (next) details.querySelector("button")?.focus({ preventScroll: true });
+    else details.focus({ preventScroll: true });
   };
   const drawTree = (): void => {
     drawDetails();
     tree.update(treeRows({ shown, filter: filter.value, closed, chosen, places }), chosen);
   };
 
+  const showInTree = (g: Group): void => {
+    openTab("tree");
+    choose(g);
+  };
+  const found = createFindingsView({ findings, onChoose: showInTree, onHover: marks.show });
+  findings.onChange(refresh);
+  const recording = createRecordingView({ origin });
   const runs = createRunsView({
     recorder, places, shown: () => shown, isFlashing: () => isFlashing, onHover: marks.show,
     onFlashing(next) {
@@ -159,17 +192,16 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
       save({ isFlashing });
       if (!next) marks.clear();
     },
-    onChoose(g) {
-      openTab("tree");
-      choose(g);
-    },
+    onChoose: showInTree,
   });
   const log = createLogView(lines, places);
   const page = createPageView();
   /** In this order. A new tab is one more line here. */
   const views: readonly PanelTab[] = [
     { name: "tree", label: "Composables", element: treeView, update: drawTree },
+    { name: "findings", label: "Findings", ...found },
     { name: "runs", label: "Runs", ...runs },
+    { name: "recording", label: "Recording", ...recording },
     { name: "log", label: "Log", ...log },
     { name: "page", label: "Page", ...page },
   ];
@@ -328,7 +360,7 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
         button("Close", () => close(), { class: "square", "aria-label": "Close the panel", title: `Close (${SHORTCUT_NAME})` }, icon("close"))),
       reason,
       el("div", { class: "views" }, ...Object.values(views).map(({ element }) => element))));
-  root.append(el("style", {}, PANEL_CSS), dialog);
+  root.append(el("style", {}, PANEL_CSS + STATE_USERS_CSS), dialog);
   if (link) pageRoot.append(el("style", {}, PANEL_CSS));
   pageRoot.append(marks.layer);
 
@@ -393,6 +425,7 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
     layOut();
     showReason();
     recorder.start();
+    writes.start();
     lines.onChange = refresh;
     void places.loadFiles();
     openTab(tab);
@@ -446,6 +479,7 @@ export const createPanel = ({ lines, onOpenChange }: PanelOptions): DevPanel => 
     if (timer) clearTimeout(timer);
     timer = null;
     recorder.stop();
+    writes.stop();
     marks.clear();
     lines.onChange = null;
     outside.removeEventListener("resize", layOut);

@@ -48,8 +48,8 @@ dialog.away { visibility: hidden; }
 @media (pointer: coarse) { [data-dock="bottom"] .grip { height: 14px; } [data-dock="right"] .grip, [data-dock="left"] .grip { width: 14px; } }
 
 .frame-of-panel { container: panel / inline-size; display: flex; flex-direction: column; height: 100%; }
-.tools { display: flex; align-items: center; gap: 2px; padding: 6px 6px 0 10px; border-bottom: 1px solid var(--line); }
-.tabs { display: flex; flex: 1; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tools { display: flex; align-items: start; gap: 2px; padding: 6px 6px 0 10px; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; flex-wrap: wrap; flex: 1; gap: 0 2px; min-width: 0; }
 .tabs button { padding: 0 10px; border-radius: 6px 6px 0 0; border-bottom: 2px solid transparent; color: var(--muted); }
 @container panel (max-width: 360px) { .tabs button { padding: 0 5px; } }
 .tabs button[aria-selected="true"] { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
@@ -132,6 +132,7 @@ span.open { padding-inline-start: 16px !important; }
 .edit.string { color: var(--string); }
 .edit.number { color: var(--number); text-align: start; }
 .note { color: var(--muted); font-size: .923em; }
+.users-of { min-height: 24px; padding: 0 6px; margin-inline-start: -6px; font-size: .923em; color: var(--accent); }
 .line .place { margin-inline-start: auto; }
 
 table { width: 100%; border-collapse: collapse; }

@@ -1,23 +1,31 @@
+import type { Group } from "../../runtime/composer.ts";
 import type { Place } from "../panel/source-places.ts";
 
 /** Something on this page that is worth a look. */
 export interface Finding {
   /** Adding a finding with the same id takes the place of the one before. */
   id: string;
-  /** "error": something failed. "loop": something starts itself again and again. "waste": work for nothing. */
-  kind: "error" | "loop" | "waste";
-  /** Milliseconds that it took so far, as far as somebody measured them. The most expensive one of a kind comes first. */
+  /**
+   * "error": something failed. "loop": something starts itself again and again. "memory": something stays although nothing needs it.
+   * "waste": work for nothing. "access": some people cannot use it.
+   */
+  kind: "error" | "loop" | "memory" | "waste" | "access";
+  /** Milliseconds that it took so far, measured or a rough guess. The most expensive one of a kind comes first. */
   cost: number;
+  /** The cost in words, such as "12 ms so far" or "1.4 MB", when there is a number worth reading. */
+  price?: string;
   /** One sentence: what happens. */
   words: string;
   /** One sentence: what to do about it. */
   advice?: string;
   /** The line to look at, when it is known. */
   place: Place | null;
+  /** What it is about on the page. Weak, because what has left the page must not be kept. */
+  group?: WeakRef<Group>;
 }
 
 export interface FindingStore {
-  /** Errors first, then loops, then waste. */
+  /** Errors first, then loops, memory, waste, and accessibility. */
   readonly all: readonly Finding[];
   put(finding: Finding): void;
   remove(id: string): void;
@@ -26,7 +34,7 @@ export interface FindingStore {
   onChange(listener: () => void): () => void;
 }
 
-const ORDER: Finding["kind"][] = ["error", "loop", "waste"];
+const ORDER: Finding["kind"][] = ["error", "loop", "memory", "waste", "access"];
 /** Nobody reads more, and something that goes wrong in every frame must not fill the memory. */
 const MAX_FINDINGS = 100;
 
