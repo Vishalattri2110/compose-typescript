@@ -805,13 +805,9 @@ animateItem(options?): ModifierChain
 animateItem options: fadeInSpec?: AnimationSpec | null; placementSpec?: AnimationSpec | null; fadeOutSpec?: AnimationSpec | null
 animatedStyle(styles: () => Styles): ModifierChain
 autoSaver(): Saver<T, unknown>
-barScroll(side: "top" | "bottom", options?): ModifierChain
-barScroll options: hide?: boolean; threshold?: number; hasTimeline?: boolean; duration?: string; easing?: string
 basicMarquee(options?: { velocity?: number; iterations?: number; delayMillis?: number }): ModifierChain
 checkedLeaves(nodes: readonly TreeNode<T>[], checked: readonly string[], childrenOf?: ChildrenOf<T>): TreeNode<T>[]
 colorConverter(): TwoWayConverter<string>
-columnDrag(value): Attachment<ColumnDrag>
-columnDrag value: onMove: (id: string, target: string, side: "before" | "after") => void; canDrop?: (id: string, target: string) => boolean
 combinedClickable(o): ModifierChain
 combinedClickable o: onClick: () => void; onLongClick?: () => void; onDoubleClick?: () => void; onLongClickLabel?: string; onDoubleClickLabel?: string; enabled?: boolean; role?: string; onClickLabel?: string; interactionSource?: MutableInteractionSource
 compositionLocalOf(fallback: () => T): CompositionLocal<T>
@@ -820,7 +816,6 @@ copyTheme(theme: T, changes: (T extends AppTheme<infer X> ? X : never) & { page?
 createApp(options): CreatedApp
 createApp options: pages: Record<string, unknown>; layout?: Layout<L>; loadLayout?: (context: { locale: string; signal: AbortSignal }) => Promise<L> | L; i18n?: I18nConfig; site?: SiteConfig; breakpoints?: Breakpoints; error?: ErrorScreen; onError?: ErrorHandler
 createApp options: rendering?: "browser" | "export" | "server"; theme?: AppTheme<any>; themes?: AppTheme<any>[]; globalStyles?: GlobalStyles
-createManualFrameClock(frameMillis?: number): ManualFrameClock
 createStringResources(config): StringResources<T>
 createStringResources config: default: T | TranslationLoader<T>; translations: { [L in Locale]: NoInfer<Translation<T, L>> | TranslationLoader<NoInfer<Translation<T, L>>> }
 defineTheme(definition): DefinedTheme<ThemeTokens<C, F, S, Sp, Co, Sh, M, G>, ThemeChanges<C, F, S, Sp, Co, Sh, M, G, ThemeTokens<C, F, S, Sp, Co, Sh, M, G>, never>, ThemeChanges<...>>
@@ -848,8 +843,6 @@ draggable o: keyboardStep?: number | false
 draggable2D(o): ModifierChain
 draggable2D o: onDelta: (delta: PointerOffset) => void; onDragStopped?: (velocity: PointerOffset) => void; enabled?: boolean; interactionSource?: MutableInteractionSource; startDragImmediately?: boolean; onDragStarted?: (at: PointerOffset) => void; keyboardStep?: number | false
 drawBehind(onDraw: DrawBlock): ModifierChain
-emit(tag: string, props, content?: Content)
-emit props: attrs?: Record<string, string | number | boolean | null | undefined>; classes?: string[]; style?: Record<string, string>; text?: string; value?: string; checked?: boolean; ref?: ElementRef<any>; on?: Record<string, ((event: any) => void) | undefined>; attachments?: Attachment[]
 expandHorizontally(p?): EnterTransition
 expandHorizontally p: clip?: boolean; animationSpec?; expandFrom?: "Center" | "End" | "Start"; initialWidth?: (fullWidth: number) => number
 expandVertically(p?): EnterTransition
@@ -858,7 +851,6 @@ exponentialDecay(options?: { frictionMultiplier?: number; absVelocityThreshold?:
 extendModifier(methods: M & { [K in keyof M]: K extends keyof ModifierChain | keyof B ? never : unknown }, base?: ExtendedModifier<B>): ExtendedModifier<B & M>
 fadeIn(options?: { animationSpec?; initialAlpha?: number }): EnterTransition
 fadeOut(options?: { animationSpec?; targetAlpha?: number }): ExitTransition
-findMatches(text: string, query: string): [start: number, end: number][]
 floatingLabel(isUp?: boolean): ModifierChain
 flushSync()
 focusGroup(options?): ModifierChain
@@ -866,7 +858,6 @@ focusGroup options: orientation?: "horizontal" | "vertical" | "both"; wrap?: boo
 focusProperties(p): ModifierChain
 focusProperties p: canFocus?: boolean; next?: FocusTarget; previous?: FocusTarget; up?: FocusTarget; down?: FocusTarget; left?: FocusTarget; right?: FocusTarget
 formAction(definition: PageFormDefinition<T, Out> | ((context: Pick<ServerLoadContext, "locale" | "params">) => PageFormDefinition<T, Out>), handler: ActionHandler<Out>): PageAction
-holdToRepeat(action: () => boolean): ModifierChain
 infiniteRepeatable(animation: AnimationSpec, options?: { repeatMode?: "restart" | "reverse"; initialStartOffset?: number }): AnimationSpec
 initialsOf(name: string, count?: 1 | 2): string
 keepFocusInside(): ModifierChain
@@ -891,7 +882,6 @@ nestedScroll(connection): ModifierChain
 nestedScroll connection: onPreScroll?: (available: PointerOffset, source: NestedScrollSource) => PointerOffset | void; onPostScroll?: (consumed: PointerOffset, available: PointerOffset, source: NestedScrollSource) => PointerOffset | void
 neverEqualPolicy(): SnapshotMutationPolicy<T>
 notFound(): never
-numberOfName(name: string, count: number): number
 numberedPages(source: NumberedSource<T>, pageSize?: number): PagingSource<T>
 offerThemeChoice(theme: T, name: string, options: Record<string, T extends AppTheme<infer X> ? X : never>)
 onErrorReport(listener: ErrorListener): () => void
@@ -899,8 +889,6 @@ onFocusChanged(action: (state: FocusState) => void): ModifierChain
 onGloballyPositioned(action: (coordinates: LayoutCoordinates) => void): ModifierChain
 onKeyEvent(action: KeyHandler): ModifierChain
 onPreviewKeyEvent(action: KeyHandler): ModifierChain
-onReached(key: unknown, margin: number, action: () => void): ModifierChain
-onScrollEnds(action: (ends: ScrollEnds, element: HTMLElement) => void, options?: { orientation?: "horizontal" | "vertical"; key?: unknown }): ModifierChain
 onSizeChanged(action: (size: LayoutSize) => void): ModifierChain
 pageCountOf(totalItems: number, pageSize: number): number
 pageSlots(page: number, pageCount: number, siblings?: number, boundaries?: number): PageSlot[]
@@ -918,16 +906,11 @@ repeatable(iterations: number, animation: AnimationSpec, options?: { repeatMode?
 scaleIn(options?: { transformOrigin?: string; animationSpec?; initialScale?: number }): EnterTransition
 scaleOut(options?: { transformOrigin?: string; animationSpec?; targetScale?: number }): ExitTransition
 screenFrom(name: "lg" | "md" | "sm" | "xl"): string
-scrollTabs(row: HTMLElement | null, to: "start" | "end", options?: { orientation?: "horizontal" | "vertical" })
-scrollToOpenTab(row: HTMLElement | null, options?)
-scrollToOpenTab options: animated?: boolean; align?: "center" | "nearest"; orientation?: "horizontal" | "vertical"
-scrollerOf(el: HTMLElement): HTMLElement | null
 selectable(options): ModifierChain
 selectable options: selected: boolean; onClick: () => void; role?: string; enabled?: boolean; onClickLabel?: string; interactionSource?: MutableInteractionSource
 selectableGroup(options?): ModifierChain
 selectableGroup options: label?: string; role?: "radiogroup" | "tablist" | "listbox" | "group"; orientation?: "horizontal" | "vertical" | "both"; wrap?: boolean; selectOnFocus?: boolean
 setColorMode(next: "dark" | "light" | "system")
-setFrameClock(next: FrameClock | null)
 sharedBounds(options): ModifierChain
 sharedBounds options: key: SharedKey; resize?: "remeasure" | "scale"; visible?: boolean; animationSpec?; zIndex?: number
 sharedElement(options: { key: SharedKey; visible?: boolean; animationSpec?; zIndex?: number }): ModifierChain
@@ -944,13 +927,9 @@ slideOutHorizontally(targetOffsetX?: (fullWidth: number) => number, p?: { animat
 slideOutVertically(targetOffsetY?: (fullHeight: number) => number, p?: { animationSpec? }): ExitTransition
 snap(delayMillis?: number): AnimationSpec
 snapshotFlow(block: () => T, signal?: AbortSignal): AsyncIterable<T>
-sortRowsBy(rows: readonly T[], orders: readonly RowOrder<T>[], locale: string): readonly T[]
 spring(options?: { dampingRatio?: number; stiffness?: number; visibilityThreshold?: number }): AnimationSpec
 staticCompositionLocalOf(fallback: () => T): CompositionLocal<T>
 structuralEqualityPolicy(): SnapshotMutationPolicy<T>
-textProps(p): ModifierProps
-textProps p: as?: TagName; modifier?; style?: TextStyle; color?: string; fontStyle?: "normal" | "italic"; textDecoration?: string; textAlign?: "start" | "center" | "end"; maxLines?: number; minLines?: number; overflow?: "clip" | "ellipsis" | "visible"; softWrap?: boolean; breakWords?: boolean
-textProps p: selectable?: boolean
 toCsv(rows: readonly T[], columns: readonly DataColumn<T>[], locale: string): string
 toMutableStateList(items: Iterable<T>): SnapshotStateList<T>
 toMutableStateMap(entries: Iterable<readonly [K, V]>): SnapshotStateMap<K, V>
@@ -1123,7 +1102,6 @@ type FormProps: onSubmit?: () => void; state?: FormConnection; label?: string; m
 type FormRules = { readonly [P in RulePath<T>]?: AnyRule<ValueAt<T, P>, T> | readonly AnyRule<ValueAt<T, P>, T>[] }
 type FormSaving: except?: readonly FieldPath<T>[]; saver?: Saver<T, any>
 type FormScope: launch(block: (signal: AbortSignal) => Promise<void> | void): { cancel(): void }
-type FrameClock: requestFrame(callback: (time: number) => void): () => void
 type GlobalStyles: [selector: string]: CssProperties | GlobalStyles
 type GraphicsLayer: translationX?: Size; translationY?: Size; scaleX?: number; scaleY?: number; rotationX?: number; rotationY?: number; rotationZ?: number; alpha?: number; transformOrigin?: string; cameraDistance?: number; blur?: Size
 type GridColumns = number | string
@@ -1174,7 +1152,6 @@ type LocalBusinessJsonLd: address: AddressJsonLd; @context: "https://schema.org"
 type LocalBusinessJsonLd: openingHoursSpecification?: OneOrMore<Thing<"OpeningHoursSpecification"> & { dayOfWeek?: OneOrMore<Weekday>; /** Such as "09:00". */ opens: string; closes: string; /** For a season or a …; servesCuisine?: OneOrMore<string>; menu?: string; aggregateRating?: RatingJsonLd
 type LocalBusinessJsonLd: review?: OneOrMore<ReviewJsonLd>; @id?: string; url?: string; sameAs?: OneOrMore<string>
 type LocalPaging: labels: PaginationLabels; pageSizes?: readonly number[]
-type ManualFrameClock: advanceBy(millis: number): void; readonly isActive: boolean
 type MarqueeOptions: velocity?: number; iterations?: number; delayMillis?: number
 type Measurable: element: HTMLElement; measure: (constraints?: Constraints) => Placeable
 type MeasurePolicy = (measurables: Measurable[], constraints: { maxWidth: number }) => MeasureResult
@@ -1267,7 +1244,6 @@ type RetainOptions: onRelease?: (value: T) => void
 type RouteMatch: path: string; locale: string; params: Params; route: Route | null; status: 200 | 404
 type Router: readonly match: RouteMatch; readonly locale: string; readonly locales: string[]; readonly direction: NavigationDirection; readonly isNavigating: boolean; query(name: string): string | null; href(path: string, locale?: string): string
 type Router: navigate(url: string, options?: { replace?: boolean }): void; back(fallback?: string): void; prefetch(url: string, options?: { codeOnly?: boolean }): void; refresh(): Promise<void>; retry(): void; setPageTransition(transition: PageSwap): () => void
-type RowOrder: value?: (row: T) => SortValue; compare?: (a: T, b: T) => number; descending?: boolean
 type RowState: isSelected: boolean
 type Rule = (value: V, context: RuleContext<T>) => FormMessage | null | undefined | false
 type RuleContext: values: T; path: string; sibling: (name: string) => unknown
@@ -1277,8 +1253,6 @@ type Saver: save(value: Original): Saved | undefined; restore(saved: Saved): Ori
 type SchemaIssue: message: string; path?: readonly (PropertyKey | { readonly key: PropertyKey })[] | undefined
 type SchemaResult: value?: Output; issues?: undefined or readonly SchemaIssue[]
 type ScopeOptions: mode?: "light" | "dark"; as?: TagName
-type ScrollEnds: start: boolean; end: boolean
-type ScrollEndsOptions: orientation?: "horizontal" | "vertical"; key?: unknown
 type SearchableOption: id: Id; label: string; description?: string; icon?: Content; enabled?: boolean; group?: string
 type SecureTextFieldState: isVisible: boolean; toggleVisibility: () => void; isFocused: boolean; isEnabled: boolean; isInvalid: boolean
 type SelectLabels: search: string; clear: string; close: string; done: string; loading: string; empty: string; failed: string; retry: string; results: (count: number, hasMore: boolean) => string; chosen: (count: number) => string; remove: (label: string) => string; removed: (label: string) => string
@@ -1316,7 +1290,6 @@ type SnackbarMessage: text: string; action?: { label: string; onClick: () => voi
 type SnapshotMutationPolicy: equivalent(current: T, next: T): boolean
 type SnapshotStateList: addAll(items: Iterable<T>): void; replaceAll(items: Iterable<T>): void; remove(item: T): boolean; removeIf(predicate: (item: T, index: number) => boolean): number; clear(): void
 type SortOrder: column: string; descending: boolean
-type SortValue = string | number | boolean | Date | null | undefined
 type SpeedDialDirection = "up" | "down" | "start" | "end"
 type SpeedDialState: isExpanded: boolean
 type SpringOptions: dampingRatio?: number; stiffness?: number; visibilityThreshold?: number
@@ -1376,4 +1349,4 @@ type WithModifier: modifier?
 type WithTag: as?: TagName; modifier?
 ```
 
-Types of options that are written out above: AnchoredDraggableModifierOptions, AnchoredDraggableOptions, AnimateItemOptions, AnimatedContentProps, AnimatedItemsProps, AnimatedVisibilityProps, AppOptions, Attachment, BarScrollOptions, BasicAvatarGroupProps, BasicAvatarProps, BasicBadgedBoxProps, BasicBreadcrumbsProps, BasicButtonProps, BasicCheckboxProps, BasicComboboxProps, BasicContextMenuProps, BasicDataTableProps, BasicDialogProps, BasicDisclosureProps, BasicDismissibleNavigationDrawerProps, BasicMenuItemProps, BasicMenuProps, BasicMenuRadioItemProps, BasicMenubarMenuProps, BasicModalNavigationDrawerProps, BasicMultiSelectProps, BasicNumberStepperProps, BasicOtpFieldProps, BasicPaginationProps, BasicPopupProps, BasicRadioGroupProps, BasicRadioProps, BasicRangeSliderProps, BasicRatingProps, BasicSearchableSelectProps, BasicSecureTextFieldProps, BasicSelectProps, BasicSliderProps, BasicSpeedDialProps, BasicStepperProps, BasicSubMenuProps, BasicSwitchProps, BasicTableProps, BasicTabsProps, BasicTextAreaProps, BasicTextCounterProps, BasicTextFieldProps, BasicTextProps, BasicToggleButtonGroupProps, BasicToggleButtonProps, BasicTooltipProps, BasicTransferListProps, BasicTreeViewProps, BasicTriStateCheckboxProps, BoxWithConstraintsProps, ClickableOptions, ColumnDrag, ColumnProps, CombinedClickableOptions, DataTableStateOptions, DataTableView, DragAndDropSourceOptions, DragAndDropTargetOptions, DragGestures, Draggable2DOptions, DraggableOptions, DraggableSheetOptions, ElementProps, ErrorBoundaryProps, ExpandableContentProps, ExpansionOptions, Field, FocusGroupOptions, FocusProperties, FormOptions, GridProps, HostProps, IconProps, ImageProps, LazyColumnProps, LazyComposableOptions, LazyRowProps, LazyVerticalGridProps, LinkProps, NestedScrollConnection, PageFormDefinition, PageFormOptions, PagerOptions, PagerProps, PaginationOptions, RememberFormOptions, RemoteOptionsConfig, ReorderableGridProps, ReorderableProps, RowProps, SaveableOptions, ScrollToTabOptions, SelectableGroupOptions, SelectableOptions, SharedBoundsOptions, StaggeredGridProps, SubcomposeLayoutProps, SuggestionOptions, TapGestures, TextStyle, ToggleableOptions, TransformGestures, TransformableOptions, TreeNode, TriStateToggleableOptions, VideoProps
+Types of options that are written out above: AnchoredDraggableModifierOptions, AnchoredDraggableOptions, AnimateItemOptions, AnimatedContentProps, AnimatedItemsProps, AnimatedVisibilityProps, AppOptions, Attachment, BasicAvatarGroupProps, BasicAvatarProps, BasicBadgedBoxProps, BasicBreadcrumbsProps, BasicButtonProps, BasicCheckboxProps, BasicComboboxProps, BasicContextMenuProps, BasicDataTableProps, BasicDialogProps, BasicDisclosureProps, BasicDismissibleNavigationDrawerProps, BasicMenuItemProps, BasicMenuProps, BasicMenuRadioItemProps, BasicMenubarMenuProps, BasicModalNavigationDrawerProps, BasicMultiSelectProps, BasicNumberStepperProps, BasicOtpFieldProps, BasicPaginationProps, BasicPopupProps, BasicRadioGroupProps, BasicRadioProps, BasicRangeSliderProps, BasicRatingProps, BasicSearchableSelectProps, BasicSecureTextFieldProps, BasicSelectProps, BasicSliderProps, BasicSpeedDialProps, BasicStepperProps, BasicSubMenuProps, BasicSwitchProps, BasicTableProps, BasicTabsProps, BasicTextAreaProps, BasicTextCounterProps, BasicTextFieldProps, BasicTextProps, BasicToggleButtonGroupProps, BasicToggleButtonProps, BasicTooltipProps, BasicTransferListProps, BasicTreeViewProps, BasicTriStateCheckboxProps, BoxWithConstraintsProps, ClickableOptions, ColumnProps, CombinedClickableOptions, DataTableStateOptions, DataTableView, DragAndDropSourceOptions, DragAndDropTargetOptions, DragGestures, Draggable2DOptions, DraggableOptions, DraggableSheetOptions, ElementProps, ErrorBoundaryProps, ExpandableContentProps, ExpansionOptions, Field, FocusGroupOptions, FocusProperties, FormOptions, GridProps, IconProps, ImageProps, LazyColumnProps, LazyComposableOptions, LazyRowProps, LazyVerticalGridProps, LinkProps, NestedScrollConnection, PageFormDefinition, PageFormOptions, PagerOptions, PagerProps, PaginationOptions, RememberFormOptions, RemoteOptionsConfig, ReorderableGridProps, ReorderableProps, RowProps, SaveableOptions, SelectableGroupOptions, SelectableOptions, SharedBoundsOptions, StaggeredGridProps, SubcomposeLayoutProps, SuggestionOptions, TapGestures, TextStyle, ToggleableOptions, TransformGestures, TransformableOptions, TreeNode, TriStateToggleableOptions, VideoProps

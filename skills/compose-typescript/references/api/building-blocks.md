@@ -91,41 +91,60 @@ VelocityTracker.add(t: number, options: { x: number; y: number })
 VelocityTracker.velocity(now: number): PointerOffset
 addBackEntry(onBack: () => void): () => void
 announce(near: Element, text: string | undefined, politeness?: "assertive" | "polite")
+barScroll(side: "top" | "bottom", options?): ModifierChain
+barScroll options: hide?: boolean; threshold?: number; hasTimeline?: boolean; duration?: string; easing?: string
 canMove(spec: ElementAnimationSpec | null | undefined): boolean
 closeWhenLeft(expanded: boolean, onDismiss: () => void): { focusout: (e: FocusEvent) => void; }
 collectItems(describe: (scope: LazyListScope) => void, reversed?: boolean): LazyItems
+columnDrag(value): Attachment<ColumnDrag>
+columnDrag value: onMove: (id: string, target: string, side: "before" | "after") => void; canDrop?: (id: string, target: string) => boolean
 defineLooks(useTheme: () => object): Looks<L>
 directionOf(nodes: readonly MarkdownNode[]): "ltr" | "rtl" | undefined
 dragsSheet(state: SheetState, keyboard: boolean): ModifierChain
+emit(tag: string, props, content?: Content)
+emit props: attrs?: Record<string, string | number | boolean | null | undefined>; classes?: string[]; style?: Record<string, string>; text?: string; value?: string; checked?: boolean; ref?: ElementRef<any>; on?: Record<string, ((event: any) => void) | undefined>; attachments?: Attachment[]
 emitButton(p, modifier: ModifierChain, content: Content)
 emitButton p: onClick?: () => void; enabled?: boolean; type?: "button" | "submit"; loading?: boolean; loadingLabel?: string; modifier?
 emitLoadingLabel(options)
 emitLoadingLabel options: onClick?: () => void; enabled?: boolean; type?: "button" | "submit"; loading?: boolean; loadingLabel?: string; modifier?
+findMatches(text: string, query: string): [start: number, end: number][]
 flowPlacer(list: HTMLElement, placement, slots: readonly LazySlot[])
 flowPlacer placement: model: LazyModel; slots: readonly LazySlot[]; axis: "horizontal" | "vertical"; holeBefore: (slot: LazySlot) => number; tail: number; drift: number
 followKeyboard(dialog: HTMLElement): () => void
 forcedShape(kind: "fill" | "rest" | "knob"): ModifierChain
 fractionOf(value: number, options: { min: number; max: number; step: number }): number
 holdFocus(popup: HTMLElement, before: Element | null): () => void
+holdToRepeat(action: () => boolean): ModifierChain
 isTextEntry(target: EventTarget | null): boolean
 isTopLayer(layer: Layer): boolean
 lazyAttachment(layout: LazyLayout): Attachment<any>
 lockPageScroll(): () => void
 lookModifier(options: { shape?; textStyle?; contentPadding? }): ModifierChain
 measureSheet(panel: HTMLElement, state: SheetState, isWhole: () => boolean): () => void
+numberOfName(name: string, count: number): number
+onReached(key: unknown, margin: number, action: () => void): ModifierChain
+onScrollEnds(action: (ends: ScrollEnds, element: HTMLElement) => void, options?: { orientation?: "horizontal" | "vertical"; key?: unknown }): ModifierChain
 prepareLiveRegion(near: Element): HTMLElement
 pressReset(): ModifierChain
 pressedState(checked: boolean): ModifierChain
 pushLayer(layer: Layer, closesOnPress?: boolean): () => void
 rowPlacer(tail: { current: HTMLElement | null }): LazyPlacer
 scrollStop(): ModifierChain
+scrollTabs(row: HTMLElement | null, to: "start" | "end", options?: { orientation?: "horizontal" | "vertical" })
+scrollToOpenTab(row: HTMLElement | null, options?)
+scrollToOpenTab options: animated?: boolean; align?: "center" | "nearest"; orientation?: "horizontal" | "vertical"
+scrollerOf(el: HTMLElement): HTMLElement | null
 selectedAttribute(role?: string): string
+sortRowsBy(rows: readonly T[], orders: readonly RowOrder<T>[], locale: string): readonly T[]
 specFor(element: HTMLElement, spec?: ElementAnimationSpec | null): AnimationSpec
 splitArgs(a: P | Content, b?: Content): [P, Content | undefined]
 tableNameOf(options): string
 tableNameOf options: type: "table"; align: MarkdownAlign[]; head: MarkdownInline[][]; rows: MarkdownInline[][][]
 textCss(p): Record<string, string>
 textCss p: style?: TextStyle; color?: string; fontStyle?: "normal" | "italic"; textDecoration?: string; textAlign?: "start" | "center" | "end"; maxLines?: number; minLines?: number; overflow?: "clip" | "ellipsis" | "visible"; softWrap?: boolean; breakWords?: boolean; selectable?: boolean
+textProps(p): ModifierProps
+textProps p: as?: TagName; modifier?; style?: TextStyle; color?: string; fontStyle?: "normal" | "italic"; textDecoration?: string; textAlign?: "start" | "center" | "end"; maxLines?: number; minLines?: number; overflow?: "clip" | "ellipsis" | "visible"; softWrap?: boolean; breakWords?: boolean
+textProps p: selectable?: boolean
 turnedArrows: ModifierChain
 tweenFromTheme(motion: { duration: string; easing: string }, fallback?: { duration: string; easing: string }): (element: HTMLElement) => AnimationSpec
 useForcedColors()
@@ -141,10 +160,14 @@ type ContainerWidget: (props: P, content: Content): void; (content: Content): vo
 type Looks: lookFor: <N extends keyof L>(name: N, own: L[N]) => L[N]; provideLooks: (looks: Partial<L> | undefined, content: Content) => void; keepLooks: <T extends object>(theme: T, looks: Partial<L> | undefined) => T
 type Presence: stay(): void; leave(animations: Promise<void>[], onGone: () => void): Promise<void>; remove(): void
 type RangeControl: drag: Pick<SliderDrag, "active" | "listen" | "finish">; set: (end: SliderEnd, value: number) => void
+type RowOrder: value?: (row: T) => SortValue; compare?: (a: T, b: T) => number; descending?: boolean
 type Scale: min: number; max: number; step: number
+type ScrollEnds: start: boolean; end: boolean
+type ScrollEndsOptions: orientation?: "horizontal" | "vertical"; key?: unknown
+type SortValue = string | number | boolean | Date | null | undefined
 type TextElement = HTMLInputElement | HTMLTextAreaElement
 ```
 
-Types of options that are written out above: ComboboxBehavior, LazyConfig, LazyRowsProps, MenuSurfaceProps, ModalParts, ModalProps, PopupSurfaceProps, PressProps, RangeBehavior, TextInputProps, TooltipSurfaceProps
+Types of options that are written out above: BarScrollOptions, ColumnDrag, ComboboxBehavior, HostProps, LazyConfig, LazyRowsProps, MenuSurfaceProps, ModalParts, ModalProps, PopupSurfaceProps, PressProps, RangeBehavior, ScrollToTabOptions, TextInputProps, TooltipSurfaceProps
 
 Also here, and described in `compose-typescript/ui`: Look
