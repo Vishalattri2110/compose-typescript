@@ -44,6 +44,8 @@ const createReader = (checker) => {
       const properties = checker.getPropertiesOfType(plain);
       return properties.length > 0 && properties.every((p) => has(p.flags, SymbolFlags.Property) && p.declarations[0]?.path.includes("/src/"));
     },
+    /** Data that says what it is in a fixed `type`, such as a text that was read. As a parameter it is a value and no options. */
+    isData: (type) => checker.getPropertiesOfType(checker.getNonNullableType(type)).some((p) => p.name === "type" && has(checker.getTypeOfSymbol(p).flags, TypeFlags.StringLiteral)),
     returnsNothing: (type) => callsOf(type).length > 0 && callsOf(type).every((s) => has(s.getReturnType().flags, TypeFlags.Void)),
   };
 };

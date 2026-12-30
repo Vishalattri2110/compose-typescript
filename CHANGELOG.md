@@ -19,6 +19,7 @@ What may change in which version: [Versions](https://ahmadnathanfirdaus.github.i
 - The tree of the developer panel shows runs and skips, counted from the start of the page.
 - "Recomposition does not stop" names who writes and who reads the state. Slower loops are reported as findings.
 - The documentation has a [playground](https://ahmadnathanfirdaus.github.io/compose-typescript/playground): write a composable in the browser, see it run, and share it as a link. Live examples open in it.
+- Markdown: `compose-typescript/markdown`, and with a look `/ui/markdown` and `/material/markdown`. CommonMark, and from GitHub tables, task lists, strikethrough, and addresses. Every element can be replaced, HTML is shown as text, and addresses are checked. The answer of an AI can grow on the page, and a text that `load()` reads needs no parser in the browser.
 - Four more skills for AI assistants: `convert-from-vue`, `convert-from-svelte`, `convert-from-astro`, and `convert-to-compose-typescript` for everything else.
 - New projects have `.vscode/launch.json`: F5 starts the dev server and Chrome, and breakpoints stop in composables and in `load()`. The page [Debugging](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/debugging) says how.
 

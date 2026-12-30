@@ -48,6 +48,7 @@ rememberMounted(): State<boolean>
 rememberPresence(open: boolean): Presence | null
 rememberRangeControl(p, look: { scale: Scale; enabled: boolean; thumbSize: number; vertical?: boolean }): RangeControl
 rememberRangeControl p: value: Range; onValueChange: (value: Range) => void; onValueChangeFinished?: (value: Range) => void; minDistance?: number
+rememberSame(value: T): T
 rememberSettledWords(words: string): string
 rememberSubMenu(enabled: boolean): SubMenu
 ```
@@ -94,6 +95,7 @@ canMove(spec: ElementAnimationSpec | null | undefined): boolean
 closeWhenLeft(expanded: boolean, onDismiss: () => void): { focusout: (e: FocusEvent) => void; }
 collectItems(describe: (scope: LazyListScope) => void, reversed?: boolean): LazyItems
 defineLooks(useTheme: () => object): Looks<L>
+directionOf(nodes: readonly MarkdownNode[]): "ltr" | "rtl" | undefined
 dragsSheet(state: SheetState, keyboard: boolean): ModifierChain
 emitButton(p, modifier: ModifierChain, content: Content)
 emitButton p: onClick?: () => void; enabled?: boolean; type?: "button" | "submit"; loading?: boolean; loadingLabel?: string; modifier?
@@ -120,6 +122,8 @@ scrollStop(): ModifierChain
 selectedAttribute(role?: string): string
 specFor(element: HTMLElement, spec?: ElementAnimationSpec | null): AnimationSpec
 splitArgs(a: P | Content, b?: Content): [P, Content | undefined]
+tableNameOf(options): string
+tableNameOf options: type: "table"; align: MarkdownAlign[]; head: MarkdownInline[][]; rows: MarkdownInline[][][]
 textCss(p): Record<string, string>
 textCss p: style?: TextStyle; color?: string; fontStyle?: "normal" | "italic"; textDecoration?: string; textAlign?: "start" | "center" | "end"; maxLines?: number; minLines?: number; overflow?: "clip" | "ellipsis" | "visible"; softWrap?: boolean; breakWords?: boolean; selectable?: boolean
 turnedArrows: ModifierChain

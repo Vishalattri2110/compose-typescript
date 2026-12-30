@@ -145,6 +145,10 @@ const createReader = (checker: Checker) => {
     }))];
   };
 
+  /** Data that says what it is in a fixed `type`, such as a text that was read. */
+  const isData = (type: Type): boolean =>
+    checker.getPropertiesOfType(type).some((p) => p.name === "type" && hasFlag(checker.getTypeOfSymbol(p).flags, TypeFlags.StringLiteral));
+
   const parametersOf = (type: Type): ApiParameter[] => {
     const signatures = checker.getSignaturesOfType(type, SignatureKind.Call);
     // Widget(props, content) and Widget(content) are the same widget; the longer form says everything.
@@ -152,7 +156,7 @@ const createReader = (checker: Checker) => {
     const others = signatures.filter((signature) => signature !== longest && signature.parameters.length === longest.parameters.length);
     return (longest?.getParameters() ?? []).map((parameter, i) => {
       const parameterType = checker.getTypeOfSymbol(parameter);
-      const own = waysOf(parameterType);
+      const own = isData(parameterType) ? [] : waysOf(parameterType);
       // Slider(p) with one value and Slider(p) with two are two ways to write the same argument.
       const ways = own.length ? [...own, ...others.flatMap((other) => waysOf(checker.getTypeOfSymbol(other.getParameters()[i])))] : [];
       return {

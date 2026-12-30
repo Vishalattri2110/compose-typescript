@@ -74,3 +74,8 @@ export { canMove, specFor } from "../animation/element-spec.ts";
 export { rememberMounted } from "../foundation/mounted.ts";
 /** For a class with state that rememberSaveable() keeps: `[ADOPT](saved)` takes over what was saved, without a new object. */
 export { ADOPT } from "../saveable/saver.ts";
+
+/** For a `Markdown` with a look of its own, around BasicMarkdown: the name of a table, the direction of a text, and options that stay the same object. */
+export { tableNameOf } from "../markdown/content/block-content.ts";
+export { directionOf } from "../markdown/content/text-direction.ts";
+export { rememberSame } from "../markdown/content/markdown-look.ts";

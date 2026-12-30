@@ -51,7 +51,7 @@ const readPages = () => {
   return (name) => listed.get(name) ?? CHOSEN[name] ?? owner(name) ?? mentions(name);
 };
 
-const createParameterReader = ({ checker, callsOf, isOptional, isOptions }) => {
+const createParameterReader = ({ checker, callsOf, isData, isOptional, isOptions }) => {
   const isContent = (type) => {
     const calls = callsOf(checker.getNonNullableType(type));
     return calls.length === 1 && !calls[0].parameters.length && has(calls[0].getReturnType().flags, TypeFlags.Void);
@@ -71,7 +71,7 @@ const createParameterReader = ({ checker, callsOf, isOptional, isOptions }) => {
       const own = checker.getNonNullableType(checker.getTypeOfSymbol(parameter));
       const optional = isOptional(parameter);
       if (isContent(own) && !/^on[A-Z]/.test(parameter.name)) return { kind: "content", ...(optional && { optional }) };
-      if (!isOptions(own)) return { kind: "value", text: placeholder(parameter.name, own), ...(optional && { optional }) };
+      if (!isOptions(own) || isData(own)) return { kind: "value", text: placeholder(parameter.name, own), ...(optional && { optional }) };
       const properties = checker.getPropertiesOfType(own);
       const required = properties.filter((p) => !isOptional(p)).map((p) => `${p.name}: ${placeholder(p.name, checker.getTypeOfSymbol(p))}`);
       return {
