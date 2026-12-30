@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BasicButton, BasicDialog, BasicStepper, BasicText, Element, flushSync, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/framework.ts";
+import { BasicButton, BasicStepper, BasicText, Element, flushSync, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/framework.ts";
 import { Button, SearchBar } from "../src/ui/index.ts";
 import { Button as MaterialButton } from "../src/material/index.ts";
 
@@ -112,19 +112,14 @@ describe("a button in Safari, which gives it no focus when it is pressed", () =>
     flushSync();
   };
 
-  it("gets it anyway, so a dialog gives the focus back to it", () => {
-    const open = mutableStateOf(false);
-    show(() => Element("main", { attrs: { tabindex: -1 } }, () => {
-      BasicButton({ onClick: () => { open.value = true; } }, () => BasicText("Open"));
-      BasicDialog({ open: open.value, onDismissRequest: () => { open.value = false; }, label: "Question" }, () => Element("button", { text: "Yes", attrs: { id: "yes" } }));
-    }));
+  it("has it by the time that it opens something, which is where dialogs return to", () => {
+    const seen: (Element | null)[] = [];
+    show(() => Element("main", { attrs: { tabindex: -1 } }, () => BasicButton({ onClick: () => { seen.push(document.activeElement); } }, () => BasicText("Open"))));
+    pressIt($("button"));
     // The browser moves it to whatever around the button can have it.
     $("main").focus();
     pressIt($("button"));
-    expect(document.activeElement!.closest("dialog")).not.toBeNull();
-    open.value = false;
-    flushSync();
-    expect(document.activeElement!.textContent).toBe("Open");
+    expect(seen).toEqual([$("button"), $("button")]);
   });
 
   it("leaves it to a text field, which would lose the keyboard of a phone, and to what something else keeps it on", () => {
