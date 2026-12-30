@@ -1,36 +1,22 @@
 # Roadmap
 
-What I want to work on after 0.3.0, in this order. There are no dates, and the order changes when people need something else. The [milestones](https://github.com/ahmadnathanfirdaus/compose-typescript/milestones) hold the issues for each part, and the [board](https://github.com/users/ahmadnathanfirdaus/projects/3) shows what is being worked on. Tell me what you need in [Discussions](https://github.com/ahmadnathanfirdaus/compose-typescript/discussions).
+What I want to work on after 1.0. There are no dates, and the order changes when people need something else. The [milestones](https://github.com/ahmadnathanfirdaus/compose-typescript/milestones) hold the issues for each part, and the [board](https://github.com/users/ahmadnathanfirdaus/projects/3) shows what is being worked on. Tell me what you need in [Discussions](https://github.com/ahmadnathanfirdaus/compose-typescript/discussions).
 
-## Next
+## Until 1.0.0
 
-**Small repairs.** The small issues are marked ["good first issue"](https://github.com/ahmadnathanfirdaus/compose-typescript/labels/good%20first%20issue).
-
-**More skills that convert code.** The ones for [Jetpack Compose and React](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/ai-assistants) are there. Vue, Svelte, Astro, and one for everything else come next.
-
-**Online playground.** Write code in the browser, see the result next to it, and share it with a link. The code stays in the link and is not sent to a server.
-
-**Gallery.** Projects that people made with compose-typescript. [Show yours](https://github.com/ahmadnathanfirdaus/compose-typescript/issues/14).
+`1.0.0-rc.1` has everything that belongs into 1.0. For about a month there are only repairs. This is the time to try it, above all on real phones, in Firefox and Safari, and with screen readers, and to say which names are wrong. After that they stay.
 
 ## After that
 
-**The rest of SEO.** Pictures for shared links and smaller images made by the build.
+**Speed.** The [developer panel](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/dev-panel) shows what runs too often, and there is a benchmark next to React, Vue, Solid, and Svelte. Creating many elements at once is where we are still behind. Islands, where a page downloads JavaScript only for the parts that react, were tried and are not planned: on real pages the best case saved about 40% of the code but only 12 to 15% of the time until a page reacts, because the header alone needs most of it. Smaller parts of the framework help every page instead.
 
-**Markdown renderer.** Turns Markdown into real composables, on the server too. Every element can be replaced, and text that arrives piece by piece is supported.
-
-**WYSIWYG editor.** Without a look, and with the look of Compose UI and Compose Material. A saved text can be shown without the code of the editor.
-
-## Later
-
-**Speed.** First the tools to measure: a build can report what each page downloads already, and a timeline in the developer panel comes next. An open benchmark next to React, Vue, and Solid, published also where we lose. Islands, where a page downloads JavaScript only for the parts that react, were tried and are not planned: on real pages the best case saved about 40% of the code but only 12 to 15% of the time until a page reacts, because the header alone needs most of it. Smaller parts of the framework help every page instead.
-
-**Composables inside other sites.** Use one as a custom element in a React app, in WordPress, or in plain HTML. This is also the first step to micro-frontends.
+**Editing tables** in the editor for texts. It shows and keeps them already.
 
 **Icons.** A set of our own, in a package of its own. An app downloads only the icons it uses.
 
 **Viewers.** Showing PDF files, maps, and 3D models. The provider of a map is a setting: OpenStreetMap and Google Maps come first. Each viewer is separate and optional, so the framework stays small.
 
-**1.0.** Names and options stop changing, after the components were tried on real phones, in Firefox and Safari, and with screen readers.
+**Gallery.** Projects that people made with compose-typescript. [Show yours](https://github.com/ahmadnathanfirdaus/compose-typescript/issues/14).
 
 ## Not planned
 

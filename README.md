@@ -4,7 +4,7 @@
 
 A TypeScript web framework that is written like Jetpack Compose. The result is plain HTML and CSS, not canvas or Wasm.
 
-Status: **early**. It runs the [sample projects](#sample-projects) below, which are large, but few people have used it so far. What may change in which version is in [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). It does not come from Microsoft, Google, or JetBrains.
+Status: **release candidate**. From 1.0.0 on, names and options stay as they are, and [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions) says what that covers. It runs the [sample projects](#sample-projects) below, which are large, but few people have used it so far. It does not come from Microsoft, Google, or JetBrains.
 
 ```ts
 import { Column, Modifier, mutableStateOf, remember } from "compose-typescript";
@@ -21,7 +21,21 @@ const HomePage = () => {
 export default HomePage;
 ```
 
-**[Documentation](https://ahmadnathanfirdaus.github.io/compose-typescript/)** of the framework, and of its two design systems, **[Compose UI](https://ahmadnathanfirdaus.github.io/compose-typescript/ui/)** and **[Compose Material](https://ahmadnathanfirdaus.github.io/compose-typescript/material/)**, with live examples
+**[Documentation](https://ahmadnathanfirdaus.github.io/compose-typescript/)** of the framework, and of its two design systems, **[Compose UI](https://ahmadnathanfirdaus.github.io/compose-typescript/ui/)** and **[Compose Material](https://ahmadnathanfirdaus.github.io/compose-typescript/material/)**, with live examples, and a **[playground](https://ahmadnathanfirdaus.github.io/compose-typescript/playground)** to try it without installing anything.
+
+## What is in it
+
+| | |
+|---|---|
+| Pages | Exported to HTML, made per request on Node, Bun, Vercel, Netlify, or Cloudflare, or in the browser. Data, forms that work without JavaScript, API routes, middleware, sessions, and passkeys |
+| Components | About 100 in each design system, for the mouse, the finger, the keyboard, and screen readers, or your own look on the Basic ones |
+| Texts | Markdown, also while it still arrives, and an editor that people write in |
+| Pictures and media | Smaller pictures, pictures for shared links, cropping, video, audio, and recording |
+| Apps | Installing, working offline, push messages, languages, dates, charts, and uploads that go on after a lost connection |
+| While you work | A panel that shows waste, leaks, and requests, hot reload that keeps the state, helpers for tests, ESLint rules, and an extension for VS Code |
+| Other sites | A composable as a custom element in React, in WordPress, or in plain HTML |
+
+An app only downloads what it uses. Coming from [Jetpack Compose](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/compose) or from [React](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/react)? There is a page for each that puts both next to each other. From an earlier version, `npx compose-typescript migrate` does [most of the way](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-3).
 
 ## Start a project
 
@@ -81,7 +95,7 @@ npx skills add ahmadnathanfirdaus/compose-typescript
 
 ## Working on the framework
 
-Help is welcome, also without code: [CONTRIBUTING.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CONTRIBUTING.md) says how. Questions go to [Discussions](https://github.com/ahmadnathanfirdaus/compose-typescript/discussions).
+Help is welcome, also without code: [CONTRIBUTING.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CONTRIBUTING.md) says how, and the [roadmap](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/roadmap.md) says what comes next. Trying the components [on a phone or with a screen reader](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/device-checks.md) helps most. Questions go to [Discussions](https://github.com/ahmadnathanfirdaus/compose-typescript/discussions).
 
 You need [Bun](https://bun.sh) 1.3+.
 
@@ -93,225 +107,18 @@ bun run typecheck
 
 To try changes in an app right away, run `bun link` here once, and use `"compose-typescript": "link:compose-typescript"` in the `package.json` of the app.
 
-`npm pack` and `npm publish` add declaration files in `types/` and remove them afterwards. Apps that link the folder read the types from `src/`, so they never see old ones.
-
-`create/` is the package behind `npm create compose-typescript`. It has the same version as the framework, and its templates ask for that version. A project is put together from a few folders in `create/templates`, so nothing is there twice. `tests/create.test.ts` checks all of that, and builds every combination. How to release both is in [docs/releasing.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/releasing.md), and what changed in [CHANGELOG.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md).
-
 ```text
-create/                npm create compose-typescript, and its templates
+src/                   the framework. Compose UI is in src/ui, Compose Material in src/material
+plugin/                the Vite plugin: what the Compose compiler does, HTML export, server, hot reload, PWA
 cli/                   npx compose-typescript migrate
-skills/                the skill for AI assistants; scripts/make-skill-api.mjs writes its list of names
+create/                npm create compose-typescript, and its templates
+pictures/              compose-typescript-pictures: smaller pictures, with codecs of others as Wasm
+skills/                for AI assistants; scripts/make-skill-api.mjs writes the lists of names
 vscode/                the extension for VS Code
-website/               the documentation of the framework, of Compose UI, and of Compose Material
-plugin/                Vite plugin: call-site keys, lambda memoization, HTML export, server output, hot reload, PWA
-src/runtime/           state, composer, remember, effects
-src/saveable/          rememberSaveable, retain
-src/host/              render targets: the browser DOM and an HTML string
-src/style/             Modifier, theme, atomic CSS
-src/animation/         springs, tweens, transitions
-src/html/              typed HTML attributes
-src/foundation/        elements, layout, pictures, drag and drop, without a look
-src/basic/             behavior without a look: buttons, fields, dialogs, menus, tables
-src/building-blocks/   what Basic components are made of, for packages of components
-src/ui/                Compose UI: the components with a look, and their theme
-src/material/          Compose Material: the same for the look of Material Design
-src/lazy/, src/paging/ long lists and paged data
-src/router/            routes from the pages folder
-src/app/               createApp, <head>, sitemap, pages per request
-src/pwa/               installing, updates, push messages, and the service worker
-src/i18n/              strings.json and languages
-src/viewmodel/         ViewModel, UiState
-src/network/           HttpClient, realtime connection
-src/testing/           helpers for testing apps
+website/               the documentation of all three
 ```
 
-The framework (`compose-typescript`) and its design systems, Compose UI (`compose-typescript/ui`) and Compose Material (`compose-typescript/material`), are three things. The framework has no look, and an app only downloads what it uses. Compose Material belongs to neither MUI nor Google. `npx compose-typescript migrate` changes an app that was written for an earlier version.
-
-Larger features have their own import, so apps only load what they use: `compose-typescript/network`, `/files`, `/image`, `/video`, `/audio`, `/permissions`, `/device`, `/date`, `/pwa`. What people see of them is in `compose-typescript/ui/files`, `/ui/image`, `/ui/video`, `/ui/audio`, and `/ui/date`.
-
-What comes next is in [docs/roadmap.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/roadmap.md). What still needs a check on a phone or in Safari is in [docs/device-checks.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/device-checks.md).
-
-## App architecture (MVVM, three layers)
-
-```text
-src/
-  domain/         models, repository interfaces, business rules. Imports nothing from outside.
-  data/           repository implementations and DTOs. Only knows domain.
-  presentation/   pages, ViewModels, components. Does not know data.
-  di/             the only place that connects data to domain.
-  resources/      values/strings.json (first language) and values-en/strings.json (English)
-```
-
-### Pages
-
-```ts
-export const load = ({ locale, signal }: LoadContext) => projects.list(locale, signal);
-
-export const meta: PageMetaBuilder<typeof load> = ({ locale }) => ({
-  title: getString(locale, "projects_title"),
-});
-
-const ProjectsPage = ({ data }: PageProps<typeof load>) => {
-  const vm = rememberViewModel(() => new ProjectsViewModel(data));
-  ProjectsScreen(vm);
-};
-export default ProjectsPage;
-```
-
-- `load()` runs at build time and in the dev server, never in the browser. Its result is embedded in the HTML, and reused through `data.json` when moving between pages. Write it as `export const load` or `export function load` in the page itself.
-- `staticPaths()` is required for dynamic routes such as `[slug].ts`.
-- `notFound()` inside `load()` shows the 404 page, `redirect("/elsewhere")` goes to another one.
-- `rememberNavigationBlocker(hasChanges)` holds people on a page with unsaved changes, also for the back button and closing the tab.
-
-### One file per page
-
-```ts
-createApp({ pages: import.meta.glob("./pages/**/*.ts") });                  // each page is downloaded when it is opened
-createApp({ pages: import.meta.glob("./pages/**/*.ts", { eager: true }) }); // everything in the first download
-```
-
-The HTML names the files its page needs, so they arrive together. Links fetch their page on hover and focus, and on fast connections (which only Chrome and Edge report) once they are in view; nothing is fetched early with data saver on. When a file is gone after a deployment, the page is loaded once from the new version.
-
-Heavy parts can have their own file as well:
-
-```ts
-const VideoPost = lazyComposable(() => import("./video-post.ts"), { placeholder: () => Skeleton({ height: 240 }) });
-```
-
-Import a file of your own there, not `compose-typescript/video` as a whole: an entry that is imported this way brings everything it exports.
-
-### Pages per request
-
-A page is exported once for everyone, unless it says otherwise:
-
-```ts
-export const rendering = "server"; // or "browser": nothing but the start file, renders on the device
-export const cacheControl = "public, s-maxage=60"; // the default keeps it out of shared caches
-
-export const load = ({ request, cookies, response }: ServerLoadContext) => {
-  if (!cookies.get("session")) redirect("/sign-in");
-  return dashboardFor(request);
-};
-```
-
-`createApp({ rendering: "server" })` makes this the default. Such a page can also take forms, with `formAction()` and `rememberPageForm()`, and they work without JavaScript. API routes and middleware begin in `src/server.ts`, see [API routes and middleware](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/server). With `export const streaming = true` the layout and `Placeholder()` are sent first and the page follows; its status is then always 200. Variables at the top level of a module are shared by all visitors, so keep personal data in `load()` and `remember`.
-
-`vite build` writes the public files to `dist` and the server part to `dist-server`. Ignore both in git, and never make `dist-server` public. `composeTs({ bundleReport: true })` also says what each page downloads, and writes `dist-report.json`.
-
-- **Node or Bun:** `PORT=3000 ORIGIN=https://example.com node dist-server/server.mjs` serves both.
-- **Vercel, Netlify, Cloudflare:** `composeTs({ deployTo: "vercel" })` writes what they expect.
-- **Edge runtimes:** deploy `dist-server/handler.mjs`, which has `export default { fetch }` and `export const handler`. Serve `dist` as static files, and send everything that is not a file to the handler.
-
-### ViewModel and network
-
-```ts
-class ArticlesViewModel extends ViewModel {
-  readonly results = mutableStateOf<UiState<Article[]>>(UiState.loading);
-
-  constructor(private readonly articles: ArticleRepository, private readonly locale: string) {
-    super();
-  }
-
-  refresh() {
-    this.viewModelScope.launch(async (signal) => {
-      this.results.value = UiState.success(await this.articles.search("", this.locale, signal));
-    });
-  }
-}
-```
-
-`createHttpClient()` from `compose-typescript/network` handles JSON, time limits, cancellation, and retries for GET. Every failure is an `HttpError`. It also reports upload and download progress, downloads files, runs interceptors (for example `bearerToken()`), and caches GETs when asked to. `createRealtimeClient()` (WebSocket) and `createEventStream()` (server-sent events) reconnect by themselves.
-
-`createUploadManager()` from `compose-typescript/files` runs uploads in a queue with progress, pause, and retry. Large files can go in parts that continue after a lost connection.
-
-### Components
-
-| Kind | From `compose-typescript` |
-|---|---|
-| Page | `Scaffold`, `TopAppBar`, `NavigationBar`, `NavigationRail`, drawers, `NavigationSuiteScaffold` (switches by width with CSS only) |
-| Content | `Card`, `Surface`, `Badge`, chips, `ListItem`, `Tabs`, `Table` with pages |
-| Buttons | `Button` (five variants, `loading`), icon, toggle, segmented, split, and floating buttons |
-| Forms | `TextField` with icons, prefix, and formats such as `1.000.000`, `Autocomplete`, `SearchBar`, sliders |
-| Overlays | `Dialog`, `AlertDialog`, `FullScreenDialog`, `ModalBottomSheet`, `DropdownMenu`, `Tooltip`, `Popup` |
-| Loading | `UiStateContent`, `LoadingOverlay`, skeletons, `Pager` with `InfiniteList`, `Pagination` |
-
-`compose-typescript/files` adds a file picker, a drop zone, and an upload list; `compose-typescript/image` a cropper, a viewer, and a quality picker.
-
-### Gestures and transitions
-
-`PullToRefreshBox`, `SwipeToDismissBox`, `ReorderableColumn`, `ReorderableRow`, `ReorderableGrid`, and `dragAndDropSource()` with `dragAndDropTarget()` work with a mouse, a finger, and the keyboard. `SharedTransitionLayout` with `sharedElement()` lets a photo grow from a list into a page, and `PageTransition` in the layout animates moving between pages. With reduced motion, things change at once.
-
-### Dates and times
-
-`compose-typescript/ui/date` has `DatePickerField`, `DateRangePicker`, `TimePickerField`, `DateTimePickerField`, and the calendars themselves. People can type a date in the order of their language or choose one. Values are plain strings such as `"2026-12-26"`; `toInstant()` turns them into a moment in a time zone. Give the words once per language through `LocalDateLabels` from `compose-typescript/date`, which also has everything for calculating with dates.
-
-### Video and audio
-
-`VideoPlayer` and `rememberVideoRecorder()` come from `compose-typescript/video`; `AudioPlayer`, playlists, waveforms, and `rememberAudioRecorder()` from `compose-typescript/audio`. All times are in milliseconds. For HLS in browsers that cannot play it, pass a `streamAdapter`; there is an example for hls.js in `src/video/video-source.ts`.
-
-The pages under `/lab` in `apps/playground` show every component in its states.
-
-### Images, permissions, and devices
-
-`processImage()` from `compose-typescript/image` resizes, crops, rotates, and compresses pictures in a worker, and removes location data. `estimateSize()` tells people how large each choice will be.
-
-```ts
-const { file } = await processImage(photo, IMAGE_PRESETS.medium);
-```
-
-`rememberPermissionState("camera")` from `compose-typescript/permissions` follows a permission and asks for it. `compose-typescript/device` has the camera, microphone, location, clipboard, sharing, and more. Every one of them has `isSupported`, and stops by itself when the screen closes.
-
-### Languages
-
-The first language in `i18n.locales` has no URL prefix; the others do (`/en/projects`). Interface text lives in `strings.json`, content in the backend.
-
-```ts
-Text(stringResource("projects_count", 6)); // "%s projects"
-```
-
-### State that survives
-
-- `remember` lasts while the composable is shown.
-- `rememberSaveable` also survives a reload and the back button. It starts clean on a new visit.
-- `retain` survives moving to another page and back, but not a reload.
-
-### App mode
-
-```ts
-createApp({ rendering: "browser", /* ... */ });
-```
-
-In this mode the build writes a single HTML shell and every page renders in the browser. It suits apps that need signing in. The host has to send all page addresses to `index.html`. Without this option every page is exported to HTML.
-
-### Installable apps
-
-```ts
-composeTs({
-  pwa: {
-    name: "My app", icons: ["/icon-192.png", "/icon-512.png", { src: "/icon-maskable.png", purpose: "maskable" }],
-    offline: "/offline",                       // an exported page; not needed in app mode
-    rules: { "/media/**": "cache-first" },     // nothing from an API is stored without a rule
-    queue: { paths: ["/api/messages/**"] },    // sent later when there is no connection
-  },
-});
-```
-
-The build checks the options and writes `manifest.webmanifest` and `sw.js`. Let the host send `sw.js` and HTML with `Cache-Control: no-cache`. The hooks are in `compose-typescript/pwa`: `rememberAppUpdate`, `rememberInstallPrompt`, `rememberPushSubscription`, `rememberAppBadge`, and `rememberQueuedRequests`. Call `clearStoredData()` when someone signs out.
-
-Push messages of the form `{ title, body, iconUrl, href, tag }` are shown as they are. For another form, set `worker: "/src/worker.ts"` and call `installWorker({ push: { toNotification } })` from `compose-typescript/pwa/worker` there. `dev: true` runs the worker in the dev server too.
-
-To take the service worker away from everyone who has it, build with `pwa: { ..., remove: true }`.
-
-## Differences from Compose
-
-- State is read through `.value`, because TypeScript has no counterpart of `var x by remember`.
-- Composables are recognized by name: a capital letter, or `remember...` and `...AsState` when they return a value.
-- `padding().background()` equals `background().padding()`, because all modifiers land on one HTML element. Wrap with `Box` when you need separate layers.
-- Call composables directly by name. `Tabs.Item()` or `list[i]()` work, but get no call-site key.
-
-## Hot reload
-
-Editing the inside of a composable shows at once and keeps the state. A `remember` whose body was edited is reset, the others are not. The page reloads fully when something other than a composable changes: a class, a constant, `meta`, `load`, or files such as `domain/` and `strings.json`.
+What changed is in [CHANGELOG.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md), and how to release in [docs/releasing.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/releasing.md).
 
 ## License
 
