@@ -1,6 +1,6 @@
 {
   "name": "compose-typescript-pictures",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Smaller pictures for compose-typescript: while building, on a server, or in the browser. No native code.",
   "keywords": [
     "compose-typescript",

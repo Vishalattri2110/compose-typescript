@@ -2,9 +2,9 @@
 
 What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). What needs your hand is in [From 0.3 to 1.0](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-3), [From 0.2 to 0.3](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions#from-0-2-to-0-3) and [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
 
-## 1.0.0-rc.1
+## 1.0.0
 
-**To try before 1.0.0.** `npm install compose-typescript@next`, and `npm create compose-typescript@next` for a new project. From 1.0.0 on, names and options stay as they are, see [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). Now is the time to say what is wrong with them.
+**From now on, names and options stay as they are until 2.0.** [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions) says what that covers, and what not.
 
 **It repairs security problems of 0.3.0 and before**, above all for sites with forms, a server of their own, or a service worker with a queue.
 

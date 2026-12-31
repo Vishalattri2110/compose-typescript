@@ -3,7 +3,7 @@ name: compose-typescript
 description: How to write apps with compose-typescript, a TypeScript web framework in the style of Jetpack Compose, with its design systems Compose UI and Compose Material. Use this skill before writing, changing, or fixing any code in a project that has compose-typescript in package.json or imports from it, for pages, forms, tables, charts, dialogs, themes, dark mode, ViewModels, tests, and packages of components, even when the request only says "add a page" or "make a button". The framework looks like React, Kotlin, or Material UI but is none of them, and code from memory does not run.
 license: Apache-2.0
 metadata:
-  version: "1.0.0-rc.1"
+  version: "1.0.0"
 ---
 
 # compose-typescript

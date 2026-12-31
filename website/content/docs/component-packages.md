@@ -316,7 +316,7 @@ Publish the JavaScript that `tsc` writes, one file per source file, together wit
   "sideEffects": false,
   "files": ["dist", "src"],
   "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "peerDependencies": { "compose-typescript": "^1.0.0-rc.1" }
+  "peerDependencies": { "compose-typescript": "^1.0.0" }
 }
 ```
 

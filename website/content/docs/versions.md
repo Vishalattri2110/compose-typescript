@@ -2,7 +2,7 @@
 title: Versions
 description: What may change in which version, and what happens to old names.
 ---
-Both packages, `compose-typescript` and `create-compose-typescript`, always have the same version. What changed is in the [list of changes](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md).
+The three packages, `compose-typescript`, `create-compose-typescript`, and `compose-typescript-pictures`, always have the same version. What changed is in the [list of changes](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md).
 
 ## What is promised
 

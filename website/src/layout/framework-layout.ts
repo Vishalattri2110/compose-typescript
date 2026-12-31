@@ -26,7 +26,7 @@ const Wordmark = () => {
 };
 
 const Footer = () => {
-  Text(`Version ${version}, a prototype. These pages are made with Compose TypeScript and describe the copy they were built with. It does not come from Microsoft, Google, or JetBrains.`, {
+  Text(`Version ${version}. These pages are made with Compose TypeScript and describe the copy they were built with. It does not come from Microsoft, Google, or JetBrains.`, {
     as: "p", style: Type.small, color: Colors.muted, modifier: Modifier.widthIn({ max: Width.measure }),
   });
 };

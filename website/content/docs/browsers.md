@@ -2,7 +2,7 @@
 title: Browsers and limits
 description: What was tested, what still has to be checked by a person, and what browsers do not allow.
 ---
-Compose TypeScript is a prototype. This page says what is known, so that you do not have to find out by yourself.
+Few people have used Compose TypeScript so far. This page says what is known, so that you do not have to find out by yourself.
 
 ## What was tested
 
@@ -55,4 +55,5 @@ The framework uses CSS that is a few years old at most: layers, `light-dark()`, 
 - A `streaming` page needs JavaScript to show its content, and its status is always 200.
 - The order of modifiers has no meaning. See [Coming from Compose](/docs/compose#modifiers-have-no-order).
 - The page data is in the HTML twice: once as elements, and once as JSON for the takeover by the browser. For long texts this shows in the size of the file.
-- Names can still change before 1.0. [Versions](/docs/versions) says what may change when, and [the list of changes](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md) says what did.
+- Real phones, Safari, Firefox, and screen readers were not tried by people yet. [What to try](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/device-checks.md) takes 20 minutes, and every report helps.
+- [Versions](/docs/versions) says what may change when, and [the list of changes](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/CHANGELOG.md) says what did.

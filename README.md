@@ -4,7 +4,7 @@
 
 A TypeScript web framework that is written like Jetpack Compose. The result is plain HTML and CSS, not canvas or Wasm.
 
-Status: **release candidate**. From 1.0.0 on, names and options stay as they are, and [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions) says what that covers. It runs the [sample projects](#sample-projects) below, which are large, but few people have used it so far. It does not come from Microsoft, Google, or JetBrains.
+Status: **1.0**. Names and options stay as they are until 2.0, and [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions) says what that covers. It runs the [sample projects](#sample-projects) below, which are large, but few people have used it so far, and [phones and screen readers](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/device-checks.md) still need people to try them. It does not come from Microsoft, Google, or JetBrains.
 
 ```ts
 import { Column, Modifier, mutableStateOf, remember } from "compose-typescript";

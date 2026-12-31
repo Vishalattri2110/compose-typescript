@@ -32,7 +32,7 @@ In the settings of the repository on GitHub, "Environments", make `npm`, and all
 
 ## A version to try
 
-`1.0.0-rc.1` is made in the same way: `node scripts/set-version.mjs 1.0.0-rc.1`, a section in `CHANGELOG.md`, and the tag `v1.0.0-rc.1`. The workflow gives it the name `next` on npm, so `npm install compose-typescript` still gives the last finished version. By hand that is `npm publish --tag next`, in all three folders. **Never publish one without `--tag next`.**
+`1.1.0-rc.1` is made in the same way: `node scripts/set-version.mjs 1.1.0-rc.1`, a section in `CHANGELOG.md`, and the tag `v1.1.0-rc.1`. The workflow gives it the name `next` on npm, so `npm install compose-typescript` still gives the last finished version. By hand that is `npm publish --tag next`, in all three folders. **Never publish one without `--tag next`.**
 
 People try it with `npm install compose-typescript@next` or `npm create compose-typescript@next`. Look at the names with `npm dist-tag ls compose-typescript`.
 

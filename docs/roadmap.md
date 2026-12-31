@@ -2,9 +2,9 @@
 
 What I want to work on after 1.0. There are no dates, and the order changes when people need something else. The [milestones](https://github.com/ahmadnathanfirdaus/compose-typescript/milestones) hold the issues for each part, and the [board](https://github.com/users/ahmadnathanfirdaus/projects/3) shows what is being worked on. Tell me what you need in [Discussions](https://github.com/ahmadnathanfirdaus/compose-typescript/discussions).
 
-## Until 1.0.0
+## First
 
-`1.0.0-rc.1` has everything that belongs into 1.0. For about a month there are only repairs. This is the time to try it, above all on real phones, in Firefox and Safari, and with screen readers, and to say which names are wrong. After that they stay.
+**Trying 1.0 on real devices.** Everything was tried in Chromium and in the WebKit of a test tool, but not yet on real phones, in Firefox and Safari, or by ear with screen readers. What does not work there is repaired before anything new begins. The lists are in [device-checks.md](https://github.com/ahmadnathanfirdaus/compose-typescript/blob/main/docs/device-checks.md).
 
 ## After that
 

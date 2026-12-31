@@ -44,7 +44,7 @@ Make an empty folder with a folder `src/pages` in it, and add these files.
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "compose-typescript": "^1.0.0-rc.1"
+    "compose-typescript": "^1.0.0"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
