@@ -1,3 +1,4 @@
+import type { HostProps } from "../../host/types.ts";
 import { emit, type Content } from "../../runtime/composer.ts";
 import { Modifier, type ModifierChain } from "../../style/modifier.ts";
 import type { WithModifier } from "../../foundation/element.ts";
@@ -32,11 +33,12 @@ const ignore = (e: Event) => {
 /** Internal: the <button> itself, with what the browser draws still in place. Not a composable, so it costs no extra scope. */
 export const emitButton = (p: PressProps, modifier: ModifierChain, content: Content): void => {
   const { onClick, enabled = true, type = "button", loading } = p;
-  const m = (p.enabled === undefined ? modifier : modifier.then(keepFocusWhenOff(enabled))).toProps();
+  const m = modifier.toProps();
   const click = !enabled ? ignore : loading ? (e: Event) => e.preventDefault() : onClick && ((e: MouseEvent) => { focusPressed(e); onClick(); });
+  const attrs: HostProps["attrs"] = { type, disabled: !enabled, ...(loading && { "aria-disabled": "true", "aria-busy": "true" }), ...m.attrs };
   emit("button", {
-    ...m,
-    attrs: { type, disabled: !enabled, ...(loading && { "aria-disabled": "true", "aria-busy": "true" }), ...m.attrs },
+    ...m, attrs,
+    ...(p.enabled !== undefined && { attachments: [...(m.attachments ?? []), keepFocusWhenOff(enabled, String(attrs["aria-disabled"]) === "true")] }),
     on: { ...m.on, ...(click && { click }) },
   }, content);
 };

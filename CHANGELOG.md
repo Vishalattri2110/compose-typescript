@@ -2,6 +2,12 @@
 
 What may change in which version: [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions). What needs your hand is in [From 0.3 to 1.0](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-3), [From 0.2 to 0.3](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions#from-0-2-to-0-3) and [Moving from 0.1](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/moving-from-0-1).
 
+## Next
+
+### Fixed
+
+- A button that is switched off while it has the focus goes on saying so with `aria-disabled` when its `loading` ends, or when a modifier no longer says it. It looked usable to a screen reader, but ignored presses. When it is switched on together with `loading`, it no longer loses what `loading` says.
+
 ## 1.0.0
 
 **From now on, names and options stay as they are until 2.0.** [Versions](https://ahmadnathanfirdaus.github.io/compose-typescript/docs/versions) says what that covers, and what not.

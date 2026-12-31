@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { BasicButton, BasicStepper, BasicText, Element, flushSync, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/framework.ts";
+import { BasicButton, BasicStepper, BasicText, Element, Modifier, flushSync, key, mutableStateOf, renderComposable, renderToString, type Composition, type Content } from "../src/framework.ts";
 import { Button, SearchBar } from "../src/ui/index.ts";
 import { Button as MaterialButton } from "../src/material/index.ts";
 
@@ -62,6 +62,76 @@ describe("a button that is switched off by its own press", () => {
     button.blur();
     expect(button.disabled).toBe(false);
     expect(presses).toBe(1);
+  });
+
+  describe("that something else says to be off for a while", () => {
+    const loading = mutableStateOf(false);
+    beforeEach(() => { loading.value = false; });
+    const sources: [string, () => void][] = [
+      ["loading of BasicButton", () => BasicButton({ enabled: enabled.value, loading: loading.value, onClick: () => { presses++; } }, () => BasicText("Send"))],
+      ["loading of Button in Compose UI", () => Button({ enabled: enabled.value, loading: loading.value, onClick: () => { presses++; } }, () => Element("span", { text: "Send" }))],
+      ["loading of Button in Compose Material", () => MaterialButton({ enabled: enabled.value, loading: loading.value, onClick: () => { presses++; } }, () => Element("span", { text: "Send" }))],
+      ["a modifier", () => BasicButton({
+        enabled: enabled.value, onClick: () => { presses++; }, modifier: Modifier.attrs({ "aria-disabled": loading.value ? "true" : undefined }),
+      }, () => BasicText("Send"))],
+    ];
+    let presses = 0;
+    beforeEach(() => { presses = 0; });
+    const now = (next: { enabled?: boolean; loading?: boolean }) => {
+      enabled.value = next.enabled ?? enabled.value;
+      loading.value = next.loading ?? loading.value;
+      flushSync();
+    };
+    const said = () => { const { disabled } = $<HTMLButtonElement>("button"); return { disabled, says: $("button").getAttribute("aria-disabled") }; };
+    const keptOff = { disabled: false, says: "true" };
+
+    for (const [name, draw] of sources) {
+      it(`goes on saying it after that has ended, until the focus moves on: ${name}`, () => {
+        show(() => { draw(); Element("input"); });
+        $("button").focus();
+        now({ loading: true });
+        now({ enabled: false });
+        expect(said()).toEqual(keptOff);
+        now({ loading: false });
+        expect(said()).toEqual(keptOff);
+        $("button").click();
+        expect(presses).toBe(0);
+        $("input").focus();
+        expect(said()).toEqual({ disabled: true, says: null });
+      });
+
+      it(`also when that began afterwards: ${name}`, () => {
+        show(() => { draw(); Element("input"); });
+        $("button").focus();
+        now({ enabled: false });
+        now({ loading: true });
+        expect(said()).toEqual(keptOff);
+        now({ loading: false });
+        expect(said()).toEqual(keptOff);
+        now({ enabled: true });
+        expect(said()).toEqual({ disabled: false, says: null });
+      });
+
+      it(`leaves what that says when the button is switched on: ${name}`, () => {
+        show(draw);
+        $("button").focus();
+        now({ enabled: false });
+        now({ enabled: true, loading: true });
+        expect(said()).toEqual(keptOff);
+        now({ loading: false });
+        expect(said()).toEqual({ disabled: false, says: null });
+      });
+
+      it(`leaves it when the focus moves on: ${name}`, () => {
+        show(() => { draw(); Element("input"); });
+        $("button").focus();
+        now({ enabled: false, loading: true });
+        $("input").focus();
+        expect(said()).toEqual({ disabled: true, says: "true" });
+        now({ loading: false });
+        expect(said()).toEqual({ disabled: true, says: null });
+      });
+    }
   });
 
   it("is disabled at once when the focus is elsewhere, and in exported HTML", () => {
